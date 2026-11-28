@@ -132,8 +132,56 @@ jobs:
           name: apk-${{ matrix.app }}
           path: out/
 
+  photocalendar:
+    # CraftOffice PhotoCalendar: a native egui app (not a web build), packed by cargo-apk.
+    if: ${{ !inputs.only || inputs.only == 'photocalendar' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: NDK, SDK platform, cargo-apk
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;26.3.11579264" "platforms;android-34" "build-tools;34.0.0" > /dev/null
+          cargo install cargo-apk --locked
+      - name: APK
+        shell: bash
+        run: |
+          set -e
+          export ANDROID_NDK_ROOT="$ANDROID_HOME/ndk/26.3.11579264" ANDROID_NDK_HOME="$ANDROID_HOME/ndk/26.3.11579264" ANDROID_SDK_ROOT="$ANDROID_HOME"
+          tar xzf bundle/photocalendar-src.tar.gz; cd photocalendar-main
+          sh scripts/get-fonts.sh
+          # the launcher icon
+          pip install --quiet pillow
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir="res/mipmap-${d%%:*}"; mkdir -p "$dir"
+            python3 -c "import sys; sys.path.insert(0, '../extra'); import craftoffice_icons as c; c.render('photocalendar', ${d##*:}).save('$dir/ic_launcher.png')"
+          done
+          python3 - <<'PY'
+          s = open("Cargo.toml").read()
+          s = s.replace("[package.metadata.android]\n", "[package.metadata.android]\nresources = \"res\"\n", 1)
+          s += '\n[package.metadata.android.application]\nlabel = "CraftOffice PhotoCalendar"\nicon = "@mipmap/ic_launcher"\n'
+          open("Cargo.toml", "w").write(s)
+          PY
+          grep -n -A3 "metadata.android" Cargo.toml
+          cargo apk build --release --lib
+          mkdir -p ../out
+          cp target/release/apk/*.apk ../out/CraftOffice-PhotoCalendar.apk
+          ls -la ../out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-photocalendar
+          path: out/
+
   package-android:
-    needs: [apk]
+    needs: [apk, photocalendar]
     if: always()
     runs-on: ubuntu-latest
     steps:
