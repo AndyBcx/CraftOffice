@@ -1,0 +1,41 @@
+name: deb
+
+# Csak a .deb csomagok egy már lefutott build-linux eredményéből (újrafordítás nélkül).
+# Indítás: Actions → deb → Run workflow (run_id: a build-linux futás azonosítója).
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'A build-linux futás azonosítója'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  deb:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: linux-*
+          merge-multiple: true
+          path: merged
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Packages
+        shell: bash
+        run: |
+          set -e
+          sudo apt-get update && sudo apt-get install -y dpkg-dev python3-pil fonts-dejavu-core shared-mime-info
+          tar xzf bundle/launcher-src.tar.gz craftoffice/assets/craftoffice.png
+          python3 extra/linux_deb.py merged craftoffice/assets/craftoffice.png VERSION debs
+          ls -la debs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: craftoffice-linux-deb
+          path: debs/
+          compression-level: 0
