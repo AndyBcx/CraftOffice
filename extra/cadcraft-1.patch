@@ -68,3 +68,25 @@ index 4bb5530f..12f7f7cb 100644
 +	This library has no drawings or blocks.	Această bibliotecă nu are desene sau blocuri.
 +	Only the first {n} are shown.	Sunt afișate doar primele {n}.
 +	Additional Tools	Instrumente suplimentare
+diff --git a/crates/ui-egui/src/direct_print.rs b/crates/ui-egui/src/direct_print.rs
+index d8edc31c..a1374071 100644
+--- a/crates/ui-egui/src/direct_print.rs
++++ b/crates/ui-egui/src/direct_print.rs
+@@ -104,7 +104,7 @@ pub fn section(services: &crate::Services, ui: &mut egui::Ui) {
+         egui::Grid::new("craftoffice_print_grid").num_columns(2).spacing(egui::vec2(10.0, 6.0)).show(ui, |ui| {
+             ui.label("Printer");
+             ui.horizontal(|ui| {
+-                craft_ui::ComboBox::from_id_salt("craftoffice_print_to").selected_text(selected).width(190.0).show_ui(ui, |ui| {
++                egui::ComboBox::from_id_salt("craftoffice_print_to").selected_text(selected).width(190.0).show_ui(ui, |ui| {
+                     if ui.selectable_label(s.printer.is_none(), file.as_str()).clicked() {
+                         s.printer = None;
+                     }
+@@ -129,7 +129,7 @@ pub fn section(services: &crate::Services, ui: &mut egui::Ui) {
+                 ui.end_row();
+                 ui.label("Sides");
+                 let sides = SIDES.iter().find(|x| x.0 == s.sides).map_or(SIDES[0].1, |x| x.1);
+-                craft_ui::ComboBox::from_id_salt("craftoffice_print_sides").selected_text(tr(sides)).width(250.0).show_ui(ui, |ui| {
++                egui::ComboBox::from_id_salt("craftoffice_print_sides").selected_text(tr(sides)).width(250.0).show_ui(ui, |ui| {
+                     for (id, text) in SIDES {
+                         if ui.selectable_label(s.sides == id, text).clicked() {
+                             s.sides = id;

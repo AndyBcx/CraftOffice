@@ -1,0 +1,31 @@
+diff --git a/crates/ui-egui/src/backstage/direct_print.rs b/crates/ui-egui/src/backstage/direct_print.rs
+index 774df415..e4357e51 100644
+--- a/crates/ui-egui/src/backstage/direct_print.rs
++++ b/crates/ui-egui/src/backstage/direct_print.rs
+@@ -88,7 +88,7 @@ pub fn settings(app: &mut SlideApp, ui: &mut Ui) {
+             (None, _) => "No printer found".to_string(),
+         };
+         ui.horizontal(|ui| {
+-            craft_ui::ComboBox::from_id_salt("craftoffice_print_printer")
++            egui::ComboBox::from_id_salt("craftoffice_print_printer")
+                 .width(206.0)
+                 .selected_text(selected)
+                 .show_ui(ui, |ui| {
+@@ -107,7 +107,7 @@ pub fn settings(app: &mut SlideApp, ui: &mut Ui) {
+         });
+         ui.add_space(4.0);
+         let sides = SIDES.iter().find(|x| x.0 == s.sides).map_or(SIDES[0].1, |x| x.1);
+-        craft_ui::ComboBox::from_id_salt("craftoffice_print_sides")
++        egui::ComboBox::from_id_salt("craftoffice_print_sides")
+             .width(240.0)
+             .selected_text(sides)
+             .show_ui(ui, |ui| {
+@@ -121,7 +121,7 @@ pub fn settings(app: &mut SlideApp, ui: &mut Ui) {
+             .widget_info(|| egui::WidgetInfo::labeled(egui::Role::ComboBox, true, "Sides"));
+         ui.add_space(4.0);
+         let colour = if s.grayscale { "Grayscale" } else { "Color" };
+-        craft_ui::ComboBox::from_id_salt("craftoffice_print_colour")
++        egui::ComboBox::from_id_salt("craftoffice_print_colour")
+             .width(240.0)
+             .selected_text(colour)
+             .show_ui(ui, |ui| {
