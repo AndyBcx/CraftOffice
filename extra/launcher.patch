@@ -1,5 +1,5 @@
 diff --git a/src/apps.rs b/src/apps.rs
-index 830ae6d..714960d 100644
+index 830ae6d..face6a3 100644
 --- a/src/apps.rs
 +++ b/src/apps.rs
 @@ -305,6 +305,37 @@ pub const APPS: &[AppDef] = &[
@@ -40,6 +40,130 @@ index 830ae6d..714960d 100644
  ];
  
  /// A gépen talált, a katalógusban nem szereplő *craft appok (pl. egy új Craft alkalmazás).
+@@ -369,6 +400,8 @@ pub struct Installed {
+     pub exe: PathBuf,
+     pub dir: PathBuf,
+     pub version: Option<String>,
++    /// CraftOffice's own build of the app (marker `"build": "craftoffice"`), not an ArtCraft original.
++    pub own: bool,
+ }
+ 
+ pub fn exe_name(id: &str) -> String {
+@@ -410,8 +443,10 @@ pub fn version_newer(candidate: &str, current: &str) -> bool {
+ pub fn discover(roots: &[PathBuf]) -> HashMap<&'static str, Installed> {
+     let mut found: HashMap<&'static str, Installed> = HashMap::new();
+     let mut consider = |app: &'static AppDef, cand: Installed| {
++        // CraftOffice's own build always wins over an original ArtCraft program, whatever its version
+         let better = match found.get(app.id) {
+             None => true,
++            Some(old) if cand.own != old.own => cand.own,
+             Some(old) => match (&cand.version, &old.version) {
+                 (Some(n), Some(o)) => version_newer(n, o),
+                 (Some(_), None) => true,
+@@ -431,7 +466,7 @@ pub fn discover(roots: &[PathBuf]) -> HashMap<&'static str, Installed> {
+         for app in APPS {
+             let exe = root.join(exe_name(app.id));
+             if exe.is_file() {
+-                consider(app, Installed { exe, dir: root.clone(), version: None });
++                consider(app, Installed { exe, dir: root.clone(), version: None, own: false });
+             }
+         }
+         let Ok(rd) = std::fs::read_dir(root) else { continue };
+@@ -440,11 +475,11 @@ pub fn discover(roots: &[PathBuf]) -> HashMap<&'static str, Installed> {
+             if !path.is_dir() {
+                 continue;
+             }
+-            if let Some((id, version, exe)) = read_marker(&path) {
++            if let Some((id, version, exe, own)) = read_marker(&path) {
+                 if let Some(app) = APPS.iter().find(|a| a.id == id) {
+                     let exe = path.join(exe);
+                     if exe.is_file() {
+-                        consider(app, Installed { exe, dir: path.clone(), version });
++                        consider(app, Installed { exe, dir: path.clone(), version, own });
+                     }
+                 }
+                 continue;
+@@ -471,6 +506,7 @@ pub fn discover(roots: &[PathBuf]) -> HashMap<&'static str, Installed> {
+                         exe: path.join(exe_name(&prefix)),
+                         dir: path.clone(),
+                         version: version_from_dir_name(&prefix, &name),
++                        own: false,
+                     },
+                 );
+             }
+@@ -486,6 +522,7 @@ pub fn discover(roots: &[PathBuf]) -> HashMap<&'static str, Installed> {
+                                 exe,
+                                 dir: path.clone(),
+                                 version: version_from_dir_name(app.id, &name),
++                                own: false,
+                             },
+                         );
+                     }
+@@ -631,6 +668,29 @@ mod tests {
+         let _ = std::fs::remove_dir_all(&tmp);
+     }
+ 
++    #[test]
++    fn own_build_wins() {
++        let tmp = std::env::temp_dir().join(format!("co-own-{}", std::process::id()));
++        let _ = std::fs::remove_dir_all(&tmp);
++        let own = tmp.join("CraftOffice Writer");
++        std::fs::create_dir_all(&own).unwrap();
++        let exe = if cfg!(windows) { "CraftOffice Writer.exe" } else { "CraftOffice Writer" };
++        std::fs::write(own.join(exe), b"craftoffice").unwrap();
++        std::fs::write(own.join(MARKER), r#"{"id":"wordcraft","version":"0.18.1","exe":"CraftOffice Writer","build":"craftoffice"}"#.replace("CraftOffice Writer\"", &format!("{exe}\"")).as_bytes()).unwrap();
++        // a newer ArtCraft original next to it
++        let orig = tmp.join("wordcraft-0.21.0-linux-x64");
++        std::fs::create_dir_all(&orig).unwrap();
++        std::fs::write(orig.join(exe_name("wordcraft")), b"artcraft").unwrap();
++        let f = discover(&[tmp.clone()]);
++        assert!(f["wordcraft"].own);
++        assert_eq!(f["wordcraft"].exe, own.join(exe));
++        // renaming the download must not overwrite the own build
++        assert_eq!(migrate_names(&tmp), 0);
++        assert_eq!(std::fs::read(own.join(exe)).unwrap(), b"craftoffice");
++        assert!(discover(&[tmp.clone()])["wordcraft"].own);
++        let _ = std::fs::remove_dir_all(&tmp);
++    }
++
+ }
+ 
+ /// A gépen talált appok, a felhasználó által megadott exe-helyekkel kiegészítve.
+@@ -640,7 +700,7 @@ pub fn discover_cfg(cfg: &crate::config::Config) -> HashMap<&'static str, Instal
+         let exe = PathBuf::from(exe);
+         if let (Some(app), true) = (app_by_id(id), exe.is_file()) {
+             let dir = exe.parent().map(Path::to_path_buf).unwrap_or_default();
+-            found.insert(app.id, Installed { exe, dir, version: None });
++            found.insert(app.id, Installed { exe, dir, version: None, own: false });
+         }
+     }
+     found
+@@ -663,12 +723,13 @@ pub fn brand_name(app: &AppDef) -> Option<String> {
+ const MARKER: &str = "craftoffice.json";
+ 
+ /// Átnevezett app-mappa jelölője: melyik app, melyik verzió, mi az exe neve.
+-fn read_marker(dir: &Path) -> Option<(String, Option<String>, String)> {
++fn read_marker(dir: &Path) -> Option<(String, Option<String>, String, bool)> {
+     let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(dir.join(MARKER)).ok()?).ok()?;
+     Some((
+         v["id"].as_str()?.to_string(),
+         v["version"].as_str().map(str::to_string),
+         v["exe"].as_str()?.to_string(),
++        v["build"].as_str() == Some("craftoffice"),
+     ))
+ }
+ 
+@@ -715,6 +776,10 @@ pub fn migrate_names(root: &Path) -> usize {
+         }
+         let version = version_from_dir_name(app.id, &name);
+         let target = root.join(&brand);
++        // never overwrite CraftOffice's own build with a downloaded ArtCraft original
++        if read_marker(&target).is_some_and(|m| m.3) {
++            continue;
++        }
+         let new_exe_name = if cfg!(windows) { format!("{brand}.exe") } else { brand.clone() };
+         // az exe átnevezése a régi mappában, utána a mappa (vagy összefésülés a meglévővel)
+         if std::fs::rename(&old_exe, dir.join(&new_exe_name)).is_err() {
 diff --git a/src/download.rs b/src/download.rs
 index 9c06db4..d6e9595 100644
 --- a/src/download.rs
@@ -80,7 +204,7 @@ index 9c06db4..d6e9595 100644
  pub fn spawn_install(app: &'static AppDef, dest: PathBuf, tx: Sender<Msg>, ctx: egui::Context) {
      std::thread::spawn(move || {
 diff --git a/src/ui.rs b/src/ui.rs
-index b63fbd6..d660f61 100644
+index b63fbd6..413f4a8 100644
 --- a/src/ui.rs
 +++ b/src/ui.rs
 @@ -346,6 +346,21 @@ pub fn paint_glyph(painter: &egui::Painter, r: Rect, kind: &str, col: Color32, b
@@ -123,7 +247,7 @@ index b63fbd6..d660f61 100644
                      self.latest.insert(id, v);
                  }
              }
-@@ -686,6 +705,16 @@ impl OfficeApp {
+@@ -686,9 +705,23 @@ impl OfficeApp {
          }
      }
  
@@ -140,7 +264,14 @@ index b63fbd6..d660f61 100644
      fn update_available(&self, id: &str) -> Option<&String> {
          let latest = self.latest.get(id)?;
          let inst = self.installed.get(id)?;
-@@ -723,10 +752,29 @@ impl OfficeApp {
++        // CraftOffice's own builds are updated with the suite, never from ArtCraft's releases
++        if inst.own {
++            return None;
++        }
+         match &inst.version {
+             Some(v) if apps::version_newer(latest, v) => Some(latest),
+             _ => None,
+@@ -723,10 +756,29 @@ impl OfficeApp {
          ui.with_layout(Layout::bottom_up(Align::Min), |ui| {
              ui.add_space(4.0);
              ui.label(
@@ -171,7 +302,7 @@ index b63fbd6..d660f61 100644
              if nav_item(ui, &p, "settings", "Beállítások", self.page == Page::Settings) {
                  self.page = Page::Settings;
              }
-@@ -1562,8 +1610,48 @@ impl OfficeApp {
+@@ -1562,8 +1614,48 @@ impl OfficeApp {
              self.cfg.save();
          }
  

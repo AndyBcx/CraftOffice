@@ -56,7 +56,7 @@ jobs:
           N="CraftOffice Sketch"
           mkdir -p "../out/apps/$N"
           cp target/release/sketch.exe "../out/apps/$N/$N.exe"
-          printf '{"id":"sketch","version":"%s","exe":"%s.exe"}' "$V" "$N" > "../out/apps/$N/craftoffice.json"
+          printf '{"id":"sketch","version":"%s","exe":"%s.exe","build":"craftoffice"}' "$V" "$N" > "../out/apps/$N/craftoffice.json"
       - uses: actions/upload-artifact@v4
         with:
           name: app-sketch
@@ -83,7 +83,7 @@ jobs:
           cp target/release/photocalendar.exe "../out/apps/$N/$N.exe"
           # the free fonts (SIL OFL), read from fonts/ beside the program
           cp -r assets/fonts "../out/apps/$N/fonts"
-          printf '{"id":"photocalendar","version":"%s","exe":"%s.exe"}' "$V" "$N" > "../out/apps/$N/craftoffice.json"
+          printf '{"id":"photocalendar","version":"%s","exe":"%s.exe","build":"craftoffice"}' "$V" "$N" > "../out/apps/$N/craftoffice.json"
       - uses: actions/upload-artifact@v4
         with:
           name: app-photocalendar
@@ -165,6 +165,18 @@ jobs:
           [ -f appsrc/src/main.rs ] && perl -0pi -e 's/(mod craftoffice_brand;\r?\nmod craftoffice_i18n;\r?\n)(.*?#!\[cfg_attr\(target_arch = "wasm32", allow\(dead_code\)\)\]\r?\n)/$2$1/s' appsrc/src/main.rs || true
           # an app ArtCraft moved to a newer egui: CraftOffice's hooked egui on that revision too
           "$PY" extra/egui_hooks.py appsrc "$W" "$W/patches/egui.patch" VERSION
+          # CraftOffice icons and names instead of ArtCraft's (window, taskbar, .exe, Start menu)
+          A="${{ matrix.app }}"
+          case "$A" in
+            craftoffice) N="CraftOffice" ;; wordcraft) N="CraftOffice Writer" ;; gridcraft) N="CraftOffice Sheets" ;;
+            deckcraft) N="CraftOffice Slides" ;; designcraft) N="CraftOffice Layout" ;; pdfcraft) N="CraftOffice PDF" ;;
+            photocraft) N="CraftOffice Photo" ;; vectorcraft) N="CraftOffice Vector" ;; lightcraft) N="CraftOffice Darkroom" ;;
+            filmcraft) N="CraftOffice Video" ;; effectcraft) N="CraftOffice Motion" ;; soundcraft) N="CraftOffice Audio" ;;
+            anicraft) N="CraftOffice Animation" ;; figcraft) N="CraftOffice Prototype" ;; cadcraft) N="CraftOffice CAD" ;;
+            materialcraft) N="CraftOffice Material" ;; texturecraft) N="CraftOffice Texture" ;; craft-anything) N="CraftOffice Workshop" ;;
+          esac
+          "$PY" -m pip install --quiet pillow
+          "$PY" extra/craftoffice_icons.py appsrc "$A" "$N"
           # a helyi gépen használt útvonalak cseréje a GitHub gép útvonalára
           find appsrc -name Cargo.toml -not -path "*/target/*" -print0 | xargs -0 sed -i "s#/home/claude/#$W/#g"
           echo "CRAFT_I18N_DIR=$W/craft-i18n" >> "$GITHUB_ENV"
@@ -190,7 +202,7 @@ jobs:
           V=$(cd appsrc && cargo pkgid -p "$A" | sed -E 's/.*[#@]([0-9][^#@]*)$/\1/')
           mkdir -p "out/apps/$N"
           cp "appsrc/target/release/$A.exe" "out/apps/$N/$N.exe"
-          printf '{"id":"%s","version":"%s","exe":"%s.exe"}' "$A" "$V" "$N" > "out/apps/$N/craftoffice.json"
+          printf '{"id":"%s","version":"%s","exe":"%s.exe","build":"craftoffice"}' "$A" "$V" "$N" > "out/apps/$N/craftoffice.json"
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.only || inputs.only == matrix.app }}
         with:

@@ -66,17 +66,11 @@ def mime_for(ext):
     return GLOBS.get(ext) or f"application/x-craftoffice-{ext}"
 
 
-def icon(label, path, size=256):
-    from PIL import Image, ImageDraw, ImageFont
-    im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 0, size - 1, size - 1], radius=int(size * 0.22), fill=(0x14, 0x21, 0x3D, 255))
-    fs = int(size * (0.46 if len(label) <= 2 else 0.34))
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", fs)
-    d.text((size / 2, size / 2), label, font=font, fill=(0xD4, 0xA5, 0x37, 255), anchor="mm")
-    d.rectangle([int(size * 0.3), int(size * 0.80), int(size * 0.7), int(size * 0.83)], fill=(0xD4, 0xA5, 0x37, 255))
+def icon(app_id, path, size=256):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import craftoffice_icons
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    im.save(path)
+    craftoffice_icons.render(app_id, size).save(path)
 
 
 def shlibdeps(root):
@@ -126,7 +120,7 @@ def build(pkg, version, summary, desc, root, depends="", recommends="", arch="am
     return pkg
 
 
-def desktop(path, name, comment, exe, icon_name, categories, mimes, keywords=""):
+def desktop(path, name, comment, exe, icon_name, categories, mimes, keywords="", wm_class=""):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     s = ["[Desktop Entry]", "Type=Application", f"Name={name}", f"Comment={comment}",
          f"Exec={exe} %F", f"Icon={icon_name}", "Terminal=false", f"Categories={categories}"]
@@ -134,6 +128,9 @@ def desktop(path, name, comment, exe, icon_name, categories, mimes, keywords="")
         s.append("MimeType=" + "".join(m + ";" for m in mimes))
     if keywords:
         s.append(f"Keywords={keywords}")
+    if wm_class:
+        # the windows carry the original app id: the dock and the menu show this entry for them
+        s.append(f"StartupWMClass={wm_class}")
     open(path, "w").write("\n".join(s) + "\n")
 
 
@@ -174,6 +171,10 @@ def main():
         r = f"{work}/{pkg}"
         os.makedirs(f"{r}/{OPT}/apps")
         shutil.copytree(d, f"{r}/{OPT}/apps/{N}", symlinks=True)
+        # CraftOffice's own build: the launcher prefers it and never "updates" it from ArtCraft
+        meta["build"] = "craftoffice"
+        with open(f"{r}/{OPT}/apps/{N}/craftoffice.json", "w") as mf:
+            json.dump(meta, mf)
         os.chmod(f"{r}/{OPT}/apps/{N}/{N}", 0o755)
         if aid == "filmcraft" and os.path.isdir(f"{SRC}/tools"):
             shutil.copytree(f"{SRC}/tools", f"{r}/{OPT}/tools")
@@ -184,7 +185,7 @@ def main():
         with open(f"{r}/usr/bin/{pkg}", "w") as w:
             w.write(f'#!/bin/sh\nexec "/{OPT}/apps/{N}/{N}" "$@"\n')
         os.chmod(f"{r}/usr/bin/{pkg}", 0o755)
-        icon(label, f"{r}/usr/share/icons/hicolor/256x256/apps/{pkg}.png")
+        icon(aid, f"{r}/usr/share/icons/hicolor/256x256/apps/{pkg}.png")
         mimes = []
         for e in exts:
             m = mime_for(e)
@@ -193,7 +194,7 @@ def main():
             if m not in mimes:
                 mimes.append(m)
         desktop(f"{r}/usr/share/applications/{pkg}.desktop", N, "A CraftOffice irodai csomag része", f"/usr/bin/{pkg}",
-                pkg, cats, mimes)
+                pkg, cats, mimes, wm_class=("" if aid in ("sketch", "photocalendar") else f"ai.storyteller.{aid}"))
         deps = ", ".join(x for x in ["craftoffice (>= " + VER + ")", shlibdeps(f"{r}/{OPT}")] if x)
         pkgs.append(pkg)
         jobs.append((r, pkg, f"{aver}+co{VER}", f"{N}", f"{N} ({aid} {aver}), a CraftOffice része.", deps, RECOMMENDS))
