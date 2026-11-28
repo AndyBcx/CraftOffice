@@ -168,9 +168,13 @@ jobs:
           s = open("Cargo.toml").read()
           s = s.replace("[package.metadata.android]\n", "[package.metadata.android]\nresources = \"res\"\n", 1)
           s += '\n[package.metadata.android.application]\nlabel = "CraftOffice PhotoCalendar"\nicon = "@mipmap/ic_launcher"\n'
+          s += '\n[package.metadata.android.signing.release]\npath = "/tmp/co.keystore"\nkeystore_password = "android"\n'
           open("Cargo.toml", "w").write(s)
           PY
           grep -n -A3 "metadata.android" Cargo.toml
+          # signing key of this build (a test key: install over an older APK only after removing it)
+          keytool -genkeypair -keystore /tmp/co.keystore -storepass android -keypass android -alias craftoffice \
+            -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=CraftOffice" > /dev/null
           cargo apk build --release --lib
           mkdir -p ../out
           cp target/release/apk/*.apk ../out/CraftOffice-PhotoCalendar.apk
