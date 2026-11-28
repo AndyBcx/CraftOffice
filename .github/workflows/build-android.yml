@@ -177,7 +177,7 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=CraftOffice" > /dev/null
           cargo apk build --release --lib
           mkdir -p ../out
-          cp target/release/apk/*.apk ../out/CraftOffice-PhotoCalendar.apk
+          cp target/release/apk/photocalendar.apk ../out/CraftOffice-PhotoCalendar.apk
           ls -la ../out
       - uses: actions/upload-artifact@v4
         with:
