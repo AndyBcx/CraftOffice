@@ -97,8 +97,8 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { app: wordcraft,      src: tar:wordcraft-main }
-          - { app: gridcraft,      src: tar:gridcraft-main }
+          - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:54f6709a97589998b3c05548e5d3810809c11ba0 }
+          - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:684d86b78dafe27618ec77122f89ef12ca98c5c9 }
           - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:d3c6bce44700d8dfd49a92c16b7c4e4f91c5aa33, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
           - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:399a90a007534a201373fbf76ff4e6a0516f5e50, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:b6dd921b46498082f4f451673ff694ee83413c08 }

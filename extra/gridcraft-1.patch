@@ -1,0 +1,156 @@
+diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
+index 0d07f4bd..194ab37e 100644
+--- a/crates/engine/src/cmd/file.rs
++++ b/crates/engine/src/cmd/file.rs
+@@ -90,10 +90,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
+     } else {
+         std::path::Path::new(&name).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("Book").to_string()
+     };
+-    // An import has no save target: ordinary Save must ask for a new destination. Neither does a
+-    // workbook decrypted with its password, so Save never replaces the encrypted original with
+-    // an unprotected copy.
+-    let path = str_param(p, "path").filter(|_| !imported && !encrypted && !read_only).map(str::to_string);
++    // An import has no save target: ordinary Save must ask for a new destination.
++    // CraftOffice: like Excel, a workbook opened with its password is saved back to its file
++    // encrypted with the same password.
++    let path = str_param(p, "path").filter(|_| !imported && !read_only).map(str::to_string);
+     // Replace an untouched blank Book1 like Excel does.
+     if s.documents().len() == 1
+         && s.active().is_some_and(|d| d.path.is_none() && !d.is_dirty() && d.undo.is_empty() && d.wb.sheets.iter().all(|sh| sh.cells.is_empty()))
+diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
+index 74de61aa..82ce4bf2 100644
+--- a/crates/ui-egui/src/app/files.rs
++++ b/crates/ui-egui/src/app/files.rs
+@@ -9,7 +9,7 @@ impl SheetApp {
+             Err(e) if e.contains(gridcraft_engine::io::MODIFY_PASSWORD_REQUIRED) => {
+                 self.open_dialog("openPassword", json!({"path": path, "modify": true}))
+             }
+-            Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
++            Err(e) => self.message = Some(("CraftOffice Sheets".into(), clean_error(&e))),
+         }
+         self.after_engine();
+     }
+@@ -102,7 +102,7 @@ impl SheetApp {
+                     self.backstage = None;
+                     self.open_dialog("openPassword", json!({"name": name, "base64": b64, "modify": true}));
+                 }
+-                Err(e) => self.message = Some(("GridCraft".into(), clean_error(&e))),
++                Err(e) => self.message = Some(("CraftOffice Sheets".into(), clean_error(&e))),
+             }
+             self.after_engine();
+         }
+diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
+index 24c3b284..4b6a269b 100644
+--- a/crates/ui-egui/src/i18n/hu.rs
++++ b/crates/ui-egui/src/i18n/hu.rs
+@@ -9,6 +9,59 @@
+ pub(super) fn translate(text: &str) -> Option<&'static str> {
+     Some(match text {
+         "Diagram" => "Ábra",
++        // CraftOffice: strings new in GridCraft
++        "Linear Trend" => "Lineáris trend",
++        "Growth Trend" => "Növekedési trend",
++        "More entries not shown" => "További bejegyzések nem láthatók",
++        "Print Selection" => "Kijelölés nyomtatása",
++        "Extend Selection" => "Kijelölés bővítése",
++        "Add or Remove Selection" => "Kijelölés hozzáadása vagy eltávolítása",
++        "This workbook has a PivotTable with a Distinct Count value field. In the .xlsx file it is stored as a plain Count plus a marker that only GridCraft reads, so Excel's Refresh turns it into a plain count." => "Ebben a munkafüzetben egy kimutatás Különböző értékek száma értékmezőt tartalmaz. Az .xlsx fájlban ez egyszerű Darabszámként és egy csak a GridCraft által olvasott jelölőként tárolódik, ezért az Excel frissítése egyszerű darabszámmá alakítja.",
++        "Distinct Count" => "Különböző értékek száma",
++        "Summarize by Distinct Count" => "Összegzés különböző értékek száma szerint",
++        "A calculated field can't use Distinct Count." => "Számított mező nem használhatja a Különböző értékek száma függvényt.",
++        "Add Level" => "Szint hozzáadása",
++        "Delete Level" => "Szint törlése",
++        "Copy Level" => "Szint másolása",
++        "Move Up" => "Feljebb",
++        "Move Down" => "Lejjebb",
++        "Order" => "Sorrend",
++        "Sort On" => "Rendezés alapja",
++        "Sort|Column" => "Oszlop",
++        "Column {letters}" => "{letters} oszlop",
++        "Smallest to Largest" => "A legkisebbtől a legnagyobbig",
++        "Largest to Smallest" => "A legnagyobbtól a legkisebbig",
++        "Close the Sort dialog before switching or changing worksheets." => "Zárd be a Rendezés párbeszédablakot, mielőtt munkalapot váltasz vagy módosítasz.",
++        "Return to the original worksheet to sort, or cancel." => "A rendezéshez térj vissza az eredeti munkalapra, vagy szakítsd meg.",
++        "Copy Cells" => "Cellák másolása",
++        "Fill Series" => "Sorozat kitöltése",
++        "Fill Formatting Only" => "Csak a formázás kitöltése",
++        "Fill Without Formatting" => "Kitöltés formázás nélkül",
++        "Fill Days" => "Napok kitöltése",
++        "Fill Weekdays" => "Hétköznapok kitöltése",
++        "Fill Months" => "Hónapok kitöltése",
++        "Fill Years" => "Évek kitöltése",
++        "Auto Fill Options" => "Automatikus kitöltés beállításai",
++        "New Formatting Rule" => "Új formázási szabály",
++        "Edit Formatting Rule" => "Formázási szabály szerkesztése",
++        "Select a Rule Type" => "Válassz szabálytípust",
++        "Edit the Rule Description" => "A szabály leírásának szerkesztése",
++        "Format all cells based on their values" => "Minden cella formázása az értéke alapján",
++        "Format only cells that contain" => "Csak a következőt tartalmazó cellák formázása",
++        "Format only top or bottom ranked values" => "Csak a legfelső vagy legalsó értékek formázása",
++        "Format only values that are above or below average" => "Csak az átlag feletti vagy alatti értékek formázása",
++        "Format only unique or duplicate values" => "Csak az egyedi vagy ismétlődő értékek formázása",
++        "Use a formula to determine which cells to format" => "Képlet használata a formázandó cellák kijelöléséhez",
++        "This rule type isn't available yet." => "Ez a szabálytípus még nem érhető el.",
++        "Format Style:" => "Formázási stílus:",
++        "2-Color Scale" => "Kétszínű skála",
++        "3-Color Scale" => "Háromszínű skála",
++        "Midpoint" => "Középpont",
++        "Lowest value" => "Legkisebb érték",
++        "Highest value" => "Legnagyobb érték",
++        "Percentile" => "Percentilis",
++        "Formula" => "Képlet",
++        "More Rules…" => "További szabályok…",
+         "Decorative Text" => "Díszes szöveg",
+         "Paste" => "Beillesztés",
+         "Paste Values" => "Értékek beillesztése",
+diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
+index b9c02e33..561a5163 100644
+--- a/crates/ui-egui/src/i18n/ro.rs
++++ b/crates/ui-egui/src/i18n/ro.rs
+@@ -9,6 +9,24 @@
+ pub(super) fn translate(text: &str) -> Option<&'static str> {
+     Some(match text {
+         "Linear Trend" => "Tendință liniară",
++        // CraftOffice: strings new in GridCraft
++        "Highlight the active cell's row" => "Evidențierea rândului celulei active",
++        "Display options for this workbook" => "Opțiuni de afișare pentru acest registru",
++        "Show horizontal scroll bar" => "Afișare bară de defilare orizontală",
++        "Show vertical scroll bar" => "Afișare bară de defilare verticală",
++        "Show sheet tabs" => "Afișare file de foi",
++        "Edit Hyperlink…" => "Editare hyperlink…",
++        "Edit Hyperlink" => "Editare hyperlink",
++        "Open Hyperlink" => "Deschidere hyperlink",
++        "Remove Hyperlink" => "Eliminare hyperlink",
++        "Resize formula bar" => "Redimensionare bară de formule",
++        "Maximum Iterations:" => "Număr maxim de iterații:",
++        "Maximum Change:" => "Modificare maximă:",
++        "Maximum Iterations must be a whole number from 1 to 32767." => "Numărul maxim de iterații trebuie să fie un număr întreg de la 1 la 32767.",
++        "Maximum Change must be a number of 0 or more." => "Modificarea maximă trebuie să fie un număr de 0 sau mai mare.",
++        "Extend Selection" => "Extindere selecție",
++        "Add or Remove Selection" => "Adăugare sau eliminare selecție",
++        "Recently Used" => "Utilizate recent",
+         "Growth Trend" => "Tendință de creștere",
+         "Diagram" => "Schemă",
+         "Decorative Text" => "Text decorativ",
+@@ -488,7 +506,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
+         "Conditional Formatting Rules Manager" => "Manager de reguli de formatare condiționată",
+         "Search Commands" => "Căutare comenzi",
+         "Agent Control" => "Control prin agenți",
+-        "CraftOffice Sheets" => "Despre GridCraft",
++        "About GridCraft" => "Despre CraftOffice Sheets",
+         "Insert Chart" => "Inserare diagramă",
+         "Select Data Source" => "Selectare sursă de date",
+         "Action Journal" => "Jurnal de acțiuni",
+diff --git a/crates/xlsx/src/lib.rs b/crates/xlsx/src/lib.rs
+index a1537533..28326f13 100644
+--- a/crates/xlsx/src/lib.rs
++++ b/crates/xlsx/src/lib.rs
+@@ -47,7 +47,7 @@ mod tests;
+ use gridcraft_core::DateSystem;
+ use gridcraft_model::Workbook;
+ 
+-pub use crypto::{DecryptError, check_encryption, decrypt};
++pub use crypto::{DecryptError, check_encryption, decrypt, encrypt};
+ pub use csv::{MAX_CSV_BYTES, decode_text, read_csv, read_csv_with_report, write_csv, write_csv_limited, write_tsv};
+ pub use ods::read_ods;
+ pub use package::MAX_PART;
