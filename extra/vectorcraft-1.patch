@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 12572feaa..424bc439f 100644
+index 520647b95..e27958745 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2693,7 +2693,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+@@ -2752,7 +2752,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
  [[package]]
  name = "ecolor"
  version = "0.37.0"
@@ -10,7 +10,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "bytemuck",
   "emath",
-@@ -2726,7 +2725,6 @@ dependencies = [
+@@ -2785,7 +2784,6 @@ dependencies = [
  [[package]]
  name = "eframe"
  version = "0.37.0"
@@ -18,7 +18,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2761,7 +2759,6 @@ dependencies = [
+@@ -2820,7 +2818,6 @@ dependencies = [
  [[package]]
  name = "egui"
  version = "0.37.0"
@@ -26,7 +26,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "accesskit",
   "ahash",
-@@ -2780,7 +2777,6 @@ dependencies = [
+@@ -2839,7 +2836,6 @@ dependencies = [
  [[package]]
  name = "egui-wgpu"
  version = "0.37.0"
@@ -34,7 +34,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2799,7 +2795,6 @@ dependencies = [
+@@ -2858,7 +2854,6 @@ dependencies = [
  [[package]]
  name = "egui-winit"
  version = "0.37.0"
@@ -42,7 +42,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "accesskit_winit",
   "arboard",
-@@ -2824,7 +2819,6 @@ dependencies = [
+@@ -2883,7 +2878,6 @@ dependencies = [
  [[package]]
  name = "egui_extras"
  version = "0.37.0"
@@ -50,7 +50,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "ahash",
   "egui",
-@@ -2838,7 +2832,6 @@ dependencies = [
+@@ -2897,7 +2891,6 @@ dependencies = [
  [[package]]
  name = "egui_glow"
  version = "0.37.0"
@@ -58,7 +58,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "bytemuck",
   "egui",
-@@ -2851,7 +2844,6 @@ dependencies = [
+@@ -2910,7 +2903,6 @@ dependencies = [
  [[package]]
  name = "egui_kittest"
  version = "0.37.0"
@@ -66,7 +66,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "dify",
   "eframe",
-@@ -2877,7 +2869,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+@@ -2936,7 +2928,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
  [[package]]
  name = "emath"
  version = "0.37.0"
@@ -74,7 +74,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "bytemuck",
  ]
-@@ -2958,7 +2949,6 @@ dependencies = [
+@@ -3017,7 +3008,6 @@ dependencies = [
  [[package]]
  name = "epaint"
  version = "0.37.0"
@@ -82,7 +82,7 @@ index 12572feaa..424bc439f 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2984,7 +2974,6 @@ dependencies = [
+@@ -3043,7 +3033,6 @@ dependencies = [
  [[package]]
  name = "epaint_default_fonts"
  version = "0.37.0"
@@ -90,7 +90,7 @@ index 12572feaa..424bc439f 100644
  
  [[package]]
  name = "equivalent"
-@@ -10691,14 +10680,11 @@ dependencies = [
+@@ -10762,14 +10751,11 @@ dependencies = [
  [[patch.unused]]
  name = "egui_demo_lib"
  version = "0.37.0"
@@ -141,15 +141,16 @@ index 5cfccbd64..e2fd12cd4 100644
  
  /// The codes of [`EMBEDDED`] the interface offers. Browsers cannot use the native installed-font
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index c353c8291..dd6177359 100644
+index 3116815ef..881c724b7 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -10995,3 +10995,5 @@ breakText	Glyphs	Glifák
+@@ -11029,3 +11029,6 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
 +@msg	Saved {path} with {_1} note(s): {first}	{path} mentve, {_1} megjegyzéssel: {first}
 +@msg	Exported {what} with {_1} note(s): {first}	{what} exportálva, {_1} megjegyzéssel: {first}
++@msg	give color, none, swatch, gradient or opacity	adj meg színt, semmit, színmintát, színátmenetet vagy átlátszatlanságot
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
 index 770fa5da8..1df463a0e 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv

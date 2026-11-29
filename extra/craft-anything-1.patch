@@ -1,10 +1,10 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 36b03f5..0c69aa5 100644
+index 20508de..8cbd434 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -133,3 +133,5 @@ wgpu-hal = { path = "vendor/wgpu-hal" }
- # winit with upstream's Windows 11 DPI-change fix (Craft Anything #1814; upstream winit #4041, #4341).
- # Remove once eframe uses a winit with it. See vendor/winit/CRAFT_ANYTHING.md.
- winit = { path = "vendor/winit" }
+@@ -136,3 +136,5 @@ winit = { path = "vendor/winit" }
+ # egui-wgpu that filters textures by hand on WARP, which samples them about ten times slower than it loads them.
+ # See vendor/egui-wgpu/CRAFT_ANYTHING.md.
+ egui-wgpu = { path = "vendor/egui-wgpu" }
 +# CraftOffice: egui with the text hook (names, translations, About line)
 +egui = { path = "/home/claude/egui-hook-036" }

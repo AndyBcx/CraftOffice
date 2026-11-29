@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 84466ae0..4cf46de8 100644
+index 4df8d6ae..b3ec1fbe 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -2002,6 +2002,360 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -2004,6 +2004,362 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Shape:", "Alakzat:"),
      ("(no attributes)", "(nincsenek attribútumok)"),
      ("Enter a style name.", "Adjon meg egy stílusnevet."),
@@ -360,14 +360,16 @@ index 84466ae0..4cf46de8 100644
 +    ("Print Layer", "Réteg nyomtatása"),
 +    ("Suppress Text Wrap When Layer is Hidden", "Szöveg körbefuttatásának tiltása, ha a réteg rejtett"),
 +    ("Text Anchor", "Szöveghorgony"),
++    ("Show/Hide Link Badge", "Hivatkozásjelvény megjelenítése/elrejtése"),
++    ("Layer Options for \"{name}\"…", "„{name}” réteg beállításai…"),
  ];
  
  pub(super) const CONTEXT: &[(&str, &str, &str)] =
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 6f295a37..cd222aef 100644
+index 6f295a37..a7b55c3c 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -1931,6 +1931,364 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -1931,6 +1931,369 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Measure Tool", "Instrument Măsurare"),
      ("Hand Tool", "Instrument Mână"),
      ("Zoom Tool", "Instrument Zoom"),
@@ -729,6 +731,11 @@ index 6f295a37..cd222aef 100644
 +    ("Print Layer", "Tipărire strat"),
 +    ("Suppress Text Wrap When Layer is Hidden", "Suprimare încadrare text când stratul este ascuns"),
 +    ("Text Anchor", "Ancoră text"),
++    ("Show/Hide Paragraph Break Marks", "Afișare/ascundere marcaje de paragraf"),
++    ("Show/Hide Link Badge", "Afișare/ascundere insignă de legătură"),
++    ("Croatian", "Croată"),
++    ("Layer Options for \"{name}\"…", "Opțiuni strat pentru „{name}”…"),
++    ("Duplicate Layer \"{name}\"", "Duplicare strat „{name}”"),
  ];
  
  pub(super) const CONTEXT: &[(&str, &str, &str)] =

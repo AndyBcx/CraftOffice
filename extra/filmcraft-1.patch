@@ -488,10 +488,10 @@ index 00000000..a58dc5f7
 +    Ok(Status::Done { before, after })
 +}
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 486e3fba..f97addab 100644
+index 486e3fba..4482aaba 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -3764,3 +3764,30 @@
+@@ -3764,3 +3764,31 @@
  	Toggle Color Grading Section	Színtónusozás szakasz be/ki
  	Color Grading Section	Színtónusozás szakasz
  	Read Video Scopes	Videómérők leolvasása
@@ -522,11 +522,12 @@ index 486e3fba..f97addab 100644
 +	Slip: {offset} frame	Csúsztatás: {offset} képkocka
 +	Slip: {offset} frames	Csúsztatás: {offset} képkocka
 +	at the media limit	a média határán
++	Set Playhead	Lejátszófej beállítása
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 658ff42d..884c510f 100644
+index 658ff42d..ff567ee1 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -3765,3 +3765,30 @@
+@@ -3765,3 +3765,31 @@
  	Toggle Color Grading Section	Comutare secțiune gradare culoare
  	Color Grading Section	Secțiune gradare culoare
  	Read Video Scopes	Citire instrumente de măsură video
@@ -557,6 +558,7 @@ index 658ff42d..884c510f 100644
 +	Slip: {offset} frame	Glisare: {offset} cadru
 +	Slip: {offset} frames	Glisare: {offset} cadre
 +	at the media limit	la limita materialului
++	Set Playhead	Setare cap de redare
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 index a80e9576..5546aacd 100644
 --- a/crates/ui-egui/src/lib.rs
@@ -568,7 +570,7 @@ index a80e9576..5546aacd 100644
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 2782dedd..3543953a 100644
+index d4e5ba4f..d9f1a4e5 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -162,6 +162,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[

@@ -21,7 +21,7 @@ index 26e8e25e..aee47a1f 100644
      egui::widget_text::set_ui_text_translator(lookup);
  }
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index c84b3e72..2ca02ab8 100644
+index 9df0aae9..bd4f0e2b 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -27,8 +27,9 @@ fn shared_languages() -> &'static [craft_i18n::Lang; COUNT] {
@@ -46,10 +46,10 @@ index c84b3e72..2ca02ab8 100644
  
  // Rendering and preferences use the UI thread, including independent test harnesses.
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 833fd606..8c4c8794 100644
+index 833fd606..c83a8f20 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -1166,4 +1166,47 @@ pub const TABLE: &[(&str, &str)] = &[
+@@ -1166,4 +1166,51 @@ pub const TABLE: &[(&str, &str)] = &[
          "Maximum decompressed project data. Increase this limit to open larger projects.",
          "A kitömörített projektadatok maximális mérete. Nagyobb projektek megnyitásához növeld ezt a korlátot.",
      ),
@@ -96,12 +96,16 @@ index 833fd606..8c4c8794 100644
 +    ("Medium", "Közepes"),
 +    ("Large", "Nagy"),
 +    ("List", "Lista"),
++    ("DirectX", "DirectX"),
++    ("OpenGL", "OpenGL"),
++    ("UV", "UV"),
++    ("{layer} / mask / {name}", "{layer} / maszk / {name}"),
  ];
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 8d98bd19..da8e1214 100644
+index 8d98bd19..22d4075f 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -1166,4 +1166,46 @@ pub const TABLE: &[(&str, &str)] = &[
+@@ -1166,4 +1166,50 @@ pub const TABLE: &[(&str, &str)] = &[
          "Maximum decompressed project data. Increase this limit to open larger projects.",
          "Dimensiunea maximă a datelor de proiect decomprimate. Măriți această limită pentru a deschide proiecte mai mari.",
      ),
@@ -147,4 +151,8 @@ index 8d98bd19..da8e1214 100644
 +    ("Medium", "Mediu"),
 +    ("Large", "Mare"),
 +    ("List", "Listă"),
++    ("DirectX", "DirectX"),
++    ("OpenGL", "OpenGL"),
++    ("UV", "UV"),
++    ("{layer} / mask / {name}", "{layer} / mască / {name}"),
  ];
