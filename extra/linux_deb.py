@@ -94,6 +94,9 @@ def shlibdeps(root):
         return ""
     m = re.search(r"shlibs:Depends=(.*)", r.stdout)
     deps = m.group(1).strip() if m else ""
+    # no upper limits: a binary built elsewhere (FFmpeg) can carry a libc symbol that dpkg maps to
+    # "libc6 (<< …)", which would refuse every newer system
+    deps = ", ".join(d.strip() for d in deps.split(",") if d.strip() and not re.search(r"\(\s*<", d))
     # Ubuntu 24.04+ / Debian 13 renamed these (t64); either name satisfies
     deps = re.sub(r"\blibasound2( \([^)]*\))?", r"libasound2\1 | libasound2t64", deps)
     return deps
