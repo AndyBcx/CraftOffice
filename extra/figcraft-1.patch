@@ -1,11 +1,20 @@
 diff --git a/crates/ui-egui/locales/hu.toml b/crates/ui-egui/locales/hu.toml
-index fed4df2b..9f99fc03 100644
+index fed4df2b..5ef90fce 100644
 --- a/crates/ui-egui/locales/hu.toml
 +++ b/crates/ui-egui/locales/hu.toml
-@@ -13,6 +13,68 @@ name = "Magyar"
+@@ -13,6 +13,77 @@ name = "Magyar"
  status = "draft — needs native review"
  
  [ui]
++"Edit property" = "Tulajdonság szerkesztése"
++"Preferred components" = "Előnyben részesített komponensek"
++"Values" = "Értékek"
++"Retry with higher import limits?" = "Újrapróbálod magasabb importálási korlátokkal?"
++"Some layers were left out. Retrying opens a new tab and keeps the partial copy." = "Néhány réteg kimaradt. Az újrapróbálás új lapot nyit, és megtartja a részleges másolatot."
++"This file reached the import limit before it could open." = "Ez a fájl elérte az importálási korlátot, mielőtt megnyílhatott volna."
++"Retrying may use significantly more memory and take longer. Save any open work first." = "Az újrapróbálás jóval több memóriát használhat és tovább tarthat. Előbb mentsd a nyitott munkáidat."
++"Keep partial import" = "Részleges importálás megtartása"
++"Retry with higher limits" = "Újrapróbálás magasabb korlátokkal"
 +"Add a rule" = "Szabály hozzáadása"
 +"Add rule" = "Szabály hozzáadása"
 +"All libraries" = "Minden könyvtár"
@@ -71,7 +80,7 @@ index fed4df2b..9f99fc03 100644
  "% of all commits" = "A commitok %-a"
  "(no longer published)" = "(már nincs közzétéve)"
  "({n} warnings: some entries were skipped)" = { other = "({n} figyelmeztetés: néhány bejegyzés kimaradt)" }
-@@ -2026,6 +2088,29 @@ status = "draft — needs native review"
+@@ -2026,6 +2097,29 @@ status = "draft — needs native review"
  "Nothing to pick: the page is empty" = "Nincs mit választani: az oldal üres"
  "Pick select: Tab and Shift+Tab move between layers, Enter goes into one, Shift+Enter out, Space selects, Escape cancels" = "Választó kijelölés: a Tab és a Shift+Tab a rétegek között lép, az Enter belép egybe, a Shift+Enter kilép, a Szóköz kijelöl, az Escape megszakít"
  
@@ -102,13 +111,22 @@ index fed4df2b..9f99fc03 100644
  "align.bottom" = "Igazítás alulra"
  "align.hcenter" = "Vízszintes középpontok igazítása"
 diff --git a/crates/ui-egui/locales/ro.toml b/crates/ui-egui/locales/ro.toml
-index ff8e6e9e..e5732b75 100644
+index ff8e6e9e..3bb2894f 100644
 --- a/crates/ui-egui/locales/ro.toml
 +++ b/crates/ui-egui/locales/ro.toml
-@@ -13,6 +13,68 @@ name = "Română"
+@@ -13,6 +13,77 @@ name = "Română"
  status = "draft — needs native review"
  
  [ui]
++"Edit property" = "Editare proprietate"
++"Preferred components" = "Componente preferate"
++"Values" = "Valori"
++"Retry with higher import limits?" = "Reîncercați cu limite de import mai mari?"
++"Some layers were left out. Retrying opens a new tab and keeps the partial copy." = "Unele straturi au fost omise. Reîncercarea deschide o filă nouă și păstrează copia parțială."
++"This file reached the import limit before it could open." = "Acest fișier a atins limita de import înainte de a se putea deschide."
++"Retrying may use significantly more memory and take longer. Save any open work first." = "Reîncercarea poate folosi mult mai multă memorie și poate dura mai mult. Salvați mai întâi lucrările deschise."
++"Keep partial import" = "Păstrare import parțial"
++"Retry with higher limits" = "Reîncercare cu limite mai mari"
 +"Add a rule" = "Adăugați o regulă"
 +"Add rule" = "Adăugare regulă"
 +"All libraries" = "Toate bibliotecile"
@@ -174,7 +192,7 @@ index ff8e6e9e..e5732b75 100644
  "% of all commits" = "% din toate commit-urile"
  "(no longer published)" = "(nu mai este publicat)"
  "({n} warnings: some entries were skipped)" = { one = "({n} avertisment: unele intrări au fost omise)", few = "({n} avertismente: unele intrări au fost omise)", other = "({n} de avertismente: unele intrări au fost omise)" }
-@@ -2026,6 +2088,29 @@ status = "draft — needs native review"
+@@ -2026,6 +2097,29 @@ status = "draft — needs native review"
  "Nothing to pick: the page is empty" = "Nimic de ales: pagina este goală"
  "Pick select: Tab and Shift+Tab move between layers, Enter goes into one, Shift+Enter out, Space selects, Escape cancels" = "Selecție prin alegere: Tab și Shift+Tab trec de la un strat la altul, Enter intră într-unul, Shift+Enter iese, Spațiu selectează, Escape anulează"
  

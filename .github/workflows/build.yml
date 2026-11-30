@@ -97,23 +97,23 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:54f6709a97589998b3c05548e5d3810809c11ba0 }
-          - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:684d86b78dafe27618ec77122f89ef12ca98c5c9 }
-          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:d3c6bce44700d8dfd49a92c16b7c4e4f91c5aa33, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
-          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:399a90a007534a201373fbf76ff4e6a0516f5e50, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
-          - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:b6dd921b46498082f4f451673ff694ee83413c08 }
-          - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:336b668377512e57d52362d8c0ed37ec3920e61e }
-          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:5f92d8987f4a65ae7b71c475f64622f5916eb3fd }
-          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:e4b673581877f4e9492424025b1f6f2d68f91c50 }
-          - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:99073f6e407140f9da3850a7d376de7d44d14a18 }
-          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:0e0d7120bf50a3b62dcda77be6e0f55c4a7afac9 }
-          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:35dcf1d412b9d33ab8b79b57d24275281dd2265a }
-          - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:ea2b059a5774d4a9f59f8b5d95ff6dea05a501b8 }
-          - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:ae35ddb4aaa4e61c979e36c4c9232e64388cd906 }
-          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:32ad922df5aded3c98bcf87ed2a4937200a3a5b5 }
-          - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:fa31387362af2543e0e127697d41176dfba7b41b }
-          - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:b65ef83c632a4610ebf0ad6fb298ed9743a969e5 }
-          - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:21917fb35730693727a9e7295132f6656806a560 }
+          - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:4daed0b5adae742802b78e014bf547d26030fd5c }
+          - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:9a1e05f442cb9e8cc00e575d75a96c4c779f6430 }
+          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:0a19169a48c1662b1272e9635afbce7140b62de0, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
+          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:b98790da79a0d0d4f7a8afd213f89a5e7c205024, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
+          - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:03365c2d7f5b26c26f96689a6b1a1778c8d789b4 }
+          - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:602c4edbb8df00a3a2dc8158ef9310ed0c4754b6 }
+          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:07037afda8c5eeea525321eda7ca90f0df5cbd57 }
+          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:746a147bee129851ff7a801e670c92366dd974bb }
+          - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:431d5df1b1d0d2f4732e7b3d9140787ea96df575 }
+          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:3e98b2377c86c719052fd59ebc3455733bf48a51 }
+          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:bb486228cd02001644ba239c65a0194cd7573851 }
+          - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:48c557a3dabed1f2e020a2d42c5bfcb266a21f5c }
+          - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:a8bca8d7202ddb4f12a12e73a0a60abc6dde7e98 }
+          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:1bdf4273f8027896853db97453f2b9684efcc8f6 }
+          - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:010cfa4f885906e8b72529b0087921fece40c59f }
+          - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:ead9faea40bfc9497e8bcfa42eae28d1e8e21ae5 }
+          - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:96a37e17da0eeeca0ca3354e35bbbc37fc5c86f1 }
     steps:
       - name: Git settings
         if: ${{ !inputs.only || inputs.only == matrix.app }}
