@@ -1,0 +1,413 @@
+diff --git a/crates/craftoffice-hunspell/Cargo.toml b/crates/craftoffice-hunspell/Cargo.toml
+new file mode 100644
+index 000000000..61ae7cdee
+--- /dev/null
++++ b/crates/craftoffice-hunspell/Cargo.toml
+@@ -0,0 +1,10 @@
++[package]
++name = "craftoffice-hunspell"
++version = "0.1.0"
++edition = "2024"
++license = "MIT OR Apache-2.0"
++description = "CraftOffice: a safe wrapper around the reference Hunspell engine (compiled in) for craft-proof."
++publish = false
++
++[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++hunspell-sys = { version = "0.3", features = ["bundled"] }
+diff --git a/crates/craftoffice-hunspell/src/lib.rs b/crates/craftoffice-hunspell/src/lib.rs
+new file mode 100644
+index 000000000..d53069b04
+--- /dev/null
++++ b/crates/craftoffice-hunspell/src/lib.rs
+@@ -0,0 +1,83 @@
++//! CraftOffice: a safe wrapper around the reference Hunspell engine (hunspell-sys, compiled in).
++//! A [`Hunspell`] is one loaded dictionary; it is not thread-safe, so share it behind a lock.
++#![cfg(not(target_arch = "wasm32"))]
++use std::ffi::{CStr, CString};
++use std::path::Path;
++
++pub struct Hunspell {
++    h: *mut hunspell_sys::Hunhandle,
++}
++
++// SAFETY: a handle may move between threads; callers serialise its use (it is `!Sync`).
++unsafe impl Send for Hunspell {}
++
++impl Hunspell {
++    /// Loads `aff` and `dic`; None when Hunspell can't.
++    pub fn new(aff: &Path, dic: &Path) -> Option<Hunspell> {
++        if !aff.is_file() || !dic.is_file() {
++            return None;
++        }
++        let a = CString::new(aff.to_string_lossy().as_bytes()).ok()?;
++        let d = CString::new(dic.to_string_lossy().as_bytes()).ok()?;
++        // SAFETY: valid C strings; a null handle is refused.
++        let h = unsafe { hunspell_sys::Hunspell_create(a.as_ptr(), d.as_ptr()) };
++        (!h.is_null()).then_some(Hunspell { h })
++    }
++
++    /// Is `w` right? (`w` in the dictionary's encoding: UTF-8 for UTF-8 dictionaries.)
++    pub fn spell(&self, w: &str) -> bool {
++        let Ok(c) = CString::new(w) else { return false };
++        // SAFETY: live handle, valid C string.
++        unsafe { hunspell_sys::Hunspell_spell(self.h, c.as_ptr()) != 0 }
++    }
++
++    /// Hunspell's suggestions for `w`, best first, without duplicates, at most `max`.
++    pub fn suggest(&self, w: &str, max: usize) -> Vec<String> {
++        let Ok(c) = CString::new(w) else { return Vec::new() };
++        let mut list: *mut *mut std::os::raw::c_char = std::ptr::null_mut();
++        let mut out = Vec::new();
++        // SAFETY: live handle; the list Hunspell allocates is read within its length and freed
++        // with Hunspell_free_list.
++        unsafe {
++            let n = hunspell_sys::Hunspell_suggest(self.h, &mut list, c.as_ptr());
++            for i in 0..usize::try_from(n).unwrap_or(0) {
++                let p = *list.add(i);
++                if !p.is_null() {
++                    let s = CStr::from_ptr(p).to_string_lossy().into_owned();
++                    if !s.is_empty() && !out.contains(&s) {
++                        out.push(s);
++                    }
++                }
++            }
++            if !list.is_null() {
++                hunspell_sys::Hunspell_free_list(self.h, &mut list, n);
++            }
++        }
++        out.truncate(max);
++        out
++    }
++}
++
++impl Drop for Hunspell {
++    fn drop(&mut self) {
++        // SAFETY: created by Hunspell_create, destroyed once.
++        unsafe { hunspell_sys::Hunspell_destroy(self.h) }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn checks_compounds_and_suggests() {
++        let dir = std::env::temp_dir().join("craftoffice_hunspell_test");
++        std::fs::create_dir_all(&dir).unwrap();
++        std::fs::write(dir.join("t.aff"), "SET UTF-8\nTRY aflm\nCOMPOUNDMIN 2\nCOMPOUNDFLAG Y\n").unwrap();
++        std::fs::write(dir.join("t.dic"), "2\nalma/Y\nfa/Y\n").unwrap();
++        let h = Hunspell::new(&dir.join("t.aff"), &dir.join("t.dic")).expect("loads");
++        assert!(h.spell("alma") && h.spell("almafa") && !h.spell("almfa"));
++        assert!(h.suggest("almfa", 5).iter().any(|s| s == "almafa" || s == "alma"));
++        assert!(Hunspell::new(&dir.join("none.aff"), &dir.join("none.dic")).is_none());
++    }
++}
+diff --git a/crates/proof/Cargo.toml b/crates/proof/Cargo.toml
+index 632016f4f..ffd5d50bd 100644
+--- a/crates/proof/Cargo.toml
++++ b/crates/proof/Cargo.toml
+@@ -20,3 +20,8 @@ unicode-normalization = "0.1"
+ [dev-dependencies]
+ craft-testkit = { workspace = true }
+ proptest = { workspace = true }
++
++# CraftOffice: the reference Hunspell engine (built from source, no system library) for the
++# languages whose dictionaries lean on its language-specific rules (Hungarian, Romanian).
++[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
++craftoffice-hunspell = { path = "../craftoffice-hunspell" }
+diff --git a/crates/proof/src/hunspell/search.rs b/crates/proof/src/hunspell/search.rs
+index e0ccb4628..ed6e7d3a6 100644
+--- a/crates/proof/src/hunspell/search.rs
++++ b/crates/proof/src/hunspell/search.rs
+@@ -35,6 +35,8 @@ pub fn load_error(key: &str) -> Option<(PathBuf, String)> {
+ /// Takes effect for dictionaries not loaded yet.
+ pub fn set_dictionary_dir(dir: Option<PathBuf>) {
+     *EXTRA_DIR.write().unwrap_or_else(std::sync::PoisonError::into_inner) = dir;
++    #[cfg(not(target_arch = "wasm32"))]
++    crate::native::clear(); // CraftOffice: the reference engine's dictionaries may be others now
+     LOAD_ERRORS.write().unwrap_or_else(std::sync::PoisonError::into_inner).clear(); // they belong to the old search path
+ }
+ 
+diff --git a/crates/proof/src/lib.rs b/crates/proof/src/lib.rs
+index 86dd9cb9d..09e75eb0f 100644
+--- a/crates/proof/src/lib.rs
++++ b/crates/proof/src/lib.rs
+@@ -97,6 +97,8 @@ pub mod indic;
+ pub mod it;
+ pub mod lang;
+ mod languages;
++#[cfg(not(target_arch = "wasm32"))]
++mod native;
+ mod pack_lang;
+ pub mod packs;
+ pub mod patterns;
+diff --git a/crates/proof/src/native.rs b/crates/proof/src/native.rs
+new file mode 100644
+index 000000000..567bf6f0f
+--- /dev/null
++++ b/crates/proof/src/native.rs
+@@ -0,0 +1,204 @@
++//! CraftOffice: the reference Hunspell engine for the languages whose dictionaries lean on
++//! Hunspell's own language rules. Hungarian (Magyar Ispell) needs the Hungarian compound rules
++//! (the 6–3 syllable rule, the "moving rule" of a compound ending in a hyphen, prefixed and
++//! twice-suffixed last parts) and both Hungarian and Romanian use `BREAK`; LibreOffice and
++//! Firefox check with this engine, so the marks are theirs.
++//!
++//! Suggestions are Hunspell's, ordered again: the candidates closest to the typed word first
++//! (a changed accent counts half a letter: `fuggveny` → `függvény`), and among equally close
++//! ones the more frequent word, from a word-frequency list beside the dictionary
++//! (`hu_HU.freq`: `word count` lines), when there is one.
++//!
++//! The engine is compiled in (craftoffice-hunspell); one per dictionary file, behind a lock (a
++//! Hunspell handle is not thread-safe). A dictionary that is not UTF-8 is left to the crate's
++//! own reader.
++use std::collections::HashMap;
++use std::path::{Path, PathBuf};
++use std::sync::{Arc, Mutex};
++
++/// The languages checked with the reference engine.
++pub(crate) fn wanted(primary: &str) -> bool {
++    matches!(primary, "hu" | "ro")
++}
++
++/// How many of Hunspell's suggestions are ordered again.
++const POOL: usize = 12;
++
++/// Most words read from a frequency list.
++const MAX_FREQ_WORDS: usize = 200_000;
++
++pub(crate) struct Engine {
++    h: Mutex<craftoffice_hunspell::Hunspell>,
++    freq: HashMap<String, u64>,
++}
++
++type Shared = Arc<Engine>;
++
++static ENGINES: Mutex<Option<HashMap<PathBuf, Option<Shared>>>> = Mutex::new(None);
++
++/// Is the `.aff` file UTF-8 (`SET UTF-8`)? Only then do words go to Hunspell unconverted.
++fn utf8_aff(aff: &Path) -> bool {
++    let Ok(bytes) = std::fs::read(aff) else { return false };
++    let text = String::from_utf8_lossy(&bytes[..bytes.len().min(64 * 1024)]);
++    text.lines().any(|l| {
++        let mut f = l.split_whitespace();
++        f.next() == Some("SET") && f.next().is_some_and(|e| e.eq_ignore_ascii_case("UTF-8") || e.eq_ignore_ascii_case("UTF8"))
++    })
++}
++
++/// A `word count` list (the first count of a word wins); empty when unreadable.
++fn read_freq(path: &Path) -> HashMap<String, u64> {
++    let Ok(text) = std::fs::read_to_string(path) else { return HashMap::new() };
++    let mut out = HashMap::new();
++    for line in text.lines().take(MAX_FREQ_WORDS) {
++        let mut f = line.split_whitespace();
++        if let (Some(w), Some(c)) = (f.next(), f.next().and_then(|c| c.parse::<u64>().ok())) {
++            out.entry(w.to_lowercase()).or_insert(c);
++        }
++    }
++    out
++}
++
++/// The engine for the dictionary `dic` (its `.aff` and optional `.freq` beside it), loaded once.
++pub(crate) fn get(dic: &Path) -> Option<Shared> {
++    let mut g = ENGINES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++    let map = g.get_or_insert_with(HashMap::new);
++    if let Some(e) = map.get(dic) {
++        return e.clone();
++    }
++    let aff = dic.with_extension("aff");
++    let made = utf8_aff(&aff)
++        .then(|| craftoffice_hunspell::Hunspell::new(&aff, dic))
++        .flatten()
++        .map(|h| Arc::new(Engine { h: Mutex::new(h), freq: read_freq(&dic.with_extension("freq")) }));
++    if made.is_none() {
++        log::warn!("{}: the reference Hunspell engine could not load it; the built-in reader checks", dic.display());
++    }
++    map.insert(dic.to_path_buf(), made.clone());
++    made
++}
++
++/// Forgets every loaded engine (the dictionaries may be others now).
++pub(crate) fn clear() {
++    *ENGINES.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
++}
++
++/// The letter without its accent, for the half-cost accent changes (Hungarian and Romanian).
++fn base(c: char) -> char {
++    match c {
++        'á' => 'a',
++        'é' => 'e',
++        'í' => 'i',
++        'ó' | 'ö' | 'ő' => 'o',
++        'ú' | 'ü' | 'ű' => 'u',
++        'ă' | 'â' => 'a',
++        'î' => 'i',
++        'ș' | 'ş' => 's',
++        'ț' | 'ţ' => 't',
++        _ => c,
++    }
++}
++
++/// Edit distance in half letters: an inserted, deleted or different letter and two neighbours
++/// swapped cost two, a letter with another accent one. Case is ignored.
++fn distance(a: &str, b: &str) -> u32 {
++    let a: Vec<char> = a.chars().flat_map(char::to_lowercase).collect();
++    let b: Vec<char> = b.chars().flat_map(char::to_lowercase).collect();
++    let (n, m) = (a.len(), b.len());
++    let mut d = vec![vec![0u32; m + 1]; n + 1];
++    for (i, row) in d.iter_mut().enumerate() {
++        row[0] = 2 * i as u32;
++    }
++    for (j, v) in d[0].iter_mut().enumerate() {
++        *v = 2 * j as u32;
++    }
++    for i in 1..=n {
++        for j in 1..=m {
++            let sub = if a[i - 1] == b[j - 1] {
++                0
++            } else if base(a[i - 1]) == base(b[j - 1]) {
++                1
++            } else {
++                2
++            };
++            let mut v = (d[i - 1][j] + 2).min(d[i][j - 1] + 2).min(d[i - 1][j - 1] + sub);
++            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
++                v = v.min(d[i - 2][j - 2] + 2);
++            }
++            d[i][j] = v;
++        }
++    }
++    d[n][m]
++}
++
++/// Suggestions ordered again: closest first, then the more frequent, then Hunspell's order.
++fn reorder(word: &str, cands: Vec<String>, freq: &HashMap<String, u64>) -> Vec<String> {
++    let mut keyed: Vec<(u32, std::cmp::Reverse<u64>, usize, String)> = cands
++        .into_iter()
++        .enumerate()
++        .map(|(i, c)| (distance(word, &c), std::cmp::Reverse(freq.get(&c.to_lowercase()).copied().unwrap_or(0)), i, c))
++        .collect();
++    keyed.sort();
++    keyed.into_iter().map(|k| k.3).collect()
++}
++
++impl Engine {
++    pub(crate) fn spell(&self, w: &str) -> bool {
++        self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).spell(w)
++    }
++
++    pub(crate) fn suggest(&self, w: &str, max: usize) -> Vec<String> {
++        let pool = self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).suggest(w, POOL.max(max));
++        let mut out = reorder(w, pool, &self.freq);
++        out.truncate(max);
++        out
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn utf8_aff_is_detected() {
++        let dir = std::env::temp_dir().join("craftoffice_native_test");
++        std::fs::create_dir_all(&dir).unwrap();
++        let (a, b) = (dir.join("u.aff"), dir.join("l.aff"));
++        std::fs::write(&a, "# x\nSET UTF-8\n").unwrap();
++        std::fs::write(&b, "SET ISO8859-2\n").unwrap();
++        assert!(utf8_aff(&a));
++        assert!(!utf8_aff(&b));
++    }
++
++    #[test]
++    fn accent_slips_cost_half() {
++        assert_eq!(distance("fuggveny", "függvény"), 2);
++        assert_eq!(distance("almfa", "almafa"), 2);
++        assert_eq!(distance("Alma", "alma"), 0);
++        assert_eq!(distance("ab", "ba"), 2);
++        assert_eq!(distance("tara", "țară"), 2);
++    }
++
++    #[test]
++    fn closest_first_then_most_frequent() {
++        let freq: HashMap<String, u64> = [("alfa".to_string(), 900), ("almafa".to_string(), 100)].into_iter().collect();
++        // `almafa` and `alfa` are both one letter away; `alma` too, but unknown to the list;
++        // `almák` is further.
++        let out = reorder("almfa", vec!["almák".into(), "alma".into(), "almafa".into(), "alfa".into()], &freq);
++        assert_eq!(out, ["alfa", "almafa", "alma", "almák"]);
++    }
++
++    /// The whole path on a tiny dictionary with a frequency list.
++    #[test]
++    fn engine_checks_and_suggests() {
++        let dir = std::env::temp_dir().join("craftoffice_native_test2");
++        std::fs::create_dir_all(&dir).unwrap();
++        std::fs::write(dir.join("t.aff"), "SET UTF-8\nTRY aflm\nCOMPOUNDMIN 2\nCOMPOUNDFLAG Y\n").unwrap();
++        std::fs::write(dir.join("t.dic"), "3\nalma/Y\nfa/Y\nalfa\n").unwrap();
++        std::fs::write(dir.join("t.freq"), "alfa 900\nalma 100\n").unwrap();
++        let e = get(&dir.join("t.dic")).expect("loads");
++        assert!(e.spell("alma") && e.spell("almafa") && !e.spell("almfa"));
++        let s = e.suggest("almfa", 5);
++        assert!(s.iter().any(|x| x == "almafa" || x == "alma" || x == "alfa"), "{s:?}");
++    }
++}
+diff --git a/crates/proof/src/pack_lang.rs b/crates/proof/src/pack_lang.rs
+index 40562a8bf..94bcf485f 100644
+--- a/crates/proof/src/pack_lang.rs
++++ b/crates/proof/src/pack_lang.rs
+@@ -241,6 +241,11 @@ pub(crate) fn names(locale: PackLocale) -> Vec<String> {
+             }
+         }
+     }
++    // CraftOffice: a language without a region (`hu`, `ro`) also finds the dictionary named for
++    // its home country (`hu_HU`, `ro_RO`), as LibreOffice's dictionaries are named.
++    if region.is_none() && script.is_none() && matches!(primary, "hu" | "ro") {
++        push(&[primary.to_string(), primary.to_ascii_uppercase()]);
++    }
+     out
+ }
+ 
+@@ -341,6 +346,19 @@ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options)
+     if locale.primary() == "fr" {
+         return crate::fr::check(&d, w, opts);
+     }
++    // CraftOffice: Hungarian and Romanian through the reference Hunspell engine (its BREAK
++    // splitting, compound rules and the Hungarian hyphen rules), the user's words beside it.
++    #[cfg(not(target_arch = "wasm32"))]
++    if crate::native::wanted(locale.primary())
++        && let Some(n) = dictionary_file(locale).as_deref().and_then(crate::native::get)
++    {
++        let known = |w: &str| n.spell(w) || crate::in_user_dictionary(&w.to_lowercase());
++        if known(w) {
++            return true;
++        }
++        // A hyphenated word with a part only the user's dictionary knows.
++        return w.contains('-') && w.split('-').any(|p| crate::in_user_dictionary(&p.to_lowercase())) && w.split('-').all(|p| p.chars().count() <= 1 || known(p));
++    }
+     let known = |w: &str| d.check(w) || crate::in_user_dictionary(&w.to_lowercase());
+     if w.contains('-') && !known(w) {
+         return w.split('-').all(|p| p.chars().count() <= 1 || known(p));
+@@ -354,6 +372,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
+     if d.is_empty() {
+         return Vec::new();
+     }
++    #[cfg(not(target_arch = "wasm32"))]
++    if crate::native::wanted(locale.primary())
++        && let Some(n) = dictionary_file(locale).as_deref().and_then(crate::native::get)
++    {
++        return n.suggest(word, max);
++    }
+     if locale.primary() == "fr" { crate::fr::suggest_in(&d, word, max) } else { crate::affix_suggest::suggest_in(&d, word, max, &Tuning::DEFAULT) }
+ }
+ 
+@@ -397,6 +421,9 @@ mod tests {
+             assert_eq!(PackLocale::new(bad), None, "{bad}");
+         }
+         assert_eq!(names(l("nl")), ["nl"]);
++        // CraftOffice: Hungarian and Romanian without a region find LibreOffice's dictionaries.
++        assert_eq!(names(l("hu")), ["hu", "hu_HU", "hu-HU"]);
++        assert_eq!(names(l("ro")), ["ro", "ro_Latn", "ro-Latn", "ro_RO", "ro-RO"]);
+         assert_eq!(names(l("fr-FR")), ["fr_FR", "fr-FR", "fr"]);
+         assert_eq!(names(l("sr-Latn")), ["sr_Latn", "sr-Latn"]);
+         assert_eq!(names(l("sr-Latn-RS")), ["sr_Latn_RS", "sr-Latn-RS", "sr_Latn", "sr-Latn"]);
