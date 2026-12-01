@@ -1,33 +1,120 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 07c3fd7ab..2c7ca6955 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -3930,9 +3930,12 @@ name = "craft-proof"
+ version = "0.1.0"
+ dependencies = [
+  "craft-testkit",
++ "craftoffice-hunspell",
++ "fancy-regex 0.17.0",
+  "log",
+  "miniz_oxide 0.9.1",
+  "proptest",
++ "serde_json",
+  "toml",
+  "unicode-normalization",
+ ]
+@@ -5025,6 +5028,13 @@ dependencies = [
+  "zip",
+ ]
+ 
++[[package]]
++name = "craftoffice-hunspell"
++version = "0.1.0"
++dependencies = [
++ "cc",
++]
++
+ [[package]]
+ name = "crc"
+ version = "3.4.0"
 diff --git a/crates/craftoffice-hunspell/Cargo.toml b/crates/craftoffice-hunspell/Cargo.toml
 new file mode 100644
-index 000000000..61ae7cdee
+index 000000000..2b5f089d7
 --- /dev/null
 +++ b/crates/craftoffice-hunspell/Cargo.toml
-@@ -0,0 +1,10 @@
+@@ -0,0 +1,11 @@
 +[package]
 +name = "craftoffice-hunspell"
 +version = "0.1.0"
 +edition = "2024"
 +license = "MIT OR Apache-2.0"
-+description = "CraftOffice: a safe wrapper around the reference Hunspell engine (compiled in) for craft-proof."
++description = "CraftOffice: the reference Hunspell engine (1.7.2, compiled in) behind a safe interface, for craft-proof."
 +publish = false
++build = "build.rs"
 +
-+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-+hunspell-sys = { version = "0.3", features = ["bundled"] }
++[target.'cfg(not(target_arch = "wasm32"))'.build-dependencies]
++cc = "1"
+diff --git a/crates/craftoffice-hunspell/build.rs b/crates/craftoffice-hunspell/build.rs
+new file mode 100644
+index 000000000..66deab963
+--- /dev/null
++++ b/crates/craftoffice-hunspell/build.rs
+@@ -0,0 +1,26 @@
++//! Compiles Hunspell 1.7.2 (LibreOffice's) from `vendor/hunspell` (its `src/hunspell` folder),
++//! or from the folder named by `CRAFTOFFICE_HUNSPELL_SRC`. CraftOffice's build puts it there
++//! (hunspell/hunspell, tag v1.7.2).
++fn main() {
++    if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("wasm32") {
++        return;
++    }
++    println!("cargo:rerun-if-env-changed=CRAFTOFFICE_HUNSPELL_SRC");
++    let dir = std::env::var_os("CRAFTOFFICE_HUNSPELL_SRC")
++        .map(std::path::PathBuf::from)
++        .unwrap_or_else(|| std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("vendor/hunspell"));
++    if !dir.join("hunspell.cxx").is_file() {
++        panic!("Hunspell's sources are not in {} (src/hunspell of hunspell/hunspell v1.7.2)", dir.display());
++    }
++    let mut b = cc::Build::new();
++    b.cpp(true).include(&dir).define("HUNSPELL_STATIC", None).warnings(false);
++    if !std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|e| e == "msvc") {
++        b.flag_if_supported("-std=c++11");
++    }
++    for f in ["affentry", "affixmgr", "csutil", "filemgr", "hashmgr", "hunspell", "hunzip", "phonet", "replist", "suggestmgr"] {
++        let p = dir.join(format!("{f}.cxx"));
++        println!("cargo:rerun-if-changed={}", p.display());
++        b.file(p);
++    }
++    b.compile("craftoffice_hunspell");
++}
 diff --git a/crates/craftoffice-hunspell/src/lib.rs b/crates/craftoffice-hunspell/src/lib.rs
 new file mode 100644
-index 000000000..d53069b04
+index 000000000..c93355edc
 --- /dev/null
 +++ b/crates/craftoffice-hunspell/src/lib.rs
-@@ -0,0 +1,83 @@
-+//! CraftOffice: a safe wrapper around the reference Hunspell engine (hunspell-sys, compiled in).
-+//! A [`Hunspell`] is one loaded dictionary; it is not thread-safe, so share it behind a lock.
+@@ -0,0 +1,136 @@
++//! CraftOffice: a safe wrapper around the reference Hunspell engine (1.7.2, LibreOffice's, compiled
++//! in by build.rs). A [`Hunspell`] is one loaded dictionary; it is not thread-safe, so share it
++//! behind a lock.
 +#![cfg(not(target_arch = "wasm32"))]
 +use std::ffi::{CStr, CString};
++use std::os::raw::{c_char, c_int};
 +use std::path::Path;
 +
++/// Hunspell's handle (opaque).
++#[repr(C)]
++pub struct Hunhandle {
++    _private: [u8; 0],
++}
++
++// Hunspell's C interface (hunspell.h).
++mod hunspell_sys {
++    use super::{Hunhandle, c_char, c_int};
++    unsafe extern "C" {
++        pub fn Hunspell_create(affpath: *const c_char, dpath: *const c_char) -> *mut Hunhandle;
++        pub fn Hunspell_destroy(h: *mut Hunhandle);
++        pub fn Hunspell_spell(h: *mut Hunhandle, word: *const c_char) -> c_int;
++        pub fn Hunspell_suggest(h: *mut Hunhandle, slst: *mut *mut *mut c_char, word: *const c_char) -> c_int;
++        pub fn Hunspell_analyze(h: *mut Hunhandle, slst: *mut *mut *mut c_char, word: *const c_char) -> c_int;
++        pub fn Hunspell_stem(h: *mut Hunhandle, slst: *mut *mut *mut c_char, word: *const c_char) -> c_int;
++        pub fn Hunspell_generate(h: *mut Hunhandle, slst: *mut *mut *mut c_char, word: *const c_char, word2: *const c_char) -> c_int;
++        pub fn Hunspell_free_list(h: *mut Hunhandle, slst: *mut *mut *mut c_char, n: c_int);
++    }
++}
++
 +pub struct Hunspell {
-+    h: *mut hunspell_sys::Hunhandle,
++    h: *mut Hunhandle,
 +}
 +
 +// SAFETY: a handle may move between threads; callers serialise its use (it is `!Sync`).
@@ -56,26 +143,49 @@ index 000000000..d53069b04
 +    /// Hunspell's suggestions for `w`, best first, without duplicates, at most `max`.
 +    pub fn suggest(&self, w: &str, max: usize) -> Vec<String> {
 +        let Ok(c) = CString::new(w) else { return Vec::new() };
-+        let mut list: *mut *mut std::os::raw::c_char = std::ptr::null_mut();
++        let mut out = self.list(|h, list| unsafe { hunspell_sys::Hunspell_suggest(h, list, c.as_ptr()) });
++        out.retain(|s| !s.is_empty());
++        out.dedup();
++        out.truncate(max);
++        out
++    }
++
++    /// The morphological analyses of `w` (`st:alma po:noun ts:NOM` …), one per reading.
++    pub fn analyze(&self, w: &str) -> Vec<String> {
++        let Ok(c) = CString::new(w) else { return Vec::new() };
++        self.list(|h, list| unsafe { hunspell_sys::Hunspell_analyze(h, list, c.as_ptr()) })
++    }
++
++    /// The stems of `w`.
++    pub fn stem(&self, w: &str) -> Vec<String> {
++        let Ok(c) = CString::new(w) else { return Vec::new() };
++        self.list(|h, list| unsafe { hunspell_sys::Hunspell_stem(h, list, c.as_ptr()) })
++    }
++
++    /// The forms of `w` inflected like `example` (Hunspell's morphological generation).
++    pub fn generate(&self, w: &str, example: &str) -> Vec<String> {
++        let (Ok(c), Ok(e)) = (CString::new(w), CString::new(example)) else { return Vec::new() };
++        self.list(|h, list| unsafe { hunspell_sys::Hunspell_generate(h, list, c.as_ptr(), e.as_ptr()) })
++    }
++
++    /// Runs a Hunspell call that fills a list of C strings, and copies the list out.
++    fn list(&self, call: impl FnOnce(*mut Hunhandle, *mut *mut *mut c_char) -> c_int) -> Vec<String> {
++        let mut list: *mut *mut c_char = std::ptr::null_mut();
 +        let mut out = Vec::new();
-+        // SAFETY: live handle; the list Hunspell allocates is read within its length and freed
-+        // with Hunspell_free_list.
++        let n = call(self.h, &mut list);
++        // SAFETY: the list Hunspell allocated holds `n` C strings (or is null); it is read within
++        // its length and freed with Hunspell_free_list.
 +        unsafe {
-+            let n = hunspell_sys::Hunspell_suggest(self.h, &mut list, c.as_ptr());
-+            for i in 0..usize::try_from(n).unwrap_or(0) {
-+                let p = *list.add(i);
-+                if !p.is_null() {
-+                    let s = CStr::from_ptr(p).to_string_lossy().into_owned();
-+                    if !s.is_empty() && !out.contains(&s) {
-+                        out.push(s);
++            if !list.is_null() {
++                for i in 0..usize::try_from(n).unwrap_or(0) {
++                    let p = *list.add(i);
++                    if !p.is_null() {
++                        out.push(CStr::from_ptr(p).to_string_lossy().into_owned());
 +                    }
 +                }
-+            }
-+            if !list.is_null() {
 +                hunspell_sys::Hunspell_free_list(self.h, &mut list, n);
 +            }
 +        }
-+        out.truncate(max);
 +        out
 +    }
 +}
@@ -101,13 +211,20 @@ index 000000000..d53069b04
 +        assert!(h.spell("alma") && h.spell("almafa") && !h.spell("almfa"));
 +        assert!(h.suggest("almfa", 5).iter().any(|s| s == "almafa" || s == "alma"));
 +        assert!(Hunspell::new(&dir.join("none.aff"), &dir.join("none.dic")).is_none());
++        // analysis, stems and generation with a morphological dictionary
++        std::fs::write(dir.join("m.aff"), "SET UTF-8\nSFX S Y 1\nSFX S 0 k . is:PL\n").unwrap();
++        std::fs::write(dir.join("m.dic"), "2\nalma/S po:noun\nkörte/S po:noun\n").unwrap();
++        let m = Hunspell::new(&dir.join("m.aff"), &dir.join("m.dic")).unwrap();
++        assert!(m.analyze("almák").is_empty() && m.analyze("almak").iter().any(|a| a.contains("po:noun") && a.contains("is:PL")), "{:?}", m.analyze("almak"));
++        assert_eq!(m.stem("almak"), ["alma"]);
++        assert_eq!(m.generate("körte", "almak"), ["körtek"]);
 +    }
 +}
 diff --git a/crates/proof/Cargo.toml b/crates/proof/Cargo.toml
-index 632016f4f..ffd5d50bd 100644
+index 632016f4f..9c3bb1878 100644
 --- a/crates/proof/Cargo.toml
 +++ b/crates/proof/Cargo.toml
-@@ -20,3 +20,8 @@ unicode-normalization = "0.1"
+@@ -20,3 +20,11 @@ unicode-normalization = "0.1"
  [dev-dependencies]
  craft-testkit = { workspace = true }
  proptest = { workspace = true }
@@ -116,6 +233,9 @@ index 632016f4f..ffd5d50bd 100644
 +# languages whose dictionaries lean on its language-specific rules (Hungarian, Romanian).
 +[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 +craftoffice-hunspell = { path = "../craftoffice-hunspell" }
++# LibreOffice's Hungarian sentence checker (Lightproof): its Python patterns and rule data
++fancy-regex = "0.17"
++serde_json = "1"
 diff --git a/crates/proof/src/hunspell/search.rs b/crates/proof/src/hunspell/search.rs
 index e0ccb4628..ed6e7d3a6 100644
 --- a/crates/proof/src/hunspell/search.rs
@@ -130,24 +250,913 @@ index e0ccb4628..ed6e7d3a6 100644
  }
  
 diff --git a/crates/proof/src/lib.rs b/crates/proof/src/lib.rs
-index 86dd9cb9d..09e75eb0f 100644
+index 86dd9cb9d..821975dbe 100644
 --- a/crates/proof/src/lib.rs
 +++ b/crates/proof/src/lib.rs
-@@ -97,6 +97,8 @@ pub mod indic;
+@@ -97,6 +97,10 @@ pub mod indic;
  pub mod it;
  pub mod lang;
  mod languages;
++#[cfg(not(target_arch = "wasm32"))]
++mod lightproof;
 +#[cfg(not(target_arch = "wasm32"))]
 +mod native;
  mod pack_lang;
  pub mod packs;
  pub mod patterns;
+@@ -694,6 +698,17 @@ fn grammar_in(text: &str, lang: ProofLang, capital_first: bool) -> Vec<Issue> {
+         ProofLang::En => grammar_en(text, capital_first),
+         ProofLang::EnGb | ProofLang::EnAu | ProofLang::EnCa => grammar_en(text, capital_first).into_iter().map(|i| Issue { lang, ..i }).collect(),
+         ProofLang::Pack(locale) if locale.primary() == "fr" => fr::grammar::check_in(text, lang),
++        // CraftOffice: LibreOffice's Hungarian sentence checker (Lightproof) with CraftOffice's rules,
++        // and CraftOffice's Romanian one in the same format, with Hunspell's analyses
++        #[cfg(not(target_arch = "wasm32"))]
++        ProofLang::Pack(locale) if matches!(locale.primary(), "hu" | "ro") => lightproof::check(
++            if locale.primary() == "hu" { lightproof::Lang::Hu } else { lightproof::Lang::Ro },
++            text,
++            pack_lang::native_engine(locale),
++        )
++        .into_iter()
++            .map(|(r, message, suggestions)| Issue { start: r.start, end: r.end, kind: IssueKind::Grammar, message, suggestions, lang })
++            .collect(),
+         // `pt-pt` shares Portuguese's rules, its issues in its own language.
+         _ => language(lang.built_in())
+             .map_or_else(Vec::new, |l| (l.grammar)(text, lang, capital_first).into_iter().map(|i| Issue { lang, ..i }).collect()),
+diff --git a/crates/proof/src/lightproof.rs b/crates/proof/src/lightproof.rs
+new file mode 100644
+index 000000000..c8cbde795
+--- /dev/null
++++ b/crates/proof/src/lightproof.rs
+@@ -0,0 +1,847 @@
++//! CraftOffice: LibreOffice's Hungarian sentence checker (Lightproof, László Németh, MPL 1.1 /
++//! GPLv3+ / LGPLv3+) for Writer's grammar marks.
++//!
++//! The rules come from LibreOffice's `lightproof_hu_HU.py`, turned into data by CraftOffice's
++//! `extra/lightproof_rules.py`: a regular expression, a suggestion (a template, or an expression),
++//! a message and a condition. Conditions and computed suggestions are small Python expressions;
++//! they are kept as syntax trees and evaluated here as Python would, with the reference Hunspell
++//! engine answering Lightproof's questions: the analyses of a word (`morph`, `affix`), its stems,
++//! the forms generated after an example, suggestions and spelling.
++//!
++//! The patterns are Python's; they are read with `fancy-regex` after a few spelling changes
++//! (`\uXXXX`, `(?P=name)`, a `[` inside a class). A rule that can't be read, or whose
++//! expression fails on a match (as in LibreOffice), reports nothing for that match.
++use std::collections::{HashMap, HashSet};
++use std::sync::{Arc, OnceLock};
++
++use fancy_regex::{Captures, Regex};
++use serde_json::Value as J;
++
++use crate::native::Engine;
++
++/// The rules, as `extra/lightproof_rules.py` writes them: LibreOffice's Hungarian ones with
++/// CraftOffice's after them, and CraftOffice's own Romanian checker.
++const RULES_HU: &str = include_str!("lightproof_hu.json");
++const RULES_RO: &str = include_str!("lightproof_ro.json");
++
++/// A language with a sentence checker here.
++#[derive(Clone, Copy, PartialEq, Eq, Debug)]
++pub(crate) enum Lang {
++    Hu,
++    Ro,
++}
++
++/// The option groups Writer turns on: every one but the three that mark mostly right text in
++/// LibreOffice's own reviewed Hungarian (measured on 1500 of its sentences): every compound not
++/// in the dictionary (`allcompound`, 900 marks), a word repeated anywhere in the sentence
++/// (`dup2`, 117) and the suggestion of f-ligatures (`ligature`). `compound` (compounds made of
++/// short parts, 6 marks) and `dup` (a word repeated in a clause, 50) stay on.
++const ON: &[&str] = &[
++    "cap", "par", "quot", "wordpart", "dash", "comma", "numpart", "grammar", "style", "dup0", "compound", "dup", "money", "dup3", "SI",
++    "hyphen", "apost", "spaces", "frac", "elli", "spaces2", "thin", "noligature", "idx", "minus",
++];
++
++/// Every option group of the Hungarian checker.
++const ALL: &[&str] = &[
++    "cap", "par", "quot", "wordpart", "dash", "comma", "numpart", "grammar", "style", "dup0", "compound", "dup", "allcompound", "dup2",
++    "money", "dup3", "SI", "hyphen", "apost", "spaces", "frac", "ligature", "elli", "spaces2", "thin", "noligature", "idx", "minus",
++];
++
++struct Rule {
++    re: Pat,
++    cap: bool,
++    rep: Rep,
++    msg: String,
++    cond: Option<J>,
++}
++
++enum Rep {
++    Template(String),
++    Expr(J),
++}
++
++struct Rules {
++    rules: Vec<Rule>,
++    /// every option group (the Romanian checker turns all of them on)
++    options: Vec<String>,
++    abbrev: Option<Regex>,
++    paralcap: Option<Regex>,
++    foreign: Vec<String>,
++}
++
++/// A Python regular expression in fancy-regex's spelling, and the names of its named groups
++/// (by number). Named groups become plain ones, so `\1` beside a name works (fancy-regex
++/// refuses numbered back-references once a group has a name; Python allows both).
++pub(crate) fn py_regex_named(p: &str) -> (String, Vec<(String, usize)>) {
++    let p = p.replace("(?iu)", "(?i)").replace("(?u)", "");
++    let chars: Vec<char> = p.chars().collect();
++    let mut out = String::with_capacity(p.len() + 16);
++    let mut names: Vec<(String, usize)> = Vec::new();
++    let mut groups = 0usize;
++    let mut in_class = false;
++    let mut class_start = 0usize;
++    let mut i = 0;
++    while i < chars.len() {
++        let c = chars[i];
++        if c == '\\' && i + 1 < chars.len() {
++            let n = chars[i + 1];
++            if n == 'u' && i + 5 < chars.len() && chars[i + 2..i + 6].iter().all(|h| h.is_ascii_hexdigit()) {
++                out.push_str("\\x{");
++                out.extend(&chars[i + 2..i + 6]);
++                out.push('}');
++                i += 6;
++                continue;
++            }
++            if n == 'Z' && !in_class {
++                out.push_str("\\z");
++                i += 2;
++                continue;
++            }
++            out.push(c);
++            out.push(n);
++            i += 2;
++            continue;
++        }
++        if in_class {
++            match c {
++                ']' if i > class_start => {
++                    in_class = false;
++                    out.push(']');
++                }
++                // literal in Python's classes, special (nested class, set operation) in fancy-regex's
++                '[' | '&' | '~' => {
++                    out.push('\\');
++                    out.push(c);
++                }
++                _ => out.push(c),
++            }
++            i += 1;
++            continue;
++        }
++        if c == '[' {
++            in_class = true;
++            out.push('[');
++            i += 1;
++            // a `^` and a leading `]` belong to the class
++            if chars.get(i) == Some(&'^') {
++                out.push('^');
++                i += 1;
++            }
++            class_start = i;
++            if chars.get(i) == Some(&']') {
++                out.push_str("\\]");
++                i += 1;
++            }
++            continue;
++        }
++        if c == '(' {
++            let rest: String = chars[i..chars.len().min(i + 4)].iter().collect();
++            if rest.starts_with("(?P<") {
++                // (?P<name>…) → (…), remembering the name
++                if let Some(end) = chars[i..].iter().position(|&x| x == '>') {
++                    groups += 1;
++                    names.push((chars[i + 4..i + end].iter().collect(), groups));
++                    out.push('(');
++                    i += end + 1;
++                    continue;
++                }
++            } else if rest.starts_with("(?P=") {
++                // (?P=name) → \N
++                if let Some(end) = chars[i..].iter().position(|&x| x == ')') {
++                    let name: String = chars[i + 4..i + end].iter().collect();
++                    if let Some((_, n)) = names.iter().find(|(x, _)| *x == name) {
++                        out.push_str(&format!("\\{n}"));
++                        i += end + 1;
++                        continue;
++                    }
++                }
++            } else if chars.get(i + 1) != Some(&'?') {
++                groups += 1;
++            }
++        }
++        out.push(c);
++        i += 1;
++    }
++    (out, names)
++}
++
++/// [`py_regex_named`] without the names.
++pub(crate) fn py_regex(p: &str) -> String {
++    py_regex_named(p).0
++}
++
++/// A compiled pattern and the numbers of its named groups.
++struct Pat {
++    re: Regex,
++    names: Vec<(String, usize)>,
++}
++
++/// How far a pattern may backtrack before it gives up (Python's `re` has no limit; the
++/// repetition rules need more than fancy-regex's default).
++const BACKTRACK_LIMIT: usize = 20_000_000;
++
++fn compile_named(p: &str) -> Option<Pat> {
++    let (src, names) = py_regex_named(p);
++    match fancy_regex::RegexBuilder::new(&src).backtrack_limit(BACKTRACK_LIMIT).build() {
++        Ok(re) => Some(Pat { re, names }),
++        Err(e) => {
++            log::warn!("Lightproof: pattern not read ({e}): {p}");
++            None
++        }
++    }
++}
++
++fn compile(p: &str) -> Option<Regex> {
++    match fancy_regex::RegexBuilder::new(&py_regex(p)).backtrack_limit(BACKTRACK_LIMIT).build() {
++        Ok(r) => Some(r),
++        Err(e) => {
++            log::warn!("Lightproof: pattern not read ({e}): {p}");
++            None
++        }
++    }
++}
++
++#[cfg(test)]
++fn rules() -> &'static Rules {
++    rules_of(Lang::Hu)
++}
++
++fn rules_of(lang: Lang) -> &'static Rules {
++    static HU: OnceLock<Rules> = OnceLock::new();
++    static RO: OnceLock<Rules> = OnceLock::new();
++    let (cell, src) = match lang {
++        Lang::Hu => (&HU, RULES_HU),
++        Lang::Ro => (&RO, RULES_RO),
++    };
++    cell.get_or_init(|| {
++        let data: J = serde_json::from_str(src).unwrap_or(J::Null);
++        let rules = data["rules"]
++            .as_array()
++            .map(|a| {
++                a.iter()
++                    .filter_map(|r| {
++                        let re = compile_named(r["re"].as_str()?)?;
++                        let rep = match r.get("rep_expr") {
++                            Some(e) => Rep::Expr(e.clone()),
++                            None => Rep::Template(r["rep"].as_str().unwrap_or("_").to_string()),
++                        };
++                        let cond = r.get("cond").filter(|c| !c.is_null()).cloned();
++                        Some(Rule { re, cap: r["cap"].as_bool().unwrap_or(false), rep, msg: r["msg"].as_str().unwrap_or("").to_string(), cond })
++                    })
++                    .collect()
++            })
++            .unwrap_or_default();
++        // Lightproof's `abbrev` pattern carries a doubled backslash before `b` (so it can never
++        // match in LibreOffice); its intent, a word boundary, is used here.
++        let abbrev = data["abbrev"].as_str().and_then(|p| compile(&p.replace("\\\\b", "\\b")));
++        let paralcap = data["paralcap"].as_str().and_then(compile);
++        let foreign = data["foreign"].as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect()).unwrap_or_default();
++        let options = data["options"].as_array().map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect()).unwrap_or_default();
++        Rules { rules, options, abbrev, paralcap, foreign }
++    })
++}
++
++/// A Python value, as far as the rules use them.
++#[derive(Clone, Debug, PartialEq)]
++enum V {
++    None,
++    Bool(bool),
++    Int(i64),
++    Float(f64),
++    Str(String),
++    List(Vec<V>),
++    Table(Vec<(char, char)>),
++}
++
++impl V {
++    fn truthy(&self) -> bool {
++        match self {
++            V::None => false,
++            V::Bool(b) => *b,
++            V::Int(i) => *i != 0,
++            V::Float(f) => *f != 0.0,
++            V::Str(s) => !s.is_empty(),
++            V::List(l) => !l.is_empty(),
++            V::Table(t) => !t.is_empty(),
++        }
++    }
++    fn str(&self) -> Result<&str, ()> {
++        match self {
++            V::Str(s) => Ok(s),
++            _ => Err(()),
++        }
++    }
++    fn int(&self) -> Result<i64, ()> {
++        match self {
++            V::Int(i) => Ok(*i),
++            V::Bool(b) => Ok(i64::from(*b)),
++            _ => Err(()),
++        }
++    }
++}
++
++/// Python's `str(float)`: shortest round-trip digits, with `.0` on whole numbers.
++fn py_float(f: f64) -> String {
++    if f.is_finite() && f.fract() == 0.0 && f.abs() < 1e16 { format!("{f:.1}") } else { format!("{f}") }
++}
++
++/// Python's `round(x, n)` as LibreOffice Calc's ROUND does it (half away from zero).
++fn round(x: f64, n: i32) -> f64 {
++    let k = 10f64.powi(n);
++    (x * k).round() / k
++}
++
++/// Calc's CONVERT for the units Lightproof converts.
++fn convert(v: f64, from: &str, to: &str) -> Option<f64> {
++    let (base, f): (&str, fn(f64) -> f64) = match from {
++        "F" => return (to == "C").then(|| (v - 32.0) * 5.0 / 9.0),
++        "ft" => ("m", |x| x * 0.3048),
++        "in" => ("m", |x| x * 0.0254),
++        "mi" => ("m", |x| x * 1609.344),
++        "yd" => ("m", |x| x * 0.9144),
++        "lbm" => ("kg", |x| x * 0.453_592_37),
++        "gal" => ("l", |x| x * 3.785_411_784),
++        "uk_pt" => ("l", |x| x * 0.568_261_25),
++        "us_pt" => ("l", |x| x * 0.473_176_473),
++        _ => return None,
++    };
++    let b = f(v);
++    match (base, to) {
++        ("m", "m") | ("kg", "kg") | ("l", "l") => Some(b),
++        ("m", "cm") => Some(b * 100.0),
++        ("m", "km") => Some(b / 1000.0),
++        ("l", "dl") => Some(b * 10.0),
++        _ => None,
++    }
++}
++
++/// Python's `str.capitalize`: the first letter upper case, the rest lower case.
++fn capitalize(s: &str) -> String {
++    let mut c = s.chars();
++    match c.next() {
++        Some(f) => f.to_uppercase().chain(c.flat_map(char::to_lowercase)).collect(),
++        None => String::new(),
++    }
++}
++
++/// Python's `match.expand`: `\1`, `\g<1>`, `\g<name>` and the usual escapes.
++fn expand(t: &str, m: &Captures, names: &[(String, usize)]) -> String {
++    let chars: Vec<char> = t.chars().collect();
++    let mut out = String::new();
++    let mut i = 0;
++    let group = |k: &str| -> String {
++        match k.parse::<usize>() {
++            Ok(n) => m.get(n).map_or("", |g| g.as_str()).to_string(),
++            Err(_) => names.iter().find(|(n, _)| n == k).and_then(|(_, i)| m.get(*i)).map_or("", |g| g.as_str()).to_string(),
++        }
++    };
++    while i < chars.len() {
++        let c = chars[i];
++        if c != '\\' || i + 1 >= chars.len() {
++            out.push(c);
++            i += 1;
++            continue;
++        }
++        let n = chars[i + 1];
++        if n.is_ascii_digit() {
++            let mut j = i + 1;
++            while j < chars.len() && j < i + 3 && chars[j].is_ascii_digit() {
++                j += 1;
++            }
++            out.push_str(&group(&chars[i + 1..j].iter().collect::<String>()));
++            i = j;
++        } else if n == 'g' && chars.get(i + 2) == Some(&'<') {
++            let end = chars[i + 3..].iter().position(|&x| x == '>').map(|p| i + 3 + p);
++            match end {
++                Some(e) => {
++                    out.push_str(&group(&chars[i + 3..e].iter().collect::<String>()));
++                    i = e + 1;
++                }
++                None => {
++                    out.push('\\');
++                    i += 1;
++                }
++            }
++        } else {
++            match n {
++                'n' => out.push('\n'),
++                't' => out.push('\t'),
++                '\\' => out.push('\\'),
++                _ => {
++                    out.push('\\');
++                    out.push(n);
++                }
++            }
++            i += 2;
++        }
++    }
++    out
++}
++
++/// What one evaluation can see: the match, the sentence, Hunspell, and per-check caches.
++struct Ctx<'a> {
++    m: &'a Captures<'a>,
++    names: &'a [(String, usize)],
++    s: &'a str,
++    engine: Option<&'a Engine>,
++    on: &'a HashSet<&'a str>,
++    rules: &'a Rules,
++    analyses: &'a mut HashMap<String, Vec<String>>,
++}
++
++type R = Result<V, ()>;
++
++impl Ctx<'_> {
++    fn eval(&mut self, n: &J) -> R {
++        if let Some(c) = n.get("c") {
++            return Ok(match c {
++                J::Null => V::None,
++                J::Bool(b) => V::Bool(*b),
++                J::Number(x) => x.as_i64().map(V::Int).or_else(|| x.as_f64().map(V::Float)).ok_or(())?,
++                J::String(s) => V::Str(s.clone()),
++                _ => return Err(()),
++            });
++        }
++        if let Some(name) = n.get("n").and_then(J::as_str) {
++            return match name {
++                "s" | "TEXT" => Ok(V::Str(self.s.to_string())),
++                "LOCALE" => Ok(V::None),
++                _ => Err(()),
++            };
++        }
++        if let Some(args) = n.get("call") {
++            let a: Vec<V> = n["args"].as_array().ok_or(())?.iter().map(|x| self.eval(x)).collect::<Result<_, _>>()?;
++            return self.call(args, a);
++        }
++        if let Some(o) = n.get("slice") {
++            let s = self.eval(o)?;
++            let s = s.str()?;
++            let lo = match n.get("lo").filter(|v| !v.is_null()) {
++                Some(e) => self.eval(e)?.int()?,
++                None => 0,
++            };
++            let hi = match n.get("hi").filter(|v| !v.is_null()) {
++                Some(e) => self.eval(e)?.int()?,
++                None => s.len() as i64,
++            };
++            // byte offsets (they come from the match); clamped to char boundaries
++            let fix = |i: i64| -> usize {
++                let i = if i < 0 { (s.len() as i64 + i).max(0) } else { i.min(s.len() as i64) } as usize;
++                (0..=i).rev().find(|&k| s.is_char_boundary(k)).unwrap_or(0)
++            };
++            let (lo, hi) = (fix(lo), fix(hi));
++            return Ok(V::Str(if lo < hi { s[lo..hi].to_string() } else { String::new() }));
++        }
++        if let Some(o) = n.get("index") {
++            let s = self.eval(o)?;
++            let i = self.eval(&n["i"])?.int()?;
++            return match s {
++                V::Str(s) => {
++                    let cs: Vec<char> = s.chars().collect();
++                    let k = if i < 0 { cs.len() as i64 + i } else { i };
++                    cs.get(usize::try_from(k).map_err(|_| ())?).map(|c| V::Str(c.to_string())).ok_or(())
++                }
++                V::List(l) => {
++                    let k = if i < 0 { l.len() as i64 + i } else { i };
++                    l.get(usize::try_from(k).map_err(|_| ())?).cloned().ok_or(())
++                }
++                _ => Err(()),
++            };
++        }
++        if let Some(parts) = n.get("add").and_then(J::as_array) {
++            let (a, b) = (self.eval(&parts[0])?, self.eval(&parts[1])?);
++            return match (a, b) {
++                (V::Str(x), V::Str(y)) => Ok(V::Str(x + &y)),
++                (V::Int(x), V::Int(y)) => Ok(V::Int(x + y)),
++                (V::List(mut x), V::List(y)) => {
++                    x.extend(y);
++                    Ok(V::List(x))
++                }
++                _ => Err(()),
++            };
++        }
++        if let Some(vs) = n.get("and").and_then(J::as_array) {
++            let mut last = V::Bool(true);
++            for v in vs {
++                last = self.eval(v)?;
++                if !last.truthy() {
++                    return Ok(last);
++                }
++            }
++            return Ok(last);
++        }
++        if let Some(vs) = n.get("or").and_then(J::as_array) {
++            let mut last = V::Bool(false);
++            for v in vs {
++                last = self.eval(v)?;
++                if last.truthy() {
++                    return Ok(last);
++                }
++            }
++            return Ok(last);
++        }
++        if let Some(v) = n.get("not") {
++            return Ok(V::Bool(!self.eval(v)?.truthy()));
++        }
++        if let Some(v) = n.get("neg") {
++            return match self.eval(v)? {
++                V::Int(i) => Ok(V::Int(-i)),
++                V::Float(f) => Ok(V::Float(-f)),
++                _ => Err(()),
++            };
++        }
++        if let Some(op) = n.get("cmp").and_then(J::as_str) {
++            let (l, r) = (self.eval(&n["l"])?, self.eval(&n["r"])?);
++            let inside = || match &r {
++                V::List(xs) => Ok(xs.contains(&l)),
++                V::Str(h) => Ok(h.contains(l.str()?)),
++                _ => Err(()),
++            };
++            return Ok(V::Bool(match op {
++                "==" => l == r,
++                "!=" => l != r,
++                "in" => inside()?,
++                "not in" => !inside()?,
++                _ => return Err(()),
++            }));
++        }
++        if let Some(xs) = n.get("list").and_then(J::as_array) {
++            return Ok(V::List(xs.iter().map(|x| self.eval(x)).collect::<Result<_, _>>()?));
++        }
++        Err(())
++    }
++
++    fn group(&self, a: &[V]) -> Result<Option<regex_match::M>, ()> {
++        let g = match a.first() {
++            None => self.m.get(0),
++            Some(V::Int(i)) => self.m.get(usize::try_from(*i).map_err(|_| ())?),
++            Some(V::Str(name)) => self.names.iter().find(|(n, _)| n == name).and_then(|(_, i)| self.m.get(*i)),
++            _ => return Err(()),
++        };
++        Ok(g.map(|g| regex_match::M { start: g.start(), end: g.end(), text: g.as_str().to_string() }))
++    }
++
++    fn call(&mut self, f: &J, a: Vec<V>) -> R {
++        let arg = |i: usize| a.get(i).ok_or(());
++        if let Some(name) = f.get("n").and_then(J::as_str) {
++            return match name {
++                "option" => Ok(V::Bool(self.on.contains(arg(1)?.str()?))),
++                "morph" | "affix" => {
++                    let all = a.get(3).is_none_or(V::truthy);
++                    Ok(self.morph(arg(1)?, arg(2)?.str()?, all, name == "affix"))
++                }
++                "stem" => Ok(V::List(self.hun(arg(1)?, |e, w| e.stem(w)).into_iter().map(V::Str).collect())),
++                "generate" => {
++                    let (w, ex) = (arg(1)?, arg(2)?.str()?.to_string());
++                    Ok(V::List(self.hun(w, |e, w| e.generate(w, &ex)).into_iter().map(V::Str).collect()))
++                }
++                "spell" => match arg(1)? {
++                    V::Str(w) if !w.is_empty() => Ok(self.engine.map_or(V::None, |e| V::Bool(e.spell(w)))),
++                    _ => Ok(V::None),
++                },
++                "suggest" => match arg(1)? {
++                    V::Str(w) if !w.is_empty() => Ok(V::Str(self.engine.map_or_else(|| w.clone(), |e| e.suggest_raw(w).join("|")))),
++                    other => Ok(other.clone()),
++                },
++                "word" => Ok(V::Str(word(arg(0)?.str()?, arg(1)?.int()?))),
++                "wordmin" => Ok(V::Str(wordmin(arg(0)?.str()?, arg(1)?.int()?))),
++                "suggest_foreign" => {
++                    let w = arg(0)?.str()?;
++                    Ok(V::Str(self.rules.foreign.iter().filter(|i| i.split(' ').next() == Some(w)).cloned().collect::<Vec<_>>().join("\n")))
++                }
++                "measurement" => {
++                    let (num, from, to, unit) = (arg(0)?.str()?, arg(1)?.str()?, arg(2)?.str()?, arg(3)?.str()?);
++                    let v: f64 = num.replace(',', ".").replace('\u{2212}', "-").parse().map_err(|_| ())?;
++                    let m = convert(v, from, to).ok_or(())?;
++                    let r0 = py_float(round(m, 0));
++                    let mut set: Vec<String> = vec![r0[..r0.len().saturating_sub(2)].to_string(), py_float(round(m, 1)), py_float(round(m, 2)), py_float(m)];
++                    set.sort();
++                    set.dedup();
++                    set.sort_by_key(String::len);
++                    Ok(V::Str((set.join(&format!("{unit}|")) + unit).replace('.', ",").replace('-', "\u{2212}")))
++                }
++                // Calc's NUMBERTEXT and other Calc functions aren't here: the rule reports nothing
++                _ => Err(()),
++            };
++        }
++        let (Some(obj), Some(meth)) = (f.get("attr"), f.get("name").and_then(J::as_str)) else { return Err(()) };
++        match obj.get("n").and_then(J::as_str) {
++            Some("m") => {
++                let g = self.group(&a)?;
++                return match meth {
++                    "group" => Ok(g.map_or(V::None, |g| V::Str(g.text))),
++                    "start" => Ok(V::Int(g.map_or(-1, |g| g.start as i64))),
++                    "end" => Ok(V::Int(g.map_or(-1, |g| g.end as i64))),
++                    _ => Err(()),
++                };
++            }
++            Some("re") => {
++                let pat = compile_named(arg(0)?.str()?).ok_or(())?;
++                let p = &pat.re;
++                return match meth {
++                    "match" => {
++                        let s = arg(1)?.str()?;
++                        Ok(match p.find(s).ok().flatten() {
++                            Some(x) if x.start() == 0 => V::Str(x.as_str().to_string()),
++                            _ => {
++                                // an anchored try for patterns whose first match starts later
++                                let anchored = Regex::new(&format!("^(?:{})", py_regex(arg(0)?.str()?))).map_err(|_| ())?;
++                                anchored.find(s).ok().flatten().map_or(V::None, |x| V::Str(x.as_str().to_string()))
++                            }
++                        })
++                    }
++                    "search" => Ok(p.find(arg(1)?.str()?).ok().flatten().map_or(V::None, |x| V::Str(x.as_str().to_string()))),
++                    "sub" => {
++                        let (rep, s) = (arg(1)?.str()?, arg(2)?.str()?);
++                        let mut out = String::new();
++                        let mut last = 0;
++                        for c in p.captures_iter(s) {
++                            let c = c.map_err(|_| ())?;
++                            let w = c.get(0).ok_or(())?;
++                            out.push_str(&s[last..w.start()]);
++                            out.push_str(&expand(rep, &c, &pat.names));
++                            last = w.end();
++                        }
++                        out.push_str(&s[last..]);
++                        Ok(V::Str(out))
++                    }
++                    _ => Err(()),
++                };
++            }
++            Some("str") if meth == "maketrans" => {
++                let (x, y) = (arg(0)?.str()?, arg(1)?.str()?);
++                return Ok(V::Table(x.chars().zip(y.chars()).collect()));
++            }
++            Some("abbrev") | Some("paralcap") if meth == "search" => {
++                let p = if obj["n"] == "abbrev" { &self.rules.abbrev } else { &self.rules.paralcap };
++                let s = arg(0)?.str()?;
++                return Ok(p.as_ref().and_then(|p| p.find(s).ok().flatten()).map_or(V::None, |x| V::Str(x.as_str().to_string())));
++            }
++            _ => {}
++        }
++        let v = self.eval(obj)?;
++        let s = v.str()?;
++        match meth {
++            "replace" => {
++                let (x, y) = (arg(0)?.str()?, arg(1)?.str()?);
++                Ok(V::Str(match a.get(2) {
++                    Some(n) => s.replacen(x, y, usize::try_from(n.int()?).map_err(|_| ())?),
++                    None => s.replace(x, y),
++                }))
++            }
++            "lower" => Ok(V::Str(s.to_lowercase())),
++            "upper" => Ok(V::Str(s.to_uppercase())),
++            "capitalize" => Ok(V::Str(capitalize(s))),
++            "strip" => Ok(V::Str(s.trim().to_string())),
++            "translate" => match arg(0)? {
++                V::Table(t) => Ok(V::Str(s.chars().map(|c| t.iter().find(|(a, _)| *a == c).map_or(c, |(_, b)| *b)).collect())),
++                _ => Err(()),
++            },
++            _ => Err(()),
++        }
++    }
++
++    /// A Hunspell list answer for the word `w` (empty without a word or an engine).
++    fn hun(&self, w: &V, f: impl Fn(&Engine, &str) -> Vec<String>) -> Vec<String> {
++        match (w, self.engine) {
++            (V::Str(w), Some(e)) if !w.is_empty() => f(e, w),
++            _ => Vec::new(),
++        }
++    }
++
++    /// Lightproof's `morph`/`affix`: the pattern searched in every analysis of the word; with
++    /// `all`, every analysis must match (the last match is the answer).
++    fn morph(&mut self, w: &V, pattern: &str, all: bool, only_affix: bool) -> V {
++        let V::Str(w) = w else { return V::None };
++        if w.is_empty() {
++            return V::None;
++        }
++        let Some(e) = self.engine else { return V::None };
++        let list = self.analyses.entry(w.clone()).or_insert_with(|| e.analyze(w)).clone();
++        let Some(p) = compile(pattern) else { return V::None };
++        let mut result = V::None;
++        for an in list {
++            let an = if only_affix { onlymorph(&an) } else { an };
++            match p.find(&an).ok().flatten() {
++                Some(x) => {
++                    result = V::Str(x.as_str().to_string());
++                    if !all {
++                        return result;
++                    }
++                }
++                None if all => return V::None,
++                None => {}
++            }
++        }
++        result
++    }
++}
++
++mod regex_match {
++    pub(super) struct M {
++        pub start: usize,
++        pub end: usize,
++        pub text: String,
++    }
++}
++
++/// Lightproof's `onlymorph` as LibreOffice runs it: everything up to the last `st:` or `po:` of
++/// the analysis is replaced with the two characters `\1` (its replacement is a raw `\\1`), and
++/// the other two substitutions match nothing (their `\\b` is a backslash and a `b`). So an
++/// affix pattern ending in `$` must match the very end of the analysis: `egér` (`… ts:NOM
++/// al:egerek`) isn't `ts:NOM$`, and its rule stays quiet, as in LibreOffice.
++fn onlymorph(st: &str) -> String {
++    let cut = [st.rfind("st:"), st.rfind("po:")].into_iter().flatten().max();
++    match cut {
++        Some(i) => format!("\\1{}", &st[i + 3..]).trim().to_string(),
++        None => st.trim().to_string(),
++    }
++}
++
++/// Lightproof's `word(s, n)`: the n-th word after the start of `s` (which starts with a space).
++fn word(s: &str, n: i64) -> String {
++    let Ok(re) = Regex::new(&format!(r"^(?: [-.\w%]+){{{}}}( [-.\w%]+)", (n - 1).max(0))) else { return String::new() };
++    re.captures(s).ok().flatten().and_then(|c| c.get(1).map(|g| g.as_str()[1..].to_string())).unwrap_or_default()
++}
++
++/// Lightproof's `wordmin(s, n)`: the n-th word before the end of `s` (which ends with a space).
++fn wordmin(s: &str, n: i64) -> String {
++    let Ok(re) = Regex::new(&format!(r"([-.\w%]+ )(?:[-.\w%]+ ){{{}}}$", (n - 1).max(0))) else { return String::new() };
++    re.captures(s).ok().flatten().and_then(|c| c.get(1).map(|g| g.as_str()[..g.as_str().len() - 1].to_string())).unwrap_or_default()
++}
++
++/// Lightproof's `cap`: a suggestion takes the capital of the matched text (`!CASE!` keeps its case).
++fn cap(list: Vec<String>, iscap: bool) -> Vec<String> {
++    list.into_iter()
++        .map(|s| {
++            if let Some(rest) = s.strip_prefix("!CASE!") {
++                rest.to_string()
++            } else if iscap {
++                if let Some(rest) = s.strip_prefix('i') { format!("I{rest}") } else { capitalize(&s) }
++            } else {
++                s
++            }
++        })
++        .collect()
++}
++
++/// The Hungarian sentence checker's marks in a paragraph: byte range, message, suggestions.
++#[cfg(test)]
++pub(crate) fn check_hu(text: &str, engine: Option<Arc<Engine>>) -> Vec<(std::ops::Range<usize>, String, Vec<String>)> {
++    check(Lang::Hu, text, engine)
++}
++
++/// A sentence checker's marks in a paragraph: byte range, message, suggestions.
++pub(crate) fn check(lang: Lang, text: &str, engine: Option<Arc<Engine>>) -> Vec<(std::ops::Range<usize>, String, Vec<String>)> {
++    let rules = rules_of(lang);
++    // CRAFTOFFICE_LIGHTPROOF_OPTS=a,b,… names the Hungarian groups (for comparing with
++    // LibreOffice); `all` is every one
++    let env = std::env::var("CRAFTOFFICE_LIGHTPROOF_OPTS").ok();
++    let on: HashSet<&str> = match (lang, env.as_deref()) {
++        (Lang::Ro, _) => rules.options.iter().map(String::as_str).collect(),
++        (Lang::Hu, Some("all")) => ALL.iter().copied().collect(),
++        (Lang::Hu, Some(list)) => list.split(',').collect(),
++        (Lang::Hu, None) => ON.iter().copied().collect(),
++    };
++    let mut analyses = HashMap::new();
++    let mut out = Vec::new();
++    for rule in &rules.rules {
++        for m in rule.re.re.captures_iter(text) {
++            let Ok(m) = m else { break };
++            let Some(whole) = m.get(0) else { continue };
++            if whole.start() == whole.end() {
++                continue;
++            }
++            let mut cx = Ctx { m: &m, names: &rule.re.names, s: text, engine: engine.as_deref(), on: &on, rules, analyses: &mut analyses };
++            let fires = match &rule.cond {
++                None => true,
++                Some(c) => match cx.eval(c) {
++                    Ok(v) => v.truthy(),
++                    Err(()) => false,
++                },
++            };
++            if !fires {
++                continue;
++            }
++            let sugg = match &rule.rep {
++                Rep::Template(t) if t == "_" => Some(String::new()),
++                Rep::Template(t) => Some(expand(t, &m, &rule.re.names)),
++                Rep::Expr(e) => cx.eval(e).ok().and_then(|v| match v {
++                    V::Str(s) => Some(s),
++                    V::List(l) => Some(l.iter().filter_map(|x| x.str().ok()).collect::<Vec<_>>().join("\n")),
++                    _ => None,
++                }),
++            };
++            let Some(sugg) = sugg else { continue };
++            let iscap = rule.cap && whole.as_str().chars().next().is_some_and(char::is_uppercase);
++            let list: Vec<String> = sugg.replace('|', "\n").split('\n').map(str::to_string).filter(|s| !s.is_empty()).collect();
++            let list = cap(list, iscap);
++            let comment = expand(&rule.msg, &m, &rule.re.names).replace("\\n", "\n");
++            let short = comment.split(['|', '\n']).next().unwrap_or("").trim().to_string();
++            out.push((whole.start()..whole.end(), short, list));
++        }
++    }
++    out.sort_by_key(|(r, _, _)| (r.start, r.end));
++    out
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn python_patterns_read() {
++        assert_eq!(py_regex("(?u)[[][.][.][.]]"), "[\\[][.][.][.]]");
++        assert_eq!(py_regex("(?iu)\\u00e1b"), "(?i)\\x{00e1}b");
++        assert_eq!(py_regex_named("(?u)(?P<a>x)(y) (?P=a) \\2"), ("(x)(y) \\1 \\2".to_string(), vec![("a".to_string(), 1)]));
++        assert_eq!(py_regex("[^]x]"), "[^\\]x]");
++        // every rule of the data reads
++        let r = rules();
++        assert_eq!(r.rules.len(), 368 + 9, "every rule reads (LibreOffice's and CraftOffice's)");
++        assert!(r.abbrev.is_some() && r.paralcap.is_some() && !r.foreign.is_empty());
++    }
++
++    #[test]
++    fn romanian_rules_mark() {
++        assert_eq!(rules_of(Lang::Ro).rules.len(), 25, "every Romanian rule reads");
++        let marks = |t: &str| check(Lang::Ro, t, None).into_iter().map(|(r, _, s)| (t[r].to_string(), s)).collect::<Vec<_>>();
++        assert_eq!(marks("Nu vreau ceai ci cafea."), vec![("i ci".to_string(), vec!["i, ci".to_string()])]);
++        assert_eq!(marks("Nu am nici un ban."), vec![("nici un".to_string(), vec!["niciun".to_string()])]);
++        assert!(marks("Nici unul, nici altul nu a venit.").is_empty());
++        assert_eq!(marks("Am decât doi lei."), vec![("Am decât".to_string(), vec!["Am doar".to_string()])]);
++        assert!(marks("Nu am decât doi lei.").is_empty());
++        assert_eq!(marks("Este cea mai optimă soluție."), vec![("cea mai optimă".to_string(), vec!["optimă".to_string()])]);
++        assert!(marks("Este o propoziție corectă, fără nicio greșeală.").is_empty());
++    }
++
++    #[test]
++    fn helpers_answer_as_lightproof() {
++        assert_eq!(word(" alma körte szilva", 2), "körte");
++        assert_eq!(word("alma", 1), "");
++        assert_eq!(wordmin("alma körte szilva ", 1), "szilva");
++        assert_eq!(wordmin("alma körte szilva ", 3), "alma");
++        assert_eq!(capitalize("éLET"), "Élet");
++        assert_eq!(py_float(5.0), "5.0");
++        assert_eq!(py_float(4.57), "4.57");
++        assert_eq!(cap(vec!["alma".into(), "!CASE!körte".into()], true), ["Alma", "körte"]);
++        assert_eq!(onlymorph(" st:egér po:noun ts:NOM al:egerek"), "\\1noun ts:NOM al:egerek");
++        assert_eq!(onlymorph(" st:mutató po:noun ts:NOM is:POSS_SG_3 is:NOM"), "\\1noun ts:NOM is:POSS_SG_3 is:NOM");
++    }
++
++    #[test]
++    fn rules_mark_without_dictionary() {
++        // rules that need no Hunspell: repeated word, double space, three dots, apostrophe
++        let marks = check_hu("Ez a a  ház... Péter's", None);
++        let msgs: Vec<&str> = marks.iter().map(|m| m.1.as_str()).collect();
++        assert!(msgs.iter().any(|m| m.contains("Szóismétlés")), "{marks:?}");
++        assert!(marks.iter().any(|m| m.2.iter().any(|s| s == "…")), "{marks:?}");
++        assert!(marks.iter().any(|m| &"Ez a a  ház... Péter's"[m.0.clone()] == "  "), "{marks:?}");
++    }
++
++    #[test]
++    fn measurement_converts_like_calc() {
++        assert_eq!(convert(100.0, "F", "C").map(|c| round(c, 2)), Some(37.78));
++        assert_eq!(convert(1.0, "mi", "km"), Some(1.609344));
++        assert_eq!(convert(2.0, "in", "cm").map(|c| round(c, 2)), Some(5.08));
++    }
++}
+diff --git a/crates/proof/src/lightproof_hu.json b/crates/proof/src/lightproof_hu.json
+new file mode 100644
+index 000000000..f0ffa2386
+--- /dev/null
++++ b/crates/proof/src/lightproof_hu.json
+@@ -0,0 +1 @@
++{"source":"LibreOffice dictionaries, hu_HU/pythonpath/lightproof_hu_HU.py (Lightproof, László Németh)","license":"MPL 1.1 / GPLv3+ / LGPLv3+","options":["cap","par","quot","wordpart","dash","comma","numpart","grammar","style","dup0","compound","dup","allcompound","dup2","money","dup3","SI","hyphen","apost","spaces","frac","ligature","elli","spaces2","thin","noligature","idx","minus"],"defaults":["dash","dup0","money","apost","spaces"],"abbrev":"(?i)\\\\b([a-z\\xf6\\xfc\\xf3\\u0151\\xfa\\xe9\\xe1\\u0171\\xed\\xd6\\xdc\\xd3\\u0150\\xda\\xc9\\xc1\\u0170\\xcd]|\\xc1e|\\xc1ht|AkH|al|\\xe1lt|\\xe1pr|aug|Avtv|bek|Bp|br|bt|Btk|cca|ci(i|ii|v|x)?|cl(i|ii|iii|iv|ix|v|vi|vii|viii|x|xi|xii|xiii|xiv|xix|xv|xvi|xvii|xviii|xx|xxi|xxii|xxiii|xxiv|xxix|xxv|xxvi|xxvii|xxviii|xxx|xxxi|xxxii|xxxiii|xxxiv|xxxix|xxxv|xxxvi|xxxvii|xxxviii)?|Co|cv(i|ii|iii)?|cx(c|ci|cii|ciii|civ|cix|cv|cvi|cvii|cviii|i|ii|iii|iv|ix|l|li|lii|liii|liv|lix|lv|lvi|lvii|lviii|v|vi|vii|viii|x|xi|xii|xiii|xiv|xix|xv|xvi|xvii|xviii|xx|xxi|xxii|xxiii|xxiv|xxix|xxv|xxvi|xxvii|xxviii)?|cs|Csjt|Cstv|cs\\xfct|dec|dk|dny|dr|du|dz(s)?|egy|\\xe9k|\\xc9Ksz|em|\\xe9ny|\\xc9pt|\\xe9rk|etc|Etv|e\\xfc|ev|\\xe9vf|febr|felv|Flt|ford|f\\u0151isk|fsz(la|t)?|Ftv|gimn|g\\xf6r|gr|Gt|gy|Gyvt|habil|hg|hiv|Hjt|honv|Hpt|hrsz|hsz|Hszt|htb|id|ifj|ig(h)?|ii(i)?|ill|Inc|ind|isk|iv|ix|izr|jan|jegyz|j\\xfal|j\\xfan|kat|kb|Kbt|ker|kft|kgy|kht|kir|kiv|Kjt|kk(t)?|koll|korm|k\\xf6v|kp|Kr|krt|Kt(v)?|ld|li(i|ii|v|x)?|Ltd|ltp|Ltv|luth|lv(i|ii|iii)?|lx(i|ii|iii|iv|ix|v|vi|vii|viii|x|xi|xii|xiii|xiv|xix|xv|xvi|xvii|xviii|xx|xxi|xxii|xxiii|xxiv|xxix|xxv|xxvi|xxvii|xxviii)?|ly|m\\xe1j|m\\xe1rc|mat|max|mb|megh|megj|MHSz|min|mk|Mo|Mt|NB|nov|ny(\\xe1)?|Nyilv|nyrt|okl|okt|olv|op|orsz|ort|ov(h)?|\\xf6ssz|\\xd6tv|\\xf6zv|Pf|pl(d)?|prof|prot|Ptk|pu|ref|rk(p)?|r\\xf3m|r\\xf6v|rt|sgt|spec|stb|sz(ept|erk)?|Szjt|szoc|Szt(v)?|sz\\xfcl|Tbj|tc|tel|tkp|tszf|tvr|ty|ua|ui|\\xfam|\\xfan|uo|Ve|Vhr|vi(i|ii)?|v\\xf6|vsz|Vt(v)?|xc(i|ii|iii|iv|ix|v|vi|vii|viii)?|xi(i|ii|v|x)?|xl(i|ii|iii|iv|ix|v|vi|vii|viii)?|xv(i|ii|iii)?|xx(i|ii|iii|iv|ix|v|vi|vii|viii|x|xi|xii|xiii|xiv|xix|xv|xvi|xvii|xviii)?|zrt)\\\\.","paralcap":"(?u)^[a-zöüóőúéáűí].*[.?!] [A-ZÖÜÓŐÚÉÁŰÍ].*[.?!][)”]?$","foreign":["ab ovo","ars poetica","casus belli","categoricus imperativus","coming out","cash flow","circulus vitiosus","corpus delicti","de facto","de jure","delirium tremens","doctor honoris causa","et cetera","fait accompli","fixa idea","horribile dictu","hot dog","in flagranti","in medias res","in memoriam","in vitro","in vivo","magna cum laude","mea culpa","memento mori","mountain bike","nota bene","persona non grata","plein air","pro bono","salto mortale","status quo","tabula rasa","terminus technicus","vice versa","vis maior"],"rules":[{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa] [Aa](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Szóismétlés.","cond":null,"rep":"a"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Éé][Ss] [Éé][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Szóismétlés.","cond":null,"rep":"és"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Hh][Oo][Gg][Yy][ -][Hh][Oo][Gg][Yy] [Nn][Ee][Mm](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hiányzó vessző vagy egybeírás","cond":null,"rep":"hogyhogy nem/hogy, hogy nem"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Hh][Oo][Gg][Yy]-[Hh][Oo][Gg][Yy](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás.","cond":null,"rep":"hogyhogy"},{"re":"(?u)([-\\w]+) hogy\\b(?![-])","cap":false,"msg":"Hiányzó vessző?","cond":{"and":[{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(vrb|noun)\\b"}]},{"not":{"cmp":"in","l":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"r":{"list":[{"c":"feltéve"},{"c":"kell"}]}}}]},"rep":"\\1, hogy"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-\\w]+) hogy(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Hiányzó vessző?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"comma"}]},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(feltéve|ahelyett|anélkül|aszerint|hogy)$"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]}}]},"rep":"\\1, hogy"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-\\w]+), (ahelyett|anélkül|aszerint), hogy(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőszószerű kapcsolat esetén nem írunk a „hogy” elé vesszőt. | http://helyesiras.mta.hu/helyesiras/default/akh12#244","cond":null,"rep":"\\1, \\2 hogy|\\1 \\2, hogy"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-\\w]+), illetve, (ha|hogy)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőszószerű kapcsolat esetén nem írunk az „illetve” után vesszőt. | http://helyesiras.mta.hu/helyesiras/default/akh12#244","cond":null,"rep":"\\1, illetve \\2"},{"re":"(?u)((?<=[!?.] )|^)(?P<low_1>[a-zöüóőúéáűí]+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Hiányzó nagy kezdőbetű?","cond":{"and":[{"call":{"attr":{"n":"paralcap"},"name":"search"},"args":[{"n":"TEXT"}]},{"not":{"call":{"attr":{"n":"abbrev"},"name":"search"},"args":[{"n":"TEXT"}]}}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"low_1"}]},"name":"capitalize"},"args":[]}},{"re":"(?u)((?<=[!?.] )|^)(?P<low_1>[a-zöüóőúéáűí]+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Hiányzó nagy kezdőbetű?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"cap"}]},{"not":{"call":{"attr":{"n":"abbrev"},"name":"search"},"args":[{"n":"TEXT"}]}}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"low_1"}]},"name":"capitalize"},"args":[]}},{"re":"(?u)^[-—] ","cap":false,"msg":"A gondolatjel nagykötőjel | http://helyesiras.mta.hu/helyesiras/default/akh12#240l","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dash"}]},"rep":"– "},{"re":"(?u) [-—]([ ,;])","cap":false,"msg":"A gondolatjel nagykötőjel | http://helyesiras.mta.hu/helyesiras/default/akh12#240l","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dash"}]},"rep":" –\\1"},{"re":"(?u)^[-–](?P<word_1>[a-zöüóűőúéáíA-ZÖÜÓŰŐÚÉÁÍ]+)","cap":false,"msg":"Gondolatjel szóközzel a felsorolásnál | http://helyesiras.mta.hu/helyesiras/default/akh12#259","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dash"}]},"rep":"– \\g<word_1>"},{"re":"(?u)[[][.][.][.]]","cap":false,"msg":"Három pont | http://helyesiras.mta.hu/helyesiras/default/akh12#241b","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"elli"}]},"rep":"[…]"},{"re":"(?u)[.][.][.]","cap":false,"msg":"Három pont | http://helyesiras.mta.hu/helyesiras/default/akh12#241b","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"elli"}]},"rep":"…"},{"re":"(?u) +([.?!,:;)”])\\b","cap":false,"msg":"Felcserélt szóköz és írásjel?","cond":null,"rep":"\\1 "},{"re":"(?u) +([.?!,:;)”])","cap":false,"msg":"Szóköz nélkül tapadó írásjel | http://helyesiras.mta.hu/helyesiras/default/akh12#240","cond":null,"rep":"\\1"},{"re":"(?u)[:,;]([.?!,;:])(?P<E_1>( |$))","cap":false,"msg":"Felesleges írásjel.","cond":null,"rep":"\\1\\g<E_1>"},{"re":"(?u)\\b[.][.](?P<E_1>( |$))","cap":false,"msg":"Pont vagy három pont? | http://helyesiras.mta.hu/helyesiras/default/akh12#241b","cond":null,"rep":".\\g<E_1>|…\\g<E_2>"},{"re":"(?u)(\\w)(?P<punct_1>[?!,:;%‰‱°„”])(?P<Abc_1>[a-zöüóűőúéáíA-ZÖÜÓŰŐÚÉÁÍ])","cap":false,"msg":"Hiányzó szóköz?","cond":null,"rep":"\\1\\g<punct_1> \\g<Abc_1>"},{"re":"(?u)(?P<abc_1>[a-zöüóűőúéáí])[.](?P<ABC_1>[A-ZÖÜÓŰŐÚÉÁÍ])","cap":false,"msg":"Hiányzó szóköz?","cond":null,"rep":"\\g<abc_1>. \\g<ABC_1>"},{"re":"(?u)(^|\\b|(?P<punct_1>[?!,:;%‰‱°„”])|[.]) {2,3}(\\b|$)","cap":false,"msg":"Felesleges szóköz.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces"}]},"rep":"\\1 "},{"re":"(?u)(^|\\b|(?P<punct_1>[?!,:;%‰‱°„”])|[.]) {4,}(\\b|$)","cap":false,"msg":"Szóközök cseréje egy szóközre vagy tabulátorra:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces2"}]},"rep":"\\1 |\\1\t"},{"re":"(?u)(\\d+)([Xx]| [Xx] )(\\d+(-\\w+)?)","cap":true,"msg":"Szorzásjel. | http://hu.wikisource.org/wiki/A_magyar_helyesírás_szabályai/Az_írásjelek#275.","cond":null,"rep":"\\1×\\3|\\1 · \\3"},{"re":"(?u)(?P<word_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ]+)['´](?P<b_1>(?P<Abc_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ])*)","cap":true,"msg":"Valódi aposztróf. | http://helyesiras.mta.hu/helyesiras/default/akh12#275","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"apost"}]},"rep":"\\g<word_1>’\\g<b_1>"},{"re":"(?u)['´](\\d\\d(-\\w+)?)","cap":false,"msg":"Valódi aposztróf. | http://helyesiras.mta.hu/helyesiras/default/akh12#275","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"apost"}]},"rep":"’\\1"},{"re":"(?u)[)]","cap":false,"msg":"Felesleges zárójel?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"par"}]},{"not":{"cmp":"in","l":{"c":"("},"r":{"n":"TEXT"}}}]},"rep":""},{"re":"(?u)[\\\"“”‟„]((?P<word_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ]+)[^\\\"“”‟„]*)[\\\"“‟]","cap":true,"msg":"Idézőjelek. | http://helyesiras.mta.hu/helyesiras/default/akh12#240j","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"quot"}]},"rep":"„\\1”"},{"re":"(?u)[\\\"“”‟]((?P<word_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ]+)[^\\\"“”‟„]*)[\\\"“”‟]","cap":true,"msg":"Idézőjelek. | http://helyesiras.mta.hu/helyesiras/default/akh12#240j","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"quot"}]},"rep":"„\\1”"},{"re":"(?u),,((?P<word_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ]+)[^\\\"“”‟„_1><']*)''","cap":true,"msg":"Idézőjelek. | http://helyesiras.mta.hu/helyesiras/default/akh12#240j","cond":null,"rep":"„\\1”"},{"re":"(?u)>>((?P<word_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ]+)[^\\\"“”‟„_1><']*)<<","cap":true,"msg":"Idézőjelek. | http://helyesiras.mta.hu/helyesiras/default/akh12#240j","cond":null,"rep":"»\\1«"},{"re":"(?u)‘+((?P<word_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ]+)[^\\\"“”‟„’]*)’+","cap":true,"msg":"Idézőjelek. | http://helyesiras.mta.hu/helyesiras/default/akh12#240j","cond":null,"rep":"„\\1”|»\\1«"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([(„»]) +(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Szóköz nélkül tapadó írásjel. | http://helyesiras.mta.hu/helyesiras/default/akh12#240","cond":null,"rep":"\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD]) +([«])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Szóköz nélkül tapadó írásjel. | http://helyesiras.mta.hu/helyesiras/default/akh12#240","cond":null,"rep":"\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?iu)«((?P<word_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ]+)[^\\\"“”‟„’]*)»(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Felcserélt belső idézőjelek. | http://helyesiras.mta.hu/helyesiras/default/akh12#240j","cond":null,"rep":"»\\1«"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\d[\\d   .]*)(,?(?:[-–]|00?)? F[Tt](?:-\\w+)?(?: \\(|, )(?:azaz|vagyis) )([-\\w]+)( [Ff][Oo][Rr][Ii][Nn][Tt]\\w*\\)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"A két összeg nem egyezik.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"money"}]},{"call":{"n":"calc"},"args":[{"c":"NUMBERTEXT"},{"list":[{"c":"1"},{"c":"hu"}]}]},{"cmp":"!=","l":{"call":{"attr":{"call":{"attr":{"call":{"n":"calc"},"args":[{"c":"NUMBERTEXT"},{"list":[{"call":{"attr":{"n":"re"},"name":"sub"},"args":[{"c":"[   .]"},{"c":""},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]},{"c":"hu"}]}]},"name":"replace"},"args":[{"c":"kettő"},{"c":"két"}]},"name":"replace"},"args":[{"c":"ezeregyszáz"},{"c":"ezerszáz"}]},"r":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"re"},"name":"sub"},"args":[{"c":"\\begy(száz|ezer)"},{"c":"\\g<1>"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},"name":"replace"},"args":[{"c":"ezeregyszáz"},{"c":"ezerszáz"}]},"name":"replace"},"args":[{"c":"kettő"},{"c":"két"}]}}]},"rep_expr":{"add":[{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},{"call":{"n":"calc"},"args":[{"c":"NUMBERTEXT"},{"list":[{"call":{"attr":{"n":"re"},"name":"sub"},"args":[{"c":"[   .]"},{"c":""},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]},{"c":"hu"}]}]}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":4}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])((?P<Abc_1>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ])[  ]){4,}(?P<Abc_2>[a-zA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíA-ZÖÜÓŰŐÚÉÁÍ])\\b(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Ritkítás nélkül vagy nem törő keskeny szóközökkel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]},"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"re"},"name":"sub"},"args":[{"c":"[  ]"},{"c":""},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]}]},{"c":"\n"}]},{"call":{"attr":{"n":"re"},"name":"sub"},"args":[{"c":"[  ]"},{"c":" "},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<d2_1>−?\\d{2,3})(?P<dn_1>\\d{3}(?![  ][0-9])(,\\w{1,4})?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"not":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}}]},"rep":"\\g<d2_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<d1_1>−?\\d{1,3})(?P<d3_1>\\d{3})(?P<dn_1>\\d{3}(?![  ][0-9])(,\\w{1,4})?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"not":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}}]},"rep":"\\g<d1_1> \\g<d3_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<d1_1>−?\\d{1,3})(?P<d3_1>\\d{3})(?P<d3_2>\\d{3})(?P<dn_1>\\d{3}(?![  ][0-9])(,\\w{1,4})?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"not":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}}]},"rep":"\\g<d1_1> \\g<d3_1> \\g<d3_2> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<d2_1>−?\\d{2,3}) ?(?P<dn_1>\\d{3}(?![  ][0-9])(,\\w{1,4})?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása nem törő keskeny szóközökkel. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}]},"rep":"\\g<d2_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<d1_1>−?\\d{1,3}) ?(?P<d3_1>\\d{3}) ?(?P<dn_1>\\d{3}(?![  ][0-9])(,\\w{1,4})?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása nem törő keskeny szóközökkel. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}]},"rep":"\\g<d1_1> \\g<d3_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<d1_1>−?\\d{1,3}) ?(?P<d3_1>\\d{3}) ?(?P<d3_2>\\d{3}) ?(?P<dn_1>\\d{3}(?![  ][0-9])(,\\w{1,4})?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása nem törő keskeny szóközökkel. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}]},"rep":"\\g<d1_1> \\g<d3_1> \\g<d3_2> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(?P<d2_1>\\d{2,3})(?P<dn_1>\\d{3}(,\\w+)?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"not":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}}]},"rep":"−\\g<d2_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(?P<d1_1>\\d{1,3})(?P<d3_1>\\d{3})(?P<dn_1>\\d{3}(,\\w+)?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"not":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}}]},"rep":"−\\g<d1_1> \\g<d3_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(?P<d1_1>\\d{1,3})(?P<d3_1>\\d{3})(?P<d3_2>\\d{3})(?P<dn_1>\\d{3}(,\\w+)?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"not":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}}]},"rep":"−\\g<d1_1> \\g<d3_1> \\g<d3_2> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(?P<d2_1>\\d{2,3}) ?(?P<dn_1>\\d{3}(,\\w+)?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása nem törő keskeny szóközökkel. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}]},"rep":"−\\g<d2_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(?P<d1_1>\\d{1,3}) ?(?P<d3_1>\\d{3}) ?(?P<dn_1>\\d{3}(,\\w+)?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása nem törő keskeny szóközökkel. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}]},"rep":"−\\g<d1_1> \\g<d3_1> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(?P<d1_1>\\d{1,3}) ?(?P<d3_1>\\d{3}) ?(?P<d3_2>\\d{3}) ?(?P<dn_1>\\d{3}(,\\w+)?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nagy számok tagolása nem törő keskeny szóközökkel. | http://helyesiras.mta.hu/helyesiras/default/akh12#274","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"numpart"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"thin"}]}]},"rep":"−\\g<d1_1> \\g<d3_1> \\g<d3_2> \\g<dn_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d[\\d,]*)[  ]([%‰‱°](-\\w*)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Szóköz nélkül tapadó írásjel. | http://helyesiras.mta.hu/helyesiras/default/akh12#275","cond":null,"rep":"\\1\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d\\d*)[.](\\d\\d*)\\b(?![.])([%‰‱°](-\\w*)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Tizedesvessző a helyes írásjel. | http://helyesiras.mta.hu/helyesiras/default/akh12#293","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"comma"}]},"rep":"\\1,\\2\\3"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\d\\d*)[.](\\d)\\b(?![.])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Tizedestört vagy sorszám? | http://helyesiras.mta.hu/helyesiras/default/akh12#293","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"comma"}]},{"or":[{"not":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]}},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"[A-Z]"},{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]}]}}]}]},"rep":"\\1,\\2|\\1.\\2."},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])((\\d\\d*[.]){2}\\d)\\b(?![.])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"A sorszámot pont követi.","cond":{"or":[{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"comma"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"not":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]}}]},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"[A-Z]"},{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]}]}}]},"rep":"\\1."},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\d\\d\\d+)[.](\\d\\d)\\b(?![.])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Tizedestört vagy sorszám? | http://helyesiras.mta.hu/helyesiras/default/akh12#293","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"comma"}]},"rep":"\\1,\\2|\\1.\\2."},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(\\d+([  ]\\d\\d\\d){0,3}(,\\d+)?[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mínuszjel kiskötőjel helyett.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"minus"}]},"rep":"−\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])-(\\d+([  ]\\d\\d\\d){0,3})[.](\\d+[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mínuszjel és tizedesvessző. | http://helyesiras.mta.hu/helyesiras/default/akh12#293","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"minus"}]},"rep":"−\\1,\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(−\\d+([  ]\\d\\d\\d){0,3})[.](\\d+[%‰‱°]?(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Tizedesvessző pont helyett. | http://helyesiras.mta.hu/helyesiras/default/akh12#293","cond":null,"rep":"\\1,\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?)[  ](°(-\\w+))(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Szóköz nélkül tapadó írásjel | http://helyesiras.mta.hu/helyesiras/default/akh12#240","cond":null,"rep":"\\1\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?)((°C|°F|℃|℉)(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Nem törő szóközzel elválasztott mértékegység.","cond":null,"rep":"\\1 \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(([-−]?\\d+(,\\d+)?[-–])?[-−]?\\d+(,\\d+)?)%-al(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Hiányos toldalék.","cond":null,"rep":"\\1%-kal"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])\\b(?P<year_1>[12]\\d\\d\\d)[.] (?P<Month_1>Január|Február|Március|Április|Május|Június|Július|Augusztus|Szeptember|Október|November|December)\\b(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"A hónap nevét kisbetűvel írjuk. | http://helyesiras.mta.hu/helyesiras/default/akh12#296","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"year_1"}]},{"c":". "}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"Month_1"}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<year_1>[12]\\d\\d\\d) (?P<month_1>január|február|március|április|május|június|július|augusztus|szeptember|október|november|december|jan[.]|febr[.]|márc[.]|ápr[.]|máj[.]|jún[.]|júl[.]|aug[.]|szept[.]|okt[.]|nov[.]|dec[.])(?P<notmonthposs_1>(|[^-–jaáeé][a-zöüóűőúéáí]*))(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Az évszám után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#296","cond":null,"rep":"\\g<year_1>. \\g<month_1>\\g<notmonthposs_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<year_1>[12]\\d\\d\\d) (?P<month_1>január|február|március|április|május|június|július|augusztus|szeptember|október|november|december|jan[.]|febr[.]|márc[.]|ápr[.]|máj[.]|jún[.]|júl[.]|aug[.]|szept[.]|okt[.]|nov[.]|dec[.])(?P<notmonthcomp_1>[-–](?P<month_2>január|február|március|április|május|június|július|augusztus|szeptember|október|november|december|jan[.]|febr[.]|márc[.]|ápr[.]|máj[.]|jún[.]|júl[.]|aug[.]|szept[.]|okt[.]|nov[.]|dec[.])(?P<notmonthposs_1>(|[^-–jaáeé][a-zöüóűőúéáí]*)))(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Az évszám után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#296","cond":null,"rep":"\\g<year_1>. \\g<month_1>\\g<notmonthcomp_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<year_1>[12]\\d\\d\\d) évi(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Az évszám után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#296","cond":null,"rep":"\\g<year_1>. évi"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<year_1>[12]\\d\\d\\d)[-–](?P<year2_1>\\d\\d) évi(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Az évszám után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#296","cond":null,"rep":"\\g<year_1>–\\g<year2_1>. évi"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])\\b(?P<year_1>[12]\\d\\d\\d)[.] (?P<nu_1>folyamán|előtti?|utáni?|közötti?|nyara|nyará\\w+|tele|telé\\w+|tavasza|tavaszá\\w+|ősze|őszé\\w+)\\b(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Az évszám után itt nem írunk pontot. | http://helyesiras.mta.hu/helyesiras/default/akh12#297","cond":null,"rep":"\\g<year_1> \\g<nu_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])\\b(?P<year_1>[12]\\d\\d\\d)[.] (?P<month_1>január|február|március|április|május|június|július|augusztus|szeptember|október|november|december|jan[.]|febr[.]|márc[.]|ápr[.]|máj[.]|jún[.]|júl[.]|aug[.]|szept[.]|okt[.]|nov[.]|dec[.])(?P<monthposs_1>([jaáe]|é\\w)\\w*)\\b(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Az évszám után itt nem írunk pontot. | http://helyesiras.mta.hu/helyesiras/default/akh12#297","cond":null,"rep":"\\g<year_1> \\g<month_1>\\g<monthposs_1>"},{"re":"(?u)\\b(?P<month_1>[Jj][Aa][Nn][Uu][Áá][Rr]|[Ff][Ee][Bb][Rr][Uu][Áá][Rr]|[Mm][Áá][Rr][Cc][Ii][Uu][Ss]|[Áá][Pp][Rr][Ii][Ll][Ii][Ss]|[Mm][Áá][Jj][Uu][Ss]|[Jj][Úú][Nn][Ii][Uu][Ss]|[Jj][Úú][Ll][Ii][Uu][Ss]|[Aa][Uu][Gg][Uu][Ss][Zz][Tt][Uu][Ss]|[Ss][Zz][Ee][Pp][Tt][Ee][Mm][Bb][Ee][Rr]|[Oo][Kk][Tt][Óó][Bb][Ee][Rr]|[Nn][Oo][Vv][Ee][Mm][Bb][Ee][Rr]|[Dd][Ee][Cc][Ee][Mm][Bb][Ee][Rr]|[Jj][Aa][Nn][.]|[Ff][Ee][Bb][Rr][.]|[Mm][Áá][Rr][Cc][.]|[Áá][Pp][Rr][.]|[Mm][Áá][Jj][.]|[Jj][Úú][Nn][.]|[Jj][Úú][Ll][.]|[Aa][Uu][Gg][.]|[Ss][Zz][Ee][Pp][Tt][.]|[Oo][Kk][Tt][.]|[Nn][Oo][Vv][.]|[Dd][Ee][Cc][.]) (?P<day_1>[12]\\d|3[01]|0?[1-9])[.]-(?P<w_1>\\w*)","cap":true,"msg":"A nap után itt nem írunk pontot. | http://helyesiras.mta.hu/helyesiras/default/akh12#298","cond":null,"rep":"\\g<month_1> \\g<day_1>-\\g<w_1>"},{"re":"(?u)\\b(?P<month_1>[Jj][Aa][Nn][Uu][Áá][Rr]|[Ff][Ee][Bb][Rr][Uu][Áá][Rr]|[Mm][Áá][Rr][Cc][Ii][Uu][Ss]|[Áá][Pp][Rr][Ii][Ll][Ii][Ss]|[Mm][Áá][Jj][Uu][Ss]|[Jj][Úú][Nn][Ii][Uu][Ss]|[Jj][Úú][Ll][Ii][Uu][Ss]|[Aa][Uu][Gg][Uu][Ss][Zz][Tt][Uu][Ss]|[Ss][Zz][Ee][Pp][Tt][Ee][Mm][Bb][Ee][Rr]|[Oo][Kk][Tt][Óó][Bb][Ee][Rr]|[Nn][Oo][Vv][Ee][Mm][Bb][Ee][Rr]|[Dd][Ee][Cc][Ee][Mm][Bb][Ee][Rr]|[Jj][Aa][Nn][.]|[Ff][Ee][Bb][Rr][.]|[Mm][Áá][Rr][Cc][.]|[Áá][Pp][Rr][.]|[Mm][Áá][Jj][.]|[Jj][Úú][Nn][.]|[Jj][Úú][Ll][.]|[Aa][Uu][Gg][.]|[Ss][Zz][Ee][Pp][Tt][.]|[Oo][Kk][Tt][.]|[Nn][Oo][Vv][.]|[Dd][Ee][Cc][.]) (?P<day_1>[12]\\d|3[01]|0?[1-9])(?P<djel_1>[ ,;:?!])","cap":true,"msg":"Ha dátum, hiányzik a pont. | http://helyesiras.mta.hu/helyesiras/default/akh12#295","cond":null,"rep":"\\g<month_1> \\g<day_1>.\\g<djel_1>"},{"re":"(?u)\\b(?P<month_1>[Jj][Aa][Nn][Uu][Áá][Rr]|[Ff][Ee][Bb][Rr][Uu][Áá][Rr]|[Mm][Áá][Rr][Cc][Ii][Uu][Ss]|[Áá][Pp][Rr][Ii][Ll][Ii][Ss]|[Mm][Áá][Jj][Uu][Ss]|[Jj][Úú][Nn][Ii][Uu][Ss]|[Jj][Úú][Ll][Ii][Uu][Ss]|[Aa][Uu][Gg][Uu][Ss][Zz][Tt][Uu][Ss]|[Ss][Zz][Ee][Pp][Tt][Ee][Mm][Bb][Ee][Rr]|[Oo][Kk][Tt][Óó][Bb][Ee][Rr]|[Nn][Oo][Vv][Ee][Mm][Bb][Ee][Rr]|[Dd][Ee][Cc][Ee][Mm][Bb][Ee][Rr]|[Jj][Aa][Nn][.]|[Ff][Ee][Bb][Rr][.]|[Mm][Áá][Rr][Cc][.]|[Áá][Pp][Rr][.]|[Mm][Áá][Jj][.]|[Jj][Úú][Nn][.]|[Jj][Úú][Ll][.]|[Aa][Uu][Gg][.]|[Ss][Zz][Ee][Pp][Tt][.]|[Oo][Kk][Tt][.]|[Nn][Oo][Vv][.]|[Dd][Ee][Cc][.]) (?P<day_1>[12]\\d|3[01]|0?[1-9]) (?P<nu_1>[Óó][Tt][Aa]|[Ee][Ll][Őő][Tt][Tt][Ii]?|[Uu][Tt][Áá][Nn][Ii]?|[Kk][Öö][Zz][Öö][Tt][Tt][Ii]?)","cap":true,"msg":"A nap után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#299","cond":null,"rep":"\\g<month_1> \\g<day_1>. \\g<nu_1>"},{"re":"(?u)\\b(?P<month_1>[Jj][Aa][Nn][Uu][Áá][Rr]|[Ff][Ee][Bb][Rr][Uu][Áá][Rr]|[Mm][Áá][Rr][Cc][Ii][Uu][Ss]|[Áá][Pp][Rr][Ii][Ll][Ii][Ss]|[Mm][Áá][Jj][Uu][Ss]|[Jj][Úú][Nn][Ii][Uu][Ss]|[Jj][Úú][Ll][Ii][Uu][Ss]|[Aa][Uu][Gg][Uu][Ss][Zz][Tt][Uu][Ss]|[Ss][Zz][Ee][Pp][Tt][Ee][Mm][Bb][Ee][Rr]|[Oo][Kk][Tt][Óó][Bb][Ee][Rr]|[Nn][Oo][Vv][Ee][Mm][Bb][Ee][Rr]|[Dd][Ee][Cc][Ee][Mm][Bb][Ee][Rr]|[Jj][Aa][Nn][.]|[Ff][Ee][Bb][Rr][.]|[Mm][Áá][Rr][Cc][.]|[Áá][Pp][Rr][.]|[Mm][Áá][Jj][.]|[Jj][Úú][Nn][.]|[Jj][Úú][Ll][.]|[Aa][Uu][Gg][.]|[Ss][Zz][Ee][Pp][Tt][.]|[Oo][Kk][Tt][.]|[Nn][Oo][Vv][.]|[Dd][Ee][Cc][.]) (?P<day_1>[12]\\d|3[01]|0?[1-9])[.] [Éé][Ss] (?P<day_2>[12]\\d|3[01]|0?[1-9]) (?P<nu_1>[Óó][Tt][Aa]|[Ee][Ll][Őő][Tt][Tt][Ii]?|[Uu][Tt][Áá][Nn][Ii]?|[Kk][Öö][Zz][Öö][Tt][Tt][Ii]?)","cap":true,"msg":"A nap után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#299","cond":null,"rep":"\\g<month_1> \\g<day_1>. és \\g<day_2>. \\g<nu_1>"},{"re":"(?u)\\b(?P<month_1>[Jj][Aa][Nn][Uu][Áá][Rr]|[Ff][Ee][Bb][Rr][Uu][Áá][Rr]|[Mm][Áá][Rr][Cc][Ii][Uu][Ss]|[Áá][Pp][Rr][Ii][Ll][Ii][Ss]|[Mm][Áá][Jj][Uu][Ss]|[Jj][Úú][Nn][Ii][Uu][Ss]|[Jj][Úú][Ll][Ii][Uu][Ss]|[Aa][Uu][Gg][Uu][Ss][Zz][Tt][Uu][Ss]|[Ss][Zz][Ee][Pp][Tt][Ee][Mm][Bb][Ee][Rr]|[Oo][Kk][Tt][Óó][Bb][Ee][Rr]|[Nn][Oo][Vv][Ee][Mm][Bb][Ee][Rr]|[Dd][Ee][Cc][Ee][Mm][Bb][Ee][Rr]|[Jj][Aa][Nn][.]|[Ff][Ee][Bb][Rr][.]|[Mm][Áá][Rr][Cc][.]|[Áá][Pp][Rr][.]|[Mm][Áá][Jj][.]|[Jj][Úú][Nn][.]|[Jj][Úú][Ll][.]|[Aa][Uu][Gg][.]|[Ss][Zz][Ee][Pp][Tt][.]|[Oo][Kk][Tt][.]|[Nn][Oo][Vv][.]|[Dd][Ee][Cc][.]) (?P<day_1>[12]\\d|3[01]|0?[1-9]) [Éé][Ss] (?P<day_2>[12]\\d|3[01]|0?[1-9])[.]? (?P<nu_1>[Óó][Tt][Aa]|[Ee][Ll][Őő][Tt][Tt][Ii]?|[Uu][Tt][Áá][Nn][Ii]?|[Kk][Öö][Zz][Öö][Tt][Tt][Ii]?)","cap":true,"msg":"A nap után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#299","cond":null,"rep":"\\g<month_1> \\g<day_1>. és \\g<day_2>. \\g<nu_1>"},{"re":"(?u)\\b(?P<month_1>[Jj][Aa][Nn][Uu][Áá][Rr]|[Ff][Ee][Bb][Rr][Uu][Áá][Rr]|[Mm][Áá][Rr][Cc][Ii][Uu][Ss]|[Áá][Pp][Rr][Ii][Ll][Ii][Ss]|[Mm][Áá][Jj][Uu][Ss]|[Jj][Úú][Nn][Ii][Uu][Ss]|[Jj][Úú][Ll][Ii][Uu][Ss]|[Aa][Uu][Gg][Uu][Ss][Zz][Tt][Uu][Ss]|[Ss][Zz][Ee][Pp][Tt][Ee][Mm][Bb][Ee][Rr]|[Oo][Kk][Tt][Óó][Bb][Ee][Rr]|[Nn][Oo][Vv][Ee][Mm][Bb][Ee][Rr]|[Dd][Ee][Cc][Ee][Mm][Bb][Ee][Rr]|[Jj][Aa][Nn][.]|[Ff][Ee][Bb][Rr][.]|[Mm][Áá][Rr][Cc][.]|[Áá][Pp][Rr][.]|[Mm][Áá][Jj][.]|[Jj][Úú][Nn][.]|[Jj][Úú][Ll][.]|[Aa][Uu][Gg][.]|[Ss][Zz][Ee][Pp][Tt][.]|[Oo][Kk][Tt][.]|[Nn][Oo][Vv][.]|[Dd][Ee][Cc][.]) (?P<day_1>[12]\\d|3[01]|0?[1-9])[-–](?P<day_2>[12]\\d|3[01]|0?[1-9]) (?P<nu_1>[Óó][Tt][Aa]|[Ee][Ll][Őő][Tt][Tt][Ii]?|[Uu][Tt][Áá][Nn][Ii]?|[Kk][Öö][Zz][Öö][Tt][Tt][Ii]?)","cap":true,"msg":"A nap után itt pontot írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#299","cond":null,"rep":"\\g<month_1> \\g<day_1>–\\g<day_2>. \\g<nu_1>"},{"re":"(?u)\\b(?P<month_1>[Jj][Aa][Nn][Uu][Áá][Rr]|[Ff][Ee][Bb][Rr][Uu][Áá][Rr]|[Mm][Áá][Rr][Cc][Ii][Uu][Ss]|[Áá][Pp][Rr][Ii][Ll][Ii][Ss]|[Mm][Áá][Jj][Uu][Ss]|[Jj][Úú][Nn][Ii][Uu][Ss]|[Jj][Úú][Ll][Ii][Uu][Ss]|[Aa][Uu][Gg][Uu][Ss][Zz][Tt][Uu][Ss]|[Ss][Zz][Ee][Pp][Tt][Ee][Mm][Bb][Ee][Rr]|[Oo][Kk][Tt][Óó][Bb][Ee][Rr]|[Nn][Oo][Vv][Ee][Mm][Bb][Ee][Rr]|[Dd][Ee][Cc][Ee][Mm][Bb][Ee][Rr]|[Jj][Aa][Nn][.]|[Ff][Ee][Bb][Rr][.]|[Mm][Áá][Rr][Cc][.]|[Áá][Pp][Rr][.]|[Mm][Áá][Jj][.]|[Jj][Úú][Nn][.]|[Jj][Úú][Ll][.]|[Aa][Uu][Gg][.]|[Ss][Zz][Ee][Pp][Tt][.]|[Oo][Kk][Tt][.]|[Nn][Oo][Vv][.]|[Dd][Ee][Cc][.]) (?P<day_1>[12]\\d|3[01]|0?[1-9])-(?P<day_2>[12]\\d|3[01]|0?[1-9]). (?P<nu_1>[Óó][Tt][Aa]|[Ee][Ll][Őő][Tt][Tt][Ii]?|[Uu][Tt][Áá][Nn][Ii]?|[Kk][Öö][Zz][Öö][Tt][Tt][Ii]?)","cap":true,"msg":"A napok közé nagykötőjelet írunk. | http://helyesiras.mta.hu/helyesiras/default/akh12#299","cond":null,"rep":"\\g<month_1> \\g<day_1>–\\g<day_2>. \\g<nu_1>"},{"re":"(?u)\\b(?P<year_1>[12]\\d\\d\\d)[.](?P<monthnum_1>0?[1-9]|1[012])[.](?P<day_1>[12]\\d|3[01]|0?[1-9])(?P<optdot_1>([.]|))(?P<text_1>[^\\s][^\\s]*)","cap":false,"msg":"Szóköz a dátumban. | http://helyesiras.mta.hu/helyesiras/default/akh12#295","cond":null,"rep":"\\g<year_1>. \\g<monthnum_1>. \\g<day_1>\\g<optdot_1>\\g<text_1>"},{"re":"(?u)(?<=\\s)\\b([14579]|10|[12][124579]|31)(-a|-á\\w+)","cap":false,"msg":"Hibás dátum?","cond":{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"add":[{"c":"2"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}]},"r":{"list":[{"c":"2"}]}},"rep_expr":{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aáoó"},{"c":"eéeő"}]}]}]}},{"re":"(?u)(?<=\\s)\\b([2368]|[23]0|[12][368])(-j?e|-j?é\\w+)","cap":false,"msg":"Hibás dátum?","cond":{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"add":[{"c":"1"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}]},"r":{"list":[{"c":"1"}]}},"rep_expr":{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"replace"},"args":[{"c":"j"},{"c":""}]},"name":"replace"},"args":[{"c":"e"},{"c":"a"}]},"name":"replace"},"args":[{"c":"haz"},{"c":"hoz"}]},"name":"replace"},"args":[{"c":"é"},{"c":"á"}]},"name":"replace"},"args":[{"c":"ő"},{"c":"ó"}]}]}},{"re":"(?u)\\bstb[.], stb[.]","cap":false,"msg":"Két stb. közé nem teszünk vesszőt.","cond":null,"rep":"stb. stb.|stb.; stb."},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(db|Ft)[.](?= (?P<abc_1>[a-zöüóűőúéáí]))(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Nem ponttal írjuk ezt a rövidítést.","cond":null,"rep":"\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(db|Ft)[.](?=[,;:])(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Nem ponttal írjuk ezt a rövidítést.","cond":null,"rep":"\\1"},{"re":"(?u)\\b(?P<country_1>[Aa][Ll][Bb][Áá][Nn]|[Aa][Mm][Ee][Rr][Ii][Kk][Aa][Ii]|[Aa][Nn][Gg][Oo][Ll]|[Bb][Ee][Ll][Gg][Aa]|[Bb][Oo][Ll][Gg][Áá][Rr]|[Bb][Oo][Ss][Nn][Yy][Áá][Kk]|[Bb][Rr][Ii][Tt]|[Cc][Ii][Pp][Rr][Uu][Ss][Ii]|[Cc][Ss][Ee][Hh]|[Dd][Áá][Nn]|[Éé][Ss][Zz][Tt]|[Ff][Ii][Nn][Nn]|[Ff][Rr][Aa][Nn][Cc][Ii][Aa]|[Gg][Öö][Rr][Öö][Gg]|[Hh][Oo][Ll][Ll][Aa][Nn][Dd]|[Hh][Oo][Rr][Vv][Áá][Tt]|[Íí][Rr]|[Jj][Aa][Pp][Áá][Nn]|[Kk][Íí][Nn][Aa][Ii]|[Ll][Ee][Nn][Gg][Yy][Ee][Ll]|[Ll][Ee][Tt][Tt]|[Ll][Ii][Tt][Vv][Áá][Nn]|[Mm][Aa][Cc][Ee][Dd][Óó][Nn]|[Mm][Aa][Gg][Yy][Aa][Rr]|[Mm][Áá][Ll][Tt][Aa][Ii]|[Nn][Éé][Mm][Ee][Tt]|[Nn][Oo][Rr][Vv][Éé][Gg]|[Oo][Ll][Aa][Ss][Zz]|[Oo][Rr][Oo][Ss][Zz]|[Oo][Ss][Zz][Tt][Rr][Áá][Kk]|[Pp][Oo][Rr][Tt][Uu][Gg][Áá][Ll]|[Rr][Oo][Mm][Áá][Nn]|[Ss][Pp][Aa][Nn][Yy][Oo][Ll]|[Ss][Vv][Áá][Jj][Cc][Ii]|[Ss][Vv][Éé][Dd]|[Ss][Zz][Ee][Rr][Bb]|[Ss][Zz][Ll][Oo][Vv][Áá][Kk]|[Ss][Zz][Ll][Oo][Vv][Éé][Nn]|[Tt][Öö][Rr][Öö][Kk]|[Uu][Kk][Rr][Áá][Nn])-(?P<country_2>[Aa][Ll][Bb][Áá][Nn]|[Aa][Mm][Ee][Rr][Ii][Kk][Aa][Ii]|[Aa][Nn][Gg][Oo][Ll]|[Bb][Ee][Ll][Gg][Aa]|[Bb][Oo][Ll][Gg][Áá][Rr]|[Bb][Oo][Ss][Nn][Yy][Áá][Kk]|[Bb][Rr][Ii][Tt]|[Cc][Ii][Pp][Rr][Uu][Ss][Ii]|[Cc][Ss][Ee][Hh]|[Dd][Áá][Nn]|[Éé][Ss][Zz][Tt]|[Ff][Ii][Nn][Nn]|[Ff][Rr][Aa][Nn][Cc][Ii][Aa]|[Gg][Öö][Rr][Öö][Gg]|[Hh][Oo][Ll][Ll][Aa][Nn][Dd]|[Hh][Oo][Rr][Vv][Áá][Tt]|[Íí][Rr]|[Jj][Aa][Pp][Áá][Nn]|[Kk][Íí][Nn][Aa][Ii]|[Ll][Ee][Nn][Gg][Yy][Ee][Ll]|[Ll][Ee][Tt][Tt]|[Ll][Ii][Tt][Vv][Áá][Nn]|[Mm][Aa][Cc][Ee][Dd][Óó][Nn]|[Mm][Aa][Gg][Yy][Aa][Rr]|[Mm][Áá][Ll][Tt][Aa][Ii]|[Nn][Éé][Mm][Ee][Tt]|[Nn][Oo][Rr][Vv][Éé][Gg]|[Oo][Ll][Aa][Ss][Zz]|[Oo][Rr][Oo][Ss][Zz]|[Oo][Ss][Zz][Tt][Rr][Áá][Kk]|[Pp][Oo][Rr][Tt][Uu][Gg][Áá][Ll]|[Rr][Oo][Mm][Áá][Nn]|[Ss][Pp][Aa][Nn][Yy][Oo][Ll]|[Ss][Vv][Áá][Jj][Cc][Ii]|[Ss][Vv][Éé][Dd]|[Ss][Zz][Ee][Rr][Bb]|[Ss][Zz][Ll][Oo][Vv][Áá][Kk]|[Ss][Zz][Ll][Oo][Vv][Éé][Nn]|[Tt][Öö][Rr][Öö][Kk]|[Uu][Kk][Rr][Áá][Nn])\\b","cap":true,"msg":"Népnevek közé nagykötőjelet teszünk.","cond":null,"rep":"\\g<country_1>–\\g<country_2>"},{"re":"(?u)\\b(?P<year2_1>(1\\d\\d[1-9]|1\\d[1-9]\\d|20\\d[1-9]|20[1-9]\\d))-(?P<year_1>[12]\\d\\d\\d)\\b ","cap":false,"msg":"Évszámok közé nagykötőjelet teszünk.","cond":null,"rep":"\\g<year_1>–\\g<year_2> "},{"re":"(?u)\\b(?P<year_1>[12]\\d\\d\\d)-(?P<year2_1>(1\\d\\d[1-9]|1\\d[1-9]\\d|20\\d[1-9]|20[1-9]\\d))\\b ","cap":false,"msg":"Évszámok közé nagykötőjelet teszünk.","cond":null,"rep":"\\g<year_1>–\\g<year_2> "},{"re":"(?u)\\b(?P<year_1>[12]\\d\\d\\d)-(\\d\\d)\\b ","cap":false,"msg":"Évszámok közé nagykötőjelet teszünk.","cond":null,"rep":"\\g<year_1>–\\2 "},{"re":"(?u)([A-ZÖÜÓŰŐÚÉÁÍ]\\w*)-(\\d+(-\\w+)?)","cap":false,"msg":"Típusnév és -szám közé nagykötőjelet teszünk. | http://helyesiras.mta.hu/helyesiras/default/akh12#294","cond":null,"rep":"\\1–\\2"},{"re":"(?u)pp[.] (\\d+)-(\\d+)[.]","cap":false,"msg":"Oldalszámok közé nagykötőjelet teszünk. | http://helyesiras.mta.hu/helyesiras/default/akh12#264c","cond":null,"rep":"pp. \\1–\\2."},{"re":"(?u)(\\d+)-(\\d+)[.] (o[.]|oldal\\w*)","cap":false,"msg":"Oldalszámok közé nagykötőjelet teszünk. | http://helyesiras.mta.hu/helyesiras/default/akh12#264c","cond":null,"rep":"\\1–\\2. \\3"},{"re":"(?u) (u[.]|utca|út|tér) (\\d\\d*)-(\\d\\d*)[.]","cap":false,"msg":"Nagykötőjel a házszámban. | http://hu.wikisource.org/wiki/A_magyar_helyesírás_szabályai/Egyéb_tudnivalók#298.","cond":null,"rep":" \\1 \\2–\\3."},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Nn][Ee] [Jj][Áá][Tt][Ss]([Zz][Uu][Nn][Kk]|[Zz][Aa][Tt][Oo][Kk]|[Zz][Aa][Nn][Aa][Kk])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesírási hiba.","cond":null,"rep":"ne játss\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[AaÁá] [Ll][Aa] [Cc][Aa][Rr][Tt][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen à la carte.","cond":null,"rep":"à la carte"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Áá][Ll][Ll][Tt][Aa][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Áltat, hiteget értelemben egy l-lel írjuk.","cond":null,"rep":"áltat"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Öö][Nn][Áá][Ll][Ll]([Tt][Aa][Tt][ÓóÁá]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen egy l-lel.","cond":null,"rep":"önál\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Bb][Ee][Ll][Ss][Őő][Ss][Éé][Gg][Ee][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Szótévesztés vagy szójáték?","cond":null,"rep":"bensőséges|belsőségből készült"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Bb][.] ?[Úú][.] ?[Éé][.] ?[Kk][.]?(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen egybeírva.","cond":null,"rep":"!CASE!BÚÉK"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Dd][Ee][Hh][Oo][Gg][Yy] [Ii][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás „egyáltalán nem” jelentésben.","cond":null,"rep":"dehogyis"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Dd][Ee][Hh][Oo][Gg][Yy] [Nn][Ee][Mm](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás „de igen” jelentésben.","cond":null,"rep":"dehogynem"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Dd][Ee][Hh][Oo][Gg][Yy][Ii][Ss] [Nn][Ee][Mm](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás „de igen” jelentésben.","cond":null,"rep":"dehogyisnem"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Kk][Éé][Pp][Pp][Ee][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen két k-val.","cond":null,"rep":"ekképpen"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Gg][Yy][Ee][Ll] ([Tt][Öö][Bb][Bb]\\w*|[Kk][Ee][Vv][Ee][Ss][Ee][Bb][Bb]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"1-gyel értelemben hosszú gy-vel írjuk.","cond":null,"rep":"eggyel \\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Gg][Yy][Ee][Nn][Ll][Őő][Rr][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesírási (egyelőre) vagy stílushiba (egyformára).","cond":null,"rep":"egyelőre|egyformára|döntetlenre|egyenlő számúra|azonos méretűre"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Gg][Yy][Ii]([Vv][Áá][Ss][Úú]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hosszú í-vel helyes.","cond":null,"rep":"egyí\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Gg][Yy][Tt][Őő][Ll]-[Ee][Gg][Yy][Ii][Gg](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjel nélkül írjuk.","cond":null,"rep":"egytől egyig"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Ll][Őő][Rr][Ee] [Hh][Áá][Tt][Rr][Aa](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjellel írjuk.","cond":null,"rep":"előre-hátra"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Ll][Őő][Rr][Ee] [Ll][Áá][Tt][Hh][Aa][Tt][Óó][Ll][Aa][Gg](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás.","cond":null,"rep":"előreláthatólag"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Mm][Aa][Ii][Ll]:(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"ímél vagy e-mail (elektronikus levél)","cond":null,"rep":"ímél:\\ne-mail:"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Mm][Aa][Ii][Ll]-[Ll][Ee][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"ímél vagy e-mail (elektronikus levél)","cond":null,"rep":"íméllel\\ne-maillel"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee]([Mm][Aa][Ii][Ll][ -]|-[Mm][Aa][Ii][Ll] |-[Mm][Aa][Ii][Ll])([Cc][Íí][Mm]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen ímélcím vagy e-mail-cím. | http://helyesiras.mta.hu/helyesiras/default/akh12#140","cond":null,"rep":"ímél\\2\\ne-mail-\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ee][Xx][- ](\\w+)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás.","cond":{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"add":[{"c":"ex"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]}]},"rep":"ex\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ff][Ii][Gg][Yy][Ee][Ll][Ee][Mm][Rr][Ee]([Mm][Éé][Ll][Tt][Óó]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Különírás (kivéve: „igen figyelemreméltó”).","cond":{"cmp":"!=","l":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"r":{"c":"igen"}},"rep":"figyelemre \\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ii][Gg][Ee][Nn] [Ff][Ii][Gg][Yy][Ee][Ll][Ee][Mm][Rr][Ee] ([Mm][Éé][Ll][Tt][Óó]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás.","cond":null,"rep":"igen figyelemre\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Áá][Ll][Ll][Aa][Tt]|[Cc][Ss][Ee][Pp][Pp]|[Cc][Ss][Ii][Ll][Ll][Aa][Gg]|[Éé][Kk]|[Ee][Ll][Ll][Ii][Pp][Ss][Zz][Ii][Ss]|[Ee][Mm][Bb][Ee][Rr]|[Ff][Éé][Ll][Gg][Öö][Mm][Bb]|[Ff][Éé][Ll][Kk][Öö][Rr]|[Gg][Áá][Zz]|[Gg][Öö][Mm][Bb]|[Gg][Úú][Ll][Aa]|[Hh][Aa][Rr][Aa][Nn][Gg]|[Hh][Áá][Rr][Oo][Mm][Ss][Zz][Öö][Gg]|[Hh][Aa][Ss][Áá][Bb]|[Hh][Aa][Tt][Ss][Zz][Öö][Gg]|[Hh][Ee][Nn][Gg][Ee][Rr]|[Kk][Aa][Gg][Yy][Ll][Óó]|[Kk][Ee][Rr][Ee][Ss][Zz][Tt]|[Kk][Oo][Cc][Kk][Aa]|[Kk][Oo][Rr][Oo][Nn][Gg]|[Kk][Öö][Rr]|[Kk][Öö][Rr][Tt][Ee]|[Kk][Úú][Pp]|[Nn][Éé][Gg][Yy][Ss][Zz][Öö][Gg]|[Nn][Éé][Gg][Yy][Zz][Ee][Tt]|[Nn][Yy][Ee][Rr][Ee][Gg]|[Pp][Aa][Tt][Kk][Óó]|[Pp][Ii][Rr][Aa][Mm][Ii][Ss]|[Pp][Ii][Ss][Kk][Óó][Tt][Aa]|[Ss][Zz][Ii][Vv][Aa][Rr]|[Tt][Oo][Jj][Áá][Ss]|[Tt][Öö][Ll][Cc][Ss][Éé][Rr]|[Tt][Rr][Aa][Pp][Éé][Zz]|[Vv][Ee][Ss][Ee])-?([Ff][Oo][Rr][Mm][Áá][Jj][Úú]|[Aa][Ll][Aa][Kk][Úú])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Különírás.","cond":null,"rep":"\\1 \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([A-Z])-([Ff][Oo][Rr][Mm][Áá][Jj][Úú]\\w*|[Aa][Ll][Aa][Kk][Úú]\\w*|[Aa][Ll][Aa][Kk][Zz][Aa][Tt]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Különírás.","cond":null,"rep":"\\1 \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([A-Z])-([Aa][Ll][Aa][Kk]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Különírás.","cond":{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"r":{"list":[{"c":"alak"}]}},"rep":"\\1 \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Xx]|[Yy]) ([Kk][Rr][Oo][Mm][Oo][Ss][Zz][Óó][Mm]\\w+)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjellel írjuk.","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"upper"},"args":[]},{"c":"-"}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Xx]|[Yy]|[Zz])-([Kk][Oo][Oo][Rr][Dd][Ii][Nn][Áá][Tt]\\w+|[Tt][Ee][Nn][Gg][Ee][Ll]\\w+|[Vv][Áá][Ll][Tt][Oo][Zz][Óó]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Különírás kurzivált változónévvel.","cond":null,"rep_expr":{"add":[{"add":[{"add":[{"c":"!CASE!"},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"lower"},"args":[]}]},{"c":" "}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(X|Y|Z) ([Kk][Oo][Oo][Rr][Dd][Ii][Nn][Áá][Tt]\\w+|[Tt][Ee][Nn][Gg][Ee][Ll]\\w+|[Vv][Áá][Ll][Tt][Oo][Zz][Óó]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kisbetűvel írjuk, kurzivált változónévvel.","cond":null,"rep_expr":{"add":[{"add":[{"add":[{"c":"!CASE!"},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"lower"},"args":[]}]},{"c":" "}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Xx] ([Ll][Áá][Bb][Úú]\\w*|[Ss][Zz][Áá][Rr][Nn][Yy][Úú]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjellel írjuk.","cond":null,"rep":"!CASE!x-\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ff][Őő]([Ii][Rr][Áá][Nn][Yy]\\w*|[Kk][Öö][Zz][Ll][Ee][Kk][Ee][Dd][Éé][Ss]\\w*|[Ss][Zz][Aa][Bb][Áá][Ll][Yy]\\w*|[Ss][Zz][Ee][Rr][Vv][Ee][Zz][Őő]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"A „fő mű”-höz hasonlóan különírjuk.","cond":null,"rep":"fő \\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Hh][Áá][Tt][Bb][Aa] ([Tt][Áá][Mm][Aa][Dd][Áá][Ss]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás.","cond":null,"rep":"hátba\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ii][Dd][Őő][Rr][Őő][Ll]-[Ii][Dd][Őő][Rr][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Különírás.","cond":null,"rep":"időről időre"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Jj][Ii][Nn][Gg] [Éé][Ss] [Jj][Aa][Nn][Gg](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen jin és jang.","cond":null,"rep":"jin és jang"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Őő][Rr](([Öö][Zz]|[Úú][Tt]|[Uu][Tt])\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Rövid ö-vel a kör összetételeiben.","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},{"c":"st:kőr\\b"}]},"rep":"kör\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ll][Éé][Gg][Yy][Ss][Zz][Íí][Vv][Ee][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Legyél szíves értelemben különírjuk.","cond":null,"rep":"légy szíves|legyél szíves"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ll][Ee][Gg][Aa][Ll][Áá][Bb][Bb] [Ii][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Egybeírás.","cond":null,"rep":"legalábbis"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])L[Ii][Cc][Hh][Tt][Ee][Nn]([Ss][Tt][Ee][Ii][Nn]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen Liechtenstein.","cond":null,"rep":"Liechten\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Ee][Ll][Ll][Éé][Kk][Hh][Ee][Ll][Yy]([Ss][Éé][Gg]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyiség, mint szoba.","cond":null,"rep":"mellékhelyi\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Úú]([Ll][Aa][Nn][Dd][Óó]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen rövid u-val.","cond":null,"rep":"mu\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Nn][Ee][Mm][Bb][Ii][Zz][Tt][Oo][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Különírás.","cond":null,"rep":"nem biztos"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Oo][Rr][Ii][Gg][Ii][Nn][Áá][Ll][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Ha nem tárgyesetben van, „t” nélkül írjuk.","cond":null,"rep":"originál|eredeti|bontatlan"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Ss][Zz][Éé][Nn]|[Kk][Éé][Nn]|[Mm][Aa][Nn][Gg][Áá][Nn]|[Nn][Ii][Tt][Rr][Oo][Gg][Éé][Nn]|[Óó][Nn]|[Tt][Ii][Tt][Áá][Nn]|[Tt][Óó][Rr][Ii][Uu][Mm])([Dd][Ii][Oo][Xx][Ii][Dd]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles alak.","cond":null,"rep":"\\1-\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Ss][Zz][Éé][Nn]|[Kk][Éé][Nn]|[Nn][Ii][Tt][Rr][Oo][Gg][Éé][Nn])([Mm][Oo][Nn][Oo][Xx][Ii][Dd]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles alak.","cond":null,"rep":"\\1-\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Oo][Vv][Áá][Bb][Bb][Ii][Tt][Tt][Uu][Nn][Kk](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesírási hiba.","cond":null,"rep":"továbbítunk|tovább ittunk"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Oo][Rr][Ll][Ee][Aa][Nn][Ss]-[Ii] ([Ss][Zz][Űű][Zz]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen orléans-i szűz.","cond":{"cmp":"!=","l":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"r":{"c":"New"}},"rep":"!CASE!orléans-i \\1|Orléans-i \\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Vv][Ii][Ss] (\\w+)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen vis maior.","cond":{"cmp":"!=","l":{"slice":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"lo":null,"hi":{"c":5}},"r":{"c":"maior"}},"rep_expr":{"add":[{"c":"vis "},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"replace"},"args":[{"c":"major"},{"c":"maior"}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Áá][Rr][Úú]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen áru. | http://helyesiras.mta.hu/helyesiras/default/akh12#23","cond":{"and":[{"cmp":"==","l":{"call":{"attr":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"name":"lower"},"args":[]},"r":{"c":"az"}},{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]}]},"r":{"list":[{"c":"ár"}]}}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},"name":"replace"},"args":[{"c":"árú"},{"c":"áru"}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([^AaEeUuIiOoÖöÜüÓóŐőÚúÉéÁáŰűÍí]\\w*[AaEeUuIiOoÖöÜüÓóŐőÚúÉéÁáŰűÍí])([Dd][Vv]|[Dd][Zz][Ss]|[Jj][Ll]|[Ll][DdPpVv]|[Ll][Gg][Yy]|[Nn][GgDdKkTtZz]|[Nn][Cc][Ss]|[Nn][Yy][Vv]|[Pp][Ss][Zz]|[Rr][CcDdKkSsTtVv]|[Rr][Cc][Ss]|[Ss][Zz][Tt]|[Xx])[AaEe][Ll]\\b(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Névszóként -val/-vel toldalékkal. | http://helyesiras.mta.hu/helyesiras/default/akh12#42","cond":{"and":[{"cmp":"==","l":{"call":{"attr":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"name":"lower"},"args":[]},"r":{"c":"a"}},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},{"c":"po:vrb\\b"},{"c":false}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"slice":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},"lo":null,"hi":{"neg":{"c":2}}},{"c":"po:noun\\b"}]}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"re"},"name":"sub"},"args":[{"c":"@(.)"},{"c":"\\g<1>\\g<1>"},{"call":{"attr":{"n":"re"},"name":"sub"},"args":[{"c":"([cdgklptv]..|[cgsz][syz]..|dzs..|(?<=[nr])[sz]..)$"},{"c":"@\\g<1>"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]}]}]},"name":"replace"},"args":[{"c":"xel"},{"c":"xszel"}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([xy]-kromoszóm\\w+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Nagybetűvel írjuk.","cond":null,"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"capitalize"},"args":[]}},{"re":"(?u)\\bun[.]","cap":false,"msg":"Úgy nevezett rövidítése ún. | http://helyesiras.mta.hu/helyesiras/default/akh12#284","cond":{"and":[{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"[A-ZÖÜÓŰŐÚÉÁÍ]"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]}]}}]},"rep":"ún."},{"re":"(?u)\\b[Vv][Íí][Zz]([Hh][Aa][Nn][Gg]\\w*)\\b","cap":true,"msg":"Szótévesztés?","cond":null,"rep":"vissz\\1"},{"re":"(?u)^[aA] (?P<aword_1>[aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ]\\w*)","cap":false,"msg":"Hibás névelő?","cond":{"and":[{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(?i)i(ii?|[vx])$|Unicode$|Unix\\w*$"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"aword_1"}]}]}},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"aword_1"}]}]}]},"rep":"az \\g<aword_1>"},{"re":"(?u)(?<!(\\d[.]|az) )\\b(?P<a_1>[aA]) (?P<aword_1>[aáeéiíoóöőuúüűAÁEÉIÍOÓÖŐUÚÜŰ]\\w*)","cap":false,"msg":"Hibás vagy felesleges névelő?","cond":{"and":[{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(?i)i(ii?|[vx])$|Unicode$|Unix\\w*$"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"aword_1"}]}]}},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"aword_1"}]}]}]},"rep":"\\g<a_1>z \\g<aword_1>|\\g<aword_2>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa](?! 1,5\\b)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás névelő.","cond":{"and":[{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(1|5\\d*|[15]\\d\\d\\d)[.]?$"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]}]}]},"rep":"az"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa][Zz](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás névelő?","cond":{"and":[{"not":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]}},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":2}]},{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(alfejezet|alszakasz|ábr|bekezdés|diagram|fejezet|kép|lap|oldal|paragrafus|szakasz|táblázat)\\w*"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":2}]}]},{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"([02-46-9]|[1-46-9]\\d|[1-46-9]\\d\\d|[2346-9]\\d\\d\\d)[.]"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]}]}]},"rep":"a"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa][Zz](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás névelő?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"([02-46-9]|[1-46-9]\\d|[1-46-9]\\d\\d|[2346-9]\\d\\d\\d)[.]"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]}]}]},"rep":"a"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa]([  ])(?=​[[\\(]?(1\\b|5|1(\\d{3}){1,4}\\b))(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás névelő?","cond":null,"rep":"az\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa][Zz]([  ])(?=​[[\\(]?([2346-9]|1(\\d{1,2}|\\d{4,5}|\\d{7,8}))\\b)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás névelő?","cond":null,"rep":"a\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa]([  ])(?=​[AaEeFfIiLlMmNnOoRrSsUuXxYyAEFILMNORSUXY]\\))(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás névelő?","cond":null,"rep":"az\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa][Zz]([  ])(?=​[BbCcDdGgHhJjKkPpQqTtVvWwZzBCDGHJKPQTVWZ]\\))(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás névelő?","cond":null,"rep":"a\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<num_1>\\d+|\\d+,\\d+) [Gg][Rr][.]?-[Mm][Aa][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"A grammal rövidítése g-mal | http://helyesiras.mta.hu/helyesiras/default/akh12#288","cond":null,"rep":"\\g<num_1> g-mal"},{"re":"(?u) A vitamin(?P<w_1>\\w*)","cap":false,"msg":"Kötőjeles név.","cond":null,"rep":" A-vitamin\\g<w_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([B-Z]) vitamin(?P<w_1>\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjeles név.","cond":null,"rep":"\\1-vitamin\\g<w_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([A-Z])-(vitamin)(\\w+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Két kötőjellel írt alak.","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},{"c":"pa:"}]},"rep":"\\1-vitamin-\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([A-Z])-(vitamin) *((túl)?adagolás|bevitel|felszívódás|forrás|hiány|készítmény|szedés|szükséglet|tartalom)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Két kötőjellel írt alak. | http://helyesiras.mta.hu/helyesiras/default/akh12#140","cond":null,"rep":"\\1-\\2-\\3"},{"re":"(?u)\\b[Nn][Yy][Íí][Ll][Tt] [Ss][Zz][Íí][Vv][Űű](?P<w_1>\\w*)","cap":true,"msg":"Egybeírás.","cond":null,"rep":"nyíltszívű\\g<w_1>"},{"re":"(?u)\\b[Jj][Óó] [Ss][Zz][Áá][Nn][Dd][Éé][Kk][Úú](?P<w_1>\\w*)","cap":true,"msg":"Egybeírás.","cond":null,"rep":"jószándékú\\g<w_1>"},{"re":"(?u)[Kk][Öö][Zz][Öö][Ss] [Ll][Óó][Nn][Aa][Kk] [Tt][Úú][Rr][Óó][Ss]","cap":true,"msg":"Helyes kifejezés.","cond":null,"rep":"közös lónak túros"},{"re":"(?u)\\b[Ll][Oo][Bb][Oo][Tt] [Vv][Ee][Tt](?P<w_1>\\w*)\\b","cap":true,"msg":"Helyes kifejezés.","cond":null,"rep":"lobbot vet\\g<w_1>"},{"re":"(?u)\\b[Nn][Ee][Jj][Ll][Oo][Nn] [Hh][Aa][Rr][Ii][Ss][Nn][Yy][Aa]\\b","cap":true,"msg":"Egybeírás.","cond":null,"rep":"nejlonharisnya"},{"re":"(?u)\\b[Oo][Dd][Aa]-[Vv][Ii][Ss][Ss][Zz][Aa](?P<hw_1>[a-zA-ZA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíÖÜÓŰŐÚÉÁÍ][a-zA-ZA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíÖÜÓŰŐÚÉÁÍ]*)","cap":true,"msg":"Különírás.","cond":null,"rep":"oda-vissza \\g<hw_1>"},{"re":"(?u)\\b[Pp][Rr][Oo] [Éé][Ss] [Kk][Oo][Nn][Tt][Rr][Aa]\\b","cap":true,"msg":"Helyes latin kifejezés.","cond":null,"rep":"pró és kontra"},{"re":"(?u)\\b[Rr][Áá][Kk][Öö][Vv][Ee][Tt][Kk][Ee][Zz](?P<hw_1>[a-zA-ZA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíÖÜÓŰŐÚÉÁÍ][a-zA-ZA-ZÖöÜüÓóŰűŐőÚúÉéÁáÍíÖÜÓŰŐÚÉÁÍ]*)","cap":true,"msg":"Különírás.","cond":null,"rep":"rá következ\\g<hw_1>"},{"re":"(?u)\\b[Tt][Áá][Jj] [Jj][Ee][Ll][Ll][Ee][Gg][Űű](?P<w_1>\\w*)","cap":true,"msg":"Egybeírás.","cond":null,"rep":"tájjellegű\\g<w_1>"},{"re":"(?u)([SsTtLlUuVv])-[Aa][Ll][Aa][Kk][Úú](?P<w_1>\\w*)","cap":true,"msg":"Különírás.","cond":null,"rep":"\\1 alakú\\g<w_1>"},{"re":"(?u)(\\d\\d*)-szobás(?P<w_1>\\w*)","cap":false,"msg":"Különírás.","cond":null,"rep":"\\1 szobás\\g<w_1>"},{"re":"(?u)(\\d\\d*)-részes(?P<w_1>\\w*)","cap":false,"msg":"Különírás.","cond":null,"rep":"\\1 részes\\g<w_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<event_1>(Advent|Húsvét|Karácsony|Mindenszentek|Pünkösd|(Anyák|Apák|Halottak|Nők) [Nn]apj)(?P<abc_1>[a-zöüóűőúéáí])+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kisbetűs kifejezés, ha nem cím. | http://helyesiras.mta.hu/helyesiras/default/akh12#144","cond":{"and":[{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},{"cmp":"==","l":{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},"r":{"call":{"attr":{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},"name":"lower"},"args":[]}}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"event_1"}]},"name":"lower"},"args":[]}},{"re":"(?u)foci ([Ev])[bB](?P<kw_1>([-][a-zA-ZöüóűőúéáíÖÜÓŰŐÚÉÁÍ][a-zA-ZöüóűőúéáíÖÜÓŰŐÚÉÁÍ]*)?)","cap":false,"msg":"Kötőjeles kifejezés.","cond":null,"rep":"foci-\\1b\\g<kw_1>"},{"re":"(?u)^Kétség kívül","cap":false,"msg":"Egybeírás.","cond":null,"rep":"Kétségkívül"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Aa][Ll][Ii][Gg] [Aa][Ll][Ii][Gg](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"alig-alig"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Ii] [Kk][Ii](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"ki-ki"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ii][Ss] [Ii][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"is-is"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Ii][Nn][Ee][Kk] [Kk][Ii][Nn][Ee][Kk](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"kinek-kinek"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Öö][Rr][Bb][Ee] [Kk][Öö][Rr][Bb][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"körbe-körbe"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Öö][Zz][Bb][Ee] [Kk][Öö][Zz][Bb][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"közbe-közbe"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Üü][Ll][Öö][Nn] [Kk][Üü][Ll][Öö][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"külön-külön"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Áá][Rr] [Mm][Áá][Rr](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"már-már"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Áá][Ss] [Mm][Áá][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"más-más"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Ee][Ss][Ss][Zz][Ee] [Mm][Ee][Ss][Ss][Zz][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"messze-messze"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Nn][Aa][Gg][Yy][Oo][Nn] [Nn][Aa][Gg][Yy][Oo][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"nagyon-nagyon"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Nn][Éé][Hh][Aa] [Nn][Éé][Hh][Aa](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"néha-néha"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Oo][Ll][Yy][Kk][Oo][Rr] [Oo][Ll][Yy][Kk][Oo][Rr](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"olykor-olykor"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Úú][Ll] [Tt][Úú][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"túl-túl"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ss][Oo][Kk] [Ss][Oo][Kk](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"sok-sok"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Úú][Gg][Yy] [Úú][Gg][Yy](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles szókettőzés. | http://helyesiras.mta.hu/helyesiras/default/akh12#97","cond":null,"rep":"úgy-úgy"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Cc][Ss][Ii][Pp] [Cc][Ss][Uu][Pp](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles ikerszó. | http://helyesiras.mta.hu/helyesiras/default/akh12#104","cond":null,"rep":"csip-csup"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Éé][Hh][Ee][Nn] [Ss][Zz][Oo][Mm][Jj][Aa][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"éhen-szomjan"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ii][Nn][Gg][Óó] [Bb][Ii][Nn][Gg][Óó](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles ikerszó. | http://helyesiras.mta.hu/helyesiras/default/akh12#104","cond":null,"rep":"ingó-bingó"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ss][Ee][Bb][Bb][Ee][Ll] [Ll][Oo][Bb][Bb][Aa][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"sebbel-lobbal"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ss][Zz][Ee][Gg][Rr][Őő][Ll] [Vv][Éé][Gg][Rr][Őő][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"szegről-végről"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ss][Zz][Éé][Ll][Tt][Éé][Bb][Ee][Nn] [Hh][Oo][Ss][Ss][Zz][Áá][Bb][Aa][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"széltében-hosszában"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ss][Zz][Őő][Rr][Öö][Ss][Tt][Üü][Ll] [Bb][Őő][Rr][Öö][Ss][Tt][Üü][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"szőröstül-bőröstül"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ss][Zz][Őő][Rr][Éé][Nn] [Ss][Zz][Áá][Ll][Áá][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"szőrén-szálán"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Éé][Ll][Ee][Nn] [Nn][Yy][Áá][Rr][Oo][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"télen-nyáron"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Ee][Ss][Tt][Ee][Ss][Tt][Őő][Ll] [Ll][Ee][Ll][Kk][Ee][Ss][Tt][Őő][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"testestől-lelkestől"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Ee][Ss][Tt][Ee][Ss][Tt][Üü][Ll] [Ll][Ee][Ll][Kk][Ee][Ss][Tt][Üü][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"testestül-lelkestül"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Öö][Bb][Bb][Éé] [Kk][Ee][Vv][Éé][Ss][Bb][Éé](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"többé-kevésbé"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Öö][Rr][Ii][Kk] [Ss][Zz][Aa][Kk][Aa][Dd](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"törik-szakad"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Űű][Zz][Öö][Nn] [Vv][Íí][Zz][Ee][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"tűzön-vízen"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Űű][Zz][Zz][Ee][Ll] [Vv][Aa][Ss][Ss][Aa][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"tűzzel-vassal"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Vv][Éé][Gg][Ee][Ss] [Vv][Éé][Gg][Ii][Gg](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"véges-végig"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Üü][Ss][Kk][Éé][Nn] [Bb][Oo][Kk][Rr][Oo][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"tüskén-bokron"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Vv][Éé][Gg][Rr][Ee] [Vv][Aa][Ll][Aa][Hh][Áá][Rr][Aa](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"végre-valahára"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ii][Mm][Íí][Gg][Yy] [Aa][Mm][Úú][Gg][Yy](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"imígy-amúgy"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ii][Nn][Nn][Ee][Nn] [Oo][Nn][Nn][Aa][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"innen-onnan"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ii][Tt][Tt] [Oo][Tt][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"itt-ott"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Íí][Zz][Ii][Gg] [Vv][Éé][Rr][Ii][Gg](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"ízig-vérig"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Íí][Zz][Zz][Éé] [Pp][Oo][Rr][Rr][Áá](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"ízzé-porrá"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Jj][Aa][Jj][Jj][Aa][Ll] [Bb][Aa][Jj][Jj][Aa][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"jajjal-bajjal"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Jj][Óó][Bb][Aa][Nn] [Rr][Oo][Ss][Ss][Zz][Bb][Aa][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"jóban-rosszban"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Jj][Oo][Bb][Bb][Rr][Aa] [Bb][Aa][Ll][Rr][Aa](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"jobbra-balra"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Jj][Óó][Ll] [Rr][Oo][Ss][Ss][Zz][Uu][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"jól-rosszul"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Éé][Kk][Rr][Ee] [Zz][Öö][Ll][Dd][Rr][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"kékre-zöldre"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Éé][Nn][Yy][Tt][Ee][Ll][Ee][Nn] [Kk][Ee][Ll][Ll][Ee][Tt][Ll][Ee][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"kénytelen-kelletlen"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Éé][Zz][Ee][Nn] [Kk][Öö][Zz][Öö][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"kézen-közön"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Öö][Rr][Öö][Ss] [Kk][Öö][Rr][Üü][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"körös-körül"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Éé][Zz][Zz][Ee][Ll] [Ll][Áá][Bb][Bb][Aa][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"kézzel-lábbal"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Uu][Rr][Tt][Áá][Nn] [Ff][Uu][Rr][Cc][Ss][Áá][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"kurtán-furcsán"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ll][Éé][Pp][Tt][Ee][Nn] [Nn][Yy][Oo][Mm][Oo][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"lépten-nyomon"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Ee][Nn][Ee][Tt] [Jj][Öö][Vv][Ee][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"menet-jövet"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Nn][Yy][Aa][Kk][Rr][Aa] [Ff][Őő][Rr][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"nyakra-főre"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Öö][Rr][Öö][Kk][Kk][Öö][Nn]-[Öö][Rr][Öö][Kk][Kk][Éé](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"örökkön örökké"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ss][Üü][Ll][Vv][Ee] [Ff][Őő][Vv][Ee](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"sülve-főve"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Úú][Tt][Oo][Nn] [Úú][Tt][Ff][Éé][Ll][Ee][Nn](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"úton-útfélen"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Üü][Gg][Gg][Yy][Ee][Ll] [Bb][Aa][Jj][Jj][Aa][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Mellérendelő szókapcsolat. | http://helyesiras.mta.hu/helyesiras/default/akh12#101","cond":null,"rep":"üggyel-bajjal"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Áá][Gg]\\w*) ([Bb][Oo][Gg]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Kötőjeles ikerszó. | http://helyesiras.mta.hu/helyesiras/default/akh12#104","cond":{"and":[{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]},"r":{"list":[{"c":"ág"}]}},{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"r":{"list":[{"c":"bog"}]}}]},"rep":"\\1-\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(ab|ars|casus|categoricus|coming|cash|circulus|corpus|delirium|doctor|et|fait|fixa|horribile|hot|in|magna|mea|memento|mountain|nota|persona|plein|pro|salto|tabula|vice|vis) (\\w+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Idegen eredetű kifejezés?","cond":{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"^(ovo|poetica|belli|imperativus|out|flow|vitiosus|delicti|facto|jure|tremens|honoris|cetera|accompli|idea|ideá|dictu|dog|flagranti|medias|memoriam|vitro|vivo|cum|culpa|mori|bike|bene|non|air|bono|mortal|quo|quó|rasa|rasá|versa|maior)"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}},"rep_expr":{"call":{"n":"suggest_foreign"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Északi|Déli)(?:-S| [Ss])ark(?P<w_1>\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Földrajzi név.","cond":null,"rep":"\\1-sark\\g<w_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<Dir_1>Észak|Dél|Kelet|Nyugat|Északkelet|Északnyugat|Délkelet|Délnyugat)-(?P<cap_1>(?P<ABC_1>[A-ZÖÜÓŰŐÚÉÁÍ])(?P<abc_1>[a-zöüóűőúéáí])+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kisbetűvel írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#178","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"cap_1"}]},{"c":"po:noun_prs.*is:i_PLACE"},{"c":false}]},"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"Dir_1"}]},{"c":"-"}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"cap_1"}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<dir_1>észak|dél|kelet|nyugat|északkelet|északnyugat|délkelet|délnyugat)-(?P<cap_1>(?P<ABC_1>[A-ZÖÜÓŰŐÚÉÁÍ])(?P<abc_1>[a-zöüóűőúéáí])+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Nagybetűvel írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#178","cond":{"and":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"cap_1"}]},{"c":"po:noun_prs"},{"c":false}]},{"not":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"cap_1"}]},{"c":"is:i_PLACE"},{"c":false}]}}]},"rep_expr":{"add":[{"add":[{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"dir_1"}]},"name":"capitalize"},"args":[]},{"c":"-"}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"cap_1"}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<Dir_1>Észak|Dél|Kelet|Nyugat|Északkelet|Északnyugat|Délkelet|Délnyugat)-(?P<sc_1>(?P<abc_1>[a-zöüóűőúéáí])+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kisbetűvel írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#178","cond":{"and":[{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"not":{"cmp":"==","l":{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},"r":{"call":{"attr":{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},"name":"capitalize"},"args":[]}}},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"sc_1"}]},{"c":"po:noun_prs.*is:i_PLACE"},{"c":false}]}]},"rep_expr":{"add":[{"add":[{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"Dir_1"}]},"name":"lower"},"args":[]},{"c":"-"}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"sc_1"}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<Dir_1>Észak|Dél|Kelet|Nyugat|Északkelet|Északnyugat|Délkelet|Délnyugat) (?P<w_1>(?P<Abc_1>[a-zöüóűőúéáíA-ZÖÜÓŰŐÚÉÁÍ])+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjellel írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#178","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"w_1"}]},{"c":"po:noun_prs"}]},"rep":"\\g<Dir_1>-\\g<w_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<cap_1>(?P<ABC_1>[A-ZÖÜÓŰŐÚÉÁÍ])(?P<abc_1>[a-zöüóűőúéáí])+)-(?P<prop_1>Tenger|Óceán|Sziget|Félsziget|Középhegység)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kisbetűsen írt köznévi tag. | http://helyesiras.mta.hu/helyesiras/default/akh12#175","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"cap_1"}]},{"c":"-"}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"prop_1"}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Árpád|Erzsébet|Hajógyári|Margit|Megyeri|Petőfi|Rákóczi|Szabadság)-(híd\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Különírás. | http://helyesiras.mta.hu/helyesiras/default/akh12#181","cond":null,"rep":"\\1 \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Szabadság)(híd\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Különírás. | http://helyesiras.mta.hu/helyesiras/default/akh12#181","cond":null,"rep":"\\1 \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Szabadság ?)(szobo?r\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjeles összetétel. | http://helyesiras.mta.hu/helyesiras/default/akh12#166","cond":null,"rep":"\\1-\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Fertő)-(([tT]ó|[tT]av)\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjel nélkül írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#182","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":" "}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Góbi|Kalahári|Szahara)-([sS]ivatag\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjel nélkül írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#182","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":" "}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Börzsöny|Bükk|Mátra|Mecsek|Pilis|Zemplén|Vértes)-([Hh]egység\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjel nélkül írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#182","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":" "}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Duna)-(folyam\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjel nélkül írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#182","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":" "}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Bodrog|Duna|Dráva|Ipoly|Körös|Maros|Rába|Sajó|Tisza|Zala)-(([Ff]olyó|[Ff]olyam)\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Kötőjel nélkül írt földrajzi név. | http://helyesiras.mta.hu/helyesiras/default/akh12#182","cond":null,"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":" "}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])Budapest (Liszt Ferenc )([Nn]emzetközi [Rr]epülőt[eé])(r\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"A köznévi tag kisbetűs, a címet vesszővel tagoljuk. (AkH. 190., 248.; FNB 74.) | http://helyesiras.mta.hu/helyesiras/default/akh12#248","cond":null,"rep_expr":{"add":[{"add":[{"add":[{"add":[{"add":[{"add":[{"add":[{"add":[{"add":[{"add":[{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},{"c":"|ferihegyi "}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},{"c":"|"}]},{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]},"name":"replace"},"args":[{"c":"r"},{"c":"Ferihegy"},{"c":1}]},"name":"replace"},"args":[{"c":"gyrel"},{"c":"ggyel"}]},"name":"replace"},"args":[{"c":"gyré"},{"c":"ggyé"}]}]},{"c":"|Budapest, "}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"lower"},"args":[]}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Oo])rlea(ns-?\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Orléans vagy New Orleans.","cond":{"cmp":"!=","l":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"r":{"c":"New"}},"rep":"\\1rléa\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])New [Oo]rléa(ns-?\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"New Orleans","cond":null,"rep":"New Orlea\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(olya\\w+) (aki\\w*|ami\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Hiányzó vessző a tagmondatok határán?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},{"c":"st:(aki|ami|amilyen)\\b"}]},"rep":"\\1, \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<igekoto_1>[Aa][Bb][Bb][Aa]|[Aa][Gg][Yy][Oo][Nn]|[Aa][Ll][Áá]|[Áá][Ll][Tt][Aa][Ll]|[Áá][Tt]|[Bb][Ee]|[Bb][Ee][Ll][Ee]|[Bb][Ee][Nn][Nn]|[Ee][Gg][Yy][Bb][Ee]|[Ee][Gg][Yy][Üü][Tt][Tt]|[Ee][Ll]|[Ee][Ll][Ll][Ee][Nn]|[Ee][Ll][Őő]|[Ee][Ll][Őő][Rr][Ee]|[Ff][Ee][Ll]|[Ff][Öö][Ll]|[Ff][Éé][Ll][Bb][Ee]|[Ff][Éé][Ll][Rr][Ee]|[Ff][Ee][Ll][Üü][Ll]|[Ff][Öö][Ll][Üü][Ll]|[Ff][Ee][Nn][Nn]|[Ff][Öö][Nn][Nn]|[Hh][Áá][Tt][Rr][Aa]|[Hh][Aa][Zz][Aa]|[Hh][Ee][Ll][Yy][Rr][Ee]|[Hh][Oo][Zz][Zz][Áá]|[Ii][Dd][Ee]|[Jj][Óó][Vv][Áá]|[Kk][Ee][Rr][Ee][Ss][Zz][Tt][Üü][Ll]|[Kk][Ee][Tt][Tt][Éé]|[Kk][Ii]|[Kk][Öö][Ll][Cc][Ss][Öö][Nn]|[Kk][Öö][Rr][Bb][Ee]|[Kk][Öö][Rr][Üü][Ll]|[Kk][Öö][Zz][Bb][Ee]|[Kk][Öö][Zz][Rr][Ee]|[Kk][Üü][Ll][Öö][Nn]|[Ll][Ee]|[Mm][Ee][Gg]|[Mm][Ee][Ll][Ll][Éé]|[Nn][Ee][Kk][Ii]|[Oo][Dd][Aa]|[Öö][Ss][Ss][Zz][Ee]|[Rr][Áá]|[Rr][Aa][Jj][Tt][Aa]|[Ss][Zz][Éé][Jj][Jj][Ee][Ll]|[Ss][Zz][Ee][Mm][Bb][Ee]|[Ss][Zz][Ee][Rr][Tt][Ee]|[Ss][Zz][Éé][Tt]|[Tt][Ee][Ll][Ee]|[Tt][Oo][Vv][Aa]|[Tt][Oo][Vv][Áá][Bb][Bb]|[Tt][Úú][Ll]|[Úú][Jj][Jj][Áá]|[Úú][Jj][Rr][Aa]|[Uu][Tt][Áá][Nn][Aa]|[Vv][Éé][Gg][Bb][Ee]|[Vv][Éé][Gg][Ii][Gg]|[Vv][Ii][Ss][Ss][Zz][Aa])(?P<segedige_1>([Aa][Kk][Aa][Rr]|[Bb][Íí][Rr]|[Ff][Oo][Gg]|[Ll][Ee][Gg][Yy]|[Ll][Ee][Hh][Ee][Tt]|[Ll][Ee][Nn][Nn]|[Ll][Ee][Ss][Zz]|[Ll][Ee][Tt][Tt]|[Ss][Zz][Aa][Bb][Aa][Dd]|[Ss][Zz][Ee][Rr][Ee][Tt]|[Tt][Aa][Ll][Áá][Ll]|[Tt][Uu][Dd]|[Vv][Aa][Nn]|[Vv][Oo][Ll])\\w*)(?P<szavak_1>( \\w+){0,}) (?P<igenev_1>(\\w+[Nn][Ii]))(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Az igekötőt nem írjuk egybe a segédigével.","cond":{"and":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"igenev_1"}]},{"c":"INFINITIVE"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"igekoto_1"}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"segedige_1"}]}]},{"c":"is:[/\\w]*DEF|ds:tt"}]}]},"rep":"\\g<igekoto_1> \\g<segedige_1>\\g<szavak_1> \\g<igenev_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<igekoto_1>[Aa][Bb][Bb][Aa]|[Aa][Gg][Yy][Oo][Nn]|[Aa][Ll][Áá]|[Áá][Ll][Tt][Aa][Ll]|[Áá][Tt]|[Bb][Ee]|[Bb][Ee][Ll][Ee]|[Bb][Ee][Nn][Nn]|[Ee][Gg][Yy][Bb][Ee]|[Ee][Gg][Yy][Üü][Tt][Tt]|[Ee][Ll]|[Ee][Ll][Ll][Ee][Nn]|[Ee][Ll][Őő]|[Ee][Ll][Őő][Rr][Ee]|[Ff][Ee][Ll]|[Ff][Öö][Ll]|[Ff][Éé][Ll][Bb][Ee]|[Ff][Éé][Ll][Rr][Ee]|[Ff][Ee][Ll][Üü][Ll]|[Ff][Öö][Ll][Üü][Ll]|[Ff][Ee][Nn][Nn]|[Ff][Öö][Nn][Nn]|[Hh][Áá][Tt][Rr][Aa]|[Hh][Aa][Zz][Aa]|[Hh][Ee][Ll][Yy][Rr][Ee]|[Hh][Oo][Zz][Zz][Áá]|[Ii][Dd][Ee]|[Jj][Óó][Vv][Áá]|[Kk][Ee][Rr][Ee][Ss][Zz][Tt][Üü][Ll]|[Kk][Ee][Tt][Tt][Éé]|[Kk][Ii]|[Kk][Öö][Ll][Cc][Ss][Öö][Nn]|[Kk][Öö][Rr][Bb][Ee]|[Kk][Öö][Rr][Üü][Ll]|[Kk][Öö][Zz][Bb][Ee]|[Kk][Öö][Zz][Rr][Ee]|[Kk][Üü][Ll][Öö][Nn]|[Ll][Ee]|[Mm][Ee][Gg]|[Mm][Ee][Ll][Ll][Éé]|[Nn][Ee][Kk][Ii]|[Oo][Dd][Aa]|[Öö][Ss][Ss][Zz][Ee]|[Rr][Áá]|[Rr][Aa][Jj][Tt][Aa]|[Ss][Zz][Éé][Jj][Jj][Ee][Ll]|[Ss][Zz][Ee][Mm][Bb][Ee]|[Ss][Zz][Ee][Rr][Tt][Ee]|[Ss][Zz][Éé][Tt]|[Tt][Ee][Ll][Ee]|[Tt][Oo][Vv][Aa]|[Tt][Oo][Vv][Áá][Bb][Bb]|[Tt][Úú][Ll]|[Úú][Jj][Jj][Áá]|[Úú][Jj][Rr][Aa]|[Uu][Tt][Áá][Nn][Aa]|[Vv][Éé][Gg][Bb][Ee]|[Vv][Éé][Gg][Ii][Gg]|[Vv][Ii][Ss][Ss][Zz][Aa])(?P<letige_1>([Ll][Ee][Gg][Yy]|[Ll][Ee][Hh][Ee][Tt]|[Ll][Ee][Nn][Nn]|[Ll][Ee][Ss][Zz]|[Ll][Ee][Tt][Tt]|[Vv][Aa][Nn]|[Vv][Oo][Ll])\\w*)(?P<szavak_1>( \\w+){0,}) (?P<igenev_1>(\\w+[Vv][EeAa]))(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Az igekötő a lenni + -va/-ve szerkezetben nem a létigéhez kapcsolódik.","cond":{"and":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"igenev_1"}]},{"c":"_PART"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"igekoto_1"}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"letige_1"}]}]},{"c":"is:[/\\w]*DEF|ds:tt"}]}]},"rep":"\\g<igekoto_1> \\g<letige_1>\\g<szavak_1> \\g<igenev_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Hh][Aa][Dd]|[Hh][Aa][Gg][Yy])( ([Nn][Ee] )?)(?P<W_1>\\w+)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hadd helyesen.","cond":{"or":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]},{"c":"(IMPER[_\\w]*SG_1|is:[_/\\w]*DEF_PL)"}]},{"and":[{"not":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]}},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]},{"c":"is:[_/\\w]*DEF_SG_[23]"}]}]}]},"rep":"\\1d\\2\\g<W_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\w+[LlNnRrZz][Dd]) (?P<igekoto_1>[Aa][Bb][Bb][Aa]|[Aa][Gg][Yy][Oo][Nn]|[Aa][Ll][Áá]|[Áá][Ll][Tt][Aa][Ll]|[Áá][Tt]|[Bb][Ee]|[Bb][Ee][Ll][Ee]|[Bb][Ee][Nn][Nn]|[Ee][Gg][Yy][Bb][Ee]|[Ee][Gg][Yy][Üü][Tt][Tt]|[Ee][Ll]|[Ee][Ll][Ll][Ee][Nn]|[Ee][Ll][Őő]|[Ee][Ll][Őő][Rr][Ee]|[Ff][Ee][Ll]|[Ff][Öö][Ll]|[Ff][Éé][Ll][Bb][Ee]|[Ff][Éé][Ll][Rr][Ee]|[Ff][Ee][Ll][Üü][Ll]|[Ff][Öö][Ll][Üü][Ll]|[Ff][Ee][Nn][Nn]|[Ff][Öö][Nn][Nn]|[Hh][Áá][Tt][Rr][Aa]|[Hh][Aa][Zz][Aa]|[Hh][Ee][Ll][Yy][Rr][Ee]|[Hh][Oo][Zz][Zz][Áá]|[Ii][Dd][Ee]|[Jj][Óó][Vv][Áá]|[Kk][Ee][Rr][Ee][Ss][Zz][Tt][Üü][Ll]|[Kk][Ee][Tt][Tt][Éé]|[Kk][Ii]|[Kk][Öö][Ll][Cc][Ss][Öö][Nn]|[Kk][Öö][Rr][Bb][Ee]|[Kk][Öö][Rr][Üü][Ll]|[Kk][Öö][Zz][Bb][Ee]|[Kk][Öö][Zz][Rr][Ee]|[Kk][Üü][Ll][Öö][Nn]|[Ll][Ee]|[Mm][Ee][Gg]|[Mm][Ee][Ll][Ll][Éé]|[Nn][Ee][Kk][Ii]|[Oo][Dd][Aa]|[Öö][Ss][Ss][Zz][Ee]|[Rr][Áá]|[Rr][Aa][Jj][Tt][Aa]|[Ss][Zz][Éé][Jj][Jj][Ee][Ll]|[Ss][Zz][Ee][Mm][Bb][Ee]|[Ss][Zz][Ee][Rr][Tt][Ee]|[Ss][Zz][Éé][Tt]|[Tt][Ee][Ll][Ee]|[Tt][Oo][Vv][Aa]|[Tt][Oo][Vv][Áá][Bb][Bb]|[Tt][Úú][Ll]|[Úú][Jj][Jj][Áá]|[Úú][Jj][Rr][Aa]|[Uu][Tt][Áá][Nn][Aa]|[Vv][Éé][Gg][Bb][Ee]|[Vv][Éé][Gg][Ii][Gg]|[Vv][Ii][Ss][Ss][Zz][Aa])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Felszólító mód.","cond":{"and":[{"or":[{"not":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]}},{"cmp":"==","l":{"call":{"attr":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"name":"lower"},"args":[]},"r":{"c":"ne"}}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"add":[{"add":[{"c":"st:"},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"lower"},"args":[]}]},{"c":"\\b"}]}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"d"}]},{"c":"IMPER"}]}]},"rep":"\\1d \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Éé][Rr][Dd][Dd] [Ee][Ll](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"„kér” felszólító módja.","cond":null,"rep":"kérd el"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Mm][Ee][Gg][Ff][Ee])([Dd]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Megfedd helyesen.","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},{"c":"st:fed\\b"}]},"rep":"\\1d\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Ee][Ll][Tt][Uu][Ss])([Oo][Ll]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Eltussol helyesen (kivéve, ha zuhanyzásról van szó).","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},{"c":"st:tusol\\b"}]},"rep":"\\1s\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Ff][Őő][Kk][Éé]([Pp]|[Pp][Ee][Nn])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Ha határozószó, akkor főképp.","cond":{"and":[{"cmp":"!=","l":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"r":{"c":"a"}},{"cmp":"!=","l":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"r":{"c":"A"}}]},"rep":"főkép\\1"},{"re":"(?u)\\b0-á(\\w+)","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"0-\\1"},{"re":"(?u)(?<=[14])-([^g]|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-gyel"},{"re":"(?u)(?<=[14][\\)\\]])-([^g]|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-gyel"},{"re":"(?u)([[\\(]?\\d*2[\\)\\]]?)-ő","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1"},{"re":"(?u)([[\\(]?\\d*2[\\)\\]]?)-ő(\\w+)","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-\\2"},{"re":"(?u)(?<=2)-([^v]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-vel"},{"re":"(?u)(?<=2[\\)\\]])-([^v]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-vel"},{"re":"(?u)([[\\(]?\\d*3[\\)\\]]?)-á\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-má"},{"re":"(?u)(?<=3)-([^m]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-mal"},{"re":"(?u)(?<=3[\\)\\]])-([^m]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-mal"},{"re":"(?u)(?<=[57])-([^t]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-tel"},{"re":"(?u)(?<=[57][\\)\\]])-([^t]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-tel"},{"re":"(?u)(?<=[6])-([^t]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-tal"},{"re":"(?u)(?<=[6][\\)\\]])-([^t]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-tal"},{"re":"(?u)([[\\(]?\\d*6[\\)\\]]?)-á\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-tá"},{"re":"(?u)([[\\(]?\\d*8[\\)\\]]?)-á\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-cá"},{"re":"(?u)(?<=8)-([^c]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-cal"},{"re":"(?u)(?<=8[\\)\\]])-([^c]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-cal"},{"re":"(?u)(?<=9)-([^c]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-cel"},{"re":"(?u)(?<=9[\\)\\]])-([^c]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-cel"},{"re":"(?u)(?<=10)-([^z]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-zel"},{"re":"(?u)(?<=10[\\)\\]])-([^z]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-zel"},{"re":"(?u)([[\\(]?\\d*20[\\)\\]]?)-á\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-szá"},{"re":"(?u)(?<=20)-([^z]|gy)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-szal"},{"re":"(?u)(?<=20[\\)\\]])-([^z]|gy)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-szal"},{"re":"(?u)([[\\(]?\\d*30[\\)\\]]?)-á\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-cá"},{"re":"(?u)(?<=30)-([^c]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-cal"},{"re":"(?u)(?<=30[\\)\\]])-([^c]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-cal"},{"re":"(?u)(?<=[4579]0)-([^n]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-nel"},{"re":"(?u)(?<=[4579]0[\\)\\]])-([^n]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-nel"},{"re":"(?u)(?<=[68]0)-([^n]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-nal"},{"re":"(?u)(?<=[68]0[\\)\\]])-([^n]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-nal"},{"re":"(?u)([[\\(]?\\d*[68]0[\\)\\]]?)-á\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-ná"},{"re":"(?u)\\b([[\\(]?[1-9]00[\\)\\]]?)-á\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"\\1-zá"},{"re":"(?u)(?<=[1-9]00)-([^z]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-zal"},{"re":"(?u)(?<=[1-9]00[\\)\\]])-([^z]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-zal"},{"re":"(?u)(?<=[1-9]000)-([^r]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-rel"},{"re":"(?u)(?<=[1-9]000[\\)\\]])-([^r]|gy|sz)?[ae]l\\b","cap":false,"msg":"Hibás toldalék?","cond":null,"rep":"-rel"},{"re":"(?u)(?<=​[bcdefgijlmnprstvwxz]\\))(-\\w*[aoáó]\\w?)","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáó"},{"c":"eeéő"}]}]}},{"re":"(?u)(?<=​[ahkoquy]\\))(-\\w*[eéő]\\w?)","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"eéő"},{"c":"aáó"}]}]},"name":"replace"},"args":[{"c":"-at"},{"c":"-t"}]}},{"re":"(?u)(?<=​[fmnx]\\))(-t)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":null,"rep":"-et"},{"re":"(?u)(?<=​[a-eg-lo-wyz]\\))(-et)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":null,"rep":"-t"},{"re":"(?u)(?<=[25])(-\\w*[aoáó]\\w?|-hez)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáó"},{"c":"eeéő"}]}]},"name":"replace"},"args":[{"c":"hez"},{"c":"höz"}]}},{"re":"(?u)(?<=[25][\\)\\]])(-\\w*[aoáó]\\w?|-hez)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáó"},{"c":"eeéő"}]}]},"name":"replace"},"args":[{"c":"hez"},{"c":"höz"}]}},{"re":"(?u)(?<=[1479])(-\\w*[aoáóö]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáóö"},{"c":"eeéőe"}]}]}},{"re":"(?u)(?<=[1479][\\)\\]])(-\\w*[aoáóö]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáóö"},{"c":"eeéőe"}]}]}},{"re":"(?u)(?<=[14579]0)(-\\w*[aoáóö]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáóö"},{"c":"eeéőe"}]}]}},{"re":"(?u)(?<=[14579]0[\\)\\]])(-\\w*[aoáóö]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáóö"},{"c":"eeéőe"}]}]}},{"re":"(?u)(?<=[1-9]000)(-\\w*[aoáóö]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáóö"},{"c":"eeéőe"}]}]}},{"re":"(?u)(?<=[1-9]000[\\)\\]])(-\\w*[aoáóö]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"aoáóö"},{"c":"eeéőe"}]}]}},{"re":"(?u)(?<=[368])(-\\w*[éeöő]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"eéöő"},{"c":"aáoó"}]}]},"name":"replace"},"args":[{"c":"haz"},{"c":"hoz"}]}},{"re":"(?u)(?<=[368][\\)\\]])(-\\w*[éeöő]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"eéöő"},{"c":"aáoó"}]}]},"name":"replace"},"args":[{"c":"haz"},{"c":"hoz"}]}},{"re":"(?u)(?<=[2368]0)(-\\w*[éeöő]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"eéöő"},{"c":"aáoó"}]}]},"name":"replace"},"args":[{"c":"haz"},{"c":"hoz"}]}},{"re":"(?u)(?<=[2368]0[\\)\\]])(-\\w*[éeöő]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"eéöő"},{"c":"aáoó"}]}]},"name":"replace"},"args":[{"c":"haz"},{"c":"hoz"}]}},{"re":"(?u)(?<=[1-9]00)(-\\w*[éeöő]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"eéöő"},{"c":"aáoó"}]}]},"name":"replace"},"args":[{"c":"haz"},{"c":"hoz"}]}},{"re":"(?u)(?<=[1-9]00[\\)\\]])(-\\w*[éeöő]\\w?)\\b","cap":false,"msg":"Hibás toldalékolás?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:(suffix|punct)\\b"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"translate"},"args":[{"call":{"attr":{"n":"str"},"name":"maketrans"},"args":[{"c":"eéöő"},{"c":"aáoó"}]}]},"name":"replace"},"args":[{"c":"haz"},{"c":"hoz"}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Tt][Öö][Bb][Bb], [Mm][Ii][Nn][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Ha nem összehasonlítás, hanem a mondanivaló erősítése, itt nem használunk vesszőt. | http://helyesiras.mta.hu/helyesiras/default/akh12#244","cond":{"or":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"c":"(po:noun.*ds:s_\\w*|po:adj|PRESPART_adj|po:adj_num.*(is:|An_MODE_adv))\\b"}]},{"and":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"c":"(po:adj_num|^\\d+$)"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":2}]},{"c":"(po:noun\\b.*is:|(po:adj_num|st:ezer\\b).*(is:|An_MODE_adv))"}]}]},{"and":[{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"\\d+$"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":2}]},{"c":"po:adj_num|st:ezer\\b"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":3}]},{"c":"po:noun\\b.*is:"}]}]},{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"\\d+%-"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]}]}]},"rep":"több mint"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\w+)( [Aa][Vv][Aa][Gg][Yy])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Az avagy kötőszó elé vesszőt teszünk.","cond":null,"rep":"\\1,\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\w+)( [Ii][Ll][Ll][Ee][Tt][Vv][Ee])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Az illetve kötőszó elé vesszőt teszünk.","cond":null,"rep":"\\1,\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\w+)( [Ii][Ll][Ll][.])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Az illetve kötőszó elé vesszőt teszünk.","cond":null,"rep":"\\1,\\2|\\1, illetve"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\w+)( [Vv][Aa][Ll][Aa][Mm][Ii][Nn][Tt])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"A valamint kötőszó elé vesszőt teszünk.","cond":null,"rep":"\\1,\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Ee][Ll][Ll][Ee][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Nem inkább mellett (vagy hibás különírás)?","cond":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},{"c":"po:noun.*:NOM(?!.*[di]s:)|_noun\\s+ts:NOM$"}]},"rep":"mellett"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Ee][Ll][Ll][Ee][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesírási hiba.","cond":{"or":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},{"c":"INF_|_inf"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":2}]},{"c":"INF_|_inf"}]}]},"rep":"kellett"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Kk][Ee][Ll][Ll][Ee][Tt](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesírási hiba.","cond":{"or":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"c":"INF_|_inf"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":2}]},{"c":"INF_|_inf"}]},{"cmp":"==","l":{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},"r":{"c":"volna"}}]},"rep":"kellett"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(\\w+) [Hh][Ee][Ll][Yy][Ee][Tt][Tt] ([Kk][Aa][Pp]\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesen: helyet kap.","cond":{"and":[{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"st:(is|ismét|mellett|még)\\b|is:INE"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},{"c":"st:kap\\b"}]}]},"rep":"\\1 helyet \\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?<=[NNn][Ee][Mm] )[Hh][Aa][Ll][Oo][Tt][Tt]([Aa][Mm]|[Uu][Nn][Kk])(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesírási hiba?","cond":null,"rep":"hallott\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Hh][Aa][Ll])([Oo][Tt][Tt]\\w*)(?= róla\\w*)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Helyesírási hiba?","cond":null,"rep":"\\1l\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<W_1>\\w{4,5})(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Biztos, hogy helyes összetett szó?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"compound"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]},{"c":"pa:"}]}]},"rep_expr":{"call":{"n":"suggest"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<W_1>\\w{4,})(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Biztos, hogy helyes összetett szó?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"compound"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]},{"c":"(?u)pa:\\w\\w\\b"}]}]},"rep_expr":{"call":{"n":"suggest"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<W_1>\\w{4,})(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Biztos, hogy helyes összetett szó?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"allcompound"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]},{"c":"pa:"}]}]},"rep_expr":{"call":{"n":"suggest"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":"W_1"}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Mm][Éé][Dd][Ii][Áá][Kk](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Vitatott stílusértékű alak.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"médiák|média|hírek|lapok|hírcsatornák"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[Uu][Nn][Ss][Zz][Ii][Mm][Pp][Aa][Tt][Ii][Kk][Uu][Ss](?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Vitatott stílusértékű alak.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"unszimpatikus|ellenszenves|antipatikus"},{"re":"(?u) (-\\w+)","cap":false,"msg":"A toldalékot szóköz nélkül írjuk.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"wordpart"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},{"c":"st:-e|po:(suffix|punct)"}]}]},"rep":"\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([Aa]|[Aa][Zz]|[Ee][Gg][Yy]) (\\w+) (\\w+)(?![-\\w\\u2013\\u00AD])","cap":true,"msg":"Hibás különírás?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"wordpart"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"c":"po:vrb"}]},{"call":{"n":"affix"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},{"c":"ts:NOM$"}]},{"not":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},{"c":"ts:PLUR"}]}},{"call":{"n":"affix"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]},{"c":"[it]s:NOM$"}]}]},"rep":"\\1 \\2\\3"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<W_1>[-\\w]{3,}) \\1(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Szóismétlés vagy hiányzó kötőjel?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup0"}]},{"or":[{"not":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]}},{"not":{"cmp":"in","l":{"call":{"attr":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"name":"lower"},"args":[]},"r":{"list":[{"c":"a"},{"c":"az"},{"c":"minden"}]}}}]},{"cmp":"!=","l":{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},"r":{"c":"hátán"}},{"cmp":"!=","l":{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},"r":{"c":"hátán."}},{"not":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"n":"word"},"args":[{"slice":{"n":"s"},"lo":{"call":{"attr":{"n":"m"},"name":"end"},"args":[]},"hi":null},{"c":1}]},{"c":"po:post"},{"c":false}]}}]},"rep":"\\g<W_1>|\\g<W_2>-\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<W_1>[-\\w]{3,})(?: [-–\\w„”]+)* \\1(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Túlzott szóismétlés?","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup"}]},"rep":"\\g<W_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(?P<W_1>[-\\w]{3,})[;,:]?(?: [-–\\w„”]+[;,:]?)* \\1(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Túlzott szóismétlés?","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup2"}]},"rep":"\\g<W_1>"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-\\w]{4})([-\\w]+)(?: [-–\\w„”]+)* \\1(\\w+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Túlzott szóismétlés?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup3"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup"}]},{"cmp":"==","l":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},{"c":"(?u)st:\\w+"}]},"r":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},{"c":"(?u)st:\\w+"}]}},{"not":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},{"c":"pa:"}]}},{"not":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},{"c":"pa:"}]}}]},"rep":"\\1\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-\\w]{4})([-\\w]+)[;,:]?(?: [-–\\w„”]+[;,:]?)* \\1(\\w+)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Túlzott szóismétlés?","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup3"}]},{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup2"}]},{"cmp":"==","l":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},{"c":"(?u)st:\\w+"}]},"r":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},{"c":"(?u)st:\\w+"}]}},{"not":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]},{"c":"pa:"}]}},{"not":{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},{"c":"pa:"}]}}]},"rep":"\\1\\2"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[-\\w]*f[fil][-\\w]*(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"A szó unicode-os f-ligatúrákkal:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"ligature"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},"name":"replace"},"args":[{"c":"ffi"},{"c":"ﬃ"}]},"name":"replace"},"args":[{"c":"ffl"},{"c":"ﬄ"}]},"name":"replace"},"args":[{"c":"ff"},{"c":"ﬀ"}]},"name":"replace"},"args":[{"c":"fi"},{"c":"ﬁ"}]},"name":"replace"},"args":[{"c":"fl"},{"c":"ﬂ"}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[-\\w]*(ﬃ|ﬄ|ﬀ|ﬁ|ﬂ)[-\\w]*(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"A szó unicode-os f-ligatúrák nélkül:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"noligature"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},"name":"replace"},"args":[{"c":"ﬃ"},{"c":"ffi"}]},"name":"replace"},"args":[{"c":"ﬄ"},{"c":"ffl"}]},"name":"replace"},"args":[{"c":"ﬀ"},{"c":"ff"}]},"name":"replace"},"args":[{"c":"ﬁ"},{"c":"fi"}]},"name":"replace"},"args":[{"c":"ﬂ"},{"c":"fl"}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])1/2((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"½\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])1/3((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅓\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])1/4((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"¼\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])3/4((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"¾\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])2/3((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅔\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])1/5((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅕\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])1/6((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅙\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])5/6((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅚\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])1/8((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅛\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])3/8((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅜\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])5/8((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅝\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])7/8((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tipográfiai jel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep":"⅞\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])1/(\\d{1,3})((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tört tipográfiai jelekkel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep_expr":{"add":[{"add":[{"c":"⅟"},{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"replace"},"args":[{"c":"0"},{"c":"₀"}]},"name":"replace"},"args":[{"c":"1"},{"c":"₁"}]},"name":"replace"},"args":[{"c":"2"},{"c":"₂"}]},"name":"replace"},"args":[{"c":"3"},{"c":"₃"}]},"name":"replace"},"args":[{"c":"4"},{"c":"₄"}]},"name":"replace"},"args":[{"c":"5"},{"c":"₅"}]},"name":"replace"},"args":[{"c":"6"},{"c":"₆"}]},"name":"replace"},"args":[{"c":"7"},{"c":"₇"}]},"name":"replace"},"args":[{"c":"8"},{"c":"₈"}]},"name":"replace"},"args":[{"c":"9"},{"c":"₉"}]}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([2-9]|\\d{2,3})/(\\d{1,3})((-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Tört tipográfiai jelekkel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"frac"}]},"rep_expr":{"add":[{"add":[{"add":[{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"replace"},"args":[{"c":"0"},{"c":"⁰"}]},"name":"replace"},"args":[{"c":"1"},{"c":"¹"}]},"name":"replace"},"args":[{"c":"2"},{"c":"²"}]},"name":"replace"},"args":[{"c":"3"},{"c":"³"}]},"name":"replace"},"args":[{"c":"4"},{"c":"⁴"}]},"name":"replace"},"args":[{"c":"5"},{"c":"⁵"}]},"name":"replace"},"args":[{"c":"6"},{"c":"⁶"}]},"name":"replace"},"args":[{"c":"7"},{"c":"⁷"}]},"name":"replace"},"args":[{"c":"8"},{"c":"⁸"}]},"name":"replace"},"args":[{"c":"9"},{"c":"⁹"}]},{"c":"⁄"}]},{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"replace"},"args":[{"c":"0"},{"c":"₀"}]},"name":"replace"},"args":[{"c":"1"},{"c":"₁"}]},"name":"replace"},"args":[{"c":"2"},{"c":"₂"}]},"name":"replace"},"args":[{"c":"3"},{"c":"₃"}]},"name":"replace"},"args":[{"c":"4"},{"c":"₄"}]},"name":"replace"},"args":[{"c":"5"},{"c":"₅"}]},"name":"replace"},"args":[{"c":"6"},{"c":"₆"}]},"name":"replace"},"args":[{"c":"7"},{"c":"₇"}]},"name":"replace"},"args":[{"c":"8"},{"c":"₈"}]},"name":"replace"},"args":[{"c":"9"},{"c":"₉"}]}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])[µmck]?m[23](-\\w+)?(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Index tipográfiai jellel:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"idx"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},"name":"replace"},"args":[{"c":"2"},{"c":"²"}]},"name":"replace"},"args":[{"c":"3"},{"c":"³"}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])(Ca(CO3|SO4)|CO2|(H2|Na2)(CO3|O|SO4)|[HNO]2|HNO3|Fe2O3|KMnO4|NO2|SiO2|SO[23])(-\\w+)?(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Index tipográfiai jellel.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"idx"}]},"rep_expr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":0}]},"name":"replace"},"args":[{"c":"2"},{"c":"₂"}]},"name":"replace"},"args":[{"c":"3"},{"c":"₃"}]},"name":"replace"},"args":[{"c":"4"},{"c":"₄"}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])kedvel(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Szótévesztés?","cond":{"or":[{"cmp":"==","l":{"call":{"attr":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"name":"lower"},"args":[]},"r":{"c":"jó"}},{"cmp":"==","l":{"call":{"attr":{"call":{"n":"wordmin"},"args":[{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}},{"c":1}]},"name":"lower"},"args":[]},"r":{"c":"rossz"}}]},"rep":"kedvvel"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (°F(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"F"},{"c":"C"},{"add":[{"c":" "},{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"name":"replace"},"args":[{"c":"F"},{"c":"C"}]}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (℉(-\\w+)?)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"F"},{"c":"C"},{"add":[{"c":" °C"},{"slice":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]},"lo":{"c":1},"hi":null}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d(?:,\\d+)?) (láb\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"r":{"list":[{"c":"láb"}]}}]},"rep_expr":{"add":[{"add":[{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"ft"},{"c":"cm"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"centiméter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]},{"c":"|"}]},{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"ft"},{"c":"m"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"méter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d\\d+(?:,\\d+)?) (láb\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},{"cmp":"==","l":{"call":{"n":"stem"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"r":{"list":[{"c":"láb"}]}}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"ft"},{"c":"m"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"méter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (hüvelyk\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"in"},{"c":"cm"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"centiméter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (mérföld\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"mi"},{"c":"km"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"kilométer"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (yard\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"yd"},{"c":"m"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"méter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (font (súlyú\\w*))(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"lbm"},{"c":"kg"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"kilogramm"},{"add":[{"c":"szomor"},{"slice":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]},"lo":{"c":4},"hi":null}]}]},"i":{"c":0}}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (gallon\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"gal"},{"c":"l"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"liter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])([-−]?\\d+(?:,\\d+)?) (pint\\w*)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Váltás SI mértékegységre (angol és amerikai pint)","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"SI"}]},"rep_expr":{"add":[{"add":[{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"uk_pt"},{"c":"dl"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"deciliter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]},{"c":"|"}]},{"call":{"n":"measurement"},"args":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"us_pt"},{"c":"dl"},{"add":[{"c":" "},{"index":{"call":{"n":"generate"},"args":[{"n":"LOCALE"},{"c":"deciliter"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]},"i":{"c":0}}]}]}]}},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])adatút(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"ada­tút|adat­út"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])felett(em|ed|e|ünk|ük)(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"fe­let­t\\1|fel­et­t\\1"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])felettetek(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"fe­let­te­tek|fel­et­te­tek"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])fölül(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"fö­lül|föl­ül"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])gépelem(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"gé­pe­lem|gép­elem"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])karóra(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"kar­óra|ka­ró­ra"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])megás(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"me­gás|meg­ás"},{"re":"(?u)(?<![-\\w\\u2013.,\\u00AD])megint(?![-\\w\\u2013\\u00AD])","cap":false,"msg":"Elválasztás:","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"hyphen"}]},"rep":"me­gint|meg­int"},{"re":"(?u)\\b(\\w[\\w-]*?)ba (vagyok|van|vagyunk|vagytok|vannak|voltam|voltál|volt|voltunk|voltatok|voltak|lakom|lakik|lakunk|laknak|élek|él|élünk|élnek|dolgozom|dolgozik|dolgozunk|dolgoznak|maradok|marad|maradunk|maradnak|tartózkodik|tartózkodnak|található|találhatók|találhatóak)\\b(?! \\w+(?:va|ve)\\b)","cap":false,"msg":"Hol? kérdésre -ban (helyhatározó), nem -ba. | https://helyesiras.mta.hu/helyesiras/default/akh12","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"ba"}]},{"c":"is:ILL"},{"c":false}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"ban"}]}]}]},"rep":"\\1ban \\2"},{"re":"(?u)\\b(\\w[\\w-]*?)be (vagyok|van|vagyunk|vagytok|vannak|voltam|voltál|volt|voltunk|voltatok|voltak|lakom|lakik|lakunk|laknak|élek|él|élünk|élnek|dolgozom|dolgozik|dolgozunk|dolgoznak|maradok|marad|maradunk|maradnak|tartózkodik|tartózkodnak|található|találhatók|találhatóak)\\b(?! \\w+(?:va|ve)\\b)","cap":false,"msg":"Hol? kérdésre -ben (helyhatározó), nem -be. | https://helyesiras.mta.hu/helyesiras/default/akh12","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"be"}]},{"c":"is:ILL"},{"c":false}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"ben"}]}]}]},"rep":"\\1ben \\2"},{"re":"(?u)\\b((?i:megyek|mész|megy|megyünk|mentek|mennek|mentem|mentél|ment|mentünk|mentetek|mentek|elmegyek|elmész|elmegy|elmegyünk|elmennek|elmentem|elment|elmentünk|elmentek|jövök|jössz|jön|jövünk|jönnek|jöttem|jött|jöttünk|jöttek|eljövök|eljön|eljöttem|eljött|elmennék|elmenne|menj|menjen|menjünk|menjenek|menni|elmenni|elmegyünk)) (a|az) (\\w[\\w-]*?)nál(?=[.,!?;:…)]|$)","cap":false,"msg":"Hová? kérdésre -hoz, nem -nál.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]},{"c":"hoz"}]}]}]},"rep":"\\1 \\2 \\3hoz"},{"re":"(?u)\\b((?i:megyek|mész|megy|megyünk|mentek|mennek|mentem|mentél|ment|mentünk|mentetek|mentek|elmegyek|elmész|elmegy|elmegyünk|elmennek|elmentem|elment|elmentünk|elmentek|jövök|jössz|jön|jövünk|jönnek|jöttem|jött|jöttünk|jöttek|eljövök|eljön|eljöttem|eljött|elmennék|elmenne|menj|menjen|menjünk|menjenek|menni|elmenni|elmegyünk)) (a|az) (\\w[\\w-]*?[öőüű][^\\Waáeéiíoóöőuúüű]*)nél(?=[.,!?;:…)]|$)","cap":false,"msg":"Hová? kérdésre -höz, nem -nél.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]},{"c":"höz"}]}]}]},"rep":"\\1 \\2 \\3höz"},{"re":"(?u)\\b((?i:megyek|mész|megy|megyünk|mentek|mennek|mentem|mentél|ment|mentünk|mentetek|mentek|elmegyek|elmész|elmegy|elmegyünk|elmennek|elmentem|elment|elmentünk|elmentek|jövök|jössz|jön|jövünk|jönnek|jöttem|jött|jöttünk|jöttek|eljövök|eljön|eljöttem|eljött|elmennék|elmenne|menj|menjen|menjünk|menjenek|menni|elmenni|elmegyünk)) (a|az) (\\w[\\w-]*?[eéií][^\\Waáeéiíoóöőuúüű]*)nél(?=[.,!?;:…)]|$)","cap":false,"msg":"Hová? kérdésre -hez, nem -nél.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":3}]},{"c":"hez"}]}]}]},"rep":"\\1 \\2 \\3hez"},{"re":"(?u)\\b(\\w+) e(?=[,.?!;:…]|$| hogy\\b| vagy\\b| sem\\b| nem\\b)","cap":false,"msg":"A kérdő -e szócskát kötőjellel kapcsoljuk az igéhez. | https://helyesiras.mta.hu/helyesiras/default/akh12#134","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"po:vrb"},{"c":false}]}]},"rep":"\\1-e"},{"re":"(?u)(?<![.!?:] )(?<![.!?:]  )(?<!^)(?<![„\\\"(“'])\\b(Január|Február|Március|Április|Május|Június|Július|Augusztus|Szeptember|Október|November|December|Hétfő|Kedd|Szerd[aá]|Csütörtök|Péntek|Szombat|Vasárnap)(\\w*)\\b(?! \\d+\\. (?:utca|út|tér))","cap":false,"msg":"A hónapok és a hét napjainak nevét kisbetűvel írjuk. | https://helyesiras.mta.hu/helyesiras/default/akh12#145","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"cap"}]},"rep_expr":{"add":[{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"lower"},"args":[]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}},{"re":"(?u)(?<![\\w.,])(\\d+(?:,\\d+)?)(kg|dkg|mg|km|cm|mm|dl|cl|ml|Ft|kW|kWh|Hz|kHz|MHz|GHz|kB|MB|GB|TB)\\b","cap":false,"msg":"A szám és a mértékegység közé szóközt teszünk. | https://helyesiras.mta.hu/helyesiras/default/akh12#293","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces"}]},"rep":"\\1 \\2"},{"re":"(?u)\\b(\\w+bb(?:an|en)?) mint\\b","cap":false,"msg":"Hasonlításban a „mint” elé vesszőt teszünk. | https://helyesiras.mta.hu/helyesiras/default/akh12#249","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"comma"}]},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(?i)(több|kevesebb|inkább)$"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]}},{"call":{"n":"morph"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"bb_COMPARATIVE"},{"c":false}]}]},"rep":"\\1, mint"}],"extra":"9 rules at the end: CraftOffice, extra/lightproof_hu_craftoffice.py (MIT OR Apache-2.0)"}
+\ No newline at end of file
+diff --git a/crates/proof/src/lightproof_ro.json b/crates/proof/src/lightproof_ro.json
+new file mode 100644
+index 000000000..7a558b143
+--- /dev/null
++++ b/crates/proof/src/lightproof_ro.json
+@@ -0,0 +1 @@
++{"source":"CraftOffice, extra/lightproof_ro_craftoffice.py","license":"MIT OR Apache-2.0","options":["grammar","style","dup","punct","spaces","quot"],"defaults":["grammar","style","dup","punct","spaces","quot"],"rules":[{"re":"(?u)\\b([Ss])a (\\w+(?:at|ut|it|ât|ăt|as|is|us|ăs|ers|ins|uns|ors|rs|pt|ft|ns))\\b","cap":false,"msg":"Pronumele și auxiliarul se scriu cu cratimă: s-a.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}]},"rep":"\\1-a \\2"},{"re":"(?u)\\b([Mm])a (\\w+(?:at|ut|it|ât|ăt|as|is|us|ăs|ers|ins|uns|ors|rs|pt|ft|ns))\\b","cap":false,"msg":"Pronumele și auxiliarul se scriu cu cratimă: m-a.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}]},"rep":"\\1-a \\2"},{"re":"(?u)\\b([Ii])a (\\w+(?:at|ut|it|ât|ăt|as|is|us|ăs|ers|ins|uns|ors|rs|pt|ft|ns))\\b","cap":false,"msg":"Pronumele și auxiliarul se scriu cu cratimă: i-a.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}]},"rep":"\\1-a \\2"},{"re":"(?u)\\b([Vv])a (\\w+(?:at|ut|it|ât|ăt|as|is|us|ăs|ers|ins|uns|ors|rs|pt|ft|ns))\\b","cap":false,"msg":"Pronumele și auxiliarul se scriu cu cratimă: v-a (va + infinitiv: va pleca).","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"call":{"n":"spell"},"args":[{"n":"LOCALE"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}]},"rep":"\\1-a \\2"},{"re":"(?u)\\b([Nn])ici (un|o|unui|unei|una|unul|unuia|uneia)\\b(?! dată\\b)(?![^.;:!?]*,\\s*nici\\b)","cap":false,"msg":"Adjectivul și pronumele negativ se scriu legat: niciun, nicio (DOOM2).","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},"rep_expr":{"add":[{"add":[{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},{"c":"ici"}]},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}},{"re":"(?u)\\b((?i:am|ai|are|avem|aveți|au|este|e|sunt|era|erau|eram|costă|costa|vreau|vrea|vrem|trebuie|rămâne|rămân|mai are|mai am)) decât\\b","cap":false,"msg":"„Decât” restrictiv cere o propoziție negativă: „nu am decât” sau „am doar”.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"grammar"}]},{"not":{"call":{"attr":{"n":"re"},"name":"search"},"args":[{"c":"(?i)(\\bnu\\b|\\bn-|\\bnici\\b|\\bniciodată\\b)[^.;!?]*$"},{"slice":{"n":"s"},"lo":null,"hi":{"call":{"attr":{"n":"m"},"name":"start"},"args":[]}}]}}]},"rep":"\\1 doar"},{"re":"(?u)\\b(urc\\w*) (sus)\\b","cap":false,"msg":"Pleonasm: „urca” înseamnă deja în sus.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\1"},{"re":"(?u)\\b(cobor\\w*) (jos)\\b","cap":false,"msg":"Pleonasm: „coborî” înseamnă deja în jos.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\1"},{"re":"(?u)\\b(reven\\w*|revin\\w*|reîntoarce\\w*|reîntoarse\\w*) (înapoi)\\b","cap":false,"msg":"Pleonasm: „reveni” înseamnă deja înapoi.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\1"},{"re":"(?u)\\b(avans\\w*) (înainte)\\b","cap":false,"msg":"Pleonasm: „avansa” înseamnă deja înainte.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\1"},{"re":"(?u)\\b(cel|cea|cei|cele) mai (optim|optimă|optimi|optime|maxim|maximă|minim|minimă|ideal|ideală|perfect|perfectă|excelent|excelentă)\\b","cap":false,"msg":"Superlativul nu are grade de comparație (cel mai optim → optim).","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\2"},{"re":"(?u)\\b(mai|foarte) (superior|superioară|superiori|superioare|inferior|inferioară|inferiori|inferioare|anterior|anterioară|ulterior|ulterioară)\\b","cap":false,"msg":"Comparativ de origine latină: nu primește „mai/foarte”.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\2"},{"re":"(?u)\\b(prevăz\\w*|prevăd\\w*|prevede\\w*) (dinainte)\\b","cap":false,"msg":"Pleonasm: „a prevedea” înseamnă deja dinainte.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\1"},{"re":"(?u)\\b(colaborare|colaborarea|colaborări|colaborările) (comună|comune)\\b","cap":false,"msg":"Pleonasm: colaborarea e întotdeauna comună.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"style"}]},"rep":"\\1"},{"re":"(?u)(\\w) ci\\b(?! (?:și|că)\\b)","cap":false,"msg":"Conjuncția adversativă „ci” se desparte prin virgulă.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"punct"}]},"rep":"\\1, ci"},{"re":"(?u)\\b(\\w+) dar\\b","cap":false,"msg":"Conjuncția adversativă „dar” se desparte prin virgulă.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"punct"}]},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(?i)(un|ca|în|de|drept|cu|al|cel|acest|alt|primul|ultimul|și|sau|nu|ci|iar|ori)$"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]}}]},"rep":"\\1, dar"},{"re":"(?u)(?<![-\\w])(\\w+) \\1(?![-\\w])","cap":false,"msg":"Cuvânt repetat.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup"}]},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(?i)(nu|da|foarte|mai|încet|tare|ha|hai|pa|bla|cuc|tic|tac|ce|cine)$"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]}]}}]},"rep":"\\1"},{"re":"(?u)(?<![-\\w])([A-ZĂÂÎȘȚ]\\w*) (\\w+)(?![-\\w])","cap":false,"msg":"Cuvânt repetat.","cond":{"and":[{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"dup"}]},{"cmp":"==","l":{"call":{"attr":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":1}]},"name":"lower"},"args":[]},"r":{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}},{"not":{"call":{"attr":{"n":"re"},"name":"match"},"args":[{"c":"(?i)(nu|da|foarte|mai)$"},{"call":{"attr":{"n":"m"},"name":"group"},"args":[{"c":2}]}]}}]},"rep":"_"},{"re":"(?u)(\\w) +([,;:!?])(?![\\w])","cap":false,"msg":"Fără spațiu înaintea semnului de punctuație.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces"}]},"rep":"\\1\\2"},{"re":"(?u)(\\w) +\\.(?![.\\w])","cap":false,"msg":"Fără spațiu înaintea punctului.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces"}]},"rep":"\\1."},{"re":"(?u)([a-zăâîșțA-ZĂÂÎȘȚ]{2,})([,;])([a-zăâîșțA-ZĂÂÎȘȚ]{2,})","cap":false,"msg":"Lipsește spațiul după semnul de punctuație.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces"}]},"rep":"\\1\\2 \\3"},{"re":"(?u)(\\S)  +(?=\\S)","cap":false,"msg":"Spații în plus.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces"}]},"rep":"\\1 "},{"re":"(?u)(?<![\\w.,])(\\d+(?:,\\d+)?)(kg|mg|km|cm|mm|ml|kW|kWh|Hz|kHz|MHz|GHz|kB|MB|GB|TB|lei)\\b","cap":false,"msg":"Între număr și unitatea de măsură se pune spațiu.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"spaces"}]},"rep":"\\1 \\2"},{"re":"(?u)(?<![\\w\\\"])\\\"([^\\\"\\n]{1,200})\\\"(?![\\w\\\"])","cap":false,"msg":"Ghilimelele românești: „…”.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"quot"}]},"rep":"„\\1”"},{"re":"(?u)(\\w) - (\\w)","cap":false,"msg":"Linia de pauză se scrie cu linie (–), nu cu cratimă.","cond":{"call":{"n":"option"},"args":[{"n":"LOCALE"},{"c":"punct"}]},"rep":"\\1 – \\2"}]}
+\ No newline at end of file
 diff --git a/crates/proof/src/native.rs b/crates/proof/src/native.rs
 new file mode 100644
-index 000000000..567bf6f0f
+index 000000000..24c35dfb3
 --- /dev/null
 +++ b/crates/proof/src/native.rs
-@@ -0,0 +1,204 @@
+@@ -0,0 +1,221 @@
 +//! CraftOffice: the reference Hunspell engine for the languages whose dictionaries lean on
 +//! Hunspell's own language rules. Hungarian (Magyar Ispell) needs the Hungarian compound rules
 +//! (the 6–3 syllable rule, the "moving rule" of a compound ending in a hyphen, prefixed and
@@ -297,6 +1306,23 @@ index 000000000..567bf6f0f
 +        self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).spell(w)
 +    }
 +
++    pub(crate) fn analyze(&self, w: &str) -> Vec<String> {
++        self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).analyze(w)
++    }
++
++    pub(crate) fn stem(&self, w: &str) -> Vec<String> {
++        self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).stem(w)
++    }
++
++    pub(crate) fn generate(&self, w: &str, example: &str) -> Vec<String> {
++        self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).generate(w, example)
++    }
++
++    /// Hunspell's own suggestions, all of them, in its order (what Lightproof's rules expect).
++    pub(crate) fn suggest_raw(&self, w: &str) -> Vec<String> {
++        self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).suggest(w, usize::MAX)
++    }
++
 +    pub(crate) fn suggest(&self, w: &str, max: usize) -> Vec<String> {
 +        let pool = self.h.lock().unwrap_or_else(std::sync::PoisonError::into_inner).suggest(w, POOL.max(max));
 +        let mut out = reorder(w, pool, &self.freq);
@@ -353,7 +1379,7 @@ index 000000000..567bf6f0f
 +    }
 +}
 diff --git a/crates/proof/src/pack_lang.rs b/crates/proof/src/pack_lang.rs
-index 40562a8bf..94bcf485f 100644
+index 40562a8bf..3c46dcc75 100644
 --- a/crates/proof/src/pack_lang.rs
 +++ b/crates/proof/src/pack_lang.rs
 @@ -241,6 +241,11 @@ pub(crate) fn names(locale: PackLocale) -> Vec<String> {
@@ -368,7 +1394,20 @@ index 40562a8bf..94bcf485f 100644
      out
  }
  
-@@ -341,6 +346,19 @@ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options)
+@@ -328,6 +333,12 @@ pub(crate) fn load_error(locale: PackLocale) -> Option<String> {
+     crate::hunspell::load_error(names(locale).first()?).map(|(_, e)| e)
+ }
+ 
++/// CraftOffice: the reference Hunspell engine of `locale`'s dictionary, if it has one.
++#[cfg(not(target_arch = "wasm32"))]
++pub(crate) fn native_engine(locale: PackLocale) -> Option<Arc<crate::native::Engine>> {
++    dictionary_file(locale).as_deref().and_then(crate::native::get)
++}
++
+ /// Is `word` right in `locale`? Every word is when there is no dictionary.
+ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options) -> bool {
+     let (d, _, scripts) = get_with_scripts(locale);
+@@ -341,6 +352,19 @@ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options)
      if locale.primary() == "fr" {
          return crate::fr::check(&d, w, opts);
      }
@@ -388,7 +1427,7 @@ index 40562a8bf..94bcf485f 100644
      let known = |w: &str| d.check(w) || crate::in_user_dictionary(&w.to_lowercase());
      if w.contains('-') && !known(w) {
          return w.split('-').all(|p| p.chars().count() <= 1 || known(p));
-@@ -354,6 +372,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
+@@ -354,6 +378,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
      if d.is_empty() {
          return Vec::new();
      }
@@ -401,7 +1440,7 @@ index 40562a8bf..94bcf485f 100644
      if locale.primary() == "fr" { crate::fr::suggest_in(&d, word, max) } else { crate::affix_suggest::suggest_in(&d, word, max, &Tuning::DEFAULT) }
  }
  
-@@ -397,6 +421,9 @@ mod tests {
+@@ -397,6 +427,9 @@ mod tests {
              assert_eq!(PackLocale::new(bad), None, "{bad}");
          }
          assert_eq!(names(l("nl")), ["nl"]);

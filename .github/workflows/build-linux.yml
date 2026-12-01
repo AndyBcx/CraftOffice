@@ -14,6 +14,8 @@ on:
 env:
   LO_DICT_REF: c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb
   FREQ_REF: 525f9b560de45753a5ea01069454e72e9aa541c6
+  # hunspell/hunspell v1.7.2
+  HUNSPELL_REF: 2969be996acad84b91ab3875b1816636fe61a40e
   LO_CORE_REF: d9b2d316ec4d546f831415aa75514fa237f1fda4
   CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
   EGUI_REF: 6d518fc799681571963842f95b55a6b68431b15a
@@ -113,7 +115,8 @@ jobs:
           python3 extra/craftoffice_icons.py appsrc "$A" "$N"
           find appsrc -name Cargo.toml -not -path "*/target/*" -print0 | xargs -0 sed -i "s#/home/claude/#$W/#g"
           # CraftOffice Writer: Hungarian and Romanian spelling with the reference Hunspell engine
-          # (compiled in) and suggestions ordered by closeness and word frequency
+          # (compiled in), suggestions ordered by closeness and word frequency, and the Hungarian
+          # (LibreOffice's Lightproof + CraftOffice's rules) and Romanian sentence checkers
           # (extra/craft-proof-desktop.patch, on the craft-libs revision Writer locks)
           if [ "$A" = wordcraft ]; then
             PR=$(grep -A2 '^name = "craft-proof"' appsrc/Cargo.lock | grep -o '#[0-9a-f]\{40\}' | tr -d '#')
@@ -122,7 +125,11 @@ jobs:
             git -C craft-libs-proof apply --whitespace=nowarn "$W/extra/craft-proof-desktop.patch"
             perl -pi -e 's#^wordcraft-proof = \{.*#wordcraft-proof = { package = "craft-proof", path = "'"$W"'/craft-libs-proof/crates/proof" }#' appsrc/Cargo.toml
             grep -n "^wordcraft-proof" appsrc/Cargo.toml
-            sudo apt-get install -y libclang-dev >/dev/null
+            # Hunspell 1.7.2 (LibreOffice's), compiled into craftoffice-hunspell
+            mkdir -p hunspell-src && git -C hunspell-src init -q
+            git -C hunspell-src fetch -q --depth 1 https://github.com/hunspell/hunspell.git "$HUNSPELL_REF"
+            git -C hunspell-src checkout -q FETCH_HEAD
+            export CRAFTOFFICE_HUNSPELL_SRC="$W/hunspell-src/src/hunspell"
           fi
           export CRAFT_I18N_DIR="$W/craft-i18n" CRAFT_FONTS_DIR="$W/craft-fonts"
           cd appsrc && cargo build --release -p "$A"
