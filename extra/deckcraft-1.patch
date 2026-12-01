@@ -1,3 +1,92 @@
+diff --git a/apps/deckcraft/src/craftoffice_i18n/hu.tsv b/apps/deckcraft/src/craftoffice_i18n/hu.tsv
+index e35706fa..be42aa9f 100644
+--- a/apps/deckcraft/src/craftoffice_i18n/hu.tsv
++++ b/apps/deckcraft/src/craftoffice_i18n/hu.tsv
+@@ -2022,3 +2022,4 @@ Anyone can open this presentation. Encrypt it with a password to keep it private
+ Remove Password	Jelszó eltávolítása
+ The presentation will be saved with a password.	A bemutató jelszóval lesz mentve.
+ CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	CraftOffice-kiadás – AndyBcx: magyar és román felület.
++Prints straight to the printer chosen below.	Közvetlenül az alább kiválasztott nyomtatóra nyomtat.
+diff --git a/apps/deckcraft/src/craftoffice_i18n/ro.tsv b/apps/deckcraft/src/craftoffice_i18n/ro.tsv
+index 1add29d1..d85a3026 100644
+--- a/apps/deckcraft/src/craftoffice_i18n/ro.tsv
++++ b/apps/deckcraft/src/craftoffice_i18n/ro.tsv
+@@ -2022,3 +2022,4 @@ Anyone can open this presentation. Encrypt it with a password to keep it private
+ Remove Password	Eliminare parolă
+ The presentation will be saved with a password.	Prezentarea va fi salvată cu parolă.
+ CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
++Prints straight to the printer chosen below.	Tipărește direct la imprimanta aleasă mai jos.
+diff --git a/apps/deckcraft/src/main.rs b/apps/deckcraft/src/main.rs
+index 6ba0a11c..f063824b 100644
+--- a/apps/deckcraft/src/main.rs
++++ b/apps/deckcraft/src/main.rs
+@@ -106,8 +106,6 @@ fn decode_png(bytes: &[u8]) -> Option<ClipboardImage> {
+     Some(ClipboardImage { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() })
+ }
+ 
+-        printers: Some(Box::new(printing::discover)),
+-        print_submit: Some(Box::new(printing::submit)),
+ 
+ mod printing;
+ const USAGE: &str = "\
+@@ -276,6 +274,8 @@ pub(crate) const LOG_DIR: &str = "logs";
+ fn main() -> eframe::Result {
+     craftoffice_i18n::install();
+     let Some(arguments) = prepare_launch() else { return Ok(()) };
++    // CraftOffice: File › Print goes straight to the system spooler.
++    deckcraft_ui_egui::register_printing(printing::discover, printing::submit);
+     let nightly = launch_profile::current().is_nightly();
+     // Nightly session health: the record names this window's owner and survives an abnormal end.
+     let (watch, session_unavailable) = nightly_session::Session::begin_with_health(
+@@ -477,6 +477,8 @@ fn main() -> eframe::Result {
+     );
+     // The exit hook normally finished it already; this covers a start that never created a window.
+     nightly_session::finish_once(&session, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
++    // CraftOffice: let a print job reach the spooler before the process ends.
++    printing::finish_pending_jobs();
+     result
+ }
+ 
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 5babb331..b3cfb40c 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -175,7 +175,7 @@ impl SlideApp {
+             last_outline: json!("tx1"),
+             table_pen: json!({"width": 1.0}),
+             session,
+-            services: Services::default(),
++            services: Services::with_printing(),
+             ui: saved.ui,
+             squiggles,
+             thesaurus_query: String::new(),
+diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
+index c39560af..86edb5e9 100644
+--- a/crates/ui-egui/src/app/files.rs
++++ b/crates/ui-egui/src/app/files.rs
+@@ -311,12 +311,19 @@ impl SlideApp {
+ 
+     pub fn open_path(&mut self, path: &str) -> Result<(), String> {
+         let files = self.host.files();
+-        let loaded = deckcraft_engine::cmd::file::read_presentation_file_with(
++        let loaded = match deckcraft_engine::cmd::file::read_presentation_file_with(
+             path,
+             |path| files.read_metadata(Path::new(path)).map_err(|e| e.to_string()),
+             |path| files.read(Path::new(path)).map_err(|e| e.to_string()),
+-        )
+-        .map_err(|e| e.to_string())?;
++        ) {
++            Ok(loaded) => loaded,
++            // CraftOffice: a password-protected presentation asks for its password.
++            Err(e) if crate::password::needs_password(&e.to_string()) => {
++                crate::password::ask_open(path);
++                return Ok(());
++            }
++            Err(e) => return Err(e.to_string()),
++        };
+         let token = self.session.stage_loaded(loaded);
+         self.session.execute("file.adopt", &json!({"path": path, "token": token})).map_err(|e| e.to_string())?;
+         self.note_recent(path);
 diff --git a/crates/ui-egui/src/backstage/direct_print.rs b/crates/ui-egui/src/backstage/direct_print.rs
 index 774df415..e4357e51 100644
 --- a/crates/ui-egui/src/backstage/direct_print.rs
@@ -29,3 +118,221 @@ index 774df415..e4357e51 100644
              .width(240.0)
              .selected_text(colour)
              .show_ui(ui, |ui| {
+diff --git a/crates/ui-egui/src/backstage/info.rs b/crates/ui-egui/src/backstage/info.rs
+index 99490dae..7177ce06 100644
+--- a/crates/ui-egui/src/backstage/info.rs
++++ b/crates/ui-egui/src/backstage/info.rs
+@@ -110,10 +110,10 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
+             } else {
+                 "Anyone can open this presentation. Encrypt it with a password to keep it private."
+             };
+-            if task(ui, Icon::Lock, if encrypted { "Change Password" } else { "Encrypt with Password" }, "Protect Presentation", detail, true) {
++            if task_row(ui, Icon::Lock, if encrypted { "Change Password" } else { "Encrypt with Password" }, "Protect Presentation", detail, true) {
+                 crate::password::ask_encrypt();
+             }
+-            if encrypted && ui.link("Remove Password").clicked() {
++            if encrypted && Link::new("Remove Password").show(ui).clicked() {
+                 let _ = app.run("file.encrypt", json!({"password": null}));
+             }
+         });
+diff --git a/crates/ui-egui/src/backstage/print.rs b/crates/ui-egui/src/backstage/print.rs
+index d699488b..cc61c027 100644
+--- a/crates/ui-egui/src/backstage/print.rs
++++ b/crates/ui-egui/src/backstage/print.rs
+@@ -94,30 +94,36 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
+         let mut range_changed = false;
+         Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
+             let good_range = slides.as_ref().is_ok_and(|slides| !slides.is_empty());
+-            let detail = if app.host.files().can_pick() {
++            // CraftOffice: straight to the printer on the desktop; the PDF route stays as a link.
++            let direct = super::direct_print::available(app);
++            if direct {
++                super::direct_print::poll(app, ui);
++            }
++            let detail = if direct {
++                "Prints straight to the printer chosen below."
++            } else if app.host.files().can_pick() {
+                 "DeckCraft prints through a PDF: it opens in your PDF viewer, where you choose the printer."
+             } else {
+                 "DeckCraft prints through a PDF: it downloads, ready to print from your browser or PDF viewer."
+-            ui.horizontal(|ui| {
+-                if square_button(ui, Icon::Print, "Print", ok && !super::direct_print::busy()).clicked()
+-                    && let Ok(s) = &slides
+-                {
+-                    if direct {
+-                        super::direct_print::print(app, print_params(bs, s));
+-                    } else {
+-                        app.print_pdf(print_params(bs, s));
+-                    }
+-                }
+-                if direct {
+-                    ui.add_space(8.0);
+-                    super::direct_print::copies(ui);
+-                }
+-            });
+             };
+-            if task_row(ui, Icon::Print, "Print", "Print", detail, good_range)
++            if task_row(ui, Icon::Print, "Print", "Print", detail, good_range && !super::direct_print::busy())
+                 && let Ok(slides) = &slides
+             {
+-                app.print_pdf(print_params(bs, slides));
++                if direct {
++                    super::direct_print::print(app, print_params(bs, slides));
++                } else {
++                    app.print_pdf(print_params(bs, slides));
++                }
++            }
++            if direct {
++                super::direct_print::copies(ui);
++                if Link::new("Open as PDF instead").show(ui).clicked()
++                    && let Ok(slides) = &slides
++                {
++                    app.print_pdf(print_params(bs, slides));
++                }
++                Text::new("Printer").role(TypeRole::Heading).show(ui);
++                super::direct_print::settings(app, ui);
+             }
+             Text::new("Settings").role(TypeRole::Heading).show(ui);
+             FieldGroup::new("Settings").show(ui, |ui, _| {
+diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
+index 7437306f..2e4fc52a 100644
+--- a/crates/ui-egui/src/dialogs/about.rs
++++ b/crates/ui-egui/src/dialogs/about.rs
+@@ -17,14 +17,16 @@ fn about_info() -> AboutInfo {
+     )
+     .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")))
+     .community(AboutLink::new("Join our community on Discord", links::DISCORD))
+-    .links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new("Source on GitHub", links::GITHUB)])
++    .links([
++        AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE),
++        AboutLink::new("Source on GitHub", links::GITHUB),
++        // CraftOffice edition by AndyBcx: Hungarian and Romanian interface.
++        AboutLink::new("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice"),
++    ])
+     .built_with("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors")
+ }
+ 
+ /// "Version X.Y.Z", with the build of [`build_version`].
+-        ui.label("CraftOffice edition by AndyBcx: Hungarian and Romanian interface."); // CraftOffice
+-        ui.hyperlink_to("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice");
+-        ui.add_space(6.0);
+ pub fn version_line() -> String {
+     format!("Version {}", build_version())
+ }
+diff --git a/crates/ui-egui/src/flavor.rs b/crates/ui-egui/src/flavor.rs
+index 60d6900f..b94754b8 100644
+--- a/crates/ui-egui/src/flavor.rs
++++ b/crates/ui-egui/src/flavor.rs
+@@ -4,7 +4,8 @@
+ 
+ /// The display name: the same string the Launcher and the macOS bundle use.
+ pub const fn app_name() -> &'static str {
+-    if is_nightly() { "DeckCraft Nightly" } else { "DeckCraft" }
++    // CraftOffice: the suite's name for the presentation app
++    if is_nightly() { "DeckCraft Nightly" } else { "CraftOffice Slides" }
+ }
+ 
+ pub const fn is_nightly() -> bool {
+@@ -22,7 +23,7 @@ mod tests {
+     #[test]
+     fn nightly_and_stable_names_match_the_build_channel() {
+         assert_eq!(super::is_nightly(), cfg!(deckcraft_nightly_v1));
+-        assert_eq!(super::app_name(), if cfg!(deckcraft_nightly_v1) { "DeckCraft Nightly" } else { "DeckCraft" });
++        assert_eq!(super::app_name(), if cfg!(deckcraft_nightly_v1) { "DeckCraft Nightly" } else { "CraftOffice Slides" });
+         assert!(super::version().starts_with(env!("CARGO_PKG_VERSION").split('-').next().unwrap_or_default()));
+     }
+ 
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 9787a735..9bab0d73 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -66,7 +66,7 @@ pub use panels as panes;
+ pub use panels::{animtimeline, fillui, notes, selpane, thumbs};
+ pub use platform::Platform;
+ pub use ribbon::qat;
+-pub use services::Services;
++pub use services::{PrintJob, PrinterInfo, Services, register_printing};
+ use state::FilePlace;
+ pub use state::{Brightness, RECENT_MAX, UiState, ViewMode, ZOOM_RANGE};
+ 
+diff --git a/crates/ui-egui/src/opening.rs b/crates/ui-egui/src/opening.rs
+index 0e9fb4d3..d28314ce 100644
+--- a/crates/ui-egui/src/opening.rs
++++ b/crates/ui-egui/src/opening.rs
+@@ -82,10 +82,10 @@ impl SlideApp {
+                         Err(e) => self.notify(e.to_string()),
+                     }
+                 }
++                // CraftOffice: a password-protected presentation asks for its password.
++                Err(e) if crate::password::needs_password(&e) => crate::password::ask_open(&o.path),
+                 Err(e) => self.notify(e),
+             }
+-            // CraftOffice: a password-protected presentation asks for its password.
+-            Err(e) if crate::password::needs_password(&e) => crate::password::ask_open(&o.path),
+         }
+     }
+ 
+diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
+index 04c067d4..b4c8c8b8 100644
+--- a/crates/ui-egui/src/os_window.rs
++++ b/crates/ui-egui/src/os_window.rs
+@@ -41,7 +41,7 @@ pub fn app_id() -> &'static str {
+ 
+ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
+     match identity {
+-        LaunchIdentity::Stable => "DeckCraft",
++        LaunchIdentity::Stable => "CraftOffice Slides",
+         LaunchIdentity::NightlyV1 => "DeckCraft Nightly",
+     }
+ }
+diff --git a/crates/ui-egui/src/ribbon/title_bar.rs b/crates/ui-egui/src/ribbon/title_bar.rs
+index cbdd6368..de71d78a 100644
+--- a/crates/ui-egui/src/ribbon/title_bar.rs
++++ b/crates/ui-egui/src/ribbon/title_bar.rs
+@@ -12,7 +12,7 @@ use crate::icons::Icon;
+ 
+ /// Shows the document title and command bars using the host's window frame.
+ pub fn title_bar(app: &mut SlideApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {
+-    let text = app.session.active().map(|doc| doc.title().to_string()).unwrap_or_else(|| "DeckCraft".into());
++    let text = app.session.active().map(|doc| doc.title().to_string()).unwrap_or_else(|| "CraftOffice Slides".into());
+     let dirty = app.session.active().is_some_and(|doc| doc.is_dirty());
+     let title = if dirty { Title::unsaved(text).mark(UnsavedMark::Edited) } else { Title::new(text) };
+     let dark = app.ui.brightness == crate::state::Brightness::Dark;
+diff --git a/crates/ui-egui/src/services.rs b/crates/ui-egui/src/services.rs
+index b5a94e68..c04eccd4 100644
+--- a/crates/ui-egui/src/services.rs
++++ b/crates/ui-egui/src/services.rs
+@@ -23,6 +23,17 @@ pub type PrintersFn = Box<dyn FnMut() -> std::sync::mpsc::Receiver<Vec<PrinterIn
+ /// Hands PDF bytes to the spooler on a background thread; the outcome arrives through the receiver.
+ pub type PrintSubmitFn = Box<dyn FnMut(Vec<u8>, PrintJob) -> std::sync::mpsc::Receiver<Result<(), String>>>;
+ 
++/// CraftOffice: the desktop program registers its spooler here before the window opens; every
++/// window's services pick it up (the services are built inside this crate).
++type DiscoverFn = fn() -> std::sync::mpsc::Receiver<Vec<PrinterInfo>>;
++type SubmitFn = fn(Vec<u8>, PrintJob) -> std::sync::mpsc::Receiver<Result<(), String>>;
++static PRINTING: std::sync::OnceLock<(DiscoverFn, SubmitFn)> = std::sync::OnceLock::new();
++
++/// CraftOffice: turns on direct printing (File › Print) for the windows opened from now on.
++pub fn register_printing(discover: DiscoverFn, submit: SubmitFn) {
++    let _ = PRINTING.set((discover, submit));
++}
++
+ #[derive(Default)]
+ pub struct Services {
+     /// CraftOffice: printer discovery for File › Print; absent on the web.
+@@ -32,3 +43,15 @@ pub struct Services {
+     /// Presenter popup link; absent on native hosts.
+     pub presenter: Option<Box<dyn craft::web_host::link::WindowLink>>,
+ }
++
++impl Services {
++    /// The default services plus the registered spooler, if any.
++    pub fn with_printing() -> Self {
++        let mut s = Services::default();
++        if let Some((discover, submit)) = PRINTING.get().copied() {
++            s.printers = Some(Box::new(discover));
++            s.print_submit = Some(Box::new(submit));
++        }
++        s
++    }
++}
