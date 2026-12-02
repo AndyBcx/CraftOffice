@@ -958,10 +958,10 @@ index 0000000..bba7562
 +	About TextureCraft	A TextureCraft névjegye
 +	Paste layer as instance	Réteg beillesztése példányként
 diff --git a/locales/hu/wordcraft.tsv b/locales/hu/wordcraft.tsv
-index e0406a2..8453754 100644
+index e0406a2..9536cca 100644
 --- a/locales/hu/wordcraft.tsv
 +++ b/locales/hu/wordcraft.tsv
-@@ -2591,3 +2591,8 @@
+@@ -2591,3 +2591,309 @@
  @msg	a diagram holds at most {MAX_ITEMS} items	egy diagram legfeljebb {MAX_ITEMS} elemet tartalmazhat
  @msg	unknown decorative text style `{id}`	ismeretlen díszítő szövegstílus: `{id}`
  	select a shape or decorative text first	először jelöljön ki egy alakzatot vagy díszítő szöveget
@@ -970,6 +970,307 @@ index e0406a2..8453754 100644
 +	Installed languages (CraftOffice)	Telepített nyelvek (CraftOffice)
 +	CraftOffice edition by AndyBcx: Hungarian and Romanian interface, spelling, autocorrect and thesaurus.	CraftOffice kiadás – AndyBcx: magyar és román felület, helyesírás, automatikus javítás és szinonimaszótár.
 +	CraftOffice: github.com/AndyBcx/CraftOffice	CraftOffice: github.com/AndyBcx/CraftOffice
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	*Bold* and _italic_ as real formatting	*Félkövér* és _dőlt_ valódi formázásként
++	A custom-word dictionary file (.dic or plain text) used in conjunction with the main dictionary. Empty uses custom-dictionary.txt.	Saját szavak szótárfájlja (.dic vagy egyszerű szöveg), amelyet a fő szótárral együtt használ. Üresen a custom-dictionary.txt-t használja.
++	Above/below	Fent/lent
++	Accept All Changes and Stop Tracking	Összes módosítás elfogadása és a követés leállítása
++	Accept and Move to Next	Elfogadás és ugrás a következőre
++	Accessibility findings	Akadálymentességi észrevételek
++	Add a period with double-space	Pont beszúrása dupla szóközre
++	Add to AutoCorrect	Hozzáadás az automatikus javításhoz
++	Address part	Címrész
++	Address parts	Címrészek
++	Advanced Properties…	Speciális tulajdonságok…
++	After	Utána
++	Applies the next time WordCraft starts.	A WordCraft következő indításakor lép életbe.
++	Apply to the whole document	Alkalmazás a teljes dokumentumra
++	Auto orientation	Automatikus tájolás
++	AutoCorrect Options…	Automatikus javítás beállításai…
++	Automatically add words to list (First Letter)	Szavak automatikus felvétele a listára (Mondatkezdő betű)
++	Automatically add words to list (INitial CAps)	Szavak automatikus felvétele a listára (KEzdő NAgybetűk)
++	Automatically as you type	Automatikusan, gépelés közben
++	Before	Előtte
++	Booklets: duplex on the short edge. Blank pages are added at the end.	Füzetek: kétoldalas nyomtatás a rövidebb él mentén. Az üres oldalak a végére kerülnek.
++	Bookmark text	Könyvjelző szövege
++	Bookmark:	Könyvjelző:
++	Bookmarks	Könyvjelzők
++	Bright Green	Élénkzöld
++	Brighter +20%	Világosabb +20%
++	Brightness, contrast and sharpness	Fényerő, kontraszt és élesség
++	Built-in Heading styles	Beépített címsorstílusok
++	Bullet character	Felsorolásjel karaktere
++	Cancel printing	Nyomtatás megszakítása
++	Cancellation could not be confirmed here. The printer driver may still be processing the job. If it appears in the system's print queue, cancel it there.	A megszakítás itt nem igazolható. Lehet, hogy a nyomtató-illesztőprogram még feldolgozza a feladatot. Ha megjelenik a rendszer nyomtatási sorában, ott szakítsd meg.
++	Cap type	Végződés típusa
++	Change to:	Csere erre:
++	Change…	Módosítás…
++	Chart data	Diagramadatok
++	Chart types	Diagramtípusok
++	Check Again	Újraellenőrzés
++	Check box	Jelölőnégyzet
++	Check for\nUpdates…	Frissítések\nkeresése…
++	Choose date	Dátum választása
++	Choose item	Elem választása
++	Citation Provider	Hivatkozásszolgáltató
++	Close\nOutline View	Vázlatnézet\nbezárása
++	Close Document	Dokumentum bezárása
++	Connection sites	Csatlakozási pontok
++	Content controls	Tartalomvezérlők
++	Context Menu	Helyi menü
++	Contextual Tabs	Környezetfüggő lapok
++	Continue without restoring	Folytatás visszaállítás nélkül
++	Corporate Author	Testületi szerző
++	Could not save the preferences: {error}	Nem sikerült menteni a beállításokat: {error}
++	Couldn't get the list of languages: {error}	Nem sikerült lekérni a nyelvek listáját: {error}
++	Couldn't install: {error}	Nem sikerült telepíteni: {error}
++	Couldn't remove: {error}	Nem sikerült eltávolítani: {error}
++	Couldn't save {name}, so it is still open and nothing was lost: {error}	Nem sikerült menteni: {name}, ezért nyitva marad, és semmi sem veszett el: {error}
++	Couldn't turn on downloading: {error}	Nem sikerült bekapcsolni a letöltést: {error}
++	Crop on the page works on unturned pictures: set Rotation to 0° first, or use the crop boxes	Az oldalon való vágás csak elforgatás nélküli képeken működik: előbb állítsd az elforgatást 0°-ra, vagy használd a vágási mezőket
++	Cross-reference text:	Kereszthivatkozás szövege:
++	Current Document	Aktuális dokumentum
++	Custom Properties	Egyéni tulajdonságok
++	Dark Blue	Sötétkék
++	Dark Red	Sötétvörös
++	Dark Yellow	Sötétsárga
++	Darker −20%	Sötétebb −20%
++	Dash type	Szaggatás típusa
++	Default format saved.	Alapértelmezett formátum mentve.
++	Define New Bullet…	Új felsorolásjel definiálása…
++	Delete All Comments in Document	A dokumentum összes megjegyzésének törlése
++	Delete All Resolved Comments	Az összes megoldott megjegyzés törlése
++	Dictionary file:	Szótárfájl:
++	Discard recovery copy	Helyreállítási másolat elvetése
++	Discard the recovery copy of {name}?	Elveted a(z) {name} helyreállítási másolatát?
++	Discard…	Elvetés…
++	Display server:	Megjelenítőszerver:
++	Don't show this again	Ne jelenjen meg többé
++	Download the font. If it comes as a .zip file, unpack it.	Töltsd le a betűtípust. Ha .zip fájlként érkezik, csomagold ki.
++	East	Kelet
++	Entire caption	Teljes képaláírás
++	Equation frame	Egyenletkeret
++	Equation options	Egyenlet beállításai
++	Field Code	Mezőkód
++	Field codes	Mezőkódok
++	Find “{text}” in the document	„{text}” keresése a dokumentumban
++	Fit\nOne Page	Egy oldalra\nigazítás
++	Float	Lebegő
++	Fonts come with licence terms. Read the publisher's terms on the download page: following them is up to you.	A betűtípusokhoz licencfeltételek tartoznak. Olvasd el a kiadó feltételeit a letöltési oldalon: a betartásuk a te felelősséged.
++	Frames and effects	Keretek és effektusok
++	Full Saturation 100%	Teljes telítettség 100%
++	Get the Missing Fonts	Hiányzó betűtípusok beszerzése
++	Get the Missing Fonts…	Hiányzó betűtípusok beszerzése…
++	Getting the list of languages…	Nyelvek listájának lekérése…
++	Gray 0%	Szürke 0%
++	Gray-25%	Szürke 25%
++	Gray-50%	Szürke 50%
++	Gujarati	Gudzsaráti
++	Hidden text is not shown unless you display it.	A rejtett szöveg csak akkor látszik, ha megjeleníted.
++	Hunspell .aff and .dic files here (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) are used before the system's.\nAn installed Language pack is used after this folder.	Az itt lévő Hunspell .aff és .dic fájlok (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) a rendszeréi előtt kerülnek sorra.\nA telepített nyelvi csomag e mappa után következik.
++	Ignore Once	Kihagyás
++	Imported 1 source	1 forrás importálva
++	Imported {n} sources	{n} forrás importálva
++	Indent from left	Behúzás balról
++	Install	Telepítés
++	Install ({size})	Telepítés ({size})
++	Install Language Pack	Nyelvi csomag telepítése
++	Installed	Telepítve
++	Installing turns on downloading of fonts and Language packs from GitHub.	A telepítés bekapcsolja a betűtípusok és nyelvi csomagok letöltését a GitHubról.
++	Installing… {percent}%	Telepítés… {percent}%
++	Inverse	Kijelölés megfordítása
++	Its licence limits who may use it: read the terms first.	A licence korlátozza, ki használhatja: előbb olvasd el a feltételeket.
++	Journal article	Folyóiratcikk
++	LaTeX	LaTeX
++	Language Packs	Nyelvi csomagok
++	Language packs aren't available in the browser.	A nyelvi csomagok a böngészőben nem érhetők el.
++	Language packs come from a test source: {source}	A nyelvi csomagok tesztforrásból származnak: {source}
++	Language packs need the font store folder, and there is none on this computer.	A nyelvi csomagokhoz betűtípustár-mappa kell, de ezen a gépen nincs ilyen.
++	Languages	Nyelvek
++	Lasso selection	Lasszós kijelölés
++	Layout & Properties	Elrendezés és tulajdonságok
++	Less Contrast −20%	Kisebb kontraszt −20%
++	Licence: {licence}. Source: {source}	Licenc: {licence}. Forrás: {source}
++	Linux display server	Linuxos megjelenítőszerver
++	Local recovery is unavailable or still loading.	A helyi helyreállítás nem érhető el, vagy még töltődik.
++	Macro name:	Makró neve:
++	Mark the whole document as:	A teljes dokumentum megjelölése mint:
++	Markdown	Markdown
++	Markdown Source	Markdown-forrás
++	Markdown Source takes up to 2 MB of text	A Markdown-forrás legfeljebb 2 MB szöveget fogad
++	Missing fonts	Hiányzó betűtípusok
++	More Contrast +20%	Nagyobb kontraszt +20%
++	More options	További beállítások
++	Mouse wheel scroll speed:	Egérgörgő görgetési sebessége:
++	Muted 50%	Tompított 50%
++	Navigation views	Navigációs nézetek
++	Next sheet	Következő lap
++	No Scaling	Nincs méretezés
++	No line	Nincs vonal
++	No new sources in that file	Abban a fájlban nincs új forrás
++	No other WordCraft windows are open.	Nincs más nyitott WordCraft-ablak.
++	No recovery copies.	Nincs helyreállítási másolat.
++	None of the fonts this document is missing can be downloaded free of charge from their publisher.	A dokumentumból hiányzó betűtípusok egyike sem tölthető le ingyen a kiadójától.
++	Not in Dictionary	Nincs a szótárban
++	Not installed — shown as	Nincs telepítve — megjelenítve mint
++	Nothing of this type in the document.	A dokumentumban nincs ilyen típusú elem.
++	Number of columns	Oszlopok száma
++	Number of rows	Sorok száma
++	Object frame	Objektumkeret
++	Old menu keys	Régi menübillentyűk
++	On X11, the touchpad follows the mouse wheel speed.	X11 alatt az érintőpad az egérgörgő sebességét követi.
++	Only label and number	Csak címke és szám
++	Only text properties can be changed.	Csak szöveges tulajdonságok módosíthatók.
++	Only you can turn on downloading: click the button yourself. Agents can install once it is on.	A letöltést csak te kapcsolhatod be: kattints magad a gombra. Ha be van kapcsolva, az ügynökök is telepíthetnek.
++	Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.	Vagy telepítsd minden alkalmazás számára: másold a betűtípusfájlokat a saját mappád .local/share/fonts mappájába, majd indítsd újra a WordCraftot.
++	Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.	Vagy telepítsd minden alkalmazás számára: kattints duplán az egyes betűtípusfájlokra, válaszd a Telepítés gombot a Betűkönyvben, majd indítsd újra a WordCraftot.
++	Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.	Vagy telepítsd minden alkalmazás számára: jelöld ki a betűtípusfájlokat, kattints a jobb gombbal, válaszd a Telepítés parancsot, majd indítsd újra a WordCraftot.
++	Order	Sorrend
++	Own name and code	Saját név és kód
++	PAGE · NUMPAGES · DATE \\@ "MMMM d, yyyy" · AUTHOR · TITLE · SEQ Figure	PAGE · NUMPAGES · DATE \\@ "yyyy. MMMM d." · AUTHOR · TITLE · SEQ Ábra
++	PDF	PDF
++	Page color	Oldalszín
++	Page number	Oldalszám
++	Pages in the range	A tartomány oldalai
++	Pages per sheet	Oldal laponként
++	Paragraph\nTools	Bekezdés-\neszközök
++	Paragraph Tools	Bekezdéseszközök
++	Pick a template on the desktop app	Sablont az asztali alkalmazásban választhatsz
++	Pick the font files:	Válaszd ki a betűtípusfájlokat:
++	Picked objects	Kiválasztott objektumok
++	Picture border	Kép szegélye
++	Picture source	Kép forrása
++	Picture transparency	Kép átlátszósága
++	Preferred width	Elsődleges szélesség
++	Previous sheet	Előző lap
++	Printing cancelled. Nothing was sent to the printer.	Nyomtatás megszakítva. A nyomtatóra semmi sem került.
++	Property names are 1–{max} characters.	A tulajdonságnevek 1–{max} karakteresek lehetnek.
++	Property values are at most {max} bytes.	A tulajdonságértékek legfeljebb {max} bájtosak lehetnek.
++	Provider	Szolgáltató
++	Put the caret in a table first.	Előbb vidd a kurzort egy táblázatba.
++	Reading Page Color	Olvasási oldalszín
++	Recipients	Címzettek
++	Record	Felvétel
++	Records	Rekordok
++	Record…	Rögzítés…
++	Recover documents	Dokumentumok helyreállítása
++	Recovery is disabled while this document has a password.	Amíg a dokumentumnak jelszava van, a helyreállítás ki van kapcsolva.
++	Reject All Changes and Stop Tracking	Összes módosítás elvetése és a követés leállítása
++	Reject and Move to Next	Elvetés és ugrás a következőre
++	Remove Language Pack	Nyelvi csomag eltávolítása
++	Removed {count} documents from the recent list	{count} dokumentum eltávolítva a legutóbbiak listájáról
++	Removed {name} from the recent list	{name} eltávolítva a legutóbbiak listájáról
++	Restore opens an unsaved copy. Your original file stays unchanged.	A visszaállítás egy nem mentett másolatot nyit meg. Az eredeti fájl változatlan marad.
++	Rounded	Lekerekített
++	Row height is	Sormagasság:
++	Run	Futtatás
++	Saturation and recolor	Telítettség és átszínezés
++	Saved. Edits in the formatted view meant writing the Markdown out again, so its own layout wasn't kept.	Mentve. A formázott nézetben végzett módosítások miatt a Markdown újra lett írva, így a saját elrendezése nem maradt meg.
++	Scale Font Sizes	Betűméretek arányos módosítása
++	Scale to paper size	Méretezés a papírmérethez
++	Screen only. Document backgrounds, printing and exports keep their colours. Dark page and explicit Read Mode colours take precedence.	Csak a képernyőn. A dokumentumhátterek, a nyomtatás és az exportálás megtartja a színeit. A sötét oldal és az Olvasó mód kifejezett színei elsőbbséget élveznek.
++	Screen paper color:	Képernyőn megjelenő papír színe:
++	Scrolling	Görgetés
++	Select a property to change.	Válassz ki egy módosítandó tulajdonságot.
++	Select a shape, text box or drawing canvas to format it.	Jelölj ki egy alakzatot, szövegdobozt vagy rajzvásznat a formázásához.
++	Separate text with	Szöveg elválasztása ezzel:
++	Sepia	Szépia
++	Set left- and first-indent with tabs and backspaces	Bal és első sori behúzás beállítása tabulátorral és visszatörléssel
++	Set the colors in the Text Pane to use custom colors.	Egyéni színek használatához állítsd be a színeket a Szöveg panelen.
++	Shape color	Alakzat színe
++	Sheet {page} of {pages}	{page}. lap / {pages}
++	Sheets	Munkalapok
++	Show {row}	{row} megjelenítése
++	Shown as {fonts} · {publisher}	Megjelenítve mint {fonts} · {publisher}
++	Shown in substitute fonts. Click for details.	Helyettesítő betűtípussal jelenik meg. Kattints a részletekért.
++	Simple Frame	Egyszerű keret
++	Soft Edge	Lágy szél
++	Solid line	Folytonos vonal
++	Spanish (Latin America)	Spanyol (Latin-Amerika)
++	Spanish (Uruguay)	Spanyol (Uruguay)
++	Specify height	Add meg a magasságot
++	Status bar	Állapotsor
++	Status bar count:	Állapotsori számláló:
++	Status count	Állapotszámláló
++	Stop Recording	Felvétel leállítása
++	Stop color	Színpont színe
++	Stop recording first	Előbb állítsd le a felvételt
++	Style Color	Stílusszín
++	Style Sets	Stíluskészletek
++	Styles Pane Position	A Stílusok panel helye
++	Suggestions	Javaslatok
++	Switch\nWindows	Ablak-\nváltás
++	Switch Windows	Ablakváltás
++	Symbol…	Szimbólum…
++	Synchronous Scrolling	Szinkron görgetés
++	Table direction	Táblázat iránya
++	Table gridlines	Táblázat rácsvonalai
++	Table styles are edited from Table Design.	A táblázatstílusok a Táblázattervezés lapon szerkeszthetők.
++	Task Panes	Munkaablakok
++	Teal	Kékeszöld
++	Tell me when a document's missing fonts can be downloaded	Szólj, ha egy dokumentum hiányzó betűtípusai letölthetők
++	Template	Sablon
++	Text Size	Szövegméret
++	Text box frame	Szövegdoboz kerete
++	Text cursor	Szövegkurzor
++	Text direction	Szövegirány
++	Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.	A hiányzó betűtípusú szöveg más betűtípussal jelenik meg, így nem biztos, hogy úgy néz ki, ahogy írták. A letöltés ingyenes.
++	Text properties only: Word's number, date and yes-no types aren't offered.	Csak szöveges tulajdonságok: a Word szám, dátum és igen-nem típusai nem választhatók.
++	That place is no longer in the document.	Az a hely már nincs a dokumentumban.
++	The document or selection changed. Check again to continue.	A dokumentum vagy a kijelölés megváltozott. A folytatáshoz ellenőrizd újra.
++	The number must be a divisor of {max}.	A számnak a(z) {max} osztójának kell lennie.
++	The picture on the clipboard couldn't be read: {error}	A vágólapon lévő kép nem olvasható: {error}
++	The preview could not be drawn	Az előnézet nem rajzolható meg
++	The spelling dictionary for {language} couldn't be read, so it isn't checked. File: {file}. Reason: {reason}	A(z) {language} helyesírási szótára nem olvasható, ezért nincs ellenőrzés. Fájl: {file}. Ok: {reason}
++	Then add it to WordCraft	Majd add hozzá a WordCrafthoz
++	There are no macros yet. Record one to add it here.	Még nincs makró. Rögzíts egyet, hogy ide kerüljön.
++	Thick Frame	Vastag keret
++	Thin	Hajszálvékony
++	This cannot be undone. Your original file stays unchanged.	Ez nem vonható vissza. Az eredeti fájl változatlan marad.
++	This document has content Markdown can't hold. Changing the text here removes it; one Undo afterwards brings it back.	A dokumentumban olyan tartalom is van, amelyet a Markdown nem tud tárolni. Ha itt módosítod a szöveget, az eltűnik; utána egy visszavonás visszahozza.
++	This document has no custom properties.	A dokumentumnak nincsenek egyéni tulajdonságai.
++	Top of the Document	A dokumentum eleje
++	Touchpad scroll speed:	Érintőpad görgetési sebessége:
++	Turning object	Elforgatott objektum
++	Turquoise	Türkiz
++	Type a page number, or +2 / -1.	Írj be egy oldalszámot, vagy +2 / -1 értéket.
++	Type a size in any unit, such as 3 cm or 300 px.	Írj be egy méretet bármilyen mértékegységben, pl. 3 cm vagy 300 px.
++	Unicode	Unicode
++	Update check is not supported in the web browser.	A frissítéskeresés a webböngészőben nem támogatott.
++	Updates are off in this window: WordCraft was started with another program's AppImage settings. Start WordCraft from its own menu entry to update it.	Ebben az ablakban a frissítés ki van kapcsolva: a WordCraft egy másik program AppImage-beállításaival indult. A frissítéshez a saját menübejegyzéséből indítsd.
++	Use a key combination with Ctrl, Alt or a function key.	Használj Ctrl, Alt vagy funkcióbillentyűs billentyűkombinációt.
++	Vertical alignment	Függőleges igazítás
++	View Side by Side	Megtekintés egymás mellett
++	View and edit the document's custom properties.	A dokumentum egyéni tulajdonságainak megtekintése és szerkesztése.
++	Vivid 200%	Élénk 200%
++	Wait for the print job to finish submitting before closing.	Bezárás előtt várd meg, amíg a nyomtatási feladat elküldése befejeződik.
++	Word sources	Word-források
++	Word template	Word-sablon
++	You can also right-click the count in the status bar to change it.	Az állapotsor számlálójára jobb gombbal kattintva is módosíthatod.
++	Zoom to	Nagyítás
++	{chars} characters	{chars} karakter
++	{chars} characters (no spaces)	{chars} karakter (szóközök nélkül)
++	{field}, record {n}	{field}, {n}. rekord
++	{language} (dictionary unreadable)	{language} (a szótár nem olvasható)
++	{language} ({region})	{language} ({region})
++	{language} proofing isn't installed.	A(z) {language} nyelvi ellenőrzés nincs telepítve.
++	{language}: {file} (unreadable: {reason})	{language}: {file} (nem olvasható: {reason})
++	{n} KB	{n} KB
++	{n} MB	{n} MB
++	{paper}   {width} × {height}	{paper}   {width} × {height}
++	{selected} of {chars} characters	{selected} / {chars} karakter
++	{selected} of {chars} characters (no spaces)	{selected} / {chars} karakter (szóközök nélkül)
++	{status} (not compared: {items})	{status} (nem összehasonlítva: {items})
++	{version} ({build})	{version} ({build})
++numerals	Arabic	Arab
++numerals	Context	Környezet
++numerals	Hindi	Hindi
++numerals	System	Rendszer
++preview	Title	Cím
++spacing	Open	Megnyitás
++template	Letter	Levél
 diff --git a/locales/ro/texturecraft.tsv b/locales/ro/texturecraft.tsv
 new file mode 100644
 index 0000000..555b1c2
@@ -2049,10 +2350,10 @@ index 0000000..555b1c2
 +	About TextureCraft	Despre TextureCraft
 +	Paste layer as instance	Lipire strat ca instanță
 diff --git a/locales/ro/wordcraft.tsv b/locales/ro/wordcraft.tsv
-index 3e4e8b6..04e9397 100644
+index 3e4e8b6..dcd1102 100644
 --- a/locales/ro/wordcraft.tsv
 +++ b/locales/ro/wordcraft.tsv
-@@ -3020,3 +3020,8 @@ preview	Title	Titlu
+@@ -3020,3 +3020,323 @@ preview	Title	Titlu
  @msg	a diagram holds at most {MAX_ITEMS} items	o diagramă poate conține cel mult {MAX_ITEMS} elemente
  @msg	unknown decorative text style `{id}`	stil de text decorativ necunoscut `{id}`
  	select a shape or decorative text first	selectați mai întâi o formă sau un text decorativ
@@ -2061,3 +2362,318 @@ index 3e4e8b6..04e9397 100644
 +	Installed languages (CraftOffice)	Limbi instalate (CraftOffice)
 +	CraftOffice edition by AndyBcx: Hungarian and Romanian interface, spelling, autocorrect and thesaurus.	Ediția CraftOffice de AndyBcx: interfață, ortografie, corectare automată și dicționar de sinonime în maghiară și română.
 +	CraftOffice: github.com/AndyBcx/CraftOffice	CraftOffice: github.com/AndyBcx/CraftOffice
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	*Bold* and _italic_ as real formatting	*Aldin* și _cursiv_ ca formatare reală
++	A custom-word dictionary file (.dic or plain text) used in conjunction with the main dictionary. Empty uses custom-dictionary.txt.	Fișier de dicționar cu cuvinte personalizate (.dic sau text simplu), folosit împreună cu dicționarul principal. Gol înseamnă custom-dictionary.txt.
++	Above/below	Deasupra/dedesubt
++	Accept All Changes and Stop Tracking	Acceptare toate modificările și oprire urmărire
++	Accept and Move to Next	Acceptare și salt la următoarea
++	Accessibility findings	Constatări de accesibilitate
++	Actions	Acțiuni
++	Add a period with double-space	Adăugare punct la spațiu dublu
++	Add to AutoCorrect	Adăugare la AutoCorecție
++	Address part	Parte a adresei
++	Address parts	Părți ale adresei
++	Advanced Properties…	Proprietăți avansate…
++	After	După
++	Applies the next time WordCraft starts.	Se aplică la următoarea pornire a WordCraft.
++	Apply to the whole document	Aplicare la întregul document
++	Auto orientation	Orientare automată
++	AutoCorrect Options…	Opțiuni corecție automată…
++	Automatically add words to list (First Letter)	Adăugare automată a cuvintelor în listă (Prima literă)
++	Automatically add words to list (INitial CAps)	Adăugare automată a cuvintelor în listă (DOuă MAjuscule)
++	Automatically as you type	Automat, în timpul tastării
++	Before	Înainte
++	Booklets: duplex on the short edge. Blank pages are added at the end.	Broșuri: față-verso pe latura scurtă. Paginile goale se adaugă la sfârșit.
++	Bookmark text	Text marcaj
++	Bookmark:	Marcaj:
++	Bookmarks	Semne de carte
++	Border	Margine
++	Bright Green	Verde aprins
++	Brighter +20%	Mai luminos +20%
++	Brightness, contrast and sharpness	Luminozitate, contrast și claritate
++	Built-in Heading styles	Stiluri de titlu predefinite
++	Bullet character	Caracter de marcator
++	Cancel printing	Anulare imprimare
++	Cancellation could not be confirmed here. The printer driver may still be processing the job. If it appears in the system's print queue, cancel it there.	Anularea nu a putut fi confirmată aici. Este posibil ca driverul imprimantei să proceseze încă lucrarea. Dacă apare în coada de imprimare a sistemului, anulați-o acolo.
++	Cap type	Tip capăt
++	Change to:	Modificare în:
++	Change…	Modificare…
++	Chart data	Date diagramă
++	Chart types	Tipuri de diagrame
++	Check Again	Căutare din nou
++	Check box	Casetă de selectare
++	Check for\nUpdates…	Căutare\nactualizări…
++	Check for Updates	Căutare actualizări
++	Choose date	Alegere dată
++	Choose item	Alegere element
++	Citation Provider	Furnizor de citări
++	Close\nOutline View	Închidere\nvizualizare schiță
++	Close Document	Închidere document
++	Connection sites	Puncte de conectare
++	Content controls	Controale de conținut
++	Context Menu	Meniu contextual
++	Contextual Tabs	File contextuale
++	Continue without restoring	Continuare fără restaurare
++	Corporate Author	Autor corporativ
++	Could not save the preferences: {error}	Preferințele nu au putut fi salvate: {error}
++	Couldn't get the list of languages: {error}	Lista limbilor nu a putut fi obținută: {error}
++	Couldn't install: {error}	Instalarea nu a reușit: {error}
++	Couldn't remove: {error}	Eliminarea nu a reușit: {error}
++	Couldn't save {name}, so it is still open and nothing was lost: {error}	{name} nu a putut fi salvat, așa că rămâne deschis și nu s-a pierdut nimic: {error}
++	Couldn't turn on downloading: {error}	Descărcarea nu a putut fi activată: {error}
++	Crop on the page works on unturned pictures: set Rotation to 0° first, or use the crop boxes	Decuparea pe pagină funcționează pe imagini nerotite: setați mai întâi Rotația la 0° sau folosiți casetele de decupare
++	Cross-reference text:	Text referință încrucișată:
++	Current Document	Document curent
++	Custom Properties	Proprietăți particularizate
++	Dark Blue	Albastru închis
++	Dark Red	Roșu închis
++	Dark Yellow	Galben închis
++	Darker −20%	Mai închis −20%
++	Dash type	Tip de linie întreruptă
++	Default format saved.	Formatul implicit a fost salvat.
++	Define New Bullet…	Definire marcator nou…
++	Delete All Comments in Document	Ștergere toate comentariile din document
++	Delete All Resolved Comments	Ștergere toate comentariile rezolvate
++	Dictionary file:	Fișier dicționar:
++	Discard	Renunțare
++	Discard recovery copy	Renunțare la copia de recuperare
++	Discard the recovery copy of {name}?	Renunțați la copia de recuperare a {name}?
++	Discard…	Renunțare…
++	Display server:	Server de afișare:
++	Don't show this again	Nu mai afișa
++	Download	Descărcare
++	Download the font. If it comes as a .zip file, unpack it.	Descărcați fontul. Dacă vine ca fișier .zip, dezarhivați-l.
++	East	Est
++	Entire caption	Întreaga legendă
++	Equation frame	Cadru ecuație
++	Equation options	Opțiuni ecuație
++	Field Code	Cod câmp
++	Field codes	Coduri câmp
++	Filter	Filtru
++	Fit\nOne Page	Potrivire\no pagină
++	Float	Flotant
++	Fonts come with licence terms. Read the publisher's terms on the download page: following them is up to you.	Fonturile vin cu termeni de licență. Citiți termenii editorului pe pagina de descărcare: respectarea lor este responsabilitatea dvs.
++	Frames and effects	Cadre și efecte
++	Full Saturation 100%	Saturație maximă 100%
++	Get the Missing Fonts	Obținere fonturi lipsă
++	Get the Missing Fonts…	Obținere fonturi lipsă…
++	Getting the list of languages…	Se obține lista limbilor…
++	Gray 0%	Gri 0%
++	Gray-25%	Gri 25%
++	Gray-50%	Gri 50%
++	Grid	Grilă
++	Gujarati	Gujarati
++	Height	Înălțime
++	Hidden text is not shown unless you display it.	Textul ascuns nu se afișează decât dacă îl afișați.
++	Hunspell .aff and .dic files here (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) are used before the system's.\nAn installed Language pack is used after this folder.	Fișierele Hunspell .aff și .dic de aici (pl_PL, pt_BR, it_IT, hr_HR, tr_TR) sunt folosite înaintea celor din sistem.\nUn pachet de limbă instalat este folosit după acest dosar.
++	Ignore Once	Ignorare o dată
++	Imported 1 source	A fost importată 1 sursă
++	Imported {n} sources	Au fost importate {n} surse
++	Indent from left	Indentare de la stânga
++	Install	Instalare
++	Install ({size})	Instalare ({size})
++	Install Language Pack	Instalare pachet de limbă
++	Installed	Instalat
++	Installing turns on downloading of fonts and Language packs from GitHub.	Instalarea activează descărcarea fonturilor și a pachetelor de limbă de pe GitHub.
++	Installing… {percent}%	Se instalează… {percent}%
++	Inverse	Inversare
++	Its licence limits who may use it: read the terms first.	Licența sa limitează cine îl poate folosi: citiți mai întâi termenii.
++	Journal article	Articol de revistă
++	LaTeX	LaTeX
++	Language Packs	Pachete de limbă
++	Language packs aren't available in the browser.	Pachetele de limbă nu sunt disponibile în browser.
++	Language packs come from a test source: {source}	Pachetele de limbă provin dintr-o sursă de test: {source}
++	Language packs need the font store folder, and there is none on this computer.	Pachetele de limbă necesită dosarul depozitului de fonturi, iar pe acest computer nu există.
++	Languages	Limbi
++	Lasso selection	Selecție lasou
++	Layout & Properties	Aspect și proprietăți
++	Less Contrast −20%	Contrast mai mic −20%
++	Level	Nivel
++	Licence: {licence}. Source: {source}	Licență: {licence}. Sursă: {source}
++	Linux display server	Server de afișare Linux
++	Local recovery is unavailable or still loading.	Recuperarea locală nu este disponibilă sau încă se încarcă.
++	Macro name:	Nume macrocomandă:
++	Mark the whole document as:	Marcare întreg document ca:
++	Markdown	Markdown
++	Markdown Source	Sursă Markdown
++	Markdown Source takes up to 2 MB of text	Sursa Markdown acceptă cel mult 2 MB de text
++	Missing fonts	Fonturi lipsă
++	Modify	Modificare
++	More Contrast +20%	Contrast mai mare +20%
++	More options	Mai multe opțiuni
++	Mouse wheel scroll speed:	Viteza de derulare a rotiței mouse-ului:
++	Muted 50%	Estompat 50%
++	Navigation views	Vizualizări de navigare
++	Next sheet	Foaia următoare
++	No Scaling	Fără scalare
++	No line	Fără linie
++	No matching commands	Nicio comandă corespunzătoare
++	No new sources in that file	Nicio sursă nouă în acel fișier
++	No other WordCraft windows are open.	Nu există alte ferestre WordCraft deschise.
++	No recovery copies.	Nicio copie de recuperare.
++	None of the fonts this document is missing can be downloaded free of charge from their publisher.	Niciunul dintre fonturile care lipsesc din acest document nu poate fi descărcat gratuit de la editorul său.
++	Not in Dictionary	Nu este în dicționar
++	Not installed — shown as	Neinstalat — afișat ca
++	Nothing of this type in the document.	Nimic de acest tip în document.
++	Number of columns	Număr de coloane
++	Number of rows	Număr de rânduri
++	Object frame	Cadru obiect
++	Old menu keys	Taste de meniu vechi
++	On X11, the touchpad follows the mouse wheel speed.	Pe X11, touchpadul urmează viteza rotiței mouse-ului.
++	Only label and number	Doar etichetă și număr
++	Only text properties can be changed.	Se pot modifica doar proprietățile text.
++	Only you can turn on downloading: click the button yourself. Agents can install once it is on.	Doar dvs. puteți activa descărcarea: faceți clic singur pe buton. Agenții pot instala după ce este activată.
++	Or install it for every app: copy the font files to the .local/share/fonts folder in your home folder, then restart WordCraft.	Sau instalați-l pentru toate aplicațiile: copiați fișierele de font în dosarul .local/share/fonts din dosarul dvs. personal, apoi reporniți WordCraft.
++	Or install it for every app: double-click each font file and choose Install in Font Book, then restart WordCraft.	Sau instalați-l pentru toate aplicațiile: faceți dublu clic pe fiecare fișier de font și alegeți Instalare în Font Book, apoi reporniți WordCraft.
++	Or install it for every app: select the font files, right-click and choose Install, then restart WordCraft.	Sau instalați-l pentru toate aplicațiile: selectați fișierele de font, faceți clic dreapta și alegeți Instalare, apoi reporniți WordCraft.
++	Order	Ordine
++	Own name and code	Nume și cod propriu
++	PAGE · NUMPAGES · DATE \\@ "MMMM d, yyyy" · AUTHOR · TITLE · SEQ Figure	PAGE · NUMPAGES · DATE \\@ "d MMMM yyyy" · AUTHOR · TITLE · SEQ Figura
++	PDF	PDF
++	Page color	Culoare pagină
++	Page number	Număr pagină
++	Pages in the range	Paginile din interval
++	Pages per sheet	Pagini pe foaie
++	Paragraph\nTools	Instrumente\nparagraf
++	Paragraph Tools	Instrumente paragraf
++	Percent	Procent
++	Pick a template on the desktop app	Alegeți un șablon în aplicația desktop
++	Pick the font files:	Alegeți fișierele de font:
++	Picked objects	Obiecte alese
++	Picture border	Bordură imagine
++	Picture source	Sursă imagine
++	Picture transparency	Transparență imagine
++	Preferred width	Lățime preferată
++	Previous sheet	Foaia anterioară
++	Printing cancelled. Nothing was sent to the printer.	Imprimare anulată. Nu s-a trimis nimic la imprimantă.
++	Property names are 1–{max} characters.	Numele proprietăților au 1–{max} caractere.
++	Property values are at most {max} bytes.	Valorile proprietăților au cel mult {max} octeți.
++	Provider	Furnizor
++	Put the caret in a table first.	Plasați mai întâi cursorul într-un tabel.
++	Reading Page Color	Culoare pagină de citire
++	Recipients	Destinatari
++	Record	Înregistrare
++	Records	Înregistrări
++	Record…	Înregistrare…
++	Recover documents	Recuperare documente
++	Recovery is disabled while this document has a password.	Recuperarea este dezactivată cât timp documentul are parolă.
++	Reject All Changes and Stop Tracking	Respingere toate modificările și oprire urmărire
++	Reject and Move to Next	Respingere și salt la următoarea
++	Remove Language Pack	Eliminare pachet de limbă
++	Removed {count} documents from the recent list	Au fost eliminate {count} documente din lista recentelor
++	Removed {name} from the recent list	{name} a fost eliminat din lista recentelor
++	Restore	Restaurare
++	Restore opens an unsaved copy. Your original file stays unchanged.	Restaurarea deschide o copie nesalvată. Fișierul original rămâne neschimbat.
++	Rounded	Rotunjit
++	Row height is	Înălțimea rândului este
++	Rulers	Rigle
++	Run	Rulare
++	Saturation and recolor	Saturație și recolorare
++	Saved. Edits in the formatted view meant writing the Markdown out again, so its own layout wasn't kept.	Salvat. Editările din vizualizarea formatată au necesitat rescrierea Markdown, așa că aspectul său propriu nu a fost păstrat.
++	Scale Font Sizes	Scalare dimensiuni font
++	Scale to paper size	Scalare la dimensiunea hârtiei
++	Screen only. Document backgrounds, printing and exports keep their colours. Dark page and explicit Read Mode colours take precedence.	Doar pe ecran. Fundalurile documentelor, imprimarea și exporturile își păstrează culorile. Pagina întunecată și culorile explicite ale modului Citire au prioritate.
++	Screen paper color:	Culoarea hârtiei pe ecran:
++	Scrolling	Derulare
++	Select a property to change.	Selectați o proprietate de modificat.
++	Select a shape, text box or drawing canvas to format it.	Selectați o formă, o casetă text sau o pânză de desen pentru a o formata.
++	Separate text with	Separare text cu
++	Sepia	Sepia
++	Set left- and first-indent with tabs and backspaces	Setare indentare stânga și prima linie cu Tab și Backspace
++	Set the colors in the Text Pane to use custom colors.	Setați culorile în panoul Text pentru a folosi culori particularizate.
++	Shape color	Culoare formă
++	Sharpen	Claritate
++	Sheet {page} of {pages}	Foaia {page} din {pages}
++	Sheets	Foi
++	Show {row}	Afișare {row}
++	Shown as {fonts} · {publisher}	Afișat ca {fonts} · {publisher}
++	Shown in substitute fonts. Click for details.	Afișat cu fonturi înlocuitoare. Faceți clic pentru detalii.
++	Simple Frame	Cadru simplu
++	Soft Edge	Margine estompată
++	Soften	Înmuiere
++	Solid line	Linie continuă
++	Spanish (Latin America)	Spaniolă (America Latină)
++	Spanish (Uruguay)	Spaniolă (Uruguay)
++	Specify height	Specificați înălțimea
++	Status	Stare
++	Status bar	Bară de stare
++	Status bar count:	Contor bară de stare:
++	Status count	Contor stare
++	Stop Recording	Oprire înregistrare
++	Stop color	Culoare punct de oprire
++	Stop recording first	Opriți mai întâi înregistrarea
++	Style Color	Culoare stil
++	Style Sets	Seturi de stiluri
++	Styles Pane Position	Poziție panou Stiluri
++	Suggestions	Sugestii
++	Switch\nWindows	Comutare\nferestre
++	Switch Windows	Comutare ferestre
++	Symbol…	Simbol…
++	Synchronous Scrolling	Derulare sincronă
++	Table direction	Direcție tabel
++	Table gridlines	Linii de grilă tabel
++	Table styles are edited from Table Design.	Stilurile de tabel se editează din Proiectare tabel.
++	Task Panes	Panouri de activități
++	Teal	Turcoaz
++	Tell me when a document's missing fonts can be downloaded	Anunțați-mă când fonturile lipsă ale unui document pot fi descărcate
++	Template	Șablon
++	Text Size	Dimensiune text
++	Text box frame	Cadru casetă text
++	Text cursor	Cursor text
++	Text direction	Direcție text
++	Text in a missing font is shown in another font, so it may not look as it was written. The downloads are free of charge.	Textul cu un font lipsă este afișat cu alt font, deci s-ar putea să nu arate cum a fost scris. Descărcările sunt gratuite.
++	Text properties only: Word's number, date and yes-no types aren't offered.	Doar proprietăți text: tipurile număr, dată și da-nu din Word nu sunt oferite.
++	That place is no longer in the document.	Acel loc nu mai există în document.
++	The document or selection changed. Check again to continue.	Documentul sau selecția s-a modificat. Verificați din nou pentru a continua.
++	The number must be a divisor of {max}.	Numărul trebuie să fie un divizor al lui {max}.
++	The picture on the clipboard couldn't be read: {error}	Imaginea din clipboard nu a putut fi citită: {error}
++	The preview could not be drawn	Previzualizarea nu a putut fi desenată
++	The spelling dictionary for {language} couldn't be read, so it isn't checked. File: {file}. Reason: {reason}	Dicționarul ortografic pentru {language} nu a putut fi citit, deci nu se verifică. Fișier: {file}. Motiv: {reason}
++	Then add it to WordCraft	Apoi adăugați-l în WordCraft
++	There are no macros yet. Record one to add it here.	Nu există încă macrocomenzi. Înregistrați una pentru a o adăuga aici.
++	Thick Frame	Cadru gros
++	Thin	Fin
++	This cannot be undone. Your original file stays unchanged.	Acțiunea nu poate fi anulată. Fișierul original rămâne neschimbat.
++	This document has content Markdown can't hold. Changing the text here removes it; one Undo afterwards brings it back.	Acest document are conținut pe care Markdown nu îl poate păstra. Modificarea textului aici îl elimină; o anulare ulterioară îl readuce.
++	This document has no custom properties.	Acest document nu are proprietăți particularizate.
++	Top of the Document	Începutul documentului
++	Touchpad scroll speed:	Viteza de derulare a touchpadului:
++	Turning object	Obiect rotit
++	Turquoise	Turcoaz
++	Type a size in any unit, such as 3 cm or 300 px.	Tastați o dimensiune în orice unitate, de exemplu 3 cm sau 300 px.
++	Unicode	Unicode
++	Update check is not supported in the web browser.	Căutarea actualizărilor nu este acceptată în browser.
++	Updates are off in this window: WordCraft was started with another program's AppImage settings. Start WordCraft from its own menu entry to update it.	Actualizările sunt dezactivate în această fereastră: WordCraft a fost pornit cu setările AppImage ale altui program. Porniți WordCraft din propria intrare de meniu pentru a-l actualiza.
++	Use a key combination with Ctrl, Alt or a function key.	Folosiți o combinație de taste cu Ctrl, Alt sau o tastă funcțională.
++	Value:	Valoare:
++	Vertical alignment	Aliniere verticală
++	View Side by Side	Vizualizare alăturată
++	View and edit the document's custom properties.	Vizualizarea și editarea proprietăților particularizate ale documentului.
++	Vivid 200%	Intens 200%
++	Width	Lățime
++	Word sources	Surse Word
++	Word template	Șablon Word
++	You can also right-click the count in the status bar to change it.	Puteți modifica și făcând clic dreapta pe contorul din bara de stare.
++	Zoom to	Zoom la
++	{chars} characters	{chars} caractere
++	{chars} characters (no spaces)	{chars} caractere (fără spații)
++	{field}, record {n}	{field}, înregistrarea {n}
++	{language} (dictionary unreadable)	{language} (dicționar ilizibil)
++	{language} ({region})	{language} ({region})
++	{language} proofing isn't installed.	Verificarea pentru {language} nu este instalată.
++	{language}: {file} (unreadable: {reason})	{language}: {file} (ilizibil: {reason})
++	{n} KB	{n} KB
++	{n} MB	{n} MB
++	{paper}   {width} × {height}	{paper}   {width} × {height}
++	{selected} of {chars} characters	{selected} din {chars} caractere
++	{selected} of {chars} characters (no spaces)	{selected} din {chars} caractere (fără spații)
++	{status} (not compared: {items})	{status} (necomparat: {items})
++	{version} ({build})	{version} ({build})
++numerals	Arabic	Arabă
++numerals	Context	Context
++numerals	Hindi	Hindi
++numerals	System	Sistem
++spacing	Open	Deschidere

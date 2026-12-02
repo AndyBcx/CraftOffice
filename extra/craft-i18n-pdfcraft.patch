@@ -1,8 +1,8 @@
 diff --git a/locales/hu/pdfcraft.tsv b/locales/hu/pdfcraft.tsv
-index 618df5f..703138f 100644
+index 618df5f..058ba2a 100644
 --- a/locales/hu/pdfcraft.tsv
 +++ b/locales/hu/pdfcraft.tsv
-@@ -3681,3 +3681,336 @@ document scrollbar width	Wide	Széles
+@@ -3681,3 +3681,512 @@ document scrollbar width	Wide	Széles
  	This document's script is asking	A dokumentum szkriptje kérdez
  	Document: {name}	Dokumentum: {name}
  	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Ez a kérés a dokumentumtól származik, nem a PdfCrafttól. Csak akkor adjon meg jelszót, ha megbízik ebben a dokumentumban.
@@ -339,11 +339,187 @@ index 618df5f..703138f 100644
 +certificate	Version	Verzió
 +review-suggestion	Replace text	Szöveg cseréje
 +review-suggestion	Replacement text	Csereszöveg
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	A document script couldn't run: {detail}	Egy dokumentumszkript nem futott le: {detail}
++	A form field has text that can't be kept yet.	Egy űrlapmezőben olyan szöveg van, amely még nem őrizhető meg.
++	Accessibility results	Akadálymentességi eredmények
++	Action	Művelet
++	Action name	Művelet neve
++	Add tab to group	Lap hozzáadása csoporthoz
++	Add tab to new group	Lap hozzáadása új csoporthoz
++	Added text frame	Hozzáadott szövegkeret
++	Answer	Válasz
++	Are you Sure you want to delete these {n} pages?	Biztosan törlöd ezt a(z) {n} oldalt?
++	Are you Sure you want to delete this page?	Biztosan törlöd ezt az oldalt?
++	At most (MB)	Legfeljebb (MB)
++	Bold is determined by the selected document font	A félkövérséget a kiválasztott dokumentum-betűtípus határozza meg
++	Bookmark	Könyvjelző
++	Bottom margin	Alsó margó
++	By name at time, date	Név szerint, időpont, dátum
++	Calculation	Számítás
++	Calculation order links	Számítási sorrend hivatkozásai
++	Camera image	Kamerakép
++	Card size	Kártyaméret
++	Certificate chain	Tanúsítványlánc
++	Certificate details	Tanúsítvány részletei
++	Checking Options ({on} of {all} in all categories)	Ellenőrzési beállítások ({on} / {all} az összes kategóriában)
++	Choices	Választási lehetőségek
++	Choose a photo	Válassz egy fényképet
++	Cleaning up scans	Beolvasott oldalak tisztítása
++	Close group	Csoport bezárása
++	Code set	Kódkészlet
++	Comb characters:	Fésűs karakterek:
++	Comment under the pointer	Megjegyzés a mutató alatt
++	Comments of this kind have no tool to set defaults for	Az ilyen megjegyzésekhez nincs eszköz, amelynek alapértékeit beállíthatnád
++	Corrected text	Javított szöveg
++	Create PDF from Images	PDF létrehozása képekből
++	Custom properties	Egyéni tulajdonságok
++	Custom stamp	Egyéni bélyegző
++	Custom stamps	Egyéni bélyegzők
++	Custom text	Egyéni szöveg
++	Custom zoom (%)	Egyéni nagyítás (%)
++	DPI	DPI
++	Delete page?	Törlöd az oldalt?
++	Differences	Különbségek
++	Digital IDs	Digitális azonosítók
++	Document view	Dokumentumnézet
++	Downloaded measurements.	Mérések letöltve.
++	Drop to add the files	Ejtsd ide a fájlok hozzáadásához
++	Drop to open the files	Ejtsd ide a fájlok megnyitásához
++	Duplicate tab	Lap kettőzése
++	Edit toolbar	Szerkesztési eszköztár
++	Enter valid page numbers	Adj meg érvényes oldalszámokat
++	Esc leaves full screen	Az Esc kilép a teljes képernyőből
++	Exporting	Exportálás
++	Field "{}" on page {p} has no description (tooltip)	A(z) {p}. oldal „{}” mezőjének nincs leírása (eszköztippje)
++	Figure	Ábra
++	Files you open in PdfCraft appear here	A PdfCraftban megnyitott fájlok itt jelennek meg
++	Form mode	Űrlap mód
++	From page	Kezdőoldal
++	Full screen fills the screen with one page at a time	A teljes képernyő egyszerre egy oldallal tölti ki a képernyőt
++	Grey	Szürke
++	Group name	Csoport neve
++	Header and footer text	Élőfej és élőláb szövege
++	Held for a capture	Rögzítésre visszatartva
++	Highlight Style	Kiemelés stílusa
++	Horizontal offset from centre	Vízszintes eltolás a középponttól
++	Image resolution	Képfelbontás
++	Italic is determined by the selected document font	A dőltséget a kiválasztott dokumentum-betűtípus határozza meg
++	Left margin	Bal margó
++	Limit characters:	Karakterek korlátozása:
++	Line Style	Vonalstílus
++	Line Thickness	Vonalvastagság
++	Line ending {n}	{n}. vonalvég
++	Link Type	Hivatkozás típusa
++	Marked content	Jelölt tartalom
++	Modes	Módok
++	Move to another group	Áthelyezés másik csoportba
++	My stamps	Saját bélyegzők
++	New group	Új csoport
++	New tab in group	Új lap a csoportban
++	No free file name for {name}	Nincs szabad fájlnév ehhez: {name}
++	OCR options	OCR-beállítások
++	Operation:	Művelet:
++	Optimizing	Optimalizálás
++	Original: {n} pages. Replacement: pages {a} to {b} of {m}.	Eredeti: {n} oldal. Csere: {a}–{b}. oldal, összesen {m}.
++	Overlay text source	Rávetített szöveg forrása
++	PDF/A problems	PDF/A-problémák
++	Page actions	Oldalműveletek
++	Page content	Oldaltartalom
++	Page length	Oldalhossz
++	Page number format	Oldalszám formátuma
++	Page {pages}	{pages}. oldal
++	Page {page}: {reading} {label}	{page}. oldal: {reading} {label}
++	Page {page}: {reason}	{page}. oldal: {reason}
++	Page {page}: {what}.	{page}. oldal: {what}.
++	Pages to read	Felolvasandó oldalak
++	Pages {pages}	{pages}. oldal
++	Picked picture	Kiválasztott kép
++	Picture	Kép
++	Pictures	Képek
++	Pin tab	Lap rögzítése
++	Real distance	Valós távolság
++	Recognizing text	Szövegfelismerés
++	Redacted area	Kitakart terület
++	Remove from group	Eltávolítás a csoportból
++	Replace it	Lecserélés
++	Replaces this header and footer, and no other.	Ezt az élőfejet és élőlábat cseréli, mást nem.
++	Right margin	Jobb margó
++	Rules	Szabályok
++	Save changes to “{name}” before quitting?	Mented a(z) „{name}” módosításait kilépés előtt?
++	Saved measurements: {n}	Mentett mérések: {n}
++	Saved signatures	Mentett aláírások
++	Search for	Keresett kifejezés
++	Search results	Keresési eredmények
++	Selected link	Kijelölt hivatkozás
++	Selected object	Kijelölt objektum
++	Selected objects	Kijelölt objektumok
++	Signature actions	Aláírási műveletek
++	Signature photo	Aláírás fényképe
++	Signature preview	Aláírás előnézete
++	Skip	Kihagy
++	Snapshot area	Pillanatkép területe
++	Special:	Speciális:
++	Split by	Felosztás ez alapján:
++	Split view documents	Osztott nézet dokumentumai
++	Step to add	Hozzáadandó lépés
++	Strategy	Stratégia
++	Supported files	Támogatott fájlok
++	Switch to List view to change the pages it takes	Válts Lista nézetre, hogy módosítsd, mely oldalakat foglalja el
++	Tab group	Lapcsoport
++	Table cells	Táblázatcellák
++	Tag properties	Címke tulajdonságai
++	Text box actions	Szövegdoboz-műveletek
++	The browser's print dialog decides copies, two-sided printing and colour.	A példányszámról, a kétoldalas nyomtatásról és a színről a böngésző nyomtatási párbeszédablaka dönt.
++	The date language can't be used.	A dátum nyelve nem használható.
++	The date pattern can't be used.	A dátumminta nem használható.
++	The document refused these properties. Correct them and try again.	A dokumentum elutasította ezeket a tulajdonságokat. Javítsd őket, és próbáld újra.
++	The field table could not be added.	A mezőtáblázat nem adható hozzá.
++	The page can't be previewed	Az oldal nem tekinthető meg előre
++	The photo could not be read.	A fénykép nem olvasható.
++	The printer's paper sizes are still being read	A nyomtató papírméreteinek beolvasása még folyamatban van
++	There is no document to print.	Nincs nyomtatható dokumentum.
++	This document lists no layers to show.	A dokumentum nem sorol fel megjeleníthető rétegeket.
++	To page	Záróoldal
++	Toolbar	Eszköztár
++	Top margin	Felső margó
++	Turn off so that only Ctrl+L (⌘L on macOS) leaves full screen, as for a kiosk display.	Kapcsold ki, hogy csak a Ctrl+L (macOS-en ⌘L) lépjen ki a teljes képernyőből, mint egy kioszkkijelzőn.
++	Turn off to keep the page display, such as continuous scrolling, in full screen.	Kapcsold ki, hogy teljes képernyőn is megmaradjon az oldalmegjelenítés, például a folyamatos görgetés.
++	Unpin tab	Lap rögzítésének feloldása
++	Unsupported measurements: {n}	Nem támogatott mérések: {n}
++	Validation	Érvényesítés
++	Vertical offset from centre	Függőleges eltolás a középponttól
++	Which header and footer:	Melyik élőfej és élőláb:
++	With the control channel on, ui.state lists every guide (in the set format, and where it lies on screen) and the sets with their files and errors. ui.set document-guides <set as JSON or TOML> replaces the document's guides, guide-set <name>:on|off|toggle shows a set, guide-set-file <set> saves one, and guides, grid and snap-to-grid take on or off.	Bekapcsolt vezérlőcsatornával a ui.state felsorol minden segédvonalat (a készlet formátumában, és hogy hol van a képernyőn), valamint a készleteket a fájljaikkal és hibáikkal. A ui.set document-guides <készlet JSON vagy TOML formában> lecseréli a dokumentum segédvonalait, a guide-set <név>:on|off|toggle megjelenít egy készletet, a guide-set-file <készlet> elment egyet, a guides, grid és snap-to-grid pedig on vagy off értéket kap.
++	Working	Munkaszíntér
++	a Type 3 font has no widths, so its glyphs are spaced by their procedures	egy Type 3 betűtípusnak nincsenek szélességei, ezért a karakterjeleinek térközét az eljárásaik határozzák meg
++	a colour couldn't be computed, so part of the page is painted in a fallback colour	egy szín nem számítható ki, ezért az oldal egy része tartalékszínnel van kifestve
++	an image's colour table is malformed, so it may be drawn wrongly or not at all	egy kép színtáblája hibás, ezért lehet, hogy rosszul vagy egyáltalán nem rajzolódik ki
++	an older header and footer (replaced with all others on those pages)	egy régebbi élőfej és élőláb (azokon az oldalakon a többivel együtt lecserélve)
++	part of the content isn't drawn	a tartalom egy része nem rajzolódik ki
++	the file has no content	a fájlnak nincs tartalma
++	the new document could not be opened	az új dokumentum nem nyitható meg
++	to (of {n})	eddig ({n} közül)
++	{name} (pinned)	{name} (rögzítve)
++	{name}: Click to collapse, right-click to edit	{name}: kattints az összecsukáshoz, jobb gombbal a szerkesztéshez
++	{name}: Click to expand	{name}: kattints a kibontáshoz
++	{n} pages have render warnings, page {page} first: {what}.	{n} oldalon van megjelenítési figyelmeztetés, az első a(z) {page}. oldal: {what}.
++@plural	Cleaned up the scan on {n} page.|Cleaned up the scans on {n} pages.	{n} oldal beolvasása megtisztítva.|{n} oldal beolvasása megtisztítva.
++@plural	Delete {n} field|Delete {n} fields	{n} mező törlése|{n} mező törlése
++@plural	{n} byte|{n} bytes	{n} bájt|{n} bájt
++@plural	{n} image optimized|{n} images optimized	{n} kép optimalizálva|{n} kép optimalizálva
++@plural	{n} image was left as it was (page {p}: {why}).|{n} images were left as they were (page {p}: {why}, …).	{n} kép változatlan maradt ({p}. oldal: {why}).|{n} kép változatlan maradt ({p}. oldal: {why}, …).
++@plural	{n} item discarded|{n} items discarded	{n} elem elvetve|{n} elem elvetve
++@plural	{n} page is not a scan.|{n} pages are not scans.	{n} oldal nem beolvasás.|{n} oldal nem beolvasás.
++@plural	{n} pixel|{n} pixels	{n} képpont|{n} képpont
++animation effects	Use system setting	A rendszerbeállítás követése
 diff --git a/locales/ro/pdfcraft.tsv b/locales/ro/pdfcraft.tsv
-index 0342973..4b6b61b 100644
+index 0342973..3b10c9f 100644
 --- a/locales/ro/pdfcraft.tsv
 +++ b/locales/ro/pdfcraft.tsv
-@@ -4047,3 +4047,225 @@ calendar weekday	We	Mi
+@@ -4047,3 +4047,405 @@ calendar weekday	We	Mi
  	−LOC	−LOC
  	This document's script is asking	Scriptul acestui document întreabă
  	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Această solicitare vine de la document, nu de la PdfCraft. Introduceți o parolă doar dacă aveți încredere în acest document.
@@ -569,3 +745,183 @@ index 0342973..4b6b61b 100644
 +	thick	gros
 +document scrollbar width	Standard	Standard
 +document scrollbar width	Wide	Lată
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	A document script couldn't run: {detail}	Un script al documentului nu a putut rula: {detail}
++	A form field has text that can't be kept yet.	Un câmp de formular are text care nu poate fi păstrat încă.
++	Accessibility results	Rezultate accesibilitate
++	Action	Acțiune
++	Action name	Nume acțiune
++	Add tab to group	Adăugare filă în grup
++	Add tab to new group	Adăugare filă într-un grup nou
++	Added text frame	Cadru text adăugat
++	Answer	Răspuns
++	Are you Sure you want to delete these {n} pages?	Sigur doriți să ștergeți aceste {n} pagini?
++	Are you Sure you want to delete this page?	Sigur doriți să ștergeți această pagină?
++	At most (MB)	Cel mult (MB)
++	Bold is determined by the selected document font	Aldinul este determinat de fontul de document selectat
++	Bookmark	Marcaj
++	Border	Margine
++	Bottom margin	Margine jos
++	By name at time, date	După nume la ora, data
++	Calculation	Calcul
++	Calculation order links	Legături ordine de calcul
++	Camera image	Imagine cameră
++	Card size	Dimensiune card
++	Category	Categorie
++	Certificate chain	Lanț de certificate
++	Certificate details	Detalii certificat
++	Checking Options ({on} of {all} in all categories)	Opțiuni de verificare ({on} din {all} în toate categoriile)
++	Choices	Opțiuni
++	Choose a photo	Alegeți o fotografie
++	Cleaning up scans	Curățare scanări
++	Close group	Închidere grup
++	Close other tabs	Închidere celelalte file
++	Close tabs to the right	Închidere filele din dreapta
++	Code set	Set de coduri
++	Comb characters:	Caractere pieptene:
++	Comment under the pointer	Comentariu sub indicator
++	Comments of this kind have no tool to set defaults for	Comentariile de acest tip nu au un instrument pentru care să se seteze valori implicite
++	Comparison	Comparație
++	Corners	Colțuri
++	Corrected text	Text corectat
++	Create PDF from Images	Creare PDF din imagini
++	Custom properties	Proprietăți particularizate
++	Custom stamp	Ștampilă particularizată
++	Custom stamps	Ștampile particularizate
++	Custom text	Text particularizat
++	Custom zoom (%)	Zoom particularizat (%)
++	DPI	DPI
++	Delete page?	Ștergeți pagina?
++	Differences	Diferențe
++	Digital IDs	ID-uri digitale
++	Document view	Vizualizare document
++	Downloaded measurements.	Măsurătorile au fost descărcate.
++	Drop to add the files	Plasați aici pentru a adăuga fișierele
++	Drop to open the files	Plasați aici pentru a deschide fișierele
++	Duplicate tab	Duplicare filă
++	Edit toolbar	Bară de instrumente Editare
++	Enter valid page numbers	Introduceți numere de pagină valide
++	Esc leaves full screen	Esc iese din ecranul complet
++	Exporting	Export în curs
++	Figure	Figură
++	Files you open in PdfCraft appear here	Fișierele deschise în PdfCraft apar aici
++	Find	Căutare
++	Form mode	Mod formular
++	Frame	Cadru
++	From page	De la pagina
++	Full screen fills the screen with one page at a time	Ecranul complet umple ecranul cu câte o pagină
++	Grey	Gri
++	Group name	Nume grup
++	Header and footer text	Text antet și subsol
++	Held for a capture	Reținut pentru o captură
++	Highlight Style	Stil evidențiere
++	Horizontal offset from centre	Decalaj orizontal față de centru
++	Italic is determined by the selected document font	Cursivul este determinat de fontul de document selectat
++	Left margin	Margine stânga
++	Limit characters:	Limitare caractere:
++	Line Style	Stil linie
++	Line Thickness	Grosime linie
++	Line ending {n}	Capăt de linie {n}
++	Link Type	Tip legătură
++	Links	Linkuri
++	Marked content	Conținut marcat
++	Modes	Moduri
++	Move to another group	Mutare în alt grup
++	My stamps	Ștampilele mele
++	New group	Grup nou
++	New tab in group	Filă nouă în grup
++	No free file name for {name}	Nu există un nume de fișier liber pentru {name}
++	OCR options	Opțiuni OCR
++	Operation:	Operație:
++	Optimizing	Optimizare
++	Original: {n} pages. Replacement: pages {a} to {b} of {m}.	Original: {n} pagini. Înlocuire: paginile {a}–{b} din {m}.
++	Overlay text source	Sursa textului suprapus
++	PDF/A problems	Probleme PDF/A
++	Page actions	Acțiuni pagină
++	Page content	Conținut pagină
++	Page length	Lungime pagină
++	Page number format	Format număr de pagină
++	Page {pages}	Pagina {pages}
++	Page {page}: {reading} {label}	Pagina {page}: {reading} {label}
++	Page {page}: {reason}	Pagina {page}: {reason}
++	Page {page}: {what}.	Pagina {page}: {what}.
++	Pages to read	Pagini de citit
++	Pages {pages}	Paginile {pages}
++	Paper	Hârtie
++	Picked picture	Imagine aleasă
++	Picture	Imagine
++	Pictures	Imagini
++	Pin tab	Fixare filă
++	Quit	Ieșire
++	Real distance	Distanță reală
++	Recognizing text	Recunoaștere text
++	Redacted area	Zonă redactată
++	Remove from group	Eliminare din grup
++	Replace it	Înlocuire
++	Replaces this header and footer, and no other.	Înlocuiește acest antet și subsol, și niciun altul.
++	Right margin	Margine dreapta
++	Rules	Reguli
++	Save changes to “{name}” before quitting?	Salvați modificările din „{name}” înainte de ieșire?
++	Saved measurements: {n}	Măsurători salvate: {n}
++	Saved signatures	Semnături salvate
++	Search for	Căutare
++	Selected link	Legătură selectată
++	Selected object	Obiect selectat
++	Selected objects	Obiecte selectate
++	Signature actions	Acțiuni semnătură
++	Signature photo	Fotografie semnătură
++	Signature preview	Previzualizare semnătură
++	Skip	Omitere
++	Snapshot area	Zonă instantaneu
++	Special:	Special:
++	Split by	Împărțire după
++	Split view documents	Documente în vizualizare divizată
++	Step to add	Pas de adăugat
++	Strategy	Strategie
++	Supported files	Fișiere acceptate
++	Switch to List view to change the pages it takes	Comutați la vizualizarea Listă pentru a modifica paginile pe care le ocupă
++	Tab	Tab
++	Tab group	Grup de file
++	Table cells	Celule tabel
++	Tag properties	Proprietăți etichetă
++	Text box actions	Acțiuni casetă text
++	The browser's print dialog decides copies, two-sided printing and colour.	Dialogul de imprimare al browserului stabilește copiile, imprimarea față-verso și culoarea.
++	The date language can't be used.	Limba datei nu poate fi folosită.
++	The date pattern can't be used.	Modelul de dată nu poate fi folosit.
++	The document refused these properties. Correct them and try again.	Documentul a refuzat aceste proprietăți. Corectați-le și încercați din nou.
++	The field table could not be added.	Tabelul de câmpuri nu a putut fi adăugat.
++	The page can't be previewed	Pagina nu poate fi previzualizată
++	The photo could not be read.	Fotografia nu a putut fi citită.
++	The printer's paper sizes are still being read	Dimensiunile de hârtie ale imprimantei încă se citesc
++	There is no document to print.	Nu există niciun document de imprimat.
++	This document lists no layers to show.	Acest document nu listează niciun strat de afișat.
++	To page	Până la pagina
++	Toolbar	Bară de instrumente
++	Top margin	Margine sus
++	Turn off so that only Ctrl+L (⌘L on macOS) leaves full screen, as for a kiosk display.	Dezactivați pentru ca doar Ctrl+L (⌘L pe macOS) să iasă din ecranul complet, ca la un afișaj de tip chioșc.
++	Turn off to keep the page display, such as continuous scrolling, in full screen.	Dezactivați pentru a păstra afișarea paginii, de exemplu derularea continuă, în ecranul complet.
++	Unpin tab	Anulare fixare filă
++	Unsupported measurements: {n}	Măsurători neacceptate: {n}
++	Validation	Validare
++	Vertical offset from centre	Decalaj vertical față de centru
++	Which header and footer:	Ce antet și subsol:
++	With the control channel on, ui.state lists every guide (in the set format, and where it lies on screen) and the sets with their files and errors. ui.set document-guides <set as JSON or TOML> replaces the document's guides, guide-set <name>:on|off|toggle shows a set, guide-set-file <set> saves one, and guides, grid and snap-to-grid take on or off.	Cu canalul de control activat, ui.state listează fiecare ghidaj (în formatul setului și unde se află pe ecran) și seturile cu fișierele și erorile lor. ui.set document-guides <set ca JSON sau TOML> înlocuiește ghidajele documentului, guide-set <nume>:on|off|toggle afișează un set, guide-set-file <set> salvează unul, iar guides, grid și snap-to-grid primesc on sau off.
++	Working	Se procesează
++	a Type 3 font has no widths, so its glyphs are spaced by their procedures	un font Type 3 nu are lățimi, așa că glifele sale sunt spațiate de procedurile lor
++	a colour couldn't be computed, so part of the page is painted in a fallback colour	o culoare nu a putut fi calculată, așa că o parte a paginii este pictată într-o culoare de rezervă
++	an image's colour table is malformed, so it may be drawn wrongly or not at all	tabelul de culori al unei imagini este deformat, așa că poate fi desenată greșit sau deloc
++	an older header and footer (replaced with all others on those pages)	un antet și subsol mai vechi (înlocuit cu toate celelalte de pe acele pagini)
++	part of the content isn't drawn	o parte a conținutului nu este desenată
++	the file has no content	fișierul nu are conținut
++	the new document could not be opened	documentul nou nu a putut fi deschis
++	to (of {n})	până la (din {n})
++	{name} (pinned)	{name} (fixat)
++	{name}: Click to collapse, right-click to edit	{name}: clic pentru restrângere, clic dreapta pentru editare
++	{name}: Click to expand	{name}: clic pentru extindere
++	{n} pages have render warnings, page {page} first: {what}.	{n} pagini au avertismente de randare, prima este pagina {page}: {what}.
++@plural	Cleaned up the scan on {n} page.|Cleaned up the scans on {n} pages.	S-a curățat scanarea de pe {n} pagină.|S-au curățat scanările de pe {n} pagini.|S-au curățat scanările de pe {n} de pagini.
++@plural	{n} image was left as it was (page {p}: {why}).|{n} images were left as they were (page {p}: {why}, …).	{n} imagine a rămas neschimbată (pagina {p}: {why}).|{n} imagini au rămas neschimbate (pagina {p}: {why}, …).|{n} de imagini au rămas neschimbate (pagina {p}: {why}, …).
++@plural	{n} page is not a scan.|{n} pages are not scans.	{n} pagină nu este o scanare.|{n} pagini nu sunt scanări.|{n} de pagini nu sunt scanări.
++animation effects	Use system setting	Folosire setarea sistemului

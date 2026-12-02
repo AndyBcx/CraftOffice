@@ -1,0 +1,1421 @@
+diff --git a/locales/hu/photocraft.tsv b/locales/hu/photocraft.tsv
+index 227504b..33a583b 100644
+--- a/locales/hu/photocraft.tsv
++++ b/locales/hu/photocraft.tsv
+@@ -3613,3 +3613,716 @@ navigator	Zoom	Nagyítás mértéke
+ 	…and {n} more	…és még {n}
+ 	↑↓ navigate   {key} run   esc close	↑↓ navigálás   {key} futtatás   esc bezárás
+ 	↑↓ navigate   ↵ run   esc close	↑↓ léptetés   ↵ futtatás   esc bezárás
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	% of height	a magasság %-a
++	% of width	a szélesség %-a
++	16 Bit	16 bites
++	32 Bit	32 bites
++	3DLUT File	3D LUT-fájl
++	8 Bit	8 bites
++	A command was canceled or stopped during batch processing. Continue with the next file or stop?	Kötegelt feldolgozás közben egy parancs megszakadt vagy leállt. Folytatod a következő fájllal, vagy leállsz?
++	A custom shape is placed from its preset	Az egyéni alakzat az előbeállításából kerül a helyére
++	A file is still being placed; try again when it has finished.	Egy fájl elhelyezése még folyamatban van; próbáld újra, ha befejeződött.
++	Abstract	Absztrakt
++	Abstract Profile	Absztrakt profil
++	Actual Size uses Screen Resolution because the display's physical size is unavailable	A Tényleges méret a képernyőfelbontást használja, mert a kijelző fizikai mérete nem ismert
++	Actual Size uses the display's physical resolution	A Tényleges méret a kijelző fizikai felbontását használja
++	Add Anchor Point	Horgonypont hozzáadása
++	Add Path to Selection	Útvonal hozzáadása a kijelöléshez
++	Add Pin	Tű hozzáadása
++	Add Transparency Mask	Átlátszósági maszk hozzáadása
++	Add Variable	Változó hozzáadása
++	Add artboard	Rajztábla hozzáadása
++	Add the files to load	A betöltendő fájlok hozzáadása
++	Add to mask areas to apply adjustment to more of the image	Bővítsd a maszkterületeket, hogy a korrekció a kép nagyobb részére hasson
++	Adjust spacing to fit	Térköz igazítása a kitöltéshez
++	Adjustment Composite	Korrekciós kompozit
++	Adjustment:	Korrekció:
++	Align Edges	Élek igazítása
++	Align To:	Igazítás ehhez:
++	Align:	Igazítás:
++	All Tools	Összes eszköz
++	All Visible Layers	Minden látható réteg
++	All open documents	Minden megnyitott dokumentum
++	Allows rotation and scaling of selection	Lehetővé teszi a kijelölés elforgatását és méretezését
++	Alternate patterns	Váltakozó minták
++	Always use Pressure for Opacity. When off, Brush Preset controls pressure	Mindig a nyomás határozza meg az átlátszatlanságot. Kikapcsolva az ecset-előbeállítás vezérli a nyomást
++	Always use Pressure for Size. When off, Brush Preset controls pressure	Mindig a nyomás határozza meg a méretet. Kikapcsolva az ecset-előbeállítás vezérli a nyomást
++	Always use sidecar XMP files	Mindig XMP-kísérőfájlok használata
++	Angle and roundness	Szög és kerekség
++	Angle from path	Szög az útvonaltól
++	Answer the open import question first, then import this file again.	Előbb válaszolj a nyitott importálási kérdésre, majd importáld újra ezt a fájlt.
++	Answer the open question first.	Előbb válaszolj a nyitott kérdésre.
++	Anti-alias brush application	Élsimított ecsethasználat
++	Apply mask to layer before removing?	Alkalmazod a maszkot a rétegre eltávolítás előtt?
++	Applying abstract profiles is not supported yet: {name} was not applied, the layer keeps its LUT.	Absztrakt profilok alkalmazása még nem támogatott: a(z) {name} nem lett alkalmazva, a réteg megtartja a LUT-ját.
++	Applying device link profiles is not supported yet: {name} was not applied, the layer keeps its LUT.	Eszközkapcsolati profilok alkalmazása még nem támogatott: a(z) {name} nem lett alkalmazva, a réteg megtartja a LUT-ját.
++	Arc Lower	Alsó ív
++	Arc Upper	Felső ív
++	Are you sure you want to delete all notes?	Biztosan törlöd az összes jegyzetet?
++	Arrange Panels	Panelek elrendezése
++	Arrowheads	Nyílhegyek
++	Artboard Content Only	Csak a rajztábla tartalma
++	As Typed	Ahogy begépelték
++	As:	Formátum:
++	Author Title	Szerző beosztása
++	Auto Refresh	Automatikus frissítés
++	Auto Scale Image	Kép automatikus méretezése
++	BGR	BGR
++	BMP	BMP
++	Batch preview	Kötegelt előnézet
++	Bend	Hajlítás
++	Bengali	Bengáli
++	Bit Depth	Bitmélység
++	Blend Images Together	Képek egybemosása
++	Blend Text Colors Using Gamma	Szövegszínek keverése gammával
++	Blend Text Gamma	Szövegkeverési gamma
++	Bloat	Felfújás
++	Blue Filter	Kék szűrő
++	Blur Pins	Elmosási tűk
++	Brick Fill	Téglakitöltés
++	Bright Highlights	Világos csúcsfények
++	Brightness randomness	Fényerő véletlenszerűsége
++	Brush Preset	Ecset-előbeállítás
++	Brush tips	Ecsethegyek
++	CPU Rendering	CPU-s megjelenítés
++	Calculating…	Számítás…
++	Cancel any current edits	Folyamatban lévő szerkesztések elvetése
++	Cancel current crop operation	Az aktuális vágás megszakítása
++	Cancelled placing {name}	{name} elhelyezése megszakítva
++	Canvas Extension	Vászonbővítés
++	Canvas Extension Color	Vászonbővítés színe
++	Canvas menu	Vászon menü
++	Channel Options	Csatorna beállításai
++	Checkerboard	Sakktábla
++	Choose a Workspace	Munkaterület választása
++	Choose a displacement map	Eltolási térkép választása
++	Choose a file type that supports this document's colour mode and bit depth.	Válassz olyan fájltípust, amely támogatja a dokumentum színmódját és bitmélységét.
++	Choose a remix mode	Remixmód választása
++	Choose an object and have the adjustment applied to it	Válassz egy objektumot, és alkalmazd rá a korrekciót
++	Choose which layers to sample	Válaszd ki, mely rétegekből vegyen mintát
++	Chromatic Aberration	Kromatikus aberráció
++	Classic gradient	Klasszikus színátmenet
++	Click a note to view or edit	Kattints egy jegyzetre a megtekintéséhez vagy szerkesztéséhez
++	Click to refresh object finder.	Kattints az objektumkereső frissítéséhez.
++	Clockwise	Óramutató irányában
++	Clone source	Klónozási forrás
++	Clone source overlay	Klónozási forrás átfedése
++	Close Other Panels in Group	A csoport többi paneljének bezárása
++	Close the Color Picker first.	Előbb zárd be a színválasztót.
++	Closed document	Bezárt dokumentum
++	Cmyk	CMYK
++	Collage	Kollázs
++	Color Handling	Színkezelés
++	Color Replacement tool	Színcsere eszköz
++	Color Sampler Tool	Színmintavevő
++	Color Swatch Name	Színminta neve
++	Color randomness	Szín véletlenszerűsége
++	Color samplers	Színmintavevők
++	Command Palette	Parancspaletta
++	Commit	Véglegesítés
++	Commit any current edits	Folyamatban lévő szerkesztések véglegesítése
++	Commit current crop operation	Az aktuális vágás véglegesítése
++	Commit or cancel the transform first	Előbb véglegesítsd vagy vesd el az átalakítást
++	Common	Gyakori
++	Concavity	Homorúság
++	Confirm or cancel the pending Record Again editor first.	Előbb hagyd jóvá vagy vesd el a függőben lévő Újrarögzítés szerkesztőt.
++	Confirm or cancel the pending menu item first.	Előbb hagyd jóvá vagy vesd el a függőben lévő menüelemet.
++	Content-Aware Fill Transparent Areas	Átlátszó területek tartalomérzékeny kitöltése
++	Contextual	Környezetfüggő
++	Convert Profile to sRGB	Profil átalakítása sRGB-re
++	Cooling Filter (80)	Hűtőszűrő (80)
++	Cooling Filter (82)	Hűtőszűrő (82)
++	Cooling Filter (LBB)	Hűtőszűrő (LBB)
++	Correction Options	Korrekciós beállítások
++	Could not complete your request because the tool does not work with Indexed Color images. Please convert the image to RGB or another supported mode before using.	A kérés nem teljesíthető, mert az eszköz nem működik indexelt színű képekkel. Használat előtt alakítsd a képet RGB-re vagy más támogatott módra.
++	Could not create a new sampler because the maximum number of samplers is {max}.	Nem hozható létre új mintavevő, mert a mintavevők legnagyobb száma {max}.
++	Could not open "{name}" because PhotoCraft does not recognize this type of file.	A(z) „{name}” nem nyitható meg, mert a PhotoCraft nem ismeri ezt a fájltípust.
++	Could not open the Image Processor settings file.	A Képfeldolgozó beállításfájlja nem nyitható meg.
++	Could not read Image Processor settings: {error}	A Képfeldolgozó beállításai nem olvashatók: {error}
++	Could not set the clone source because it does not work with Indexed Color images (convert image to RGB Color mode to edit).	A klónozási forrás nem állítható be, mert indexelt színű képekkel nem működik (szerkesztéshez alakítsd a képet RGB színmódra).
++	Could not use the clone stamp tool because the area to clone has not been defined (Alt-click to define a source point).	A klónozó bélyegző nem használható, mert a klónozandó terület nincs megadva (forráspont megadásához Alt+kattintás).
++	Could not use the clone stamp tool because the area to clone has not been defined (Option-click to define a source point).	A klónozó bélyegző nem használható, mert a klónozandó terület nincs megadva (forráspont megadásához Option+kattintás).
++	Could not use the magic eraser because it does not work with Bitmap images (convert image to Grayscale mode to edit).	A varázsradír nem használható, mert bittérképes képekkel nem működik (szerkesztéshez alakítsd a képet szürkeárnyalatos módra).
++	Could not use the magic eraser because it does not work with Indexed Color images (convert image to RGB Color mode to edit).	A varázsradír nem használható, mert indexelt színű képekkel nem működik (szerkesztéshez alakítsd a képet RGB színmódra).
++	Could not use the perspective crop tool because it does not work with Bitmap images (convert image to Grayscale mode to edit).	A perspektivikus vágóeszköz nem használható, mert bittérképes képekkel nem működik (szerkesztéshez alakítsd a képet szürkeárnyalatos módra).
++	Could not use the perspective crop tool because the image contains unsupported layers types.	A perspektivikus vágóeszköz nem használható, mert a kép nem támogatott rétegtípusokat tartalmaz.
++	Could not use the type tool because the layer is locked.	A szöveg eszköz nem használható, mert a réteg zárolva van.
++	Could not use the {tool} because the target layer is a group.	A(z) {tool} nem használható, mert a célréteg egy csoport.
++	Couldn't find an object to select. There might not be enough edge contrast, or the object might be too small.	Nem található kijelölhető objektum. Lehet, hogy nincs elég kontraszt a széleken, vagy túl kicsi az objektum.
++	Count Color	Számlálás színe
++	Count Group	Számlálócsoport
++	Count Group Name	Számlálócsoport neve
++	Count Group Name:	Számlálócsoport neve:
++	Count group color	Számlálócsoport színe
++	Count markers	Számlálójelölők
++	Counter clockwise	Az óramutatóval ellentétesen
++	Create new layer with results	Új réteg létrehozása az eredménnyel
++	Crop presets	Vágási előbeállítások
++	Cross Weave	Keresztszövés
++	Currency	Pénznem
++	Current document	Aktuális dokumentum
++	Cylindrical	Hengeres
++	Cyrillic	Cirill
++	Darker	Sötétebb
++	Data Order	Adatsorrend
++	Data Points	Adatpontok
++	Data Points:	Adatpontok:
++	Data Set:	Adatkészlet:
++	Data Sets as Files is unavailable on the web	Az Adatkészletek fájlokként funkció a weben nem érhető el
++	Data Sets as Files stopped at “{name}”	Az Adatkészletek fájlokként leállt itt: „{name}”
++	Data Sets as Files stopped at “{name}”. Data sets not exported (replacement file not found): {names}	Az Adatkészletek fájlokként leállt itt: „{name}”. Nem exportált adatkészletek (a cserefájl nem található): {names}
++	Data Sets as Files stopped: another question is open	Az Adatkészletek fájlokként leállt: egy másik kérdés van nyitva
++	Data Sets as Files stopped: the document changed while the question was open	Az Adatkészletek fájlokként leállt: a dokumentum megváltozott, amíg a kérdés nyitva volt
++	Data sets not exported (replacement file not found): {names}	Nem exportált adatkészletek (a cserefájl nem található): {names}
++	Decrease Type Size	Betűméret csökkentése
++	Decrease Type Size by 10	Betűméret csökkentése 10-zel
++	Deep Shadows	Mély árnyékok
++	Delete Anchor Point	Horgonypont törlése
++	Delete Crop Preset	Vágási előbeállítás törlése
++	Delete Hidden Layers	Rejtett rétegek törlése
++	Delete Note	Jegyzet törlése
++	Delete Pin	Tű törlése
++	Delete the currently selected count group	Az aktuálisan kijelölt számlálócsoport törlése
++	Delete this note?	Törlöd ezt a jegyzetet?
++	Destination Folder	Célmappa
++	Determines the spread of replaced color	A cserélt szín kiterjedését határozza meg
++	Devanagari	Dévanágari
++	Device Link	Eszközkapcsolat
++	Device Link Profile	Eszközkapcsolati profil
++	Dir	Irány
++	Disable Vector Mask	Vektormaszk letiltása
++	Distance from path	Távolság az útvonaltól
++	Distribute Spacing:	Térköz elosztása:
++	Distribute:	Elosztás:
++	Do not erase the foreground swatch color	Az előtér színmintájának színét ne törölje
++	Document Per Artboard	Rajztáblánként egy dokumentum
++	Document Tab	Dokumentumlap
++	Don't Enlarge	Ne nagyítsa
++	Drawn on the CPU: {reason}. Click for System Info.	CPU-val rajzolva: {reason}. Kattints a rendszerinformációkért.
++	Drop files to open them	Ejtsd ide a fájlokat a megnyitásukhoz
++	Dropped files weren't placed: their document was closed.	A ráejtett fájlok nem lettek elhelyezve: a dokumentumukat bezárták.
++	Dropped files weren't placed: too many are waiting for their document.	A ráejtett fájlok nem lettek elhelyezve: túl sok vár a dokumentumára.
++	Duplicate Group	Csoport kettőzése
++	Duplicate layer	Réteg kettőzése
++	Edit Adjustment…	Korrekció szerkesztése…
++	Empty	Üres
++	Enable to remix all layers	Kapcsold be az összes réteg remixeléséhez
++	Encoding	Kódolás
++	Enhance edge	Él javítása
++	Enter a name for the swatch.	Adj nevet a színmintának.
++	Entire Image	Teljes kép
++	Equalize Histogram	Hisztogram kiegyenlítése
++	Erase range of similar colors	Hasonló színek tartományának törlése
++	Erase with Brush or Pencil (hold)	Törlés ecsettel vagy ceruzával (nyomva tartva)
++	Error Log	Hibanapló
++	Europe General Purpose 3	Európai általános célú 3
++	Europe Prepress 3	Európai nyomdai előkészítés 3
++	Europe Web/Internet 2	Európai web/internet 2
++	Even Color Weights	Egyenletes színsúlyok
++	Event	Esemény
++	Export As: {name}	Exportálás másként: {name}
++	Export As: {n} layers	Exportálás másként: {n} réteg
++	Export Paths to File	Útvonalak exportálása fájlba
++	Export Selected Artboards	Kijelölt rajztáblák exportálása
++	Exported to {file}	Exportálva ide: {file}
++	Exported {n} files	{n} fájl exportálva
++	Eyedroppers	Pipetták
++	File Info Categories	Fájlinformációs kategóriák
++	File Info Page	Fájlinformációs oldal
++	File Name Prefix	Fájlnév-előtag
++	File Type	Fájltípus
++	Fill Mode	Kitöltési mód
++	Fill Subpaths…	Részútvonalak kitöltése…
++	Fill Subpath…	Részútvonal kitöltése…
++	Fill composite image	Kompozit kép kitöltése
++	Fill from History	Kitöltés az előzményekből
++	Fill only contiguous pixels	Csak az összefüggő képpontok kitöltése
++	Fill with Background Color	Kitöltés háttérszínnel
++	Fill with Background Color, Preserve Transparency	Kitöltés háttérszínnel, átlátszóság megőrzése
++	Fill with Foreground Color	Kitöltés előtérszínnel
++	Fill with Foreground Color, Preserve Transparency	Kitöltés előtérszínnel, átlátszóság megőrzése
++	Flatten All Layers	Az összes réteg egyesítése
++	Flow:	Áramlás:
++	Forward Warp	Előretolás
++	Frame Rate	Képkockasebesség
++	Free Transform Points	Pontok szabad alakítása
++	Freeze Lasso	Rögzítőlasszó
++	Freeze Mask	Rögzítőmaszk
++	Geometric Distortion	Geometriai torzítás
++	Geometric Distortion Correction	Geometriai torzítás korrekciója
++	Glossy Paper	Fényes papír
++	Gradient mode	Színátmenet módja
++	Gradient presets	Színátmenet-előbeállítások
++	Gradient style	Színátmenet stílusa
++	Greek	Görög
++	Green Filter	Zöld szűrő
++	Grid Size	Rácsméret
++	Grid View	Rácsnézet
++	Group Images by Folder	Képek csoportosítása mappa szerint
++	Gujarati	Gudzsaráti
++	Gurmukhi	Gurmukhi
++	Hand Tool (hold)	Kéz eszköz (nyomva tartva)
++	Hard Edge	Éles szél
++	Hide Contextual Task Bar	Környezetfüggő feladatsáv elrejtése
++	Hide Mesh	Háló elrejtése
++	High Memory Photoshop Document	Sok memóriát igénylő Photoshop-dokumentum
++	History Options	Előzmények beállításai
++	How far to let the erasing spread	Milyen messzire terjedhet a törlés
++	ICC Profile	ICC-profil
++	Ignore sidecar XMP files	XMP-kísérőfájlok figyelmen kívül hagyása
++	Image Compression	Képtömörítés
++	Image Processor settings contain an unescaped ampersand.	A Képfeldolgozó beállításai escape nélküli & jelet tartalmaznak.
++	Image Processor settings must be UTF-8.	A Képfeldolgozó beállításainak UTF-8 kódolásúnak kell lenniük.
++	Image Statistics	Képstatisztika
++	Images in subfolders will start on a new Contact Sheet	Az almappákban lévő képek új kontaktlapon kezdődnek
++	Import Brush from Image…	Ecset importálása képből…
++	Import Gradients	Színátmenetek importálása
++	Import as New Group	Importálás új csoportként
++	Import as New Group keeps “{group}” and adds the file as a new group beside it.	Az Importálás új csoportként megtartja a(z) „{group}” csoportot, és a fájlt új csoportként mellé teszi.
++	Include Artboard Name	Rajztábla nevének belefoglalása
++	Include Background in Export	Háttér belefoglalása az exportba
++	Include Overlapping Areas	Átfedő területek belefoglalása
++	Include Subfolders	Almappák belefoglalása
++	Increase Type Size	Betűméret növelése
++	Increase Type Size by 10	Betűméret növelése 10-zel
++	Infrared Foliage	Infravörös lombozat
++	Input Folder	Bemeneti mappa
++	Insert Menu Item	Menüelem beszúrása
++	Insert Stop	Megállás beszúrása
++	Intersect Transparency Mask	Átlátszósági maszk metszete
++	Invalid Image Processor setting: {setting}	Érvénytelen Képfeldolgozó-beállítás: {setting}
++	Invalid Zoom	Érvénytelen nagyítás
++	Invalid numeric entry. An integer between {low} and {high} is required. Restored last valid value.	Érvénytelen számérték. {low} és {high} közötti egész szám szükséges. Az utolsó érvényes érték visszaállítva.
++	Invalid panel layout	Érvénytelen panelelrendezés
++	Invert Source 1	1. forrás invertálása
++	Invert Source 2	2. forrás invertálása
++	JPEG	JPEG
++	Japan Color for Newspaper	Japán újságszín
++	Japan General Purpose 2	Japán általános célú 2
++	Japan Magazine Advertisement Color	Japán magazinhirdetési szín
++	Japan Prepress 2	Japán nyomdai előkészítés 2
++	Japan Web/Internet	Japán web/internet
++	Kannada	Kannada
++	Keep pattern upright	Minta álló helyzetben tartása
++	Keep the same source offset between strokes	Azonos forráseltolás megtartása a vonások között
++	LZW	LZW
++	LZW Compression	LZW-tömörítés
++	Latin 1	Latin 1
++	Latin Extended-A	Bővített latin A
++	Latin Extended-B	Bővített latin B
++	Layer Effects	Rétegeffektusok
++	Layer Mask Display Options	Rétegmaszk megjelenítési beállításai
++	Layer marquee	Rétegkijelölő keret
++	Layer rollover	Réteg rámutatáskor
++	Layers to Files needs a document with multiple layers.	A Rétegek fájlokba funkcióhoz több rétegű dokumentum kell.
++	Lens Correction Profile	Objektívkorrekciós profil
++	Lighter	Világosabb
++	Limits	Határok
++	Line preview	Vonal előnézete
++	Lining	Bélelés
++	Linked	Csatolt
++	Little memory would be left after opening this file. Close other apps first, or PhotoCraft may run out of memory.	A fájl megnyitása után kevés memória maradna. Előbb zárj be más alkalmazásokat, különben a PhotoCraftnak elfogyhat a memóriája.
++	Load Abstract Profile…	Absztrakt profil betöltése…
++	Load DeviceLink Profile…	Eszközkapcsolati profil betöltése…
++	Load Gradients…	Színátmenetek betöltése…
++	Load Luminosity	Fénysűrűség betöltése
++	Load a settings file from disk	Beállításfájl betöltése lemezről
++	Local Adaptation	Helyi adaptáció
++	Lookup	Keresőtábla
++	Make Selection from Path	Kijelölés készítése útvonalból
++	Make:	Készítés:
++	Malayalam	Malajálam
++	Manual Refresh	Kézi frissítés
++	Mask None	Nincs maszk
++	Mask mode	Maszkmód
++	Mask…	Maszk…
++	Math Symbols	Matematikai szimbólumok
++	Matte Color	Matt szín
++	Matte Paper	Matt papír
++	Max distance from path	Legnagyobb távolság az útvonaltól
++	Maximize Compatibility	Kompatibilitás maximalizálása
++	Maximum scale factor	Legnagyobb méretezési tényező
++	Memory Usage Percent	Memóriahasználat százaléka
++	Merge Channels	Csatornák egyesítése
++	Merge Clipping Mask	Vágómaszk egyesítése
++	Merged	Egyesítve
++	Minimize Panel	Panel kis méretre
++	Minimizes clipping in shadows and highlights, and keeps colors from shifting hue	Csökkenti a levágást az árnyékokban és a csúcsfényekben, és megakadályozza a színek árnyalatának eltolódását
++	Minimum scale factor	Legkisebb méretezési tényező
++	Monitor Color	Monitorszín
++	More properties	További tulajdonságok
++	Multi-Page Document	Többoldalas dokumentum
++	Name Options	Névbeállítások
++	Nearest	Legközelebbi
++	New Artboard	Új rajztábla
++	New Crop Preset	Új vágási előbeállítás
++	New Gradient…	Új színátmenet…
++	New Group from Layers	Új csoport rétegekből
++	New Set	Új készlet
++	New Spot Channel	Új direktszín-csatorna
++	Next Data Set	Következő adatkészlet
++	No anchor to delete	Nincs törölhető horgonypont
++	No document is open.	Nincs megnyitott dokumentum.
++	No document.	Nincs dokumentum.
++	No menu item belongs to this chooser.	Ehhez a választóhoz nem tartozik menüelem.
++	No options for the Add Anchor Point Tool.	A Horgonypont hozzáadása eszköznek nincsenek beállításai.
++	No options for the Delete Anchor Point Tool.	A Horgonypont törlése eszköznek nincsenek beállításai.
++	No path to make a mask from: draw one with the Pen tool or select one in the Paths panel.	Nincs útvonal, amelyből maszk készülhetne: rajzolj egyet a Toll eszközzel, vagy jelölj ki egyet az Útvonalak panelen.
++	No path to make a shape from: draw one with the Pen tool or select one in the Paths panel.	Nincs útvonal, amelyből alakzat készülhetne: rajzolj egyet a Toll eszközzel, vagy jelölj ki egyet az Útvonalak panelen.
++	No pattern to preview	Nincs előnézhető minta
++	No pixels are selected.	Nincs kijelölt képpont.
++	No recorded step belongs to this editor.	Ehhez a szerkesztőhöz nem tartozik rögzített lépés.
++	No slices are selected. Click a slice in the preview to select it.	Nincs kijelölt szelet. A kijelöléshez kattints egy szeletre az előnézetben.
++	No step is waiting.	Nincs várakozó lépés.
++	No tool presets are defined for the current tool.	Az aktuális eszközhöz nincsenek eszköz-előbeállítások.
++	North America General Purpose 2	Észak-amerikai általános célú 2
++	North America Newspaper	Észak-amerikai újság
++	North America Prepress 2	Észak-amerikai nyomdai előkészítés 2
++	North America Web/Internet	Észak-amerikai web/internet
++	Not available yet	Még nem érhető el
++	Note deleted, but the preference could not be saved: {error}	A jegyzet törölve, de a beállítás nem menthető: {error}
++	Nudge	Léptetés
++	Numbers	Számok
++	Numerals	Számjegyek
++	Object Subtract	Objektum kivonása
++	Odia	Orija
++	Offset between rows	Sorok közötti eltolás
++	Open Panel in Own Window	Panel megnyitása saját ablakban
++	Open the Brush Preset picker	Ecset-előbeállítás választó megnyitása
++	Opened Files	Megnyitott fájlok
++	Opening this document uses more memory and may slow down your computer or other running applications.	A dokumentum megnyitása több memóriát használ, és lelassíthatja a számítógépet vagy a többi futó alkalmazást.
++	Opening “{name}” requires an estimated {est} GiB of memory ({avail} GiB available).	A(z) „{name}” megnyitásához becslés szerint {est} GiB memória kell ({avail} GiB érhető el).
++	Opening “{name}” requires an estimated {est} GiB of memory. The available memory could not be measured.	A(z) „{name}” megnyitásához becslés szerint {est} GiB memória kell. A rendelkezésre álló memória nem mérhető.
++	Other...	Egyéb...
++	Output Folder	Kimeneti mappa
++	Output Medium	Kimeneti médium
++	Override Action "Open" Commands	A művelet „Megnyitás” parancsainak felülbírálása
++	Override Action "Save As" Commands	A művelet „Mentés másként” parancsainak felülbírálása
++	PNG	PNG
++	Painting Mode	Festési mód
++	Painting area diameter	Festési terület átmérője
++	Painting tolerance	Festési tűrés
++	Paragraph Text Size	Bekezdésszöveg mérete
++	Path alignment	Útvonal igazítása
++	Path arrangement	Útvonal elrendezése
++	Pattern Fill…	Mintakitöltés…
++	Pattern Scale	Minta mérete
++	Pattern rotate angle	Minta elforgatási szöge
++	Pattern spacing	Minta térköze
++	Pattern translation along height	Minta eltolása függőlegesen
++	Pattern translation along width	Minta eltolása vízszintesen
++	Pause For takes a whole number of seconds	A Szünet hossza egész másodpercben adható meg
++	Pick an XML file to load	Válassz betöltendő XML-fájlt
++	Pick an XML file to save	Válassz XML-fájlt a mentéshez
++	Pin menu	Menü rögzítése
++	Place	Elhelyezés
++	Place Along Path	Elhelyezés útvonal mentén
++	Playhead	Lejátszófej
++	Preparing Free Transform	Szabad átalakítás előkészítése
++	Preserve Artboard	Rajztábla megőrzése
++	Pressure Curve	Nyomásgörbe
++	Previous Data Set	Előző adatkészlet
++	Printer Profile	Nyomtatóprofil
++	Projection	Vetítés
++	Proof Setup…	Színpróba beállítása…
++	Proportional	Arányos
++	Proportional Lining	Arányos modern
++	Proportional Oldstyle	Arányos régies
++	Pucker	Összehúzás
++	Push Left	Balra tolás
++	Quick Mask Options	Gyorsmaszk beállításai
++	RAW Develop is already open	A RAW-előhívás már meg van nyitva
++	Random Fill	Véletlenszerű kitöltés
++	Range of colors to fill	A kitöltendő színek tartománya
++	Rasterize Vector Mask	Vektormaszk raszterizálása
++	Reconstruct All	Összes rekonstruálása
++	Red Filter	Vörös szűrő
++	Remember to disable the printer's color management in the print settings dialog box.	Ne felejtsd el kikapcsolni a nyomtató színkezelését a nyomtatási beállítások párbeszédablakában.
++	Remember to enable the printer's color management in the print settings dialog box.	Ne felejtsd el bekapcsolni a nyomtató színkezelését a nyomtatási beállítások párbeszédablakában.
++	Remove Ghosts	Szellemképek eltávolítása
++	Remove Variable	Változó eltávolítása
++	Remove area after a single stroke	Terület eltávolítása egyetlen vonás után
++	Rendering	Renderelés
++	Rendering Intent	Megjelenítési szándék
++	Replace Layer Mask?	Lecseréled a rétegmaszkot?
++	Replace deletes everything in “{group}” first, including presets you edited or moved there. This can't be undone.	A Csere előbb mindent töröl a(z) „{group}” csoportból, az általad szerkesztett vagy oda áthelyezett előbeállításokat is. Ez nem vonható vissza.
++	Reposition	Áthelyezés
++	Reset All Warning Dialogs	Összes figyelmeztető párbeszédablak visszaállítása
++	Reset Depth	Mélység visszaállítása
++	Reset Essentials	Essentials visszaállítása
++	Reset {}	Visszaállítás: {}
++	Resize to Fit	Átméretezés a kitöltéshez
++	Restore default settings?	Visszaállítod az alapbeállításokat?
++	Reverse Page Order	Fordított oldalsorrend
++	Ring spacing	Gyűrűk térköze
++	Rotate Canvas	Vászon elforgatása
++	Rotate For Best Fit	Elforgatás a legjobb illeszkedéshez
++	Rotate pattern	Minta elforgatása
++	Run	Futtatás
++	Same as Source	Ugyanaz, mint a forrás
++	Sample	Minta
++	Sample all layers	Mintavétel minden rétegből
++	Sample content from all visible layers	Tartalom mintavétele minden látható rétegből
++	Sampling	Mintavétel
++	Save Path	Útvonal mentése
++	Save Transparency	Átlátszóság mentése
++	Save and Close	Mentés és bezárás
++	Save as JPEG	Mentés JPEG-ként
++	Save as PSD	Mentés PSD-ként
++	Save as TIFF	Mentés TIFF-ként
++	Save the current dialog settings to disk	A párbeszédablak jelenlegi beállításainak mentése lemezre
++	Saving	Mentés
++	Saving Image Processor settings is unavailable.	A Képfeldolgozó beállításainak mentése nem érhető el.
++	Scale (%)	Méretezés (%)
++	Scale Layer Effects	Rétegeffektusok méretezése
++	Scale progression	Méretezés menete
++	Script Alert	Parancsfájl-értesítés
++	Search for tools, help, and more	Eszközök, súgó és egyebek keresése
++	Select All Pins	Összes tű kijelölése
++	Select Layer Under Cursor	A kurzor alatti réteg kijelölése
++	Select Pixels	Képpontok kijelölése
++	Select a data set to apply.	Válassz egy alkalmazandó adatkészletet.
++	Select an action first.	Előbb válassz ki egy műveletet.
++	Select the font style	Betűstílus kiválasztása
++	Selected Adjustments	Kijelölt korrekciók
++	Selected Layer	Kijelölt réteg
++	Selected Layer Comp Only	Csak a kijelölt rétegkompozíció
++	Selection…	Kijelölés…
++	Set 	Készlet 
++	Set 1	1. készlet
++	Set 10	10. készlet
++	Set 11	11. készlet
++	Set 12	12. készlet
++	Set 13	13. készlet
++	Set 14	14. készlet
++	Set 15	15. készlet
++	Set 16	16. készlet
++	Set 17	17. készlet
++	Set 18	18. készlet
++	Set 19	19. készlet
++	Set 2	2. készlet
++	Set 20	20. készlet
++	Set 3	3. készlet
++	Set 4	4. készlet
++	Set 5	5. készlet
++	Set 6	6. készlet
++	Set 7	7. készlet
++	Set 8	8. készlet
++	Set 9	9. készlet
++	Set Auto Rotation	Automatikus forgatás beállítása
++	Set additional options	További beállítások megadása
++	Set additional pen and path options	További toll- és útvonalbeállítások megadása
++	Set exposure for stroke	Expozíció beállítása a vonáshoz
++	Set flow rate for stroke	Áramlás beállítása a vonáshoz
++	Set opacity for fill	Kitöltés átlátszatlanságának beállítása
++	Set opacity for stroke	Vonás átlátszatlanságának beállítása
++	Set source for fill area	Forrás beállítása a kitöltési területhez
++	Set the brush angle	Ecsetszög beállítása
++	Shape properties	Alakzat tulajdonságai
++	Sharpen For	Élesítés ehhez:
++	Show Channels in Color	Csatornák megjelenítése színesben
++	Show Contextual Task Bar	Környezetfüggő feladatsáv megjelenítése
++	Show or hide the painted mask areas	A festett maszkterületek megjelenítése vagy elrejtése
++	Show previously dismissed warning dialogs again?	Újra megjeleníted a korábban elutasított figyelmeztetéseket?
++	Sidecars	Kísérőfájlok
++	Size (pt)	Méret (pt)
++	Skip symbol rotation	Szimbólumforgatás kihagyása
++	Smoothes edge transition	Simítja az élátmenetet
++	Snapped to 45°	45°-hoz illesztve
++	Source 1 Channel	1. forrás csatornája
++	Source 2 Channel	2. forrás csatornája
++	Source Folder	Forrásmappa
++	Source Images	Forrásképek
++	Source Mode	Forrás módja
++	Source: document closed	Forrás: a dokumentum bezárva
++	Space	Szóköz
++	Spherical	Gömbszerű
++	Spiral	Spirál
++	Start	Kezdőlap
++	Starting Serial Number	Kezdő sorszám
++	Stop recording or playback before changing the Actions library.	A Műveletek könyvtár módosítása előtt állítsd le a rögzítést vagy a lejátszást.
++	Stroke Subpaths…	Részútvonalak körvonalazása…
++	Stroke Subpath…	Részútvonal körvonalazása…
++	Stroke footprint	Vonás lenyomata
++	Stroke preview	Vonás előnézete
++	Strong Blue Filter	Erős kék szűrő
++	Strong Red Filter	Erős vörös szűrő
++	Structure	Struktúra
++	Style Library	Stíluskönyvtár
++	Stylistic Sets	Stíluskészletek
++	Subtract Path from Selection	Útvonal kivonása a kijelölésből
++	Subtract Transparency Mask	Átlátszósági maszk kivonása
++	Subtract from mask areas to remove adjustment from areas of the image	Vonj ki a maszkterületekből, hogy a korrekció a kép egyes részein ne hasson
++	Suppress Color Profile Warnings	Színprofil-figyelmeztetések elnyomása
++	Suppress File Open Options Dialogs	Fájlmegnyitási beállítások párbeszédablakainak elnyomása
++	Swatch color	Színminta színe
++	Symmetry Fill	Szimmetrikus kitöltés
++	Symmetry type	Szimmetria típusa
++	TIFF	TIFF
++	Table Order	Táblázatsorrend
++	Tablet Input	Táblabevitel
++	Tabular	Táblázatos
++	Tabular Lining	Táblázatos modern
++	Tabular Oldstyle	Táblázatos régies
++	Tamil	tamil
++	Target Channel 3	3. célcsatorna
++	Target Channel 4	4. célcsatorna
++	Target Channel 5	5. célcsatorna
++	Target Channel 6	6. célcsatorna
++	Target Channel 7	7. célcsatorna
++	Target Channel 8	8. célcsatorna
++	Target Channel 9	9. célcsatorna
++	Target Composite Channel	Kompozit célcsatorna
++	Target Layer Mask	Célrétegmaszk
++	Target Mode	Célmód
++	Telugu	Telugu
++	Template Folder	Sablonmappa
++	Temporary	Ideiglenes
++	Text frame	Szövegkeret
++	Text on path	Szöveg útvonalon
++	Text outline	Szöveg körvonala
++	Thaw Mask	Felengedő maszk
++	The Actions file is too large.	A Műveletek fájl túl nagy.
++	The Actions library changed. Choose the command again.	A Műveletek könyvtár megváltozott. Válaszd újra a parancsot.
++	The Image Processor settings file is too large.	A Képfeldolgozó beállításfájlja túl nagy.
++	The Record Again command changed.	Az Újrarögzítés parancs megváltozott.
++	The Ruler tool has been activated while this dialog is open. You may use it to measure the pixel length for use in your scale.	A Vonalzó eszköz aktív, amíg ez a párbeszédablak nyitva van. Használhatod a méretarányhoz szükséges képponthossz lemérésére.
++	The action or insertion command changed. Request Insert Menu Item again.	A művelet vagy a beszúrási parancs megváltozott. Kérd újra a Menüelem beszúrása parancsot.
++	The actions changed. Request Record Again again.	A műveletek megváltoztak. Kérd újra az Újrarögzítést.
++	The actions changed. Request Replace Actions again.	A műveletek megváltoztak. Kérd újra a Műveletek cseréjét.
++	The adjustment target is missing or unavailable.	A korrekció célja hiányzik vagy nem érhető el.
++	The command 'Select' is not currently available	A „Kijelölés” parancs jelenleg nem érhető el
++	The command permissions changed. Choose the command again.	A parancsengedélyek megváltoztak. Válaszd újra a parancsot.
++	The command permissions changed. Request Insert Menu Item again.	A parancsengedélyek megváltoztak. Kérd újra a Menüelem beszúrása parancsot.
++	The command permissions changed. Request Record Again again.	A parancsengedélyek megváltoztak. Kérd újra az Újrarögzítést.
++	The current scratch directory ({path}) doesn't report its free space, so PhotoCraft can't stop before it fills up, and large files get no extra room from it without a Scratch Size Limit. This warning applies to the current configuration; changes above take effect on Apply or OK. Set a limit or use a local disk.	Az aktuális munkakönyvtár ({path}) nem jelzi a szabad helyét, ezért a PhotoCraft nem tud megállni, mielőtt megtelik, és Munkaterület-méretkorlát nélkül a nagy fájlok nem kapnak tőle plusz helyet. Ez a figyelmeztetés a jelenlegi beállításra vonatkozik; a fenti módosítások az Alkalmaz vagy OK gombbal lépnek életbe. Állíts be korlátot, vagy használj helyi lemezt.
++	The destination document is no longer open. Choose another one.	A céldokumentum már nincs megnyitva. Válassz másikat.
++	The dialog names no action	A párbeszédablak nem nevez meg műveletet
++	The document changed. Drag the mask again to replace it.	A dokumentum megváltozott. A cseréhez húzd újra a maszkot.
++	The document changed. Open Count Group Name again.	A dokumentum megváltozott. Nyisd meg újra a Számlálócsoport neve ablakot.
++	The document changed. Please choose Clear All again.	A dokumentum megváltozott. Válaszd újra az Összes törlése parancsot.
++	The document changed. Request Record Again again.	A dokumentum megváltozott. Kérd újra az Újrarögzítést.
++	The document or active layer changed. Open Fill again.	A dokumentum vagy az aktív réteg megváltozott. Nyisd meg újra a Kitöltés ablakot.
++	The document or active layer changed. Open Stroke again.	A dokumentum vagy az aktív réteg megváltozott. Nyisd meg újra a Körvonal ablakot.
++	The document or its notes changed. Please delete the note again.	A dokumentum vagy a jegyzetei megváltoztak. Töröld újra a jegyzetet.
++	The document or selected layers changed. Choose Duplicate Layer again.	A dokumentum vagy a kijelölt rétegek megváltoztak. Válaszd újra a Réteg kettőzése parancsot.
++	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	A becslés 8 GiB fölött van, és a rendelkezésre álló memória ismeretlen, ezért ennek a folyamatnak vagy böngészőlapnak elfogyhat a memóriája. Megnyitni azért megpróbálhatod.
++	The keyboard shortcuts were not saved: {error}	A billentyűparancsok nem lettek mentve: {error}
++	The object 'Layer "{name}"' is not currently available	A „Réteg: {name}” objektum jelenleg nem érhető el
++	The preference could not be saved: {error}	A beállítás nem menthető: {error}
++	The settings file name is not valid text.	A beállításfájl neve nem érvényes szöveg.
++	This custom shape can't be added to a shape layer with a path operation: choose New Layer	Ez az egyéni alakzat nem adható hozzá útvonalművelettel egy alakzatréteghez: válaszd az Új réteg lehetőséget
++	This file does not contain Image Processor settings.	Ez a fájl nem tartalmaz Képfeldolgozó-beállításokat.
++	This shape can't be created	Ez az alakzat nem hozható létre
++	This step plays with the remembered Content-Aware Fill settings, and their Custom sampling area isn't remembered. Fill once with Auto or Rectangular sampling in Content-Aware Fill, then play it again.	Ez a lépés a megjegyzett tartalomérzékeny kitöltési beállításokkal fut, és azok egyéni mintavételi területe nincs megjegyezve. Tölts ki egyszer Automatikus vagy Téglalap mintavétellel a Tartalomérzékeny kitöltésben, majd játszd le újra.
++	Tip	Tipp
++	Toggle visibility of count group	Számlálócsoport láthatóságának be- és kikapcsolása
++	Tolerance for choosing related colors	A rokon színek kiválasztásának tűrése
++	Transport	Átvitel
++	Trim Layers	Rétegek körülvágása
++	Twirl Clockwise	Örvénylés az óramutató irányában
++	Twirl Counterclockwise	Örvénylés az óramutatóval ellentétesen
++	Type editor	Szövegszerkesztő
++	Type mask	Szövegmaszk
++	Type transform	Szöveg átalakítása
++	Use Auto-Spacing	Automatikus térköz használata
++	Use Filename as Caption	Fájlnév használata képaláírásként
++	Use Open Documents	Megnyitott dokumentumok használata
++	Use sidecars, write only on Done	Kísérőfájlok használata, írás csak a Kész gombra
++	Use the mouse to create a new custom Frame	Új egyéni keret létrehozása az egérrel
++	Use the mouse to create a new elliptical Frame	Új ellipszis alakú keret létrehozása az egérrel
++	Use the mouse to create a new polygonal Frame	Új sokszög alakú keret létrehozása az egérrel
++	Use the mouse to create a new rectangular Frame	Új téglalap alakú keret létrehozása az egérrel
++	Use the mouse to create a new triangular Frame	Új háromszög alakú keret létrehozása az egérrel
++	Vignette	Vignetta
++	Vignette Removal	Vignettálás eltávolítása
++	Visible Layers Only	Csak látható rétegek
++	Wait for the Actions library to load.	Várd meg, amíg a Műveletek könyvtár betöltődik.
++	Waiting removals	Várakozó eltávolítások
++	Warming Filter (81)	Melegítőszűrő (81)
++	Warming Filter (85)	Melegítőszűrő (85)
++	Warming Filter (LBA)	Melegítőszűrő (LBA)
++	WebP	WebP
++	Western	Nyugati
++	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	A WinTab a tábla illesztőprogramjából olvassa a nyomást, a dőlést, az elforgatást és a radírvéget. Használat előtt kapcsold ki a Windows Inket a tábla segédprogramjában (például a Wacom Centerben).
++	Working Gray	Munkaszürke
++	XML Files (*.xml)	XML-fájlok (*.xml)
++	Yellow Filter	Sárga szűrő
++	You must choose a destination folder.	Célmappát kell választanod.
++	You must choose a source folder.	Forrásmappát kell választanod.
++	You must save to at least one file type.	Legalább egy fájltípusba menteni kell.
++	ZIP	ZIP
++	Zoom In (hold, drag to scrub)	Nagyítás (nyomva tartva, húzással léptetve)
++	Zoom Out (hold)	Kicsinyítés (nyomva tartva)
++	[Select Image Folder]	[Képmappa kiválasztása]
++	art history brush	történeti művészi ecset
++	blur tool	elmosás eszköz
++	browser preset storage timed out	a böngésző előbeállítás-tárolója időtúllépésbe került
++	brush tool	ecset eszköz
++	burn tool	beégetés eszköz
++	clone stamp tool	klónozó bélyegző
++	couldn't read the file	a fájl nem olvasható
++	dodge tool	derítés eszköz
++	gradient tool	színátmenet eszköz
++	healing brush	javítóecset
++	it is a folder, not a file; drop the files inside it instead	ez mappa, nem fájl; inkább a benne lévő fájlokat ejtsd ide
++	magic eraser	varázsradír
++	no destination document	nincs céldokumentum
++	not a Contact Sheet II settings file	nem Kontaktlap II beállításfájl
++	paint bucket	festékesvödör
++	pen tool	toll eszköz
++	sharpen tool	élesítés eszköz
++	smudge tool	elkenés eszköz
++	sponge tool	szivacs eszköz
++	spot healing brush	foltjavító ecset
++	the document has only the Background layer	a dokumentumnak csak Háttér rétege van
++	too large	túl nagy
++	{count} stored slices past the first {max} were ignored	Az első {max} utáni {count} tárolt szelet figyelmen kívül maradt
++	{dpi} pixels/inch	{dpi} képpont/hüvelyk
++	{file} is not a gradient library (.grd)	A(z) {file} nem színátmenet-könyvtár (.grd)
++	{message} into “{group}”	{message} ide: „{group}”
++	{name} could not be read as an ICC profile: {error}	A(z) {name} nem olvasható ICC-profilként: {error}
++	{name} is not a device link profile.	A(z) {name} nem eszközkapcsolati profil.
++	{name} is not an abstract profile.	A(z) {name} nem absztrakt profil.
++	{ok} written to {dir}	{ok} kiírva ide: {dir}
++	{preset}, {tool}	{preset}, {tool}
++	“{name}” was not exported: its replacement file was not found. Export the remaining data sets?	A(z) „{name}” nem lett exportálva: a cserefájlja nem található. Exportálod a többi adatkészletet?
++@plural	The brush group “{group}” already has {n} brush of yours.|The brush group “{group}” already has {n} brushes of yours.	A(z) „{group}” ecsetcsoportban már {n} saját ecseted van.|A(z) „{group}” ecsetcsoportban már {n} saját ecseted van.
++@plural	The gradient group “{group}” already exists ({n} gradient).|The gradient group “{group}” already exists ({n} gradients).	A(z) „{group}” színátmenet-csoport már létezik ({n} színátmenet).|A(z) „{group}” színátmenet-csoport már létezik ({n} színátmenet).
++@plural	{what}: {n} Image Assets output failed|{what}: {n} Image Assets outputs failed	{what}: {n} képelem-kimenet sikertelen|{what}: {n} képelem-kimenet sikertelen
++cameraRaw	Cancel	Mégse
++cameraRaw	Canceled opening {name}	{name} megnyitása megszakítva
++cameraRaw	Canceled {label}	{label} megszakítva
++cameraRaw	Contrast	Kontraszt
++cameraRaw	Curve	Görbe
++cameraRaw	Dehaze	Párátlanítás
++cameraRaw	Detail	Részletesség
++cameraRaw	Developing {name}	Előhívás: {name}
++cameraRaw	Effects	Effektusok
++cameraRaw	Exposure	Expozíció
++cameraRaw	Feather	Elmosott szél
++cameraRaw	Grain	Szemcse
++cameraRaw	Highlights	Csúcsfények
++cameraRaw	Load settings from a Camera Raw .xmp file	Beállítások betöltése Camera Raw .xmp-fájlból
++cameraRaw	Loaded RAW Develop settings from {file}	RAW-előhívás-beállítások betöltve innen: {file}
++cameraRaw	Midtones	Középtónusok
++cameraRaw	OK	OK
++cameraRaw	Open	Megnyitás
++cameraRaw	Opened {name}	Megnyitva: {name}
++cameraRaw	RAW Develop isn't open	A RAW-előhívás nincs megnyitva
++cameraRaw	Radius	Sugár
++cameraRaw	Roundness	Kerekség
++cameraRaw	Saturation	Telítettség
++cameraRaw	Save these settings as a Camera Raw .xmp file	A beállítások mentése Camera Raw .xmp-fájlként
++cameraRaw	Shadows	Árnyékok
++cameraRaw	Size	Méret
++cameraRaw	Texture	Textúra
++colorRange	Invert	Invertálás
++curves	Smooth	Sima
++document	Orientation	Tájolás
++layers	Fill	Kitöltés
++layers	Fill:	Kitöltés:
++shape	Appearance	Megjelenés
+diff --git a/locales/ro/photocraft.tsv b/locales/ro/photocraft.tsv
+index 16d633b..b2fb599 100644
+--- a/locales/ro/photocraft.tsv
++++ b/locales/ro/photocraft.tsv
+@@ -4572,3 +4572,695 @@ navigator	Zoom	Zoom
+ 	↑↓ navigate   ↵ run   esc close	↑↓ navigare   ↵ executare   esc închidere
+ 	✓ Color Indicates Masked Areas	✓ Culoarea indică zone mascate
+ 	✓ Color Indicates Selected Areas	✓ Culoarea indică zone selectate
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	% of height	% din înălțime
++	% of width	% din lățime
++	16 Bit	16 biți
++	32 Bit	32 biți
++	3DLUT File	Fișier 3DLUT
++	8 Bit	8 biți
++	A command was canceled or stopped during batch processing. Continue with the next file or stop?	O comandă a fost anulată sau oprită în timpul procesării în lot. Continuați cu fișierul următor sau opriți?
++	A custom shape is placed from its preset	O formă particularizată este plasată din presetarea sa
++	A picked document is no longer a grayscale document of the same size.	Un document ales nu mai este un document în tonuri de gri de aceeași dimensiune.
++	A picked document is no longer open.	Un document ales nu mai este deschis.
++	Abstract	Abstract
++	Abstract Profile	Profil abstract
++	Actual Size uses Screen Resolution because the display's physical size is unavailable	Dimensiunea reală folosește rezoluția ecranului, deoarece dimensiunea fizică a afișajului nu este disponibilă
++	Actual Size uses the display's physical resolution	Dimensiunea reală folosește rezoluția fizică a afișajului
++	Add Anchor Point	Adăugare punct de ancorare
++	Add Path to Selection	Adăugare traseu la selecție
++	Add Pin	Adăugare pin
++	Add Transparency Mask	Adăugare mască de transparență
++	Add Variable	Adăugare variabilă
++	Add artboard	Adăugare planșă de lucru
++	Add the files to load	Adăugați fișierele de încărcat
++	Add to mask areas to apply adjustment to more of the image	Adăugați la zonele măștii pentru a aplica ajustarea pe o parte mai mare a imaginii
++	Adjust spacing to fit	Ajustare spațiere pentru potrivire
++	Adjustment Composite	Compozit ajustare
++	Adjustment:	Ajustare:
++	Align Edges	Aliniere margini
++	Align To:	Aliniere la:
++	Align:	Aliniere:
++	All Tools	Toate instrumentele
++	All Visible Layers	Toate straturile vizibile
++	All open documents	Toate documentele deschise
++	Allows rotation and scaling of selection	Permite rotirea și scalarea selecției
++	Alternate patterns	Modele alternante
++	Always use Pressure for Opacity. When off, Brush Preset controls pressure	Folosire întotdeauna a presiunii pentru opacitate. Când este dezactivat, presetarea pensulei controlează presiunea
++	Always use Pressure for Size. When off, Brush Preset controls pressure	Folosire întotdeauna a presiunii pentru dimensiune. Când este dezactivat, presetarea pensulei controlează presiunea
++	Always use sidecar XMP files	Folosire întotdeauna a fișierelor XMP însoțitoare
++	Angle and roundness	Unghi și rotunjime
++	Angle from path	Unghi față de traseu
++	Answer the open question first.	Răspundeți mai întâi la întrebarea deschisă.
++	Anti-alias brush application	Aplicare pensulă cu anti-aliere
++	Applying abstract profiles is not supported yet: {name} was not applied, the layer keeps its LUT.	Aplicarea profilurilor abstracte nu este încă acceptată: {name} nu a fost aplicat, stratul își păstrează LUT-ul.
++	Applying device link profiles is not supported yet: {name} was not applied, the layer keeps its LUT.	Aplicarea profilurilor de legătură între dispozitive nu este încă acceptată: {name} nu a fost aplicat, stratul își păstrează LUT-ul.
++	Are you sure you want to delete all notes?	Sigur doriți să ștergeți toate notele?
++	Arrange Panels	Aranjare panouri
++	Arrows	Săgeți
++	Artboard Content Only	Doar conținutul planșei de lucru
++	As Typed	Așa cum a fost tastat
++	As:	Ca:
++	Auto Refresh	Reîmprospătare automată
++	Auto Scale Image	Scalare automată imagine
++	Auto-nest Layers	Imbricare automată a straturilor
++	Auto-size Canvas	Dimensionare automată pânză
++	BGR	BGR
++	BMP	BMP
++	Basic Latin	Latin de bază
++	Bengali	Bengali
++	Bit Depth	Adâncime de biți
++	Blend Images Together	Îmbinare imagini
++	Blend Text Colors Using Gamma	Amestecare culori text folosind gamma
++	Blend Text Gamma	Gamma amestecare text
++	Bloat	Umflare
++	Blue Filter	Filtru albastru
++	Blur Pins	Pini de estompare
++	Brick Fill	Umplere cărămidă
++	Bright Highlights	Lumini puternice
++	Brightness randomness	Aleatorism luminozitate
++	Brush Preset	Presetare pensulă
++	Brush tips	Vârfuri pensulă
++	Cancel any current edits	Anulare editări curente
++	Cancel current crop operation	Anulare operațiune de decupare curentă
++	Canceled opening {name}	Deschiderea {name} a fost anulată
++	Canceled {label}	{label} anulat
++	Canvas Extension	Extindere pânză
++	Canvas Extension Color	Culoare extindere pânză
++	Canvas menu	Meniu pânză
++	Channel Options	Opțiuni canal
++	Choose a Workspace	Alegere spațiu de lucru
++	Choose a displacement map	Alegeți o hartă de deplasare
++	Choose a file type that supports this document's colour mode and bit depth.	Alegeți un tip de fișier care acceptă modul de culoare și adâncimea de biți ale acestui document.
++	Choose a remix mode	Alegeți un mod de remixare
++	Choose an object and have the adjustment applied to it	Alegeți un obiect și aplicați-i ajustarea
++	Choose which layers to sample	Alegeți din ce straturi să se eșantioneze
++	Chromatic Aberration	Aberație cromatică
++	Classic gradient	Degrade clasic
++	Clear Recent File List	Golire listă fișiere recente
++	Click a note to view or edit	Faceți clic pe o notă pentru a o vizualiza sau edita
++	Click to refresh object finder.	Faceți clic pentru a reîmprospăta căutarea obiectelor.
++	Clip Thumbnails to Document Bounds	Decupare miniaturi la limitele documentului
++	Clockwise	În sensul acelor de ceasornic
++	Clone source	Sursă de clonare
++	Clone source overlay	Suprapunere sursă de clonare
++	Close Other Panels in Group	Închidere celelalte panouri din grup
++	Close the Color Picker first.	Închideți mai întâi selectorul de culori.
++	Closed document	Document închis
++	Collage	Colaj
++	Color Blindness - Deuteranopia-type	Daltonism – tip deuteranopie
++	Color Blindness - Protanopia-type	Daltonism – tip protanopie
++	Color Handling	Gestionare culori
++	Color Replacement tool	Instrument Înlocuire culoare
++	Color Swatch Name	Nume mostră de culoare
++	Color randomness	Aleatorism culoare
++	Color samplers	Eșantionatoare de culoare
++	Command Palette	Paletă de comenzi
++	Commit	Finalizare
++	Commit any current edits	Validare editări curente
++	Commit current crop operation	Validare operațiune de decupare curentă
++	Commit or cancel the transform first	Validați sau anulați mai întâi transformarea
++	Common	Comune
++	Confirm or cancel the pending Record Again editor first.	Confirmați sau anulați mai întâi editorul Reînregistrare în așteptare.
++	Confirm or cancel the pending menu item first.	Confirmați sau anulați mai întâi elementul de meniu în așteptare.
++	Consolidate All to Here	Consolidare totală aici
++	Content-Aware Fill Transparent Areas	Umplere sensibilă la conținut a zonelor transparente
++	Contextual	Contextual
++	Contextual Task Bar	Bară de activități contextuală
++	Convert	Conversie
++	Convert Profile to sRGB	Conversie profil în sRGB
++	Cooling Filter (80)	Filtru de răcire (80)
++	Cooling Filter (82)	Filtru de răcire (82)
++	Cooling Filter (LBB)	Filtru de răcire (LBB)
++	Correction Options	Opțiuni de corecție
++	Could not complete your request because the tool does not work with Indexed Color images. Please convert the image to RGB or another supported mode before using.	Solicitarea nu a putut fi finalizată deoarece instrumentul nu funcționează cu imagini cu culori indexate. Convertiți imaginea în RGB sau alt mod acceptat înainte de utilizare.
++	Could not create a new sampler because the maximum number of samplers is {max}.	Nu s-a putut crea un eșantionator nou deoarece numărul maxim de eșantionatoare este {max}.
++	Could not open "{name}" because PhotoCraft does not recognize this type of file.	„{name}” nu a putut fi deschis deoarece PhotoCraft nu recunoaște acest tip de fișier.
++	Could not open the Image Processor settings file.	Fișierul de setări al Procesorului de imagini nu a putut fi deschis.
++	Could not read Image Processor settings: {error}	Setările Procesorului de imagini nu au putut fi citite: {error}
++	Could not set the clone source because it does not work with Indexed Color images (convert image to RGB Color mode to edit).	Sursa de clonare nu a putut fi setată deoarece nu funcționează cu imagini cu culori indexate (convertiți imaginea în modul RGB pentru editare).
++	Could not transform because the layer is locked.	Transformarea nu a fost posibilă deoarece stratul este blocat.
++	Could not use the clone stamp tool because the area to clone has not been defined (Alt-click to define a source point).	Ștampila de clonare nu a putut fi folosită deoarece zona de clonat nu a fost definită (Alt+clic pentru a defini un punct sursă).
++	Could not use the clone stamp tool because the area to clone has not been defined (Option-click to define a source point).	Ștampila de clonare nu a putut fi folosită deoarece zona de clonat nu a fost definită (Option+clic pentru a defini un punct sursă).
++	Could not use the magic eraser because it does not work with Bitmap images (convert image to Grayscale mode to edit).	Radiera magică nu a putut fi folosită deoarece nu funcționează cu imagini Bitmap (convertiți imaginea în modul Tonuri de gri pentru editare).
++	Could not use the magic eraser because it does not work with Indexed Color images (convert image to RGB Color mode to edit).	Radiera magică nu a putut fi folosită deoarece nu funcționează cu imagini cu culori indexate (convertiți imaginea în modul RGB pentru editare).
++	Could not use the perspective crop tool because it does not work with Bitmap images (convert image to Grayscale mode to edit).	Instrumentul de decupare în perspectivă nu a putut fi folosit deoarece nu funcționează cu imagini Bitmap (convertiți imaginea în modul Tonuri de gri pentru editare).
++	Could not use the perspective crop tool because the image contains unsupported layers types.	Instrumentul de decupare în perspectivă nu a putut fi folosit deoarece imaginea conține tipuri de straturi neacceptate.
++	Could not use the type tool because the layer is locked.	Instrumentul Text nu a putut fi folosit deoarece stratul este blocat.
++	Could not use the {tool} because the target layer is a group.	{tool} nu a putut fi folosit deoarece stratul țintă este un grup.
++	Couldn't find an object to select. There might not be enough edge contrast, or the object might be too small.	Nu s-a găsit niciun obiect de selectat. Este posibil să nu existe suficient contrast la margini sau obiectul să fie prea mic.
++	Count Color	Culoare numărare
++	Count Group	Grup de numărare
++	Count Group Name	Nume grup de numărare
++	Count Group Name:	Nume grup de numărare:
++	Count group color	Culoare grup de numărare
++	Count markers	Marcaje de numărare
++	Counter clockwise	În sens antiorar
++	Create new layer with results	Creare strat nou cu rezultatele
++	Crop presets	Presetări de decupare
++	Cross Weave	Țesătură încrucișată
++	Currency	Monedă
++	Current document	Document curent
++	Cylindrical	Cilindric
++	Cyrillic	Chirilică
++	Darker	Mai întunecat
++	Data Order	Ordinea datelor
++	Data Points	Puncte de date
++	Data Points:	Puncte de date:
++	Data Set:	Set de date:
++	Data Sets as Files stopped at “{name}”	Seturi de date ca fișiere s-a oprit la „{name}”
++	Data Sets as Files stopped at “{name}”. Data sets not exported (replacement file not found): {names}	Seturi de date ca fișiere s-a oprit la „{name}”. Seturi de date neexportate (fișierul de înlocuire nu a fost găsit): {names}
++	Data Sets as Files stopped: another question is open	Seturi de date ca fișiere s-a oprit: altă întrebare este deschisă
++	Data Sets as Files stopped: the document changed while the question was open	Seturi de date ca fișiere s-a oprit: documentul s-a modificat cât timp întrebarea era deschisă
++	Data sets not exported (replacement file not found): {names}	Seturi de date neexportate (fișierul de înlocuire nu a fost găsit): {names}
++	Deep Shadows	Umbre adânci
++	Default Foreground and Background Colors (D)	Culori implicite de prim-plan și fundal (D)
++	Delete Anchor Point	Ștergere punct de ancorare
++	Delete Crop Preset	Ștergere presetare de decupare
++	Delete Hidden Layers	Ștergere straturi ascunse
++	Delete Note	Ștergere notă
++	Delete Pin	Ștergere pin
++	Delete the currently selected count group	Ștergerea grupului de numărare selectat
++	Delete this note?	Ștergeți această notă?
++	Destination Folder	Dosar destinație
++	Determines the spread of replaced color	Determină răspândirea culorii înlocuite
++	Devanagari	Devanagari
++	Device Link	Legătură dispozitiv
++	Device Link Profile	Profil legătură dispozitiv
++	Dir	Dir
++	Disable Vector Mask	Dezactivare mască vectorială
++	Distance from path	Distanță față de traseu
++	Distribute Spacing:	Distribuire spațiere:
++	Distribute:	Distribuire:
++	Do not erase the foreground swatch color	Nu se șterge culoarea mostrei de prim-plan
++	Document Per Artboard	Document per planșă de lucru
++	Document Tab	Filă document
++	Don't Enlarge	Fără mărire
++	Drop files to open them	Plasați fișierele pentru a le deschide
++	Duplicate Group	Duplicare grup
++	Duplicate layer	Duplicare strat
++	Edit Adjustment…	Editare ajustare…
++	Edit Brush…	Editare pensulă…
++	Embed All Linked	Încorporare toate cele legate
++	Embed Linked	Încorporare cele legate
++	Enable to remix all layers	Activați pentru a remixa toate straturile
++	Encoding	Codificare
++	Enhance edge	Îmbunătățire margine
++	Enter a name for the swatch.	Introduceți un nume pentru mostră.
++	Entire Image	Întreaga imagine
++	Equalize Entire Image Based On Selected Area	Egalizare întreaga imagine pe baza zonei selectate
++	Equalize Histogram	Egalizare histogramă
++	Equalize Selected Area Only	Egalizare doar zona selectată
++	Erase range of similar colors	Ștergere gamă de culori similare
++	Error Log	Jurnal de erori
++	Europe General Purpose 3	Europa uz general 3
++	Europe Prepress 3	Europa prepress 3
++	Europe Web/Internet 2	Europa web/internet 2
++	Even Color Weights	Ponderi egale ale culorilor
++	Event	Eveniment
++	Expand layer group on click	Extindere grup de straturi la clic
++	Export As: {n} layers	Exportare ca: {n} straturi
++	Export Paths to File	Exportare trasee în fișier
++	Export Selected Artboards	Exportare planșe de lucru selectate
++	Exported to {file}	Exportat în {file}
++	Exported {n} files	Au fost exportate {n} fișiere
++	Eyedroppers	Pipete
++	File Info Categories	Categorii informații fișier
++	File Info Page	Pagină informații fișier
++	File Name Prefix	Prefix nume fișier
++	File Type	Tip fișier
++	Fill Mode	Mod umplere
++	Fill Subpaths…	Umplere subtrasee…
++	Fill Subpath…	Umplere subtraseu…
++	Fill composite image	Umplere imagine compozită
++	Fill from History	Umplere din istoric
++	Fill only contiguous pixels	Umplere doar a pixelilor contigui
++	Flatten All Layers	Aplatizare toate straturile
++	Flow:	Flux:
++	Forward Warp	Deformare înainte
++	Frame Rate	Frecvență cadre
++	Free Transform Points	Transformare liberă puncte
++	Freeze Lasso	Lasou de înghețare
++	Freeze Mask	Mască de înghețare
++	Geometric Distortion	Distorsiune geometrică
++	Geometric Distortion Correction	Corecție distorsiune geometrică
++	Glossy Paper	Hârtie lucioasă
++	Gradient mode	Mod degrade
++	Gradient presets	Presetări degrade
++	Gradient style	Stil degrade
++	Greek	Greacă
++	Green Filter	Filtru verde
++	Grid Size	Dimensiune grilă
++	Grid View	Vizualizare grilă
++	Group Images by Folder	Grupare imagini după dosar
++	Gujarati	Gujarati
++	Gurmukhi	Gurmukhi
++	Hard Edge	Margine dură
++	Hide Contextual Task Bar	Ascundere bară de activități contextuală
++	Hide Mesh	Ascundere plasă
++	Hide bar	Ascundere bară
++	History Options	Opțiuni istoric
++	How far to let the erasing spread	Cât de departe se poate extinde ștergerea
++	How the camera's color filter mosaic is filled in. It is applied when the file opens; the preview shows the method it was opened with.	Cum se completează mozaicul filtrului de culoare al camerei. Se aplică la deschiderea fișierului; previzualizarea arată metoda cu care a fost deschis.
++	ICC Profile	Profil ICC
++	Ignore sidecar XMP files	Ignorare fișiere XMP însoțitoare
++	Image Processor settings contain an unescaped ampersand.	Setările Procesorului de imagini conțin un ampersand neescapat.
++	Image Processor settings must be UTF-8.	Setările Procesorului de imagini trebuie să fie UTF-8.
++	Image Statistics	Statistici imagine
++	Images in subfolders will start on a new Contact Sheet	Imaginile din subdosare vor începe pe o planșă de contact nouă
++	Import Gradients	Importare degradeuri
++	Include Artboard Name	Includere nume planșă de lucru
++	Include Background in Export	Includere fundal în export
++	Include Overlapping Areas	Includere zone suprapuse
++	Include Subfolders	Includere subdosare
++	Index	Index
++	Infrared Foliage	Frunziș infraroșu
++	Input Folder	Dosar de intrare
++	Insert Menu Item	Inserare element de meniu
++	Insert Stop	Inserare oprire
++	Internet Standard RGB (sRGB)	RGB standard pentru internet (sRGB)
++	Intersect	Intersecție
++	Intersect Transparency Mask	Intersectare mască de transparență
++	Invalid Image Processor setting: {setting}	Setare nevalidă a Procesorului de imagini: {setting}
++	Invalid Zoom	Zoom nevalid
++	Invalid numeric entry. An integer between {low} and {high} is required. Restored last valid value.	Valoare numerică nevalidă. Este necesar un număr întreg între {low} și {high}. S-a restaurat ultima valoare validă.
++	Invalid panel layout	Aspect panou nevalid
++	Invert Source 1	Inversare sursa 1
++	Invert Source 2	Inversare sursa 2
++	JPEG	JPEG
++	Japan Color for Newspaper	Japan Color pentru ziare
++	Japan General Purpose 2	Japonia uz general 2
++	Japan Magazine Advertisement Color	Japonia culoare reclame reviste
++	Japan Prepress 2	Japonia prepress 2
++	Japan Web/Internet	Japonia web/internet
++	Kannada	Kannada
++	Keep Relative Position During Layer Reordering	Păstrare poziție relativă la reordonarea straturilor
++	Keep pattern upright	Păstrare model drept
++	Keep the same source offset between strokes	Păstrare aceluiași decalaj al sursei între tușe
++	LZW Compression	Compresie LZW
++	Large Thumbnails	Miniaturi mari
++	Latin 1	Latin 1
++	Latin Extended-A	Latin extins A
++	Latin Extended-B	Latin extins B
++	Layer Mask Display Options	Opțiuni afișare mască de strat
++	Layer marquee	Cadru de selecție strat
++	Layer rollover	Strat la trecerea cursorului
++	Layers to Files needs a document with multiple layers.	Straturi în fișiere necesită un document cu mai multe straturi.
++	Legacy Macintosh RGB (Gamma 1.8)	RGB Macintosh vechi (gamma 1,8)
++	Lens Correction Profile	Profil de corecție a obiectivului
++	Lighter	Mai luminos
++	Limits	Limite
++	Line preview	Previzualizare linie
++	List View	Vizualizare listă
++	Little memory would be left after opening this file. Close other apps first, or PhotoCraft may run out of memory.	După deschiderea acestui fișier ar rămâne puțină memorie. Închideți mai întâi alte aplicații, altfel PhotoCraft poate rămâne fără memorie.
++	Load Abstract Profile…	Încărcare profil abstract…
++	Load DeviceLink Profile…	Încărcare profil DeviceLink…
++	Load Gradients…	Încărcare degradeuri…
++	Load Luminosity	Încărcare luminozitate
++	Load a settings file from disk	Încărcare fișier de setări de pe disc
++	Local Adaptation	Adaptare locală
++	Lookup	Căutare
++	Make:	Creare:
++	Malayalam	Malayalam
++	Manual Refresh	Reîmprospătare manuală
++	Mask None	Fără mască
++	Mask mode	Mod mască
++	Mask…	Mască…
++	Math Symbols	Simboluri matematice
++	Matte Color	Culoare mată
++	Matte Paper	Hârtie mată
++	Max distance from path	Distanță maximă față de traseu
++	Maximize Compatibility	Maximizare compatibilitate
++	Maximum scale factor	Factor de scalare maxim
++	Medium Thumbnails	Miniaturi medii
++	Memory Usage Percent	Procent utilizare memorie
++	Merge Channels	Îmbinare canale
++	Merge Clipping Mask	Îmbinare mască de tăiere
++	Merged	Îmbinat
++	Message	Mesaj
++	Minimize Panel	Minimizare panou
++	Minimizes clipping in shadows and highlights, and keeps colors from shifting hue	Minimizează tăierea în umbre și lumini și împiedică schimbarea nuanței culorilor
++	Minimum scale factor	Factor de scalare minim
++	Monitor Color	Culoare monitor
++	More options	Mai multe opțiuni
++	More properties	Mai multe proprietăți
++	Move bar	Mutare bară
++	Move to New Window	Mutare în fereastră nouă
++	Multi-Page Document	Document cu mai multe pagini
++	Name Options	Opțiuni nume
++	Netscape Gray	Gri Netscape
++	New Artboard	Planșă de lucru nouă
++	New Crop Preset	Presetare de decupare nouă
++	New Document…	Document nou…
++	New Gradient…	Degrade nou…
++	New Group from Layers	Grup nou din straturi
++	New Set	Set nou
++	New Spot Channel	Canal de culoare plană nou
++	Next Data Set	Setul de date următor
++	No Thumbnails	Fără miniaturi
++	No anchor to delete	Nicio ancoră de șters
++	No document is open.	Niciun document nu este deschis.
++	No document.	Niciun document.
++	No menu item belongs to this chooser.	Niciun element de meniu nu aparține acestui selector.
++	No options for the Add Anchor Point Tool.	Nicio opțiune pentru instrumentul Adăugare punct de ancorare.
++	No options for the Delete Anchor Point Tool.	Nicio opțiune pentru instrumentul Ștergere punct de ancorare.
++	No path to make a mask from: draw one with the Pen tool or select one in the Paths panel.	Nu există un traseu din care să se creeze o mască: desenați unul cu instrumentul Peniță sau selectați unul în panoul Trasee.
++	No path to make a shape from: draw one with the Pen tool or select one in the Paths panel.	Nu există un traseu din care să se creeze o formă: desenați unul cu instrumentul Peniță sau selectați unul în panoul Trasee.
++	No pattern to preview	Niciun model de previzualizat
++	No pixels are selected.	Niciun pixel nu este selectat.
++	No recorded step belongs to this editor.	Niciun pas înregistrat nu aparține acestui editor.
++	No settings saved: these raws can't keep a sidecar here	Nicio setare salvată: aceste fișiere raw nu pot avea un fișier însoțitor aici
++	No slices are selected. Click a slice in the preview to select it.	Nicio felie nu este selectată. Faceți clic pe o felie în previzualizare pentru a o selecta.
++	No step is waiting.	Niciun pas nu așteaptă.
++	No tool presets are defined for the current tool.	Nu sunt definite presetări pentru instrumentul curent.
++	North America General Purpose 2	America de Nord uz general 2
++	North America Newspaper	America de Nord ziare
++	North America Prepress 2	America de Nord prepress 2
++	North America Web/Internet	America de Nord web/internet
++	Not available yet	Încă indisponibil
++	Not enough grayscale documents for this mode.	Nu sunt suficiente documente în tonuri de gri pentru acest mod.
++	Note deleted, but the preference could not be saved: {error}	Nota a fost ștearsă, dar preferința nu a putut fi salvată: {error}
++	Nothing to save: these raws are at their default settings	Nimic de salvat: aceste fișiere raw au setările implicite
++	Nudge	Deplasare fină
++	Numbers	Numere
++	Object Subtract	Scădere obiect
++	Odia	Odia
++	Offset between rows	Decalaj între rânduri
++	Open Document…	Deschidere document…
++	Open Panel in Own Window	Deschidere panou în fereastră proprie
++	Open the Brush Preset picker	Deschidere selector presetări pensulă
++	Opened Files	Fișiere deschise
++	Other...	Altele...
++	Output Folder	Dosar de ieșire
++	Output Medium	Mediu de ieșire
++	Override Action "Open" Commands	Suprascriere comenzi „Deschidere” din acțiune
++	Override Action "Save As" Commands	Suprascriere comenzi „Salvare ca” din acțiune
++	PNG	PNG
++	Painting Mode	Mod pictare
++	Painting area diameter	Diametru zonă de pictare
++	Painting tolerance	Toleranță pictare
++	Paragraph Text Size	Dimensiune text paragraf
++	Path alignment	Aliniere traseu
++	Path arrangement	Aranjare traseu
++	Pattern Scale	Scară model
++	Pattern rotate angle	Unghi de rotire model
++	Pattern spacing	Spațiere model
++	Pattern translation along height	Translatare model pe înălțime
++	Pattern translation along width	Translatare model pe lățime
++	Pause For takes a whole number of seconds	Pauză pentru acceptă un număr întreg de secunde
++	Pick Color From Image	Preluare culoare din imagine
++	Pick a different document for each channel.	Alegeți un document diferit pentru fiecare canal.
++	Pick an XML file to load	Alegeți un fișier XML de încărcat
++	Pick an XML file to save	Alegeți un fișier XML pentru salvare
++	Pin bar position	Fixare poziție bară
++	Pin menu	Fixare meniu
++	Place	Plasare
++	Place Along Path	Plasare de-a lungul traseului
++	Playback Options	Opțiuni de redare
++	Playhead	Cap de redare
++	Plugins	Pluginuri
++	Plugins…	Pluginuri…
++	Preparing Free Transform	Se pregătește Transformarea liberă
++	Preserve Artboard	Păstrare planșă de lucru
++	Pressure Curve	Curbă presiune
++	Previous Data Set	Setul de date anterior
++	Printer Profile	Profil imprimantă
++	Projection	Proiecție
++	Protect	Protejare
++	Pucker	Contractare
++	Push Left	Împingere la stânga
++	Quick Mask Options	Opțiuni mască rapidă
++	RAW Develop is already open	Developarea RAW este deja deschisă
++	Random Fill	Umplere aleatorie
++	Range of colors to fill	Gama de culori de umplut
++	Rasterize Vector Mask	Rasterizare mască vectorială
++	Reconstruct All	Reconstruire totală
++	Red Filter	Filtru roșu
++	Refresh	Reîmprospătare
++	Remember to disable the printer's color management in the print settings dialog box.	Nu uitați să dezactivați gestionarea culorilor imprimantei în dialogul setărilor de imprimare.
++	Remember to enable the printer's color management in the print settings dialog box.	Nu uitați să activați gestionarea culorilor imprimantei în dialogul setărilor de imprimare.
++	Remove Ghosts	Eliminare fantome
++	Remove Variable	Eliminare variabilă
++	Remove area after a single stroke	Eliminare zonă după o singură tușă
++	Rendering	Randare
++	Rendering Intent	Intenție de randare
++	Replace Layer Mask?	Înlocuiți masca de strat?
++	Reposition	Repoziționare
++	Reset All Warning Dialogs	Resetare toate dialogurile de avertizare
++	Reset Depth	Resetare adâncime
++	Reset Essentials	Resetare Essentials
++	Reset bar position	Resetare poziție bară
++	Reset {}	Resetare {}
++	Reset…	Resetare…
++	Resize to Fit	Redimensionare pentru potrivire
++	Restore default settings?	Restaurați setările implicite?
++	Reveal in Explorer	Afișare în Explorer
++	Reverse Page Order	Ordine inversă a paginilor
++	Ring spacing	Spațiere inele
++	Rotate Canvas	Rotire pânză
++	Rotate For Best Fit	Rotire pentru cea mai bună potrivire
++	Rotate pattern	Rotire model
++	Run	Rulare
++	Same as Source	La fel ca sursa
++	Sample	Eșantion
++	Sample all layers	Eșantionare toate straturile
++	Sample content from all visible layers	Eșantionare conținut din toate straturile vizibile
++	Sampling	Eșantionare
++	Save Full-Size Composite in .pcraft Files	Salvare compozit la dimensiune completă în fișierele .pcraft
++	Save Path	Salvare traseu
++	Save and Close	Salvare și închidere
++	Save as JPEG	Salvare ca JPEG
++	Save as PSD	Salvare ca PSD
++	Save as TIFF	Salvare ca TIFF
++	Save canceled	Salvare anulată
++	Save the current dialog settings to disk	Salvarea setărilor curente ale dialogului pe disc
++	Saving	Salvare
++	Saving Image Processor settings is unavailable.	Salvarea setărilor Procesorului de imagini nu este disponibilă.
++	Scale (%)	Scară (%)
++	Scale Layer Effects	Scalare efecte strat
++	Scale progression	Progresie scară
++	Scratch Size Limit (MB, 0 = No Limit)	Limită dimensiune spațiu temporar (MB, 0 = fără limită)
++	Script Alert	Alertă script
++	Scroll All Windows	Derulare toate ferestrele
++	Search for tools, help, and more	Căutați instrumente, ajutor și altele
++	Select All Pins	Selectare toți pinii
++	Select Pixels	Selectare pixeli
++	Select a data set to apply.	Selectați un set de date de aplicat.
++	Select an action first.	Selectați mai întâi o acțiune.
++	Select the font style	Selectați stilul fontului
++	Selected Adjustments	Ajustări selectate
++	Selected Layer	Strat selectat
++	Selected Layer Comp Only	Doar compoziția de straturi selectată
++	Selection…	Selecție…
++	Set	Setare
++	Set Auto Rotation	Setare rotire automată
++	Set additional options	Setare opțiuni suplimentare
++	Set additional pen and path options	Setare opțiuni suplimentare de peniță și traseu
++	Set exposure for stroke	Setare expunere pentru tușă
++	Set flow rate for stroke	Setare debit pentru tușă
++	Set opacity for fill	Setare opacitate pentru umplere
++	Set opacity for stroke	Setare opacitate pentru tușă
++	Set source for fill area	Setare sursă pentru zona de umplere
++	Set the brush angle	Setare unghi pensulă
++	Shape properties	Proprietăți formă
++	Sharpen For	Clarificare pentru
++	Show Contextual Task Bar	Afișare bară de activități contextuală
++	Show hover bounds from Layers	Afișare limite la trecerea cursorului din Straturi
++	Show layer bounds on hover	Afișare limite strat la trecerea cursorului
++	Show or hide the painted mask areas	Afișarea sau ascunderea zonelor de mască pictate
++	Show previously dismissed warning dialogs again?	Afișați din nou dialogurile de avertizare închise anterior?
++	Shrinkwrap Canvas on Save	Strângere pânză la salvare
++	Sidecars	Fișiere însoțitoare
++	Size (pt)	Dimensiune (pt)
++	Skip symbol rotation	Omitere rotire simbol
++	Small Thumbnails	Miniaturi mici
++	Smoothes edge transition	Netezește tranziția marginii
++	Snapped to 45°	Aliniat la 45°
++	Some settings could not be saved; the raws stay open	Unele setări nu au putut fi salvate; fișierele raw rămân deschise
++	Source 1 Channel	Canal sursa 1
++	Source 2 Channel	Canal sursa 2
++	Source Folder	Dosar sursă
++	Source Images	Imagini sursă
++	Source Mode	Mod sursă
++	Source: document closed	Sursă: document închis
++	Spherical	Sferic
++	Spiral	Spirală
++	Starting Serial Number	Număr de serie inițial
++	Stop recording or playback before changing the Actions library.	Opriți înregistrarea sau redarea înainte de a modifica biblioteca Acțiuni.
++	Stroke Subpaths…	Contur subtrasee…
++	Stroke Subpath…	Contur subtraseu…
++	Stroke footprint	Amprentă tușă
++	Stroke preview	Previzualizare tușă
++	Strong Blue Filter	Filtru albastru puternic
++	Strong Red Filter	Filtru roșu puternic
++	Structure	Structură
++	Style Library	Bibliotecă de stiluri
++	Subtract Path from Selection	Scădere traseu din selecție
++	Subtract Transparency Mask	Scădere mască de transparență
++	Subtract from mask areas to remove adjustment from areas of the image	Scădeți din zonele măștii pentru a elimina ajustarea din zone ale imaginii
++	Suppress Color Profile Warnings	Suprimare avertismente profil de culoare
++	Suppress File Open Options Dialogs	Suprimare dialoguri opțiuni deschidere fișier
++	Swatch color	Culoare mostră
++	Switch Foreground and Background Colors (X)	Comutare culori de prim-plan și fundal (X)
++	Symmetry Fill	Umplere simetrică
++	Symmetry type	Tip simetrie
++	TIFF	TIFF
++	Table Order	Ordine tabel
++	Tablet Input	Intrare tabletă
++	Tamil	tamilă
++	Target Layer Mask	Mască strat țintă
++	Target Mode	Mod țintă
++	Telugu	Telugu
++	Template Folder	Dosar șabloane
++	Text	Text
++	Text frame	Cadru text
++	Text on path	Text pe traseu
++	Text outline	Contur text
++	Thaw Mask	Dezghețare mască
++	The Actions file is too large.	Fișierul Acțiuni este prea mare.
++	The Actions library changed. Choose the command again.	Biblioteca Acțiuni s-a modificat. Alegeți din nou comanda.
++	The Image Processor settings file is too large.	Fișierul de setări al Procesorului de imagini este prea mare.
++	The Record Again command changed.	Comanda Reînregistrare s-a modificat.
++	The Ruler tool has been activated while this dialog is open. You may use it to measure the pixel length for use in your scale.	Instrumentul Riglă a fost activat cât timp acest dialog este deschis. Îl puteți folosi pentru a măsura lungimea în pixeli pentru scară.
++	The action or insertion command changed. Request Insert Menu Item again.	Acțiunea sau comanda de inserare s-a modificat. Solicitați din nou Inserare element de meniu.
++	The actions changed. Request Record Again again.	Acțiunile s-au modificat. Solicitați din nou Reînregistrare.
++	The actions changed. Request Replace Actions again.	Acțiunile s-au modificat. Solicitați din nou Înlocuire acțiuni.
++	The adjustment target is missing or unavailable.	Ținta ajustării lipsește sau nu este disponibilă.
++	The command 'Select' is not currently available	Comanda „Selectare” nu este disponibilă momentan
++	The command permissions changed. Choose the command again.	Permisiunile comenzilor s-au modificat. Alegeți din nou comanda.
++	The command permissions changed. Request Insert Menu Item again.	Permisiunile comenzilor s-au modificat. Solicitați din nou Inserare element de meniu.
++	The command permissions changed. Request Record Again again.	Permisiunile comenzilor s-au modificat. Solicitați din nou Reînregistrare.
++	The current scratch directory ({path}) doesn't report its free space, so PhotoCraft can't stop before it fills up, and large files get no extra room from it without a Scratch Size Limit. This warning applies to the current configuration; changes above take effect on Apply or OK. Set a limit or use a local disk.	Directorul temporar curent ({path}) nu își raportează spațiul liber, așa că PhotoCraft nu se poate opri înainte să se umple, iar fișierele mari nu primesc spațiu suplimentar de la el fără o limită de dimensiune. Acest avertisment se aplică configurației curente; modificările de mai sus intră în vigoare la Aplicare sau OK. Setați o limită sau folosiți un disc local.
++	The destination document is no longer open. Choose another one.	Documentul destinație nu mai este deschis. Alegeți altul.
++	The dialog names no action	Dialogul nu numește nicio acțiune
++	The document changed. Drag the mask again to replace it.	Documentul s-a modificat. Trageți din nou masca pentru a o înlocui.
++	The document changed. Open Count Group Name again.	Documentul s-a modificat. Deschideți din nou Nume grup de numărare.
++	The document changed. Please choose Clear All again.	Documentul s-a modificat. Alegeți din nou Golire totală.
++	The document changed. Request Record Again again.	Documentul s-a modificat. Solicitați din nou Reînregistrare.
++	The document or active layer changed. Open Fill again.	Documentul sau stratul activ s-a modificat. Deschideți din nou Umplere.
++	The document or active layer changed. Open Stroke again.	Documentul sau stratul activ s-a modificat. Deschideți din nou Contur.
++	The document or its notes changed. Please delete the note again.	Documentul sau notele sale s-au modificat. Ștergeți din nou nota.
++	The document or selected layers changed. Choose Duplicate Layer again.	Documentul sau straturile selectate s-au modificat. Alegeți din nou Duplicare strat.
++	The estimate is above 8 GiB and the available memory is unknown, so this process or browser tab may run out of memory. You can still try to open it.	Estimarea depășește 8 GiB, iar memoria disponibilă este necunoscută, așa că acest proces sau această filă de browser poate rămâne fără memorie. Puteți încerca totuși să îl deschideți.
++	The keyboard shortcuts were not saved: {error}	Comenzile rapide de la tastatură nu au fost salvate: {error}
++	The object 'Layer "{name}"' is not currently available	Obiectul „Strat „{name}”” nu este disponibil momentan
++	The preference could not be saved: {error}	Preferința nu a putut fi salvată: {error}
++	The settings file name is not valid text.	Numele fișierului de setări nu este text valid.
++	This custom shape can't be added to a shape layer with a path operation: choose New Layer	Această formă particularizată nu poate fi adăugată unui strat de formă cu o operație de traseu: alegeți Strat nou
++	This file does not contain Image Processor settings.	Acest fișier nu conține setări ale Procesorului de imagini.
++	This shape can't be created	Această formă nu poate fi creată
++	This step plays with the remembered Content-Aware Fill settings, and their Custom sampling area isn't remembered. Fill once with Auto or Rectangular sampling in Content-Aware Fill, then play it again.	Acest pas rulează cu setările reținute ale Umplerii sensibile la conținut, iar zona de eșantionare particularizată nu este reținută. Umpleți o dată cu eșantionare Automată sau Dreptunghiulară în Umplere sensibilă la conținut, apoi redați-l din nou.
++	Thumbnails	Miniaturi
++	Tip	Sfat
++	Toggle visibility of count group	Comutare vizibilitate grup de numărare
++	Tolerance for choosing related colors	Toleranță pentru alegerea culorilor înrudite
++	Transport	Transport
++	Trim Layers	Decupare straturi
++	Twirl Clockwise	Răsucire în sens orar
++	Twirl Counterclockwise	Răsucire în sens antiorar
++	Type editor	Editor text
++	Type mask	Mască text
++	Type transform	Transformare text
++	Use Auto-Spacing	Folosire spațiere automată
++	Use Filename as Caption	Folosire nume fișier ca legendă
++	Use Open Documents	Folosire documente deschise
++	Use sidecars, write only on Done	Folosire fișiere însoțitoare, scriere doar la Gata
++	Use the mouse to create a new custom Frame	Folosiți mouse-ul pentru a crea un cadru particularizat nou
++	Use the mouse to create a new elliptical Frame	Folosiți mouse-ul pentru a crea un cadru eliptic nou
++	Use the mouse to create a new polygonal Frame	Folosiți mouse-ul pentru a crea un cadru poligonal nou
++	Use the mouse to create a new rectangular Frame	Folosiți mouse-ul pentru a crea un cadru dreptunghiular nou
++	Use the mouse to create a new triangular Frame	Folosiți mouse-ul pentru a crea un cadru triunghiular nou
++	Value	Valoare
++	Vignette	Vignetă
++	Vignette Removal	Eliminare vignetare
++	Visible Layers Only	Doar straturile vizibile
++	Wait for the Actions library to load.	Așteptați încărcarea bibliotecii Acțiuni.
++	Waiting removals	Eliminări în așteptare
++	Warming Filter (81)	Filtru de încălzire (81)
++	Warming Filter (LBA)	Filtru de încălzire (LBA)
++	WebP	WebP
++	Western	Occidental
++	WinTab reads pressure, tilt, rotation and the eraser end from the tablet driver. Turn off Windows Ink in your tablet's software utility (for example Wacom Center) before using it.	WinTab citește presiunea, înclinarea, rotirea și capătul radieră din driverul tabletei. Dezactivați Windows Ink în utilitarul tabletei (de exemplu Wacom Center) înainte de a-l folosi.
++	Working CMY Plates	Plăci CMY de lucru
++	Working Gray	Gri de lucru
++	XML Files (*.xml)	Fișiere XML (*.xml)
++	Yellow Filter	Filtru galben
++	You must choose a destination folder.	Trebuie să alegeți un dosar destinație.
++	You must choose a source folder.	Trebuie să alegeți un dosar sursă.
++	You must save to at least one file type.	Trebuie să salvați în cel puțin un tip de fișier.
++	[Select Image Folder]	[Selectare dosar imagini]
++	art history brush	pensulă istoric artistic
++	blur tool	instrument estompare
++	browser preset storage timed out	stocarea presetărilor în browser a expirat
++	brush tool	instrument pensulă
++	burn tool	instrument ardere
++	clone stamp tool	instrument ștampilă de clonare
++	couldn't read the file	fișierul nu a putut fi citit
++	dodge tool	instrument luminare
++	gradient tool	instrument degrade
++	healing brush	pensulă corectoare
++	it is a folder, not a file; drop the files inside it instead	este un dosar, nu un fișier; plasați în schimb fișierele din el
++	magic eraser	radieră magică
++	no destination document	niciun document destinație
++	not a Contact Sheet II settings file	nu este un fișier de setări Planșă de contact II
++	paint bucket	găleată de vopsea
++	pen tool	instrument peniță
++	sharpen tool	instrument clarificare
++	smudge tool	instrument mânjire
++	sponge tool	instrument burete
++	spot healing brush	pensulă corectoare punctuală
++	the document has only the Background layer	documentul are doar stratul Fundal
++	too large	prea mare
++	{count} stored slices past the first {max} were ignored	{count} felii stocate după primele {max} au fost ignorate
++	{dpi} pixels/inch	{dpi} pixeli/inch
++	{file} is not a gradient library (.grd)	{file} nu este o bibliotecă de degradeuri (.grd)
++	{label} is writing the file and can no longer be canceled	{label} scrie fișierul și nu mai poate fi anulat
++	{name} could not be read as an ICC profile: {error}	{name} nu a putut fi citit ca profil ICC: {error}
++	{name} is not a device link profile.	{name} nu este un profil de legătură între dispozitive.
++	{name} is not an abstract profile.	{name} nu este un profil abstract.
++	{preset}, {tool}	{preset}, {tool}
++	“{name}” was not exported: its replacement file was not found. Export the remaining data sets?	„{name}” nu a fost exportat: fișierul său de înlocuire nu a fost găsit. Exportați seturile de date rămase?
++cameraRaw	Cancel	Anulare
++cameraRaw	Canceled opening {name}	Deschiderea {name} a fost anulată
++cameraRaw	Canceled {label}	{label} anulat
++cameraRaw	Contrast	Contrast
++cameraRaw	Curve	Curbă
++cameraRaw	Dehaze	Eliminare ceață
++cameraRaw	Detail	Detaliu
++cameraRaw	Developing {name}	Se procesează {name}
++cameraRaw	Effects	Efecte
++cameraRaw	Exposure	Expunere
++cameraRaw	Feather	Calare
++cameraRaw	Grain	Granulație
++cameraRaw	Highlights	Lumini
++cameraRaw	Load settings from a Camera Raw .xmp file	Încărcare setări dintr-un fișier .xmp Camera Raw
++cameraRaw	Loaded RAW Develop settings from {file}	Setări Developare RAW încărcate din {file}
++cameraRaw	Midtones	Tonuri medii
++cameraRaw	OK	OK
++cameraRaw	Open	Deschidere
++cameraRaw	Opened {name}	S-a deschis {name}
++cameraRaw	RAW Develop isn't open	Developare RAW nu este deschis
++cameraRaw	Radius	Rază
++cameraRaw	Roundness	Rotunjime
++cameraRaw	Saturation	Saturație
++cameraRaw	Save these settings as a Camera Raw .xmp file	Salvare acestor setări ca fișier .xmp Camera Raw
++cameraRaw	Shadows	Umbre
++cameraRaw	Size	Dimensiune
++cameraRaw	Texture	Textură
++colorRange	Invert	Inversare
++document	Orientation	Orientare
++layerLabel	Magenta	Magenta
++layerLabel	Red	Roșu
++layers	Fill	Umplere
++layers	Fill:	Umplere:
++shape	Appearance	Aspect
++smartSvg	Choose the application used to edit this SVG:	Alegeți aplicația folosită pentru a edita acest SVG:
++smartSvg	Edit SVG Smart Object	Editare obiect inteligent SVG
++smartSvg	Other application	Altă aplicație
++smartSvg	PhotoCraft (internal editor)	PhotoCraft (editor intern)
++smartSvg	SVG editor opened. Save the SVG to update this Smart Object.	Editorul SVG s-a deschis. Salvați SVG-ul pentru a actualiza acest obiect inteligent.
++smartSvg	Save to the opened SVG file. Each saved change becomes one undo step in PhotoCraft.	Salvați în fișierul SVG deschis. Fiecare modificare salvată devine un pas de anulare în PhotoCraft.
++smartSvg	Stop syncing this Smart Object	Oprire sincronizare obiect inteligent
++smartSvg	Updates wait while another document or an editing dialog is active.	Actualizările așteaptă cât timp alt document sau un dialog de editare este activ.
