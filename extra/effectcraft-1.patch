@@ -1,0 +1,13 @@
+diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
+index c19941cc7..52bf6ad5b 100644
+--- a/crates/ui-egui/src/i18n.rs
++++ b/crates/ui-egui/src/i18n.rs
+@@ -38,7 +38,7 @@ pub(crate) fn has_arabic_catalog() -> bool {
+ }
+ 
+ /// Every language with a catalog, in the order Settings ▸ General ▸ Language lists them.
+-const CATALOG_CODES: [&str; 14] = ["cs", "de", "es", "fr", "pl", "pt-br", "sv", "ru", "uk", "ka", "ar", "ja", "zh-hans", "zh-hant"];
++const CATALOG_CODES: [&str; 16] = ["cs", "de", "es", "fr", "hu", "pl", "pt-br", "ro", "sv", "ru", "uk", "ka", "ar", "ja", "zh-hans", "zh-hant"];
+ 
+ /// The active interface language: the stored preference when it names a catalog, otherwise `en`
+ /// (English is the source of every label and needs no lookup).

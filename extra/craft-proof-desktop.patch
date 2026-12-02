@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 07c3fd7ab..2c7ca6955 100644
+index 0b063f117..1b1bdc2a2 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -3930,9 +3930,12 @@ name = "craft-proof"
+@@ -3932,9 +3932,12 @@ name = "craft-proof"
  version = "0.1.0"
  dependencies = [
   "craft-testkit",
@@ -15,7 +15,7 @@ index 07c3fd7ab..2c7ca6955 100644
   "toml",
   "unicode-normalization",
  ]
-@@ -5025,6 +5028,13 @@ dependencies = [
+@@ -5039,6 +5042,13 @@ dependencies = [
   "zip",
  ]
  
@@ -80,10 +80,10 @@ index 000000000..66deab963
 +}
 diff --git a/crates/craftoffice-hunspell/src/lib.rs b/crates/craftoffice-hunspell/src/lib.rs
 new file mode 100644
-index 000000000..c93355edc
+index 000000000..7169bf83f
 --- /dev/null
 +++ b/crates/craftoffice-hunspell/src/lib.rs
-@@ -0,0 +1,136 @@
+@@ -0,0 +1,153 @@
 +//! CraftOffice: a safe wrapper around the reference Hunspell engine (1.7.2, LibreOffice's, compiled
 +//! in by build.rs). A [`Hunspell`] is one loaded dictionary; it is not thread-safe, so share it
 +//! behind a lock.
@@ -109,6 +109,8 @@ index 000000000..c93355edc
 +        pub fn Hunspell_analyze(h: *mut Hunhandle, slst: *mut *mut *mut c_char, word: *const c_char) -> c_int;
 +        pub fn Hunspell_stem(h: *mut Hunhandle, slst: *mut *mut *mut c_char, word: *const c_char) -> c_int;
 +        pub fn Hunspell_generate(h: *mut Hunhandle, slst: *mut *mut *mut c_char, word: *const c_char, word2: *const c_char) -> c_int;
++        pub fn Hunspell_add(h: *mut Hunhandle, word: *const c_char) -> c_int;
++        pub fn Hunspell_add_with_affix(h: *mut Hunhandle, word: *const c_char, example: *const c_char) -> c_int;
 +        pub fn Hunspell_free_list(h: *mut Hunhandle, slst: *mut *mut *mut c_char, n: c_int);
 +    }
 +}
@@ -166,6 +168,21 @@ index 000000000..c93355edc
 +    pub fn generate(&self, w: &str, example: &str) -> Vec<String> {
 +        let (Ok(c), Ok(e)) = (CString::new(w), CString::new(example)) else { return Vec::new() };
 +        self.list(|h, list| unsafe { hunspell_sys::Hunspell_generate(h, list, c.as_ptr(), e.as_ptr()) })
++    }
++
++    /// Adds `w` to the dictionary in memory, as a word without affixes.
++    pub fn add(&mut self, w: &str) {
++        let Ok(c) = CString::new(w) else { return };
++        // SAFETY: live handle, valid C string.
++        unsafe { hunspell_sys::Hunspell_add(self.h, c.as_ptr()) };
++    }
++
++    /// Adds `w` to the dictionary in memory with the affixes (and compound flags) of the
++    /// dictionary word `example`, so it inflects like it.
++    pub fn add_with_affix(&mut self, w: &str, example: &str) {
++        let (Ok(c), Ok(e)) = (CString::new(w), CString::new(example)) else { return };
++        // SAFETY: live handle, valid C strings.
++        unsafe { hunspell_sys::Hunspell_add_with_affix(self.h, c.as_ptr(), e.as_ptr()) };
 +    }
 +
 +    /// Runs a Hunspell call that fills a list of C strings, and copies the list out.
@@ -249,11 +266,70 @@ index e0ccb4628..ed6e7d3a6 100644
      LOAD_ERRORS.write().unwrap_or_else(std::sync::PoisonError::into_inner).clear(); // they belong to the old search path
  }
  
+diff --git a/crates/proof/src/hyphen.rs b/crates/proof/src/hyphen.rs
+index ac4d5f76e..b8d479177 100644
+--- a/crates/proof/src/hyphen.rs
++++ b/crates/proof/src/hyphen.rs
+@@ -155,7 +155,10 @@ fn core_breaks(core: &[char], lang: ProofLang) -> (Vec<usize>, Source) {
+     if let Some(p) = crate::packs::hyphenation(lang)
+         && pack_patterns_fit(lang.built_in(), &p, core)
+     {
+-        return if lang == ProofLang::Pl { core_breaks_pl_with(&p, core) } else { core_breaks_patterns(&p, core) };
++        let r = if lang == ProofLang::Pl { core_breaks_pl_with(&p, core) } else { core_breaks_patterns(&p, core) };
++        #[cfg(not(target_arch = "wasm32"))]
++        let r = hu_compounds(lang, core, r);
++        return r;
+     }
+     // Swiss German and European Portuguese without patterns of their own use German's and
+     // Portuguese's.
+@@ -243,6 +246,42 @@ fn composed_chars(core: &[char]) -> (Vec<char>, Vec<Option<usize>>) {
+     (nfc, starts)
+ }
+ 
++/// CraftOffice: Hungarian compounds break between their parts. The patterns know the compounds
++/// they were made from, but not new ones (`folyamat|asszony`, `bónusz|élvezet`): there a break
++/// may fall a letter beside the boundary (`fo-lya-matasszony`, `bó-nu-szél-ve-zet`). The
++/// boundaries every Hunspell analysis of the word agrees on ([`crate::native::Engine::compound_boundaries`])
++/// become breaks, a pattern break next to one goes, and so does one that would leave a piece
++/// without a vowel beside it (`bónu-sz-élvezet`). In 3000 new two-noun compounds the boundary
++/// went wrong 231 times with the patterns alone, 39 times so.
++#[cfg(not(target_arch = "wasm32"))]
++fn hu_compounds(lang: ProofLang, core: &[char], r: (Vec<usize>, Source)) -> (Vec<usize>, Source) {
++    let ProofLang::Pack(locale) = lang else { return r };
++    if locale.primary() != "hu" || core.len() < 8 || core.contains(&'\'') {
++        return r;
++    }
++    let Some(engine) = crate::pack_lang::native_engine(locale) else { return r };
++    let word: String = core.iter().collect();
++    let bounds = engine.compound_boundaries(&word);
++    if bounds.is_empty() {
++        return r;
++    }
++    let (pts, src) = r;
++    let mut pts: Vec<usize> = pts.into_iter().filter(|p| !bounds.iter().any(|b| p + 1 == *b || *p == b + 1)).collect();
++    pts.extend(&bounds);
++    pts.sort_unstable();
++    pts.dedup();
++    let vowel = |c: &char| "aáeéiíoóöőuúüűy".contains(*c);
++    let keep = |p: usize| {
++        bounds.contains(&p)
++            || !bounds.iter().any(|&b| {
++                let (lo, hi) = (p.min(b), p.max(b));
++                !core.get(lo..hi).unwrap_or_default().iter().any(vowel)
++            })
++    };
++    let pts = pts.into_iter().filter(|&p| keep(p)).collect();
++    (pts, src)
++}
++
+ /// Does a pack's `pats` hyphenate `core` in `lang`? Russian, Bulgarian, Turkish and the Indic
+ /// languages: a word in their script (the guard their rules use; for the Indic ones, the script's
+ /// letters and marks and the joiners inside a conjunct, [`crate::indic`]) whose letters the
 diff --git a/crates/proof/src/lib.rs b/crates/proof/src/lib.rs
-index 86dd9cb9d..821975dbe 100644
+index a9b5e9046..f70d4707e 100644
 --- a/crates/proof/src/lib.rs
 +++ b/crates/proof/src/lib.rs
-@@ -97,6 +97,10 @@ pub mod indic;
+@@ -98,6 +98,10 @@ pub mod indic;
  pub mod it;
  pub mod lang;
  mod languages;
@@ -264,7 +340,7 @@ index 86dd9cb9d..821975dbe 100644
  mod pack_lang;
  pub mod packs;
  pub mod patterns;
-@@ -694,6 +698,17 @@ fn grammar_in(text: &str, lang: ProofLang, capital_first: bool) -> Vec<Issue> {
+@@ -697,6 +701,17 @@ fn grammar_in(text: &str, lang: ProofLang, capital_first: bool) -> Vec<Issue> {
          ProofLang::En => grammar_en(text, capital_first),
          ProofLang::EnGb | ProofLang::EnAu | ProofLang::EnCa => grammar_en(text, capital_first).into_iter().map(|i| Issue { lang, ..i }).collect(),
          ProofLang::Pack(locale) if locale.primary() == "fr" => fr::grammar::check_in(text, lang),
@@ -1153,10 +1229,10 @@ index 000000000..7a558b143
 \ No newline at end of file
 diff --git a/crates/proof/src/native.rs b/crates/proof/src/native.rs
 new file mode 100644
-index 000000000..24c35dfb3
+index 000000000..e08530275
 --- /dev/null
 +++ b/crates/proof/src/native.rs
-@@ -0,0 +1,221 @@
+@@ -0,0 +1,385 @@
 +//! CraftOffice: the reference Hunspell engine for the languages whose dictionaries lean on
 +//! Hunspell's own language rules. Hungarian (Magyar Ispell) needs the Hungarian compound rules
 +//! (the 6–3 syllable rule, the "moving rule" of a compound ending in a hyphen, prefixed and
@@ -1167,6 +1243,11 @@ index 000000000..24c35dfb3
 +//! (a changed accent counts half a letter: `fuggveny` → `függvény`), and among equally close
 +//! ones the more frequent word, from a word-frequency list beside the dictionary
 +//! (`hu_HU.freq`: `word count` lines), when there is one.
++//!
++//! CraftOffice's own vocabulary (`vocab_hu.txt`, `vocab_ro.txt`) is added to the Hungarian and
++//! Romanian dictionaries in memory: words of reviewed software translations (LibreOffice,
++//! Firefox) that the dictionaries lack, each inflected like a dictionary word it names, or as
++//! listed forms.
 +//!
 +//! The engine is compiled in (craftoffice-hunspell); one per dictionary file, behind a lock (a
 +//! Hunspell handle is not thread-safe). A dictionary that is not UTF-8 is left to the crate's
@@ -1189,7 +1270,12 @@ index 000000000..24c35dfb3
 +pub(crate) struct Engine {
 +    h: Mutex<craftoffice_hunspell::Hunspell>,
 +    freq: HashMap<String, u64>,
++    /// [`Engine::compound_boundaries`] of the words asked (layout asks again and again)
++    compounds: Mutex<HashMap<String, Vec<usize>>>,
 +}
++
++/// Most words whose compound boundaries are kept; the cache starts over past it.
++const MAX_COMPOUND_CACHE: usize = 50_000;
 +
 +type Shared = Arc<Engine>;
 +
@@ -1218,6 +1304,29 @@ index 000000000..24c35dfb3
 +    out
 +}
 +
++/// CraftOffice's vocabulary for a dictionary file (by its name: `hu_HU.dic`, `ro_RO.dic` …):
++/// `word` or `word<TAB>dictionary word it inflects like` lines, `#` comments.
++fn vocabulary(dic: &Path) -> &'static str {
++    let name = dic.file_name().and_then(|n| n.to_str()).unwrap_or("").to_ascii_lowercase();
++    if name.starts_with("hu") {
++        include_str!("vocab_hu.txt")
++    } else if name.starts_with("ro") {
++        include_str!("vocab_ro.txt")
++    } else {
++        ""
++    }
++}
++
++fn add_vocabulary(h: &mut craftoffice_hunspell::Hunspell, list: &str) {
++    for line in list.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
++        match line.split_once('\t') {
++            Some((w, like)) if h.spell(like.trim()) => h.add_with_affix(w.trim(), like.trim()),
++            Some((w, _)) => h.add(w.trim()),
++            None => h.add(line),
++        }
++    }
++}
++
 +/// The engine for the dictionary `dic` (its `.aff` and optional `.freq` beside it), loaded once.
 +pub(crate) fn get(dic: &Path) -> Option<Shared> {
 +    let mut g = ENGINES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -1229,7 +1338,10 @@ index 000000000..24c35dfb3
 +    let made = utf8_aff(&aff)
 +        .then(|| craftoffice_hunspell::Hunspell::new(&aff, dic))
 +        .flatten()
-+        .map(|h| Arc::new(Engine { h: Mutex::new(h), freq: read_freq(&dic.with_extension("freq")) }));
++        .map(|mut h| {
++            add_vocabulary(&mut h, vocabulary(dic));
++            Arc::new(Engine { h: Mutex::new(h), freq: read_freq(&dic.with_extension("freq")), compounds: Mutex::new(HashMap::new()) })
++        });
 +    if made.is_none() {
 +        log::warn!("{}: the reference Hunspell engine could not load it; the built-in reader checks", dic.display());
 +    }
@@ -1331,9 +1443,121 @@ index 000000000..24c35dfb3
 +    }
 +}
 +
++/// The compound boundaries of one of Hunspell's analyses of `word` (char indices), or `None`
++/// when its parts don't spell the word. Hungarian analyses mark them two ways: the parts of a
++/// compound Hunspell made (`pa:vas pa:út`), and the breaks a dictionary compound carries
++/// (`hy:vas|út||állomás`, or `hy:3`, the first part's length). The alternatives of a last part
++/// (`( … | … )`) are left out.
++fn analysis_boundaries(analysis: &str, word: &[char]) -> Option<Vec<usize>> {
++    let mut plain = String::new();
++    let mut depth = 0usize;
++    for c in analysis.chars() {
++        match c {
++            '(' => depth += 1,
++            ')' => depth = depth.saturating_sub(1),
++            _ if depth == 0 => plain.push(c),
++            _ => {}
++        }
++    }
++    let toks: Vec<&str> = plain.split_whitespace().collect();
++    let lower = |t: &str| t.chars().flat_map(char::to_lowercase).collect::<Vec<char>>();
++    let parts: Vec<Vec<char>> = toks.iter().filter_map(|t| t.strip_prefix("pa:")).map(lower).collect();
++    if !parts.is_empty() && parts.concat() != word {
++        return None;
++    }
++    let mut out = Vec::new();
++    let (mut off, mut k) = (0usize, 0usize);
++    let mut cur: Option<Vec<char>> = None;
++    for t in toks {
++        if let Some(p) = t.strip_prefix("pa:") {
++            off = k;
++            k += p.chars().count();
++            cur = Some(lower(p));
++            if off > 0 {
++                out.push(off);
++            }
++        } else if let Some(st) = t.strip_prefix("st:").filter(|_| parts.is_empty()) {
++            let st = lower(st);
++            cur = word.starts_with(&st).then_some(st);
++        } else if let (Some(hy), Some(c)) = (t.strip_prefix("hy:"), cur.as_ref()) {
++            if let Ok(n) = hy.parse::<usize>() {
++                if 0 < n && n < c.len() {
++                    out.push(off + n);
++                }
++            } else {
++                let segs: Vec<Vec<char>> = hy.split('|').filter(|s| !s.is_empty()).map(lower).collect();
++                if segs.concat() != *c {
++                    return None;
++                }
++                let mut j = off;
++                for s in &segs[..segs.len().saturating_sub(1)] {
++                    j += s.len();
++                    out.push(j);
++                }
++            }
++        }
++    }
++    Some(out)
++}
++
++impl Engine {
++    /// The compound boundaries of the lowercase `word` that hyphenation may trust (char
++    /// indices): those every analysis of the word agrees on (`karóra`, `kar|óra` or `karó+ra`,
++    /// has none), between parts of at least four letters (`miss|ing`, `alt|étel` are not
++    /// compounds a reader sees).
++    pub(crate) fn compound_boundaries(&self, word: &str) -> Vec<usize> {
++        {
++            let c = self.compounds.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++            if let Some(b) = c.get(word) {
++                return b.clone();
++            }
++        }
++        let chars: Vec<char> = word.chars().collect();
++        let mut common: Option<Vec<usize>> = None;
++        let mut ok = true;
++        for a in self.analyze(word) {
++            match analysis_boundaries(&a, &chars) {
++                Some(b) => common = Some(match common { None => b, Some(c) => c.into_iter().filter(|x| b.contains(x)).collect() }),
++                None => ok = false,
++            }
++        }
++        let mut all: Vec<usize> = if ok { common.unwrap_or_default() } else { Vec::new() };
++        all.retain(|&x| x >= 2 && x + 2 <= chars.len());
++        all.sort_unstable();
++        all.dedup();
++        let mut edges = vec![0];
++        edges.extend(&all);
++        edges.push(chars.len());
++        let out: Vec<usize> = all.iter().enumerate().filter(|&(i, &x)| x - edges[i] >= 4 && edges[i + 2] - x >= 4).map(|(_, &x)| x).collect();
++        let mut c = self.compounds.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++        if c.len() >= MAX_COMPOUND_CACHE {
++            c.clear();
++        }
++        c.insert(word.to_string(), out.clone());
++        out
++    }
++}
++
 +#[cfg(test)]
 +mod tests {
 +    use super::*;
++
++    #[test]
++    fn compound_boundaries_from_analyses() {
++        let w = |s: &str| s.chars().collect::<Vec<char>>();
++        assert_eq!(analysis_boundaries(" st:vasútállomás po:noun ts:NOM hy:vas|út||állomás", &w("vasútállomás")), Some(vec![3, 5]));
++        assert_eq!(analysis_boundaries(" st:gépírás po:noun ts:NOM hy:3", &w("gépírás")), Some(vec![3]));
++        assert_eq!(
++            analysis_boundaries(" pa:kert st:kert po:noun ts:NOM pa:ajtóban  st:ajtó po:noun ts:NOM is:INE", &w("kertajtóban")),
++            Some(vec![4])
++        );
++        // the hy: of a later part counts from that part
++        assert_eq!(
++            analysis_boundaries(" pa:nyomtató st:nyomtató pa:beállítások  ( st:beállítás hy:2 | sp:be st:állít ) ", &w("nyomtatóbeállítások")),
++            Some(vec![8])
++        );
++        assert_eq!(analysis_boundaries(" pa:kert pa:ajtó", &w("kertajtóban")), None);
++    }
 +
 +    #[test]
 +    fn utf8_aff_is_detected() {
@@ -1364,6 +1588,22 @@ index 000000000..24c35dfb3
 +        assert_eq!(out, ["alfa", "almafa", "alma", "almák"]);
 +    }
 +
++    /// CraftOffice's vocabulary: a word inflected like a dictionary word, and a listed form.
++    #[test]
++    fn vocabulary_is_added() {
++        let dir = std::env::temp_dir().join("craftoffice_native_vocab");
++        std::fs::create_dir_all(&dir).unwrap();
++        std::fs::write(dir.join("t.aff"), "SET UTF-8\nSFX A Y 1\nSFX A 0 ok .\n").unwrap();
++        std::fs::write(dir.join("t.dic"), "1\npont/A\n").unwrap();
++        let mut h = craftoffice_hunspell::Hunspell::new(&dir.join("t.aff"), &dir.join("t.dic")).unwrap();
++        assert!(!h.spell("bájtok") && !h.spell("subnivel"));
++        add_vocabulary(&mut h, "# comment\nbájt\tpont\nsubnivel\n");
++        assert!(h.spell("bájt") && h.spell("bájtok") && h.spell("subnivel") && !h.spell("subnivelok"));
++        assert!(vocabulary(Path::new("/x/hu_HU.dic")).contains("bájt\tpont"));
++        assert!(vocabulary(Path::new("/x/ro_RO.dic")).contains("macrocomenzile"));
++        assert!(vocabulary(Path::new("/x/de_DE.dic")).is_empty());
++    }
++
 +    /// The whole path on a tiny dictionary with a frequency list.
 +    #[test]
 +    fn engine_checks_and_suggests() {
@@ -1379,7 +1619,7 @@ index 000000000..24c35dfb3
 +    }
 +}
 diff --git a/crates/proof/src/pack_lang.rs b/crates/proof/src/pack_lang.rs
-index 40562a8bf..3c46dcc75 100644
+index 16fc2cc3f..313d88152 100644
 --- a/crates/proof/src/pack_lang.rs
 +++ b/crates/proof/src/pack_lang.rs
 @@ -241,6 +241,11 @@ pub(crate) fn names(locale: PackLocale) -> Vec<String> {
@@ -1427,7 +1667,7 @@ index 40562a8bf..3c46dcc75 100644
      let known = |w: &str| d.check(w) || crate::in_user_dictionary(&w.to_lowercase());
      if w.contains('-') && !known(w) {
          return w.split('-').all(|p| p.chars().count() <= 1 || known(p));
-@@ -354,6 +378,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
+@@ -374,6 +398,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
      if d.is_empty() {
          return Vec::new();
      }
@@ -1440,7 +1680,7 @@ index 40562a8bf..3c46dcc75 100644
      if locale.primary() == "fr" { crate::fr::suggest_in(&d, word, max) } else { crate::affix_suggest::suggest_in(&d, word, max, &Tuning::DEFAULT) }
  }
  
-@@ -397,6 +427,9 @@ mod tests {
+@@ -417,6 +447,9 @@ mod tests {
              assert_eq!(PackLocale::new(bad), None, "{bad}");
          }
          assert_eq!(names(l("nl")), ["nl"]);
@@ -1450,3 +1690,131 @@ index 40562a8bf..3c46dcc75 100644
          assert_eq!(names(l("fr-FR")), ["fr_FR", "fr-FR", "fr"]);
          assert_eq!(names(l("sr-Latn")), ["sr_Latn", "sr-Latn"]);
          assert_eq!(names(l("sr-Latn-RS")), ["sr_Latn_RS", "sr-Latn-RS", "sr_Latn", "sr-Latn"]);
+diff --git a/crates/proof/src/vocab_hu.txt b/crates/proof/src/vocab_hu.txt
+new file mode 100644
+index 000000000..a297c1dfd
+--- /dev/null
++++ b/crates/proof/src/vocab_hu.txt
+@@ -0,0 +1,21 @@
++# CraftOffice: Hungarian words of reviewed software translations (LibreOffice, Firefox) that
++# the Magyar Ispell dictionary lacks or does not inflect. `word<TAB>dictionary word it inflects
++# like`. MIT OR Apache-2.0.
++bájt	pont
++élőfej	fej
++élőláb	láb
++előbeállítás	beállítás
++szürkeárnyalat	árnyalat
++percentilis	kvartilis
++metafájl	fájl
++albeosztás	beosztás
++almodul	modul
++alfunkció	funkció
++alszint	szint
++albejegyzés	bejegyzés
++önaláírt	aláírt
++ping	link
++ideogram	program
++gyorsparancs	parancs
++rákövetkező	következő
++gael	angol
+diff --git a/crates/proof/src/vocab_ro.txt b/crates/proof/src/vocab_ro.txt
+new file mode 100644
+index 000000000..d0eab389e
+--- /dev/null
++++ b/crates/proof/src/vocab_ro.txt
+@@ -0,0 +1,95 @@
++# CraftOffice: Romanian words of reviewed software translations (LibreOffice, Firefox) that the
++# dictionary lacks, as the forms they take (DOOM3 spelling, prefixes written together).
++# MIT OR Apache-2.0.
++arctangenta
++arctangente
++arctangentei
++arctangentelor
++arctangentă
++backupul
++backupului
++backupuri
++backupurile
++backupurilor
++debifa
++debifare
++debifarea
++debifează
++debifez
++debifeze
++debifezi
++debifând
++debifăm
++funcționalitățile
++funcționalităților
++macrocomanda
++macrocomandă
++macrocomenzi
++macrocomenzii
++macrocomenzile
++macrocomenzilor
++metaeticheta
++metaetichete
++metaetichetei
++metaetichetele
++metaetichetelor
++metaetichetă
++metafișier
++metafișiere
++metafișierele
++metafișierelor
++metafișierul
++metafișierului
++preformatat
++preformatata
++preformatate
++preformatatul
++preformatată
++preformatați
++pseudoelement
++pseudoelemente
++pseudoelementele
++pseudoelementelor
++pseudoelementul
++pseudoelementului
++subdocument
++subdocumente
++subdocumentele
++subdocumentelor
++subdocumentul
++subdocumentului
++subformular
++subformulare
++subformularele
++subformularelor
++subformularul
++subformularului
++subnivel
++subnivelul
++subnivelului
++subniveluri
++subnivelurile
++subnivelurilor
++subpunct
++subpuncte
++subpunctele
++subpunctelor
++subpunctul
++subpunctului
++subtotal
++subtotalul
++subtotalului
++subtotaluri
++subtotalurile
++subtotalurilor
++suprasarcina
++suprasarcini
++suprasarcinii
++suprasarcinile
++suprasarcinilor
++suprasarcină
++zoomul
++zoomului
++zoomuri
++zoomurile
++zoomurilor

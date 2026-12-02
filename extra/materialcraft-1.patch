@@ -1,0 +1,13 @@
+diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
+index a8b5e48..d1a145c 100644
+--- a/crates/ui-egui/src/os_window.rs
++++ b/crates/ui-egui/src/os_window.rs
+@@ -41,7 +41,7 @@ pub fn app_id() -> &'static str {
+ 
+ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
+     match identity {
+-        LaunchIdentity::Stable => "MaterialCraft",
++        LaunchIdentity::Stable => "CraftOffice Material",
+         LaunchIdentity::NightlyV1 => "MaterialCraft Nightly",
+     }
+ }

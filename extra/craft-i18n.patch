@@ -1,5 +1,963 @@
+diff --git a/ATTRIBUTION.md b/ATTRIBUTION.md
+index a40a846..60cb78f 100644
+--- a/ATTRIBUTION.md
++++ b/ATTRIBUTION.md
+@@ -354,3 +354,11 @@ strings, reusing the terms of the existing Hungarian and Romanian catalogs here
+ WordCraft, PhotoCraft) where they fit. They have not been reviewed by a native speaker yet; a
+ native-speaker review is pending. Hungarian strings that `hu/common.tsv` already translates the
+ same way are left to the shared catalog.
++
++## TextureCraft: Hungarian and Romanian catalogs (CraftOffice)
++
++`locales/hu/texturecraft.tsv` and `locales/ro/texturecraft.tsv` carry CraftOffice's TextureCraft
++tables over to the shared catalogs (Hungarian informal register; Romanian formal register with
++comma-below ș ț). An AI-assisted draft written with Claude (Anthropic) from the plain meaning of
++the English strings, clean room, pending review by a native speaker. Hungarian rows that
++`hu/common.tsv` already translates the same way are left to the shared catalog.
+diff --git a/locales/hu/texturecraft.tsv b/locales/hu/texturecraft.tsv
+new file mode 100644
+index 0000000..3050d5e
+--- /dev/null
++++ b/locales/hu/texturecraft.tsv
+@@ -0,0 +1,936 @@
++# Magyar (hu) interface catalog for TextureCraft (CraftOffice).
++# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
++#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
++#            word is a label that tells apart two meanings of the same English.
++#   escapes  \n  \t  \\  inside a column. `{name}` placeholders must appear in both columns (in any
++#            order), and a trailing "…" in one needs one in the other.
++#   Lines starting with # and blank lines are ignored. A missing entry shows in English.
++#
++# Clean room: every entry was written from the plain meaning of the English text in ordinary
++# computing vocabulary. No other product's localisation, string table or translated UI was
++# consulted or copied; add entries the same way.
++#
++# AI-assisted draft written with Claude (Anthropic) from the plain meaning of the English text
++# (clean room), pending review by a native speaker. Carried over from CraftOffice's TextureCraft
++# table (crates/ui-egui/src/i18n/hu.rs).
++
++	Baking {map} ({n}/{total})	{map} sütése ({n}/{total})
++	Baking {map} ({n}/{total}), texture set {set} of {sets}	{map} sütése ({n}/{total}), textúrakészlet: {set}/{sets}
++	Follow Newest Map	Legújabb térkép követése
++	Painting is paused while a bake is shown. Cancel the bake or wait for it to finish.	Amíg egy sütés látszik, a festés szünetel. Szakítsd meg a sütést, vagy várd meg, amíg befejeződik.
++	What the 3D view shows while the bake runs: the newest finished map, one finished map, or the material. Maps not baked yet show a neutral value.	Mit mutasson a 3D nézet sütés közben: a legutóbb elkészült térképet, egy választott kész térképet vagy az anyagot. A még nem sütött térképek semleges értéket mutatnak.
++	"{layer}" has no paint yet: the filter changes what you paint on it.	„{layer}” még nincs kifestve: a szűrő azt módosítja, amit ráfestesz.
++	0 turns autosave off. Copies go to {folder}	A 0 kikapcsolja az automatikus mentést. A másolatok helye: {folder}
++	2D view only	Csak 2D nézet
++	32 bits (float)	32 bit (lebegőpontos)
++	3D mesh	3D mesh
++	3D meshes	3D meshek
++	3D texture painting: layers, masks, smart materials, mesh map baking and export.	3D textúrafestés: rétegek, maszkok, intelligens anyagok, mesh-térképek sütése és exportálás.
++	3D view only	Csak 3D nézet
++	3D/2D views	3D/2D nézetek
++	A folder blends its children (pass-through). Set per-channel opacity in the layer rows.	A mappa összekeveri a gyermekelemeit (átmenő). A csatornánkénti átlátszatlanságot a rétegsorokban állíthatod be.
++	ACES filmic	ACES filmic
++	Ambient	Környezeti
++	AO intensity	AO-erősség
++	CraftOffice Texture	A TextureCraft névjegye
++	About TextureCraft...	A TextureCraft névjegye...
++	Add an anchor point to a layer below to use its stack as a mask.	Adj horgonypontot egy alatta lévő réteghez, hogy a veremét maszkként használhasd.
++	Add anchor point	Horgonypont hozzáadása
++	Add as decal (view center)	Hozzáadás matricaként (nézet közepe)
++	Add black mask	Fekete maszk hozzáadása
++	Add channel	Csatorna hozzáadása
++	Add color	Szín hozzáadása
++	Add compare mask	Összehasonlító maszk hozzáadása
++	Add effect	Effekt hozzáadása
++	Add fill	Kitöltés hozzáadása
++	Add fill layer	Kitöltőréteg hozzáadása
++	Add filter	Szűrő hozzáadása
++	Add folder	Mappa hozzáadása
++	Add generator	Generátor hozzáadása
++	Add levels	Szintek hozzáadása
++	Add mask	Maszk hozzáadása
++	Add mask with color selection	Maszk hozzáadása színkijelöléssel
++	Add output	Kimenet hozzáadása
++	Add paint	Festés hozzáadása
++	Add paint layer	Festőréteg hozzáadása
++	Add smart material from the shelf	Intelligens anyag hozzáadása a polcról
++	Add to the layer content	Hozzáadás a réteg tartalmához
++	Add to the mask	Hozzáadás a maszkhoz
++	Add white mask	Fehér maszk hozzáadása
++	Aligned: the offset set by the first stroke is kept. V + click sets a new source.	Igazított: az első ecsetvonás által beállított eltolás megmarad. V + kattintás új forrást állít be.
++	Alignment and culling	Igazítás és hátlapeltávolítás
++	All layers	Minden réteg
++	Alphas	Alfák
++	Also bound to {item} ({menu})	Ehhez is hozzá van rendelve: {item} ({menu})
++	Alt + LMB drag	Alt + bal gombos húzás
++	Ambient Occlusion	Környezeti takarás
++	Ambient occlusion	Környezeti takarás
++	Anchor point	Horgonypont
++	Anchor: {name}	Horgony: {name}
++	Anchor: {name} ({channel})	Horgony: {name} ({channel})
++	Angle (degrees)	Szög (fok)
++	Angle fade from	Szöghalványítás kezdete
++	Angle fade to	Szöghalványítás vége
++	Angle jitter	Szög ingadozása
++	Anisotropy angle	Anizotrópia szöge
++	Anisotropy level	Anizotrópia mértéke
++	Antialiasing	Élsimítás
++	Aperture	Rekesznyílás
++	ArtCraft website...	Az ArtCraft webhelye...
++	Assets	Elemek
++	Automatic (from the mesh UVs)	Automatikus (a mesh UV-jaiból)
++	Autosave every	Automatikus mentés ennyi időnként
++	Autosaves, smart materials, presets, templates and UI layouts go to the data folder. A new folder applies on restart; files already saved stay where they are.	Az automatikus mentések, intelligens anyagok, előbeállítások, sablonok és felületelrendezések az adatmappába kerülnek. Az új mappa újraindítás után lép életbe; a már mentett fájlok a helyükön maradnak.
++	Axis	Tengely
++	Back to painting	Vissza a festéshez
++	Backface culling	Hátlapeltávolítás
++	Bake an ID map (F8) to pick colors from the mesh.	Süss egy ID-térképet (F8), hogy színeket vehess fel a meshről.
++	Bake Mesh Maps	Mesh-térképek sütése
++	Bake mesh maps	Mesh-térképek sütése
++	Bake mesh maps (F8) for curvature, AO and thickness based generators.	Süss mesh-térképeket (F8) a görbületen, AO-n és vastagságon alapuló generátorokhoz.
++	Baked Lighting	Sütött megvilágítás
++	Baking	Sütés
++	Base color	Alapszín
++	Base color is the diffuse color, Specular the F0 color and Glossiness 1 - roughness (add these channels in the texture set settings).	Az alapszín a diffúz szín, a Spekuláris az F0 szín, a Fényesség pedig 1 - érdesség (ezeket a csatornákat a textúrakészlet beállításaiban adhatod hozzá).
++	Base color, Metallic, Roughness and Specular level.	Alapszín, Fémesség, Érdesség és Spekuláris szint.
++	Based on each texture set's size	Az egyes textúrakészletek mérete alapján
++	Basic settings	Alapbeállítások
++	Bent Normals	Hajlított normálok
++	Bevel	Letörés
++	Blending	Keverés
++	Blending mode of the displayed channel	A megjelenített csatorna keverési módja
++	Blur Directional	Irányított elmosás
++	Blur and sharpen	Elmosás és élesítés
++	Bounces	Visszaverődések
++	Bricks	Téglák
++	Brush	Ecset
++	Brush size	Ecsetméret
++	Brush size down / up	Ecsetméret csökkentése / növelése
++	Brushed lines	Csiszolt vonalak
++	Built-in (read-only): duplicate it to edit	Beépített (csak olvasható): szerkesztéshez duplikáld
++	Built-in templates are read-only: duplicate one to edit it	A beépített sablonok csak olvashatók: szerkesztéshez duplikálj egyet
++	Built-in: {mesh}	Beépített: {mesh}
++	Cage: {name}	Ketrec: {name}
++	Camera	Kamera
++	Go to camera 1	Ugrás az 1. kamerára
++	Go to camera 2	Ugrás a 2. kamerára
++	Go to camera 3	Ugrás a 3. kamerára
++	Go to camera 4	Ugrás a 4. kamerára
++	Go to camera 5	Ugrás az 5. kamerára
++	Go to camera 6	Ugrás a 6. kamerára
++	Go to camera 7	Ugrás a 7. kamerára
++	Go to camera 8	Ugrás a 8. kamerára
++	Go to camera 9	Ugrás a 9. kamerára
++	Camera settings	Kamerabeállítások
++	Cancel the stroke	Ecsetvonás megszakítása
++	Cell size (texels at 2K)	Cellaméret (texel 2K-nál)
++	Cells	Cellák
++	Channel source: uniform value, procedural, image or anchor	Csatornaforrás: egységes érték, procedurális, kép vagy horgony
++	Check for Updates...	Frissítések keresése...
++	Checker	Sakktábla
++	Clamp	Korlátozás
++	Clear	Kiürít
++	Clear mask	Maszk törlése
++	Clear recent projects	Legutóbbi projektek törlése
++	Click a mesh part to show or hide the selected layer on it.	Kattints a mesh egy részére, hogy megjelenítsd vagy elrejtsd rajta a kijelölt réteget.
++	Click the mesh to pick its material into the brush	Kattints a meshre, hogy felvedd az anyagát az ecsetbe
++	Click the mesh to place the decal	Kattints a meshre a matrica elhelyezéséhez
++	Click, then press the new shortcut (Esc cancels)	Kattints, majd nyomd le az új billentyűparancsot (Esc: mégse)
++	Close	Bezár
++	Closed path	Zárt útvonal
++	Cloud	Felhő
++	Clouds	Felhők
++	Coat normal	Bevonat normál
++	Coat roughness	Bevonat érdesség
++	Coat weight	Bevonat súlya
++	Color burn	Színégetés
++	Color dodge	Színderítés
++	Color of the light that travels under the surface (each channel goes as far as its value)	A felszín alatt haladó fény színe (minden csatorna az értékének megfelelő távolságig jut)
++	Color picker	Színválasztó
++	Color selection	Színkijelölés
++	Color to replace	Lecserélendő szín
++	Colors near the first shift towards the second, keeping their shading.	Az elsőhöz közeli színek a második felé tolódnak, megtartva az árnyalásukat.
++	Colors read as gray. Add a levels or blur effect above to shape the result.	A színek szürkeként olvasódnak be. Adj fölé szintek vagy elmosás effektet az eredmény formálásához.
++	Combine with the layer's height	Kombinálás a réteg magasságával
++	Compare mask	Összehasonlító maszk
++	Compositing	Kompozitálás
++	Constant	Állandó
++	Constants	Állandók
++	Contrast/Luminosity	Kontraszt/fényerő
++	Converted maps	Átalakított térképek
++	Copy RGB values	RGB-értékek másolása
++	Copy effect	Effekt másolása
++	Copy from	Másolás innen
++	Copy layer(s)	Réteg(ek) másolása
++	Copy the selected layer alone (its empty parts copy nothing)	Csak a kijelölt réteg másolása (az üres részei semmit sem másolnak)
++	Copy to all texture sets	Másolás minden textúrakészletbe
++	Copy what the texture set shows	Annak másolása, amit a textúrakészlet mutat
++	Couldn't encode the render	A renderelt kép nem kódolható
++	Couldn't export textures: {error}	A textúrák nem exportálhatók: {error}
++	Couldn't export the mesh: {error}	A mesh nem exportálható: {error}
++	Couldn't export the template: {error}	A sablon nem exportálható: {error}
++	Couldn't import {name}: {error}	{name} nem importálható: {error}
++	Couldn't open {name}: {error}	{name} nem nyitható meg: {error}
++	Couldn't read the render back from the GPU	A renderelt kép nem olvasható vissza a GPU-ról
++	Couldn't save the render: {error}	A renderelt kép nem menthető: {error}
++	Couldn't save {name}: {error}	{name} nem menthető: {error}
++	Count per stamp	Darabszám lenyomatonként
++	Crate	Láda
++	Create	Létrehoz
++	Create smart material	Intelligens anyag létrehozása
++	Ctrl+right-drag in a view sets the size and hardness, Ctrl+left-drag the flow and angle.	A Ctrl+jobb gombos húzás egy nézetben a méretet és a keménységet, a Ctrl+bal gombos húzás az áramlást és a szöget állítja.
++	Cube	Kocka
++	Current layer	Aktuális réteg
++	Cut effect	Effekt kivágása
++	Cut layer(s)	Réteg(ek) kivágása
++	Cyan / red	Cián / vörös
++	Cylinder	Henger
++	Cylindrical projection	Hengeres vetítés
++	Dark to light: the content's luminance picks a color along these stops.	Sötéttől világosig: a tartalom fénysűrűsége választ színt ezen pontok mentén.
++	Darken (Min)	Sötétítés (min.)
++	Data folder	Adatmappa
++	Decal	Matrica
++	Decal projection	Matricavetítés
++	Default camera	Alapértelmezett kamera
++	Delete the selected template	A kijelölt sablon törlése
++	Delete this camera	A kamera törlése
++	Deleted template "{name}"	„{name}” sablon törölve
++	Denoise	Zajszűrés
++	Depth of field	Mélységélesség
++	Depth of field (viewport and Rendering mode)	Mélységélesség (nézetablak és renderelési mód)
++	Depth of the sharp plane along the view (0: the orbit center)	Az éles sík mélysége a nézési irányban (0: a keringés középpontja)
++	Details saved to {file}	Részletek mentve ide: {file}
++	Dilation + default background color	Kiterjesztés + alapértelmezett háttérszín
++	Dilation + transparent	Kiterjesztés + átlátszó
++	Dilation infinite	Végtelen kiterjesztés
++	DirectX normal map	DirectX normáltérkép
++	Dirt	Kosz
++	Disable	Kikapcsolás
++	Displacement (height channel)	Elmozdítás (magasságcsatorna)
++	Display Settings	Megjelenítési beállítások
++	Display material	Anyag megjelenítése
++	Display next channel	Következő csatorna megjelenítése
++	Display next mesh map	Következő mesh-térkép megjelenítése
++	Display previous channel	Előző csatorna megjelenítése
++	Display previous mesh map	Előző mesh-térkép megjelenítése
++	Divide	Osztás
++	Document resolution	Dokumentumfelbontás
++	Documentation...	Dokumentáció...
++	Done on CPU: {n} / {max} samples, {s} s	Kész a CPU-n: {n} / {max} minta, {s} mp
++	Done on GPU: {n} / {max} samples, {s} s	Kész a GPU-n: {n} / {max} minta, {s} mp
++	Double-click to rename	Dupla kattintással átnevezhető
++	Download as	Letöltés mint
++	Downloaded {name}	{name} letöltve
++	Drag onto an output channel	Húzd egy kimeneti csatornára
++	Drags the layer stack's values along the stroke into the selected layer.	A rétegverem értékeit húzza az ecsetvonás mentén a kijelölt rétegbe.
++	Draws {name} of texture set "{set}". Edits to the source show in every instance.	A(z) „{set}” textúrakészlet {name} elemét rajzolja ki. A forrás módosításai minden példányban megjelennek.
++	Drag the frame to move the decal, a corner to scale it, the round handle to turn it	Húzd a keretet a matrica mozgatásához, egy sarkát a méretezéséhez, a kerek fogantyút a forgatásához
++	Drop an image from the Assets panel here to use it as this mesh map	Húzz ide egy képet az Elemek panelről, hogy ezt a mesh-térképet használd
++	Dry streaks	Száraz csíkok
++	Duplicate effect	Effekt duplikálása
++	Duplicate layer(s)	Réteg(ek) duplikálása
++	Duplicate the selected template	A kijelölt sablon duplikálása
++	Edge Detect	Élkeresés
++	Edit keyboard shortcuts...	Billentyűparancsok szerkesztése...
++	Edit quick mask	Gyorsmaszk szerkesztése
++	Editing quick mask: paint where painting is allowed (U to finish)	Gyorsmaszk szerkesztése: fess oda, ahol a festés engedélyezett (U: befejezés)
++	Editing the quick mask: strokes paint where painting is allowed. Press U to finish.	A gyorsmaszk szerkesztése: az ecsetvonások oda festenek, ahol a festés engedélyezett. A befejezéshez nyomd meg az U billentyűt.
++	Emissive	Emisszió
++	Enable or disable the effect	Az effekt be- vagy kikapcsolása
++	Enable quick mask	Gyorsmaszk bekapcsolása
++	Environment blur	Környezet elmosása
++	Environment exposure (EV)	Környezet expozíciója (EV)
++	Environment map	Környezeti térkép
++	Environment opacity	Környezet átlátszatlansága
++	Environment rotation	Környezet elforgatása
++	Environment settings	Környezeti beállítások
++	Environment: {name}	Környezet: {name}
++	Environments	Környezetek
++	Expand or collapse the folder	A mappa kibontása vagy összecsukása
++	Export Mesh...	Mesh exportálása...
++	Export Textures...	Textúrák exportálása...
++	Export mesh	Mesh exportálása
++	Export template	Sablon exportálása
++	Export templates	Exportsablonok
++	Export textures	Textúrák exportálása
++	Export the selected template (.json)	A kijelölt sablon exportálása (.json)
++	Exported mesh to {path}	Mesh exportálva ide: {path}
++	Exported template "{name}" to {path}	„{name}” sablon exportálva ide: {path}
++	Exported {n} textures to {folder}	{n} textúra exportálva ide: {folder}
++	F0 from specular level	F0 a spekuláris szintből
++	Fabric weave	Szövetminta
++	Field of view (deg)	Látószög (fok)
++	File name without extension; variables insert names	Fájlnév kiterjesztés nélkül; a változók neveket szúrnak be
++	File type	Fájltípus
++	Fill the closed path (lasso)	A zárt útvonal kitöltése (lasszó)
++	Fill the path (close it first)	Az útvonal kitöltése (előbb zárd le)
++	Filter the remaining noise while keeping edges and texture detail	A maradék zaj szűrése az élek és a textúrarészletek megtartásával
++	Filters	Szűrők
++	Fine noise	Finom zaj
++	Fingerprints	Ujjlenyomatok
++	Enter a finite number	Adj meg egy véges számot
++	Double-click or press Enter to edit	Kattints duplán, vagy nyomj Entert a szerkesztéshez
++	Fit the input range to the histogram	A bemeneti tartomány hisztogramhoz igazítása
++	Flatten layer	Réteg egyesítése
++	Flips the image's green channel, for normal maps made with Y pointing down	Megfordítja a kép zöld csatornáját a lefelé mutató Y-nal készült normáltérképekhez
++	Flow	Áramlás
++	Flow and opacity	Áramlás és átlátszatlanság
++	Flow jitter	Áramlás ingadozása
++	Focus distance	Fókusztávolság
++	Folders	Mappák
++	Follow path	Útvonal követése
++	For the whole project: how normal map images set as mesh maps are read (set them again after a change), and the default for export	A teljes projektre: hogyan olvasódnak be a mesh-térképként beállított normáltérkép-képek (módosítás után állítsd be őket újra), és az exportálás alapértéke
++	Free and open source (MIT OR Apache-2.0), written in Rust.	Ingyenes és nyílt forráskódú (MIT OR Apache-2.0), Rust nyelven írva.
++	From template	Sablonból
++	From template / project	Sablonból / projektből
++	GPU error: {error}	GPU-hiba: {error}
++	Geometry mask	Geometriai maszk
++	GGX specular with height-correlated Smith visibility, Lambert diffuse, split-sum image-based lighting with spherical-harmonics irradiance and horizon fading.	GGX spekuláris magasságkorrelált Smith-láthatósággal, Lambert-diffúz, split-sum képalapú megvilágítás gömbharmonikus irradianciával és horizonthalványítással.
++	General export parameters	Általános exportparaméterek
++	General properties	Általános tulajdonságok
++	Generator	Generátor
++	Geometry and UVs only	Csak geometria és UV-k
++	Glossiness	Fényesség
++	Glossiness from roughness	Fényesség az érdességből
++	Gradient Map	Színátmenet-leképezés
++	Gravity	Gravitáció
++	Gray + A	Szürke + A
++	Gray 50%	50%-os szürke
++	Group layer(s)	Réteg(ek) csoportosítása
++	Grunge	Grunge
++	HDR environments	HDR környezetek
++	HSL Perceptive	Érzékelés szerinti HSL
++	Half	Fél
++	Hammered	Kalapált
++	Hard light	Kemény fény
++	Hardness	Keménység
++	Height offset	Magasság eltolása
++	Height to normal strength	Magasságból normál erőssége
++	Hide UI	Felület elrejtése
++	High poly: {name}	High poly: {name}
++	Histogram Range	Hisztogramtartomány
++	Histogram Scan	Hisztogram-pásztázás
++	Histogram Shift	Hisztogram-eltolás
++	Hold S: left-drag rotates, right-drag scales, middle-drag moves the stencil.	Tartsd lenyomva az S-t: a bal gombos húzás forgatja, a jobb gombos méretezi, a középső gombos mozgatja a stencilt.
++	Hold V and click the mesh to set the clone source	Tartsd lenyomva a V-t, és kattints a meshre a klónozási forrás beállításához
++	Hold V and click the mesh to set the source, then paint elsewhere to copy it.	Tartsd lenyomva a V-t, és kattints a meshre a forrás beállításához, majd fess máshol a másoláshoz.
++	How far light travels under the surface, as a fraction of the mesh size (where the Scattering weight channel is painted)	Milyen messzire jut a fény a felszín alatt, a mesh méretének arányában (ahol a Szórás súlya csatorna festve van)
++	How strongly transmissive surfaces bend light (where the Transmission channel is painted): water 1.33, glass 1.5, diamond 2.42	Mennyire törik meg a fényt az áteresztő felületek (ahol az Áteresztés csatorna festve van): víz 1,33, üveg 1,5, gyémánt 2,42
++	Hue shift (degrees)	Színárnyalat-eltolás (fok)
++	ID	ID
++	Image: {name}	Kép: {name}
++	Import HDR...	HDR importálása...
++	Import a template (.json)	Sablon importálása (.json)
++	Import an image (File > Import resources) to project it onto the mesh.	Importálj egy képet (Fájl > Erőforrások importálása), hogy a meshre vetítsd.
++	Import images to use them in fills and masks	Importálj képeket, hogy kitöltésekben és maszkokban használhasd őket
++	Import resources...	Erőforrások importálása...
++	Import MaterialX material...	MaterialX anyag importálása...
++	MaterialX materials	MaterialX anyagok
++	Import...	Importálás...
++	Imported template "{name}"	„{name}” sablon importálva
++	Imported {name}	{name} importálva
++	Index of refraction	Törésmutató
++	Input high	Bemenet felső
++	Input low	Bemenet alsó
++	Input maps	Bemeneti térképek
++	Insert a variable	Változó beszúrása
++	Instance	Példány
++	Instantiate across texture sets	Példányosítás a textúrakészletek között
++	Intensity (texels at 2K)	Erősség (texel 2K-nál)
++	Interface scale	Felület mérete
++	Inverse Subtract	Fordított kivonás
++	Inverse divide	Fordított osztás
++	Invert mask	Maszk invertálása
++	Invert mask background	Maszkháttér invertálása
++	Invert mask value	Maszkérték invertálása
++	Invert quick mask	Gyorsmaszk invertálása
++	Jitters	Ingadozások
++	Join the ArtCraft community on Discord	Csatlakozz az ArtCraft közösséghez a Discordon
++	Join the community (Discord)...	Csatlakozz a közösséghez (Discord)...
++	Key light (shadow-casting light, direct only)	Fő fény (árnyékvető fény, csak közvetlen)
++	Keyboard	Billentyűzet
++	Keyboard shortcuts	Billentyűparancsok
++	Light azimuth (degrees)	Fény azimutja (fok)
++	Light elevation (degrees)	Fény emelkedési szöge (fok)
++	Light intensity	Fényerősség
++	LMB	Bal gomb
++	Layer mask	Rétegmaszk
++	Layer memory: {mb} MB	Rétegmemória: {mb} MB
++	Lazy mouse	Lusta egér
++	Lazy mouse distance	Lusta egér távolsága
++	Leather grain	Bőrszemcse
++	Lens size: how quickly things blur away from the focus distance	Lencseméret: milyen gyorsan mosódnak el a dolgok a fókusztávolságtól távolodva
++	Lifetime (steps)	Élettartam (lépés)
++	Light / direction	Fény / irány
++	Lighten (Max)	Világosítás (max.)
++	Linear burn	Lineáris égetés
++	Linear dodge (Add)	Lineáris derítés (összeadás)
++	Linear light	Lineáris fény
++	List of exports	Exportok listája
++	Load UI Layout	Felületelrendezés betöltése
++	Loaded UI layout {path}	Felületelrendezés betöltve: {path}
++	Log	Log
++	Luminosity	Fényesség
++	MMB drag / Alt + MMB	Középső gombos húzás / Alt + középső gomb
++	Made by the ArtCraft team and community.	Az ArtCraft csapata és közössége készítette.
++	Magenta / green	Bíbor / zöld
++	Main shader	Fő árnyaló
++	Marble veins	Márványerek
++	Mask Editor: Edge wear	Maszkszerkesztő: Élkopás
++	Mask value (gray)	Maszkérték (szürke)
++	Mask with height	Maszkolás magassággal
++	MatFinish Grind	MatFinish csiszolt
++	MatFinish Hammered	MatFinish kalapált
++	MatFinish Raw	MatFinish nyers
++	MatFinish Sanded	MatFinish homokfúvott
++	Material	Anyag
++	Material ball	Anyaggömb
++	Material finish	Anyagfelület
++	Materials	Anyagok
++	Maximum	Maximum
++	Mesh fill	Mesh-kitöltés
++	Mesh map: {map}	Mesh-térkép: {map}
++	Mesh maps	Mesh-térképek
++	Mesh maps baked	Mesh-térképek kisütve
++	Meshes	Meshek
++	Metallic	Fémesség
++	Minimum	Minimum
++	Minimum size (%)	Minimális méret (%)
++	Missing (bake to create)	Hiányzik (sütéssel hozható létre)
++	Mixed AO	Kevert AO
++	More in Assets > Alphas: click one, or drag it here	Továbbiak: Elemek > Alfák – kattints egyre, vagy húzd ide
++	Move down	Lejjebb
++	Move up	Feljebb
++	Moves the surface by the height channel on a finer copy of the mesh, at the height to normal strength (viewport only: painting follows the base surface)	A felületet a magasságcsatorna szerint mozdítja el a mesh egy finomabb másolatán, a magasságból normál erősségével (csak a nézetablakban: a festés az alapfelületet követi)
++	My smart materials	Saját intelligens anyagaim
++	New project	Új projekt
++	New project...	Új projekt...
++	New template	Új sablon
++	No GPU renderer available	Nincs elérhető GPU-renderelő
++	No font on this system can show this language	A rendszeren nincs olyan betűtípus, amely meg tudná jeleníteni ezt a nyelvet
++	No outputs yet: add one above, then drag input maps onto its channels.	Még nincsenek kimenetek: adj hozzá egyet fent, majd húzz bemeneti térképeket a csatornáira.
++	No padding (passthrough)	Nincs kitöltés (átmenő)
++	Noise amount	Zaj mértéke
++	Noise scale	Zaj mérete
++	Normal DirectX	Normál DirectX
++	Normal Invert	Normál invertálás
++	Normal OpenGL	Normál OpenGL
++	Normal from height	Normál magasságból
++	Normal map combine	Normáltérképek kombinálása
++	Normal map detail	Normáltérkép-részlet
++	Color space	Színtér
++	Normal map format	Normáltérkép formátuma
++	Normal map inverse detail	Normáltérkép fordított részlet
++	Normal: painting uses the flat normal	Normál: a festés a sík normált használja
++	Not enough GPU memory to show texture set "{name}" fully: lower the viewport Texture resolution in Settings. Painting and export are not affected.	Nincs elég GPU-memória a(z) „{name}” textúrakészlet teljes megjelenítéséhez: csökkentsd a nézetablak textúrafelbontását a Beállításokban. A festést és az exportálást ez nem érinti.
++	Not enough GPU memory to show {count} texture sets fully ({names}): lower the viewport Texture resolution in Settings. Painting and export are not affected.	Nincs elég GPU-memória {count} textúrakészlet teljes megjelenítéséhez ({names}): csökkentsd a nézetablak textúrafelbontását a Beállításokban. A festést és az exportálást ez nem érinti.
++	Not exported: no source in this texture set	Nincs exportálva: nincs forrás ebben a textúrakészletben
++	Not saved: {error}	Nincs mentve: {error}
++	Offset right	Eltolás jobbra
++	Offset up	Eltolás felfelé
++	Offset {axis}	Eltolás ({axis})
++	Offsets the textures by the height channel, at the height to normal strength	A magasságcsatorna szerint tolja el a textúrákat, a magasságból normál erősségével
++	Open sample project...	Mintaprojekt megnyitása...
++	Open...	Megnyitás...
++	Opened {name}	Megnyitva: {name}
++	Optional channels add a clear coat (Coat weight, Coat roughness, Coat normal), sheen (Sheen weight, color, roughness), anisotropy (Anisotropy level, angle), subsurface scattering (Scattering weight) and transmission (Transmission).	Az opcionális csatornák lakkréteget (Bevonat súlya, Bevonat érdesség, Bevonat normál), selyemfényt (Selyemfény súlya, színe, érdessége), anizotrópiát (Anizotrópia mértéke, szöge), felszín alatti szórást (Szórás súlya) és áteresztést (Áteresztés) adnak hozzá.
++	Orbit	Körbejárás
++	Orthographic	Ortografikus
++	Output directory	Kimeneti mappa
++	Output high	Kimenet felső
++	Output low	Kimenet alsó
++	Output template	Kimeneti sablon
++	Output templates	Kimeneti sablonok
++	Overlay opacity	Átfedés átlátszatlansága
++	PBR - Metallic Roughness (TextureCraft)	PBR – Fémesség/Érdesség (TextureCraft)
++	Pick color	Szín felvétele
++	PNG image	PNG-kép
++	Padding	Kitöltés
++	Paint	Festés
++	Paint chips	Pattogzó festék
++	Paint on the mesh to edit the layer content.	Fess a meshre a réteg tartalmának szerkesztéséhez.
++	Paint on the mesh to edit this mask. Use the Material tab's mask value for gray.	Fess a meshre a maszk szerkesztéséhez. Szürkéhez az Anyag lap maszkértékét használd.
++	Paint with the current tool	Festés az aktuális eszközzel
++	Painted layer pixels {pixels} MB, composited channels {composites} MB, compositing cache {cache} MB	Festett rétegpixelek {pixels} MB, kompozitált csatornák {composites} MB, kompozitálási gyorsítótár {cache} MB
++	Pan	Nézet mozgatása
++	Parallax occlusion (height channel)	Parallaxis takarás (magasságcsatorna)
++	Partial mask values follow the layer's height: high parts show first	A részleges maszkértékek a réteg magasságát követik: a magas részek látszanak először
++	Particle brush (slides down the surface)	Részecskeecset (lecsúszik a felületen)
++	Particle brush: particles slide down the surface	Részecskeecset: a részecskék lecsúsznak a felületen
++	Particles	Részecskék
++	Passthrough	Átmenő
++	Paste as instance	Beillesztés példányként
++	Paste effect	Effekt beillesztése
++	Paste layer(s)	Réteg(ek) beillesztése
++	Path trace on the processor instead of the graphics card (slower)	Útvonalkövetés a processzoron a videokártya helyett (lassabb)
++	Path: click adds a point, click the curve inserts one, drag moves it, Enter applies, Esc cancels	Útvonal: kattintás pontot ad hozzá, a görbére kattintás beszúr egyet, húzás mozgatja, Enter alkalmazza, Esc megszakítja
++	Pattern scale	Minta mérete
++	Perlin noise	Perlin-zaj
++	Pick focus in the viewport	Fókusz kijelölése a nézetablakban
++	Pin light	Tűfény
++	Place on the surface	Elhelyezés a felületen
++	Place path points on the mesh	Útvonalpontok elhelyezése a meshen
++	Planar projection	Síkvetítés
++	Plane	Sík
++	Polygon fill	Sokszögkitöltés
++	Pores	Pórusok
++	Position gradient	Pozíció-színátmenet
++	Position jitter	Pozíció ingadozása
++	Press a key...	Nyomj meg egy billentyűt...
++	Procedurals	Procedurálisok
++	Project	Projekt
++	Project Configuration...	Projektbeállítások...
++	Project opened	Projekt megnyitva
++	Project template	Projektsablon
++	Projection	Vetítés
++	Projects and meshes	Projektek és meshek
++	Quarter	Negyed
++	Quick mask	Gyorsmaszk
++	Quit	Kilépés
++	Radius (texels at 2K)	Sugár (texel 2K-nál)
++	RENDERING	RENDERELÉS
++	Range	Tartomány
++	Rebind any menu item, tool or command	Bármely menüpont, eszköz vagy parancs újra hozzárendelése
++	Recent projects	Legutóbbi projektek
++	Records the stack up to this layer. Fill effects in masks (and fill layers) above can read it as a source.	Rögzíti a vermet eddig a rétegig. A fölötte lévő maszkokban (és kitöltőrétegekben) lévő kitöltő effektek forrásként olvashatják.
++	Reimport mesh	Mesh újraimportálása
++	Remove channel	Csatorna eltávolítása
++	Remove effect	Effekt eltávolítása
++	Remove last	Utolsó eltávolítása
++	Remove layer	Réteg eltávolítása
++	Remove layer(s)	Réteg(ek) eltávolítása
++	Remove mask	Maszk eltávolítása
++	Remove point	Pont eltávolítása
++	Remove resource	Erőforrás eltávolítása
++	Remove the shortcut	Billentyűparancs eltávolítása
++	Remove this output	Kimenet eltávolítása
++	Remove unused resources...	Nem használt erőforrások eltávolítása...
++	Rename the selected template	A kijelölt sablon átnevezése
++	Render on the CPU	Renderelés a CPU-n
++	Rendering	Renderelés
++	Rendering (path traced)	Renderelés (útvonalkövetéssel)
++	Rendering on CPU: {n} / {max} samples, {s} s	Renderelés a CPU-n: {n} / {max} minta, {s} mp
++	Rendering on GPU: {n} / {max} samples, {s} s	Renderelés a GPU-n: {n} / {max} minta, {s} mp
++	Rendering, path traced	Renderelés, útvonalkövetéssel
++	Replace Color	Színcsere
++	Replacement color	Csereszín
++	Report a bug...	Hiba bejelentése...
++	Rescan the library folder	A könyvtármappa újraolvasása
++	Reset UI	Felület visszaállítása
++	Reset all	Összes visszaállítása
++	Reset to defaults	Alapértékek visszaállítása
++	Reset to {shortcut}	Visszaállítás erre: {shortcut}
++	Resizing	Átméretezés
++	Restore every default shortcut	Minden alapértelmezett billentyűparancs visszaállítása
++	Return to this step	Visszatérés ehhez a lépéshez
++	Right-click a layer > Create smart material	Jobb kattintás egy rétegen > Intelligens anyag létrehozása
++	Rotation (degrees)	Elforgatás (fok)
++	Roughness	Érdesség
++	Roughness from glossiness	Érdesség a fényességből
++	Round	Kerek
++	Rounded cube	Lekerekített kocka
++	Samples	Minták
++	Save UI Layout	Felületelrendezés mentése
++	Save a copy...	Másolat mentése...
++	Save as...	Mentés másként...
++	Save current layout...	Jelenlegi elrendezés mentése...
++	Save render...	Render mentése...
++	Save view as camera	Nézet mentése kameraként
++	Saved UI layout {path}	Felületelrendezés mentve: {path}
++	Saved {path}	Mentve: {path}
++	Saving UI layouts to files is available in the desktop app	A felületelrendezések fájlba mentése az asztali alkalmazásban érhető el
++	Scale	Méretarány
++	Scale / tiling	Méretarány / csempézés
++	Scatter color	Szórási szín
++	Scatter radius	Szórási sugár
++	Scattering weight	Szórás súlya
++	Scratches	Karcolások
++	Screenshot of the viewport	Képernyőkép a nézetablakról
++	Search all assets	Keresés az összes elem között
++	Search commands or keys	Parancsok vagy billentyűk keresése
++	Seed	Kezdőérték
++	Select a layer	Válassz ki egy réteget
++	Select an output template	Válassz egy kimeneti sablont
++	Select source	Forrás kiválasztása
++	Select the mask (Alt+click: show it in the viewport)	A maszk kijelölése (Alt+kattintás: megjelenítés a nézetablakban)
++	Select...	Kiválasztás...
++	Settings...	Beállítások...
++	Shader Settings	Árnyalóbeállítások
++	Shader instance	Árnyalópéldány
++	Sheen color	Selyemfény színe
++	Sheen color × weight	Selyemfény színe × súlya
++	Sheen roughness	Selyemfény érdessége
++	Sheen weight	Selyemfény súlya
++	Shift + wheel	Shift + görgő
++	Shortcuts list...	Billentyűparancsok listája...
++	Show on all parts	Megjelenítés minden részen
++	Show UV wireframe in the 2D view	UV-drótváz megjelenítése a 2D nézetben
++	Show entire mesh	Teljes mesh megjelenítése
++	Show log...	Napló megjelenítése...
++	Show or hide the layer	A réteg megjelenítése vagy elrejtése
++	Show or hide the texture set	A textúrakészlet megjelenítése vagy elrejtése
++	Show wireframe in the 3D view	Drótváz megjelenítése a 3D nézetben
++	Signed addition (AddSub)	Előjeles összeadás (AddSub)
++	Size in screen space	Méret képernyőtérben
++	Size jitter	Méret ingadozása
++	Size of the textures the viewport shows: lower uses less GPU memory with large texture sets. Painting and export keep full resolution.	A nézetablakban megjelenített textúrák mérete: a kisebb kevesebb GPU-memóriát használ nagy textúrakészleteknél. A festés és az exportálás teljes felbontással történik.
++	Slope Blur	Lejtős elmosás
++	Slope scale	Lejtő mértéke
++	Smart masks	Intelligens maszkok
++	Smart material saved to {path}	Intelligens anyag mentve ide: {path}
++	Smart materials	Intelligens anyagok
++	Smudge	Maszatolás
++	Soft light	Lágy fény
++	Source  U {u}  V {v}	Forrás  U {u}  V {v}
++	Specular	Spekuláris
++	Specular level	Spekuláris szint
++	Sphere	Gömb
++	Spherical projection	Gömbvetítés
++	Spray	Szórófej
++	Square	Négyzet
++	Stamp depth	Lenyomat mélysége
++	Starting render...	Renderelés indítása...
++	Stencil	Stencil
++	Steps	Lépések
++	Streaks	Csíkok
++	Stripes	Sávok
++	Stroke opacity	Ecsetvonás átlátszatlansága
++	Subsampling 2x2	Részmintavételezés 2x2
++	Subsampling 4x4	Részmintavételezés 4x4
++	Subsampling 8x8	Részmintavételezés 8x8
++	Subsurface scattering	Felszín alatti szórás
++	Tangent | Wrap	Érintő | Körbefutás
++	Temporal anti-aliasing (refines the 3D view while it is still)	Időbeli élsimítás (finomítja a 3D nézetet, amíg mozdulatlan)
++	Texture Sets	Textúrakészletek
++	Texture Set Settings	Textúrakészlet beállításai
++	Texture resolution	Textúrafelbontás
++	Texture set channels	Textúrakészlet csatornái
++	Texture sets	Textúrakészletek
++	TextureCraft had to close:	A TextureCraftnak le kellett állnia:
++	TextureCraft PBR - Metallic Roughness	TextureCraft PBR – Fémesség/Érdesség
++	TextureCraft PBR - Specular Glossiness	TextureCraft PBR – Spekuláris/Fényesség
++	TextureCraft project	TextureCraft-projekt
++	TextureCraft project or mesh	TextureCraft-projekt vagy mesh
++	Textures	Textúrák
++	Textures embedded; for game engines and most viewers	Beágyazott textúrák; játékmotorokhoz és a legtöbb megjelenítőhöz
++	Textures packaged; for USD tools and AR Quick Look	Csomagolt textúrák; USD-eszközökhöz és az AR Quick Lookhoz
++	The GPU couldn't render this scene: {error}	A GPU nem tudta renderelni ezt a jelenetet: {error}
++	The bake worker stopped	A sütési folyamat leállt
++	The eraser removes paint from the enabled channels.	A radír eltávolítja a festéket a bekapcsolt csatornákról.
++	The first stroke sets the offset from the source.	Az első ecsetvonás állítja be a forrástól való eltolást.
++	The image's alpha cuts the decal's shape; faces turned away and surfaces beyond its depth stay clear.	A kép alfája vágja ki a matrica alakját; az elfordult lapok és a mélységén túli felületek érintetlenek maradnak.
++	The next click in the 3D view moves the decal there	A 3D nézetben a következő kattintás oda helyezi a matricát
++	The resize worker stopped	Az átméretezési folyamat leállt
++	Thin areas	Vékony részek
++	Threshold	Küszöb
++	Tile	Csempézés
++	Tiles	Csempék
++	Tint	Színezet
++	Toggle mask	Maszk be/ki
++	Tolerance	Tűrés
++	Tone mapping	Tónusleképezés
++	Torus	Tórusz
++	Transmission	Áteresztés
++	Tri-planar projection	Háromsíkú vetítés
++	Triangle fill	Háromszögkitöltés
++	UDIM plane	UDIM-sík
++	UDIM tiles painted by this texture set, each at the set's size	A textúrakészlet által festett UDIM-csempék, mindegyik a készlet méretében
++	UI layout	Felületelrendezés
++	UI layout: {error}	Felületelrendezés: {error}
++	UI layouts	Felületelrendezések
++	UI {ms} ms	Felület {ms} ms
++	USD binary, textures alongside	USD bináris, mellette a textúrák
++	USD text, textures alongside	USD szöveges, mellette a textúrák
++	USDZ with textures	USDZ textúrákkal
++	UV checker	UV-ellenőrző
++	UV island fill	UV-sziget kitöltése
++	UV transformations	UV-transzformációk
++	UV projection	UV-vetítés
++	UV tiles	UV-csempék
++	UV tiles (UDIM)	UV-csempék (UDIM)
++	Uniform value	Egységes érték
++	Use an equirectangular .hdr or .exr image as the environment	Ekvirektanguláris .hdr vagy .exr kép használata környezetként
++	Use the control channel or `texturecraft-cli render` for screenshots	Képernyőképekhez használd a vezérlőcsatornát vagy a `texturecraft-cli render` parancsot
++	Version: {version} ({gpu})	Verzió: {version} ({gpu})
++	View through this camera	Nézet ezen a kamerán keresztül
++	Viewer settings	Megjelenítő beállításai
++	Viewport	Nézetablak
++	Viewport and brush (fixed)	Nézetablak és ecset (rögzített)
++	Views	Nézetek
++	Vivid light	Élénk fény
++	Voronoi	Voronoi
++	Warp Directional	Irányított hajlítás
++	Wavefront OBJ with MTL, textures alongside	Wavefront OBJ MTL-lel, mellette a textúrák
++	WebGPU isn't available in this browser, so TextureCraft runs on WebGL2: Rendering mode path traces on the CPU (slower) and large texture sets show at reduced resolution. A current Chrome, Edge or Safari has WebGPU.	A WebGPU nem érhető el ebben a böngészőben, ezért a TextureCraft WebGL2-n fut: a renderelési mód a CPU-n végzi az útvonalkövetést (lassabb), a nagy textúrakészletek pedig csökkentett felbontással jelennek meg. A Chrome, az Edge és a Safari jelenlegi verziói támogatják a WebGPU-t.
++	Wheel / Alt + RMB drag	Görgő / Alt + jobb gombos húzás
++	Width (texels at 2K)	Szélesség (texel 2K-nál)
++	Wood grain	Faerezet
++	Works in texture space, like the blur: it does not cross UV seams.	Textúratérben működik, mint az elmosás: nem lépi át az UV-varratokat.
++	World Space Normal	Világtér-normál
++	Yellow / blue	Sárga / kék
++	a missing layer	egy hiányzó réteg
++	aniso	aniz
++	aniso angle	aniz szög
++	ao	ao
++	coat	bevon
++	coat nrm	bevon nrm
++	coat rough	bevon érd
++	color	szín
++	emiss	emissz
++	glTF binary with textures	glTF bináris textúrákkal
++	gloss	fény
++	height	magasság
++	metal	fém
++	min	perc
++	missing	hiányzik
++	missing source	hiányzó forrás
++	no GPU	nincs GPU
++	none	nincs
++	nrm	nrm
++	off	ki
++	op	átl
++	rough	érd
++	scatter	szórás
++	sheen	selyem
++	sheen color	selyem szín
++	sheen rough	selyem érd
++	spec	spek
++	specular	spekuláris
++	transm	átereszt
++	{action} (undone)	{action} (visszavonva)
++	{file}: add above the selected layer (or drag it into the layer stack or onto the viewport)	{file}: hozzáadás a kijelölt réteg fölé (vagy húzd a rétegverembe vagy a nézetablakra)
++	{name} copy	{name} másolata
++	{n} bits	{n} bit
++	{n} control points. Click the mesh (or the 2D view) to add points and drag them to adjust; click the first point to close the path. Enter paints it with the brush (a closed, filled path fills its inside), Esc cancels.	{n} vezérlőpont. Kattints a meshre (vagy a 2D nézetre) pontok hozzáadásához, és húzd őket az igazításhoz; kattints az első pontra az útvonal lezárásához. Az Enter kifesti az ecsettel (a zárt, kitöltött útvonal a belsejét tölti ki), az Esc megszakítja.
++	{n} items share a shortcut; the first one listed wins.	{n} elemnek közös a billentyűparancsa; a listában az első érvényesül.
++	{pattern} (scale {scale}, seed {seed})	{pattern} (méretarány: {scale}, kezdőérték: {seed})
++	Template name	Sablon neve
++	Save current project as template	A jelenlegi projekt mentése sablonként
++	Distribution	Eloszlás
++	Cosine	Koszinusz
++	Normalization	Normalizálás
++	Brightness	Fényerő
++	Medium dark	Közepesen sötét
++	Medium light	Közepesen világos
++	Accent color	Kiemelőszín
++	Copper	Réz
++	Coral	Korall
++	Amber	Borostyán
++	Minimize	Minimalizálás
++	Title bar	Címsor
++	System title bar (applies on restart)	Rendszer címsora (újraindítás után lép életbe)
++	Use the operating system's window frame and buttons instead of TextureCraft's own title bar	Az operációs rendszer ablakkeretének és gombjainak használata a TextureCraft saját címsora helyett
++	My brushes	Saját ecseteim
++	Use this brush (keeps its size)	Ecset használata (megtartja a méretét)
++	Brush name	Ecsetnév
++	Save current brush	Jelenlegi ecset mentése
++	Start window	Kezdőablak
++	Show at startup	Megjelenítés indításkor
++	Continue with the sample project	Folytatás a mintaprojekttel
++	No recent projects yet	Még nincsenek legutóbbi projektek
++	Use as brush alpha	Használat ecset-alfaként
++	Place as decal	Elhelyezés matricaként
++	Click: turn this channel on or off. Alt+click: this channel only	Kattintás: a csatorna be- vagy kikapcsolása. Alt+kattintás: csak ez a csatorna
++	Show all	Összes megjelenítése
++	Hide all	Összes elrejtése
++	Invert show/hide	Megjelenítés/elrejtés megfordítása
++	Show or hide texture sets	Textúrakészletek megjelenítése vagy elrejtése
++	Focus: show only the active texture set	Fókusz: csak az aktív textúrakészlet megjelenítése
++	Don't save	Nincs mentés
++	Save the changes to {name} before closing?	Mented a(z) {name} módosításait bezárás előtt?
++	Remove skew correction	Ferdeségkorrekció eltávolítása
++	Twill weave	Sávolykötés
++	Save the changes to {name} first?	Előbb mented a(z) {name} módosításait?
++	Paths stay editable: pick one to move its points or change its brush and material, and the sublayer repaints at once. Add paths with the Path tool.	Az útvonalak szerkeszthetők maradnak: válassz ki egyet a pontjai mozgatásához vagy az ecsetje és anyaga módosításához, és az alréteg azonnal újrafestődik. Útvonalakat az Útvonal eszközzel adhatsz hozzá.
++	Import material...	Anyag importálása...
++	MaterialCraft material	MaterialCraft-anyag
++	Cooked at {size} px	Előállítva {size} px méretben
++	Re-cook	Újra előállítás
++	Open in MaterialCraft	Megnyitás a MaterialCraftban
++	Opened in MaterialCraft: use File > Send to TextureCraft there to bring your changes back	Megnyitva a MaterialCraftban: a módosítások visszahozásához használd ott a Fájl > Küldés a TextureCraftba parancsot
++	Parameters change in the desktop app, with MaterialCraft installed	A paraméterek az asztali alkalmazásban módosíthatók, ha a MaterialCraft telepítve van
++	Add High-Poly Meshes	High poly meshek hozzáadása
++	Apply Diffusion	Diffúzió alkalmazása
++	Attenuation	Csillapítás
++	Auto Tonemapping	Automatikus tónusleképezés
++	Average Normals	Normálok átlagolása
++	BBox	Befoglaló doboz
++	BSphere	Befoglaló gömb
++	Mesh Map Bakers	Mesh-térkép sütők
++	Common Settings	Közös beállítások
++	Mesh Map Settings	Mesh-térkép beállításai
++	Check All	Összes bejelölése
++	No Parameters	Nincsenek paraméterek
++	Bake Selected Textures ({n})	Kijelölt textúrák sütése ({n})
++	By Mesh Name	Mesh neve szerint
++	Cage	Ketrec
++	Cage Scene	Ketrecjelenet
++	Cage Type	Ketrec típusa
++	Color Generator	Színgenerátor
++	Color Source	Színforrás
++	Common Parameters	Közös paraméterek
++	Custom File	Egyéni fájl
++	Dilation Width	Kiterjesztés szélessége
++	Distance-Based	Távolságalapú
++	Edge Contrast	Élkontraszt
++	Edge Distance	Éltávolság
++	Edge Protection	Élvédelem
++	Enable Seams	Varratok engedélyezése
++	File ID	Fájlazonosító
++	Full Scene	Teljes jelenet
++	Generate from Mesh	Generálás meshből
++	Generate from Normal Map	Generálás normáltérképből
++	Ground Plane	Talajsík
++	Ground Plane Offset	Talajsík eltolása
++	High Poly Mesh Suffix	High poly mesh utótagja
++	High Poly Scene	High poly jelenet
++	High-Poly Parameters	High poly paraméterek
++	Ignore Backface	Hátlap figyelmen kívül hagyása
++	Ignore Backface Suffix	Hátlap figyelmen kívül hagyásának utótagja
++	Include in Bake	Belefoglalás a sütésbe
++	Load Cage	Ketrec betöltése
++	Lock Output Size	Kimeneti méret zárolása
++	Low Poly Mesh Suffix	Low poly mesh utótagja
++	Manual	Kézi
++	Material Color	Anyagszín
++	Max Frontal Distance	Max. elülső távolság
++	Max Occluder Distance	Max. takaró távolság
++	Max Rear Distance	Max. hátsó távolság
++	Mesh ID	Mesh-azonosító
++	Min Occluder Distance	Min. takaró távolság
++	No High-Poly Meshes	Nincsenek high poly meshek
++	Normalization Scale	Normalizálási méretarány
++	Normalization Type	Normalizálás típusa
++	Only Same Mesh Name	Csak azonos mesh-név
++	Output Size	Kimeneti méret
++	Match	Egyezés
++	Skew Correction Method	Ferdeségkorrekció módszere
++	Mesh Normals Based	Mesh-normálok alapján
++	Face Normals Based	Lapnormálok alapján
++	Reset Painted Cage	Festett ketrec visszaállítása
++	Paint Cage	Ketrec festése
++	Paint Skew Correction	Ferdeségkorrekció festése
++	Per Material	Anyagonként
++	Relative to Bounding Box	A befoglaló dobozhoz viszonyítva
++	Relative to Low Mesh	A low poly meshhez viszonyítva
++	Relative to Min/Max	A min./max. értékhez viszonyítva
++	Relative to Ray Distances	A sugártávolságokhoz viszonyítva
++	Remove Cage	Ketrec eltávolítása
++	Remove Skew Correction	Ferdeségkorrekció eltávolítása
++	Restore Defaults	Alapértékek visszaállítása
++	Return to Painting Mode	Vissza festési módba
++	Sampling Radius	Mintavételi sugár
++	Scaling Divisor	Méretezési osztó
++	Seams Intensity	Varratok erőssége
++	Secondary Rays	Másodlagos sugarak
++	Self Intersection	Önátmetszés
++	Self Occlusion	Öntakarás
++	Skew Correction	Ferdeségkorrekció
++	Smooth	Sima
++	Spread Angle	Szórási szög
++	Submesh	Részmesh
++	Use Low Poly Mesh as High Poly Mesh	Low poly mesh használata high poly meshként
++	Value Bounds Max	Értékhatár max.
++	Value Bounds Min	Értékhatár min.
++	Vertex Color	Csúcspontszín
++	Select the layer content	A réteg tartalmának kijelölése
++	Paint layer	Festőréteg
++	Fill layer	Kitöltőréteg
++	1 effect	1 effekt
++	{count} effects	{count} effekt
++	Mask effects	Maszkeffektek
++	Content effects	Tartalomeffektek
++	Fold or unfold these effects	Effektek kibontása vagy összecsukása
++	Remove resolution override	Felbontás-felülbírálás eltávolítása
++	Texture set resolution	Textúrakészlet felbontása
++	UV tile {tile} resolution	{tile}. UV-csempe felbontása
++	Angle span	Szögtartomány
++	Axis position	Tengely pozíciója
++	Count	Darabszám
++	Hide while painting	Elrejtés festés közben
++	Manipulator size	Manipulátor mérete
++	Mirror symmetry	Tükörszimmetria
++	Radial settings	Sugaras beállítások
++	Radial symmetry	Sugaras szimmetria
++	Show axis	Tengely megjelenítése
++	Show axis position manipulator	Tengelypozíció-manipulátor megjelenítése
++	Show cursor	Kurzor megjelenítése
++	Show intersection	Metszet megjelenítése
++	Show plane	Sík megjelenítése
++	Symmetry	Szimmetria
++	Symmetry color display	Szimmetria színes megjelenítése
++	Symmetry settings	Szimmetria beállításai
++	Advanced settings	Speciális beállítások
++	Import baked maps	Sütött térképek importálása
++	Name each file after its texture set, like Body_normal.png	Minden fájlt a textúrakészletéről nevezz el, például Body_normal.png
++	Add...	Hozzáadás...
++	Baked maps imported: {count}	Importált sütött térképek: {count}
++	Not imported: {files}	Nincs importálva: {files}
++	Baking Visualization	Sütés megjelenítése
++	Show for Selected Texture Set Only	Megjelenítés csak a kijelölt textúrakészletnél
++	High Definition Mesh (HP)	Nagy felbontású mesh (HP)
++	UV Seams	UV-varratok
++	Project Mesh (LP)	Vetítési mesh (LP)
++	Edges	Élek
++	Cavities	Mélyedések
++	Edges and cavities	Élek és mélyedések
++	Raw curvature	Nyers görbület
++	Detail sizes	Részletméretek
++	Reads the curvature map as baked: changing the mode or a size turns detail sizes on.	A görbületi térképet sütött formájában olvassa: a mód vagy egy méret módosítása bekapcsolja a részletméreteket.
++	A click fills what is under it; a dragged rectangle fills what it selects as it grows	Egy kattintás kitölti, ami alatta van; a húzott téglalap növekedés közben kitölti, amit kijelöl
++	Contained center: fill polygons whose center is in the rectangle	Befoglalt középpont: azon sokszögek kitöltése, amelyek középpontja a téglalapban van
++	Editing the quick mask: fills paint where painting is allowed. Press U to finish.	A gyorsmaszk szerkesztése: a kitöltések oda festenek, ahol a festés engedélyezett. A befejezéshez nyomd meg az U billentyűt.
++	Fill mode	Kitöltési mód
++	Fill only polygons the camera sees (3D view)	Csak a kamera által látott sokszögek kitöltése (3D nézet)
++	Hit-test	Találatvizsgálat
++	How a rectangle selects polygons	Hogyan jelöli ki a téglalap a sokszögeket
++	Intersection: fill polygons the rectangle touches	Metszés: a téglalap által érintett sokszögek kitöltése
++	Rectangle fill	Téglalapkitöltés
++	Select a paint layer or a layer's mask to fill	Válassz ki egy festőréteget vagy egy rétegmaszkot a kitöltéshez
++	Selection mode	Kijelölési mód
++	Triangle fills single triangles, Polygon whole quads and n-gons, Mesh the connected geometry, UV island the UV islands	A Háromszög egyes háromszögeket, a Sokszög teljes négyszögeket és n-szögeket, a Mesh az összefüggő geometriát, az UV-sziget az UV-szigeteket tölti ki
++	Visible polygons only	Csak látható sokszögek
++	"{layer}" can't be filled: select a paint layer or a layer's mask	„{layer}” nem tölthető ki: válassz ki egy festőréteget vagy egy rétegmaszkot
++	The file dialog couldn't be shown: {error}	A fájlpárbeszéd nem jeleníthető meg: {error}
++	The project changed while the dialog was open, so nothing was done	A projekt megváltozott, amíg a párbeszédablak nyitva volt, ezért nem történt semmi
++	Cores kept for the UI	A felületnek fenntartott magok
++	Max RAM while saving	Max. RAM mentéskor
++	Saving uses the other cores and at most this share of the free RAM. At least one core always works.	A mentés a többi magot és legfeljebb ennyi szabad RAM-ot használ. Legalább egy mag mindig dolgozik.
++	Max project size on open	Max. projektméret megnyitáskor
++	Maximum decompressed project data. Increase this limit to open larger projects.	A kitömörített projektadatok maximális mérete. Nagyobb projektek megnyitásához növeld ezt a korlátot.
++	Brush presets	Ecset-előbeállítások
++	Use this brush (with its size)	Ennek az ecsetnek a használata (a méretével)
++	Rename this brush	Ecset átnevezése
++	Replace with the current brush	Csere a jelenlegi ecsetre
++	Delete this brush	Ecset törlése
++	Add to the material library	Hozzáadás az anyagkönyvtárhoz
++	Added {name} to the library	{name} hozzáadva a könyvtárhoz
++	Detected maps	Felismert térképek
++	Import PBR texture folder...	PBR textúramappa importálása...
++	Import PBR textures	PBR textúrák importálása
++	Layer name	Réteg neve
++	Nothing recognised in this folder	Ebben a mappában semmi sem ismerhető fel
++	Packed (occlusion, roughness, metallic)	Összecsomagolt (takarás, érdesség, fémesség)
++	Triplanar	Háromsíkú
++	{n} files ignored	{n} fájl kihagyva
++	A mask anchor reads as its mask's gray.	A maszkhorgony a maszkja szürkeárnyalataként olvasódik.
++	Anchor points	Horgonypontok
++	Micro detail	Mikrorészlet
++	No anchor point below this layer	Nincs horgonypont e réteg alatt
++	Rename effect	Effekt átnevezése
++	Filter by type	Szűrés típus szerint
++	All libraries	Minden könyvtár
++	Browse folders	Mappák böngészése
++	Starter assets	Kezdő elemek
++	Your assets	Saját elemek
++	Reset query	Keresés alaphelyzetbe
++	Saved searches	Mentett keresések
++	Save the current search	A jelenlegi keresés mentése
++	Filter by path	Szűrés útvonal szerint
++	Hide non-applicable folders	Nem alkalmazható mappák elrejtése
++	Thumbnail size	Bélyegkép mérete
++	DirectX	DirectX
++	OpenGL	OpenGL
++	UV	UV
++	{layer} / mask / {name}	{layer} / maszk / {name}
++	About TextureCraft	A TextureCraft névjegye
 diff --git a/locales/hu/wordcraft.tsv b/locales/hu/wordcraft.tsv
-index e0406a2..c62a891 100644
+index e0406a2..8453754 100644
 --- a/locales/hu/wordcraft.tsv
 +++ b/locales/hu/wordcraft.tsv
 @@ -2591,3 +2591,8 @@
@@ -11,8 +969,1085 @@ index e0406a2..c62a891 100644
 +	Installed languages (CraftOffice)	Telepített nyelvek (CraftOffice)
 +	CraftOffice edition by AndyBcx: Hungarian and Romanian interface, spelling, autocorrect and thesaurus.	CraftOffice kiadás – AndyBcx: magyar és román felület, helyesírás, automatikus javítás és szinonimaszótár.
 +	CraftOffice: github.com/AndyBcx/CraftOffice	CraftOffice: github.com/AndyBcx/CraftOffice
+diff --git a/locales/ro/texturecraft.tsv b/locales/ro/texturecraft.tsv
+new file mode 100644
+index 0000000..de2b93a
+--- /dev/null
++++ b/locales/ro/texturecraft.tsv
+@@ -0,0 +1,1071 @@
++# Română (ro) interface catalog for TextureCraft (CraftOffice).
++# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
++#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
++#            word is a label that tells apart two meanings of the same English.
++#   escapes  \n  \t  \\  inside a column. `{name}` placeholders must appear in both columns (in any
++#            order), and a trailing "…" in one needs one in the other.
++#   Lines starting with # and blank lines are ignored. A missing entry shows in English.
++#
++# Clean room: every entry was written from the plain meaning of the English text in ordinary
++# computing vocabulary. No other product's localisation, string table or translated UI was
++# consulted or copied; add entries the same way.
++#
++# AI-assisted draft written with Claude (Anthropic) from the plain meaning of the English text
++# (clean room), pending review by a native speaker. Carried over from CraftOffice's TextureCraft
++# table (crates/ui-egui/src/i18n/ro.rs).
++
++	Baking {map} ({n}/{total})	Coacere {map} ({n}/{total})
++	Baking {map} ({n}/{total}), texture set {set} of {sets}	Coacere {map} ({n}/{total}), set de texturi {set} din {sets}
++	Follow Newest Map	Urmărire cea mai nouă hartă
++	Painting is paused while a bake is shown. Cancel the bake or wait for it to finish.	Pictura este suspendată cât timp este afișată o coacere. Anulați coacerea sau așteptați să se termine.
++	What the 3D view shows while the bake runs: the newest finished map, one finished map, or the material. Maps not baked yet show a neutral value.	Ce afișează vizualizarea 3D în timpul coacerii: cea mai nouă hartă finalizată, o hartă finalizată aleasă sau materialul. Hărțile încă necoapte afișează o valoare neutră.
++	"{layer}" has no paint yet: the filter changes what you paint on it.	„{layer}” nu are încă pictură: filtrul modifică ceea ce pictați pe el.
++	0 turns autosave off. Copies go to {folder}	0 dezactivează salvarea automată. Copiile sunt salvate în {folder}
++	2D view only	Doar vizualizare 2D
++	32 bits (float)	32 de biți (virgulă mobilă)
++	3D mesh	Mesh 3D
++	3D meshes	Mesh-uri 3D
++	3D texture painting: layers, masks, smart materials, mesh map baking and export.	Pictură de texturi 3D: straturi, măști, materiale inteligente, coacerea hărților de mesh și export.
++	3D view only	Doar vizualizare 3D
++	3D/2D views	Vizualizări 3D/2D
++	A folder blends its children (pass-through). Set per-channel opacity in the layer rows.	Un folder combină elementele copil (pass-through). Opacitatea per canal se setează în rândurile straturilor.
++	ACES filmic	ACES filmic
++	Ambient	Ambiant
++	AO intensity	Intensitate AO
++	CraftOffice Texture	Despre TextureCraft
++	About TextureCraft...	Despre TextureCraft...
++	Add an anchor point to a layer below to use its stack as a mask.	Adăugați un punct de ancoră unui strat de dedesubt pentru a folosi stiva acestuia ca mască.
++	Add anchor point	Adăugare punct de ancoră
++	Add as decal (view center)	Adăugare ca decal (centrul vizualizării)
++	Add black mask	Adăugare mască neagră
++	Add channel	Adăugare canal
++	Add color	Adăugare culoare
++	Add compare mask	Adăugare mască de comparare
++	Add effect	Adăugare efect
++	Add fill	Adăugare umplere
++	Add fill layer	Adăugare strat de umplere
++	Add filter	Adăugare filtru
++	Add folder	Adăugare folder
++	Add generator	Adăugare generator
++	Add levels	Adăugare niveluri
++	Add mask	Adăugare mască
++	Add mask with color selection	Adăugare mască cu selecție de culoare
++	Add output	Adăugare ieșire
++	Add paint	Adăugare pictură
++	Add paint layer	Adăugare strat de pictură
++	Add smart material from the shelf	Adăugare material inteligent de pe raft
++	Add to the layer content	Adăugare la conținutul stratului
++	Add to the mask	Adăugare la mască
++	Add white mask	Adăugare mască albă
++	Adjustments	Ajustări
++	Aligned: the offset set by the first stroke is kept. V + click sets a new source.	Aliniat: decalajul stabilit de prima tușă se păstrează. V + clic stabilește o sursă nouă.
++	Alignment	Aliniere
++	Alignment and culling	Aliniere și eliminare fețe
++	All layers	Toate straturile
++	Alpha	Alfa
++	Alphas	Alfa-uri
++	Also bound to {item} ({menu})	Atribuit și pentru {item} ({menu})
++	Alt + LMB drag	Alt + tragere cu butonul stâng
++	Always	Întotdeauna
++	Ambient Occlusion	Ocluzie ambientală
++	Ambient occlusion	Ocluzie ambientală
++	Amount	Cantitate
++	Anchor point	Punct de ancoră
++	Anchor: {name}	Ancoră: {name}
++	Anchor: {name} ({channel})	Ancoră: {name} ({channel})
++	Angle	Unghi
++	Angle (degrees)	Unghi (grade)
++	Angle fade from	Estompare după unghi de la
++	Angle fade to	Estompare după unghi până la
++	Angle jitter	Variație unghi
++	Anisotropy angle	Unghi anizotropie
++	Anisotropy level	Nivel anizotropie
++	Antialiasing	Antialiasing
++	Aperture	Diafragmă
++	Apply	Aplicare
++	ArtCraft website...	Site-ul web ArtCraft...
++	Assets	Resurse
++	Auto	Automat
++	Automatic (from the mesh UVs)	Automat (din UV-urile mesh-ului)
++	Autosave every	Salvare automată la fiecare
++	Autosaves, smart materials, presets, templates and UI layouts go to the data folder. A new folder applies on restart; files already saved stay where they are.	Salvările automate, materialele inteligente, presetările, șabloanele și aranjamentele interfeței sunt salvate în folderul de date. Un folder nou se aplică după repornire; fișierele deja salvate rămân unde sunt.
++	Axis	Axă
++	Back to painting	Înapoi la pictură
++	Backface culling	Eliminare fețe din spate
++	Bake an ID map (F8) to pick colors from the mesh.	Coaceți o hartă ID (F8) pentru a prelua culori de pe mesh.
++	Bake Mesh Maps	Coacere hărți de mesh
++	Bake mesh maps	Coacere hărți de mesh
++	Bake mesh maps (F8) for curvature, AO and thickness based generators.	Coaceți hărțile de mesh (F8) pentru generatoarele bazate pe curbură, AO și grosime.
++	Baked Lighting	Iluminare coaptă
++	Baking	Coacere
++	Base color	Culoare de bază
++	Base color is the diffuse color, Specular the F0 color and Glossiness 1 - roughness (add these channels in the texture set settings).	Culoarea de bază este culoarea difuză, Specular este culoarea F0, iar Luciul este 1 - rugozitate (adăugați aceste canale în setările setului de texturi).
++	Base color, Metallic, Roughness and Specular level.	Culoare de bază, Metalicitate, Rugozitate și Nivel specular.
++	Based on each texture set's size	Pe baza dimensiunii fiecărui set de texturi
++	Basic settings	Setări de bază
++	Bent Normals	Normale curbate
++	Bevel	Teșitură
++	Black	Negru
++	Blending	Amestecare
++	Blending mode of the displayed channel	Modul de amestecare al canalului afișat
++	Blur	Neclaritate
++	Blur Directional	Neclaritate direcțională
++	Blur and sharpen	Neclaritate și accentuare
++	Bounces	Reflexii
++	Bricks	Cărămizi
++	Brush	Pensulă
++	Brush size	Dimensiune pensulă
++	Brush size down / up	Micșorare / mărire pensulă
++	Brushed lines	Linii periate
++	Built-in (read-only): duplicate it to edit	Integrat (doar citire): duplicați-l pentru a-l edita
++	Built-in templates are read-only: duplicate one to edit it	Șabloanele integrate sunt doar în citire: duplicați unul pentru a-l edita
++	Built-in: {mesh}	Integrat: {mesh}
++	Cage: {name}	Cușcă: {name}
++	Camera	Cameră
++	Colors	Culori
++	Go to camera 1	Salt la camera 1
++	Go to camera 2	Salt la camera 2
++	Go to camera 3	Salt la camera 3
++	Go to camera 4	Salt la camera 4
++	Go to camera 5	Salt la camera 5
++	Go to camera 6	Salt la camera 6
++	Go to camera 7	Salt la camera 7
++	Go to camera 8	Salt la camera 8
++	Go to camera 9	Salt la camera 9
++	Camera settings	Setări cameră
++	Cancel	Anulare
++	Cancel the stroke	Anulare tușă
++	Cell size (texels at 2K)	Dimensiune celulă (texeli la 2K)
++	Cells	Celule
++	Channel	Canal
++	Channel source: uniform value, procedural, image or anchor	Sursa canalului: valoare uniformă, procedurală, imagine sau ancoră
++	Channels	Canale
++	Check for Updates...	Căutare actualizări...
++	Checker	Tablă de șah
++	Clamp	Limitare
++	Clear	Golire
++	Clear mask	Golire mască
++	Clear recent projects	Golire proiecte recente
++	Click a mesh part to show or hide the selected layer on it.	Faceți clic pe o parte a mesh-ului pentru a afișa sau ascunde stratul selectat pe ea.
++	Click the mesh to pick its material into the brush	Faceți clic pe mesh pentru a prelua materialul acestuia în pensulă
++	Click the mesh to place the decal	Faceți clic pe mesh pentru a plasa decalul
++	Click, then press the new shortcut (Esc cancels)	Faceți clic, apoi apăsați noua comandă rapidă (Esc anulează)
++	Clone	Clonare
++	Close	Închidere
++	Closed path	Traseu închis
++	Cloud	Nor
++	Clouds	Nori
++	Coat normal	Normală strat lac
++	Coat roughness	Rugozitate strat lac
++	Coat weight	Pondere strat lac
++	Color	Culoare
++	Color Balance	Balans de culoare
++	Color burn	Ardere culoare
++	Color dodge	Estompare culoare
++	Color of the light that travels under the surface (each channel goes as far as its value)	Culoarea luminii care se propagă sub suprafață (fiecare canal ajunge cât de departe îi permite valoarea)
++	Color picker	Selector de culoare
++	Color selection	Selecție de culoare
++	Color to replace	Culoare de înlocuit
++	Colors near the first shift towards the second, keeping their shading.	Culorile apropiate de prima se deplasează spre a doua, păstrându-și umbrirea.
++	Colors read as gray. Add a levels or blur effect above to shape the result.	Culorile sunt citite ca gri. Adăugați deasupra un efect de niveluri sau neclaritate pentru a modela rezultatul.
++	Combine with the layer's height	Combinare cu înălțimea stratului
++	Compare mask	Mască de comparare
++	Compositing	Compoziție
++	Constant	Constant
++	Constants	Constante
++	Contrast	Contrast
++	Contrast/Luminosity	Contrast/luminozitate
++	Converted maps	Hărți convertite
++	Copy RGB values	Copiere valori RGB
++	Copy effect	Copiere efect
++	Copy from	Copiere din
++	Copy layer(s)	Copiere strat(uri)
++	Copy the selected layer alone (its empty parts copy nothing)	Copiere doar a stratului selectat (părțile goale nu copiază nimic)
++	Copy to all texture sets	Copiere în toate seturile de texturi
++	Copy what the texture set shows	Copiere a ceea ce afișează setul de texturi
++	Couldn't encode the render	Randarea nu a putut fi codificată
++	Couldn't export textures: {error}	Texturile nu au putut fi exportate: {error}
++	Couldn't export the mesh: {error}	Mesh-ul nu a putut fi exportat: {error}
++	Couldn't export the template: {error}	Șablonul nu a putut fi exportat: {error}
++	Couldn't import {name}: {error}	Nu s-a putut importa {name}: {error}
++	Couldn't open {name}: {error}	Nu s-a putut deschide {name}: {error}
++	Couldn't read the render back from the GPU	Randarea nu a putut fi citită înapoi de pe GPU
++	Couldn't save the render: {error}	Randarea nu a putut fi salvată: {error}
++	Couldn't save {name}: {error}	Nu s-a putut salva {name}: {error}
++	Count per stamp	Număr per amprentă
++	Crate	Ladă
++	Create	Creare
++	Create smart material	Creare material inteligent
++	Ctrl+right-drag in a view sets the size and hardness, Ctrl+left-drag the flow and angle.	Ctrl+tragere cu butonul drept într-o vizualizare setează dimensiunea și duritatea, Ctrl+tragere cu butonul stâng fluxul și unghiul.
++	Cube	Cub
++	Current layer	Stratul curent
++	Curvature	Curbură
++	Cut effect	Decupare efect
++	Cut layer(s)	Decupare strat(uri)
++	Cyan / red	Cyan / roșu
++	Cylinder	Cilindru
++	Cylindrical projection	Proiecție cilindrică
++	Dark to light: the content's luminance picks a color along these stops.	De la întunecat la luminos: luminanța conținutului alege o culoare de-a lungul acestor marcaje.
++	Darken (Min)	Întunecare (min.)
++	Data folder	Folder de date
++	Decal	Decal
++	Decal projection	Proiecție decal
++	Default	Implicit
++	Default camera	Cameră implicită
++	Delete the selected template	Ștergere șablon selectat
++	Delete this camera	Ștergere această cameră
++	Deleted template "{name}"	S-a șters șablonul „{name}”
++	Denoise	Eliminare zgomot
++	Depth	Profunzime
++	Depth of field	Profunzime de câmp
++	Depth of field (viewport and Rendering mode)	Profunzime de câmp (zona de vizualizare și modul Randare)
++	Depth of the sharp plane along the view (0: the orbit center)	Profunzimea planului clar de-a lungul direcției de vizualizare (0: centrul orbitei)
++	Details saved to {file}	Detalii salvate în {file}
++	Difference	Diferență
++	Dilation + default background color	Dilatare + culoarea implicită de fundal
++	Dilation + transparent	Dilatare + transparent
++	Dilation infinite	Dilatare infinită
++	DirectX normal map	Hartă de normale DirectX
++	Dirt	Murdărie
++	Disable	Dezactivare
++	Dismiss	Închidere
++	Displacement (height channel)	Deplasare (canal de înălțime)
++	Display Settings	Setări de afișare
++	Display material	Afișare material
++	Display next channel	Afișare canal următor
++	Display next mesh map	Afișare hartă de mesh următoare
++	Display previous channel	Afișare canal anterior
++	Display previous mesh map	Afișare hartă de mesh anterioară
++	Distance	Distanță
++	Distort	Distorsionare
++	Divide	Împărțire
++	Document resolution	Rezoluție document
++	Documentation...	Documentație...
++	Done on CPU: {n} / {max} samples, {s} s	Finalizat pe CPU: {n} / {max} eșantioane, {s} s
++	Done on GPU: {n} / {max} samples, {s} s	Finalizat pe GPU: {n} / {max} eșantioane, {s} s
++	Double-click to rename	Dublu clic pentru redenumire
++	Download as	Descărcare ca
++	Downloaded {name}	S-a descărcat {name}
++	Drag onto an output channel	Trageți pe un canal de ieșire
++	Drags the layer stack's values along the stroke into the selected layer.	Trage valorile stivei de straturi de-a lungul tușei în stratul selectat.
++	Draws {name} of texture set "{set}". Edits to the source show in every instance.	Desenează {name} din setul de texturi „{set}”. Modificările sursei apar în fiecare instanță.
++	Drag the frame to move the decal, a corner to scale it, the round handle to turn it	Trageți de cadru pentru a muta decalul, de un colț pentru a-l scala, de mânerul rotund pentru a-l roti
++	Drop an image from the Assets panel here to use it as this mesh map	Plasați aici o imagine din panoul Resurse pentru a o folosi ca această hartă de mesh
++	Dry streaks	Dâre uscate
++	Duplicate effect	Duplicare efect
++	Duplicate layer(s)	Duplicare strat(uri)
++	Duplicate the selected template	Duplicare șablon selectat
++	Edge Detect	Detectare margini
++	Edit	Editare
++	Edit keyboard shortcuts...	Editare comenzi rapide de la tastatură...
++	Edit quick mask	Editare mască rapidă
++	Editing quick mask: paint where painting is allowed (U to finish)	Editare mască rapidă: pictați unde pictura este permisă (U pentru a termina)
++	Editing the quick mask: strokes paint where painting is allowed. Press U to finish.	Editarea măștii rapide: tușele pictează unde pictura este permisă. Apăsați U pentru a termina.
++	Emissive	Emisiv
++	Enable or disable the effect	Activare sau dezactivare efect
++	Enable quick mask	Activare mască rapidă
++	Environment blur	Neclaritate mediu
++	Environment exposure (EV)	Expunere mediu (EV)
++	Environment map	Hartă de mediu
++	Environment opacity	Opacitate mediu
++	Environment rotation	Rotație mediu
++	Environment settings	Setări mediu
++	Environment: {name}	Mediu: {name}
++	Environments	Medii
++	Eraser	Radieră
++	Exclusion	Excludere
++	Expand or collapse the folder	Extindere sau restrângere folder
++	Export	Export
++	Export Mesh...	Export mesh...
++	Export Textures...	Export texturi...
++	Export mesh	Export mesh
++	Export template	Export șablon
++	Export templates	Șabloane de export
++	Export textures	Export texturi
++	Export the selected template (.json)	Export șablon selectat (.json)
++	Exported mesh to {path}	Mesh exportat în {path}
++	Exported template "{name}" to {path}	Șablonul „{name}” a fost exportat în {path}
++	Exported {n} textures to {folder}	Texturi exportate în {folder}: {n}
++	F0 from specular level	F0 din nivelul specular
++	Fabric weave	Țesătură
++	Field of view (deg)	Câmp vizual (grade)
++	File	Fișier
++	File name without extension; variables insert names	Numele fișierului fără extensie; variabilele inserează nume
++	File type	Tip de fișier
++	Fill	Umplere
++	Fill the closed path (lasso)	Umplere traseu închis (lasou)
++	Fill the path (close it first)	Umplere traseu (închideți-l mai întâi)
++	Filter	Filtru
++	Filter the remaining noise while keeping edges and texture detail	Filtrează zgomotul rămas, păstrând marginile și detaliile texturii
++	Filters	Filtre
++	Fine noise	Zgomot fin
++	Fingerprints	Amprente digitale
++	Enter a finite number	Introduceți un număr finit
++	Double-click or press Enter to edit	Dublu clic sau apăsați Enter pentru editare
++	Fit the input range to the histogram	Potrivire interval de intrare la histogramă
++	Flatten layer	Aplatizare strat
++	Flips the image's green channel, for normal maps made with Y pointing down	Inversează canalul verde al imaginii, pentru hărți de normale create cu Y orientat în jos
++	Flow	Flux
++	Flow and opacity	Flux și opacitate
++	Flow jitter	Variație flux
++	Focus distance	Distanță de focalizare
++	Folder	Folder
++	Folders	Foldere
++	Follow path	Urmărire traseu
++	For the whole project: how normal map images set as mesh maps are read (set them again after a change), and the default for export	Pentru întregul proiect: modul în care sunt citite imaginile hărților de normale setate ca hărți de mesh (setați-le din nou după o modificare) și valoarea implicită pentru export
++	Free and open source (MIT OR Apache-2.0), written in Rust.	Gratuit și open source (MIT OR Apache-2.0), scris în Rust.
++	From template	Din șablon
++	From template / project	Din șablon / proiect
++	Full	Complet
++	GPU error: {error}	Eroare GPU: {error}
++	Geometry mask	Mască de geometrie
++	GGX specular with height-correlated Smith visibility, Lambert diffuse, split-sum image-based lighting with spherical-harmonics irradiance and horizon fading.	Specular GGX cu vizibilitate Smith corelată cu înălțimea, difuz Lambert, iluminare bazată pe imagine split-sum cu iradianță în armonici sferice și estompare la orizont.
++	Gamma	Gamma
++	General export parameters	Parametri generali de export
++	General properties	Proprietăți generale
++	Generator	Generator
++	Geometry and UVs only	Doar geometrie și UV-uri
++	Glossiness	Luciu
++	Glossiness from roughness	Luciu din rugozitate
++	Glow	Strălucire
++	Gradient	Degrade
++	Gradient Map	Hartă de degrade
++	Gravity	Gravitație
++	Gray	Gri
++	Gray + A	Gri + A
++	Gray 50%	Gri 50%
++	Grayscale	Tonuri de gri
++	Group layer(s)	Grupare strat(uri)
++	Grunge	Grunge
++	HDR environments	Medii HDR
++	High Pass	Trecere de sus
++	HSL Perceptive	HSL perceptiv
++	Half	Jumătate
++	Hammered	Ciocănit
++	Hard light	Lumină puternică
++	Hardness	Duritate
++	Height	Înălțime
++	Height offset	Decalaj înălțime
++	Height to normal strength	Intensitate înălțime în normală
++	Help	Ajutor
++	Hide UI	Ascundere interfață
++	High	Ridicată
++	High poly: {name}	High poly: {name}
++	Highlights	Lumini
++	Histogram Range	Interval histogramă
++	Histogram Scan	Scanare histogramă
++	Histogram Shift	Deplasare histogramă
++	History	Istoric
++	Hold S: left-drag rotates, right-drag scales, middle-drag moves the stencil.	Țineți apăsat S: tragerea cu butonul stâng rotește, cu cel drept scalează, cu cel din mijloc mută stencilul.
++	Hold V and click the mesh to set the clone source	Țineți apăsat V și faceți clic pe mesh pentru a stabili sursa de clonare
++	Hold V and click the mesh to set the source, then paint elsewhere to copy it.	Țineți apăsat V și faceți clic pe mesh pentru a stabili sursa, apoi pictați în altă parte pentru a o copia.
++	How far light travels under the surface, as a fraction of the mesh size (where the Scattering weight channel is painted)	Cât de departe se propagă lumina sub suprafață, ca fracțiune din dimensiunea mesh-ului (acolo unde este pictat canalul Pondere împrăștiere)
++	How strongly transmissive surfaces bend light (where the Transmission channel is painted): water 1.33, glass 1.5, diamond 2.42	Cât de puternic refractă lumina suprafețele transmisive (acolo unde este pictat canalul Transmisie): apă 1,33, sticlă 1,5, diamant 2,42
++	Hue shift (degrees)	Deplasare nuanță (grade)
++	ID	ID
++	Image: {name}	Imagine: {name}
++	Images	Imagini
++	Import HDR...	Import HDR...
++	Import a template (.json)	Import șablon (.json)
++	Import an image (File > Import resources) to project it onto the mesh.	Importați o imagine (Fișier > Import resurse) pentru a o proiecta pe mesh.
++	Import images to use them in fills and masks	Importați imagini pentru a le folosi în umpleri și măști
++	Import resources...	Import resurse...
++	Import MaterialX material...	Import material MaterialX...
++	MaterialX materials	Materiale MaterialX
++	Import...	Import...
++	Imported template "{name}"	S-a importat șablonul „{name}”
++	Imported {name}	S-a importat {name}
++	Index of refraction	Indice de refracție
++	Input high	Intrare maximă
++	Input low	Intrare minimă
++	Input maps	Hărți de intrare
++	Insert a variable	Inserare variabilă
++	Instance	Instanță
++	Instantiate across texture sets	Instanțiere în seturile de texturi
++	Intensity (texels at 2K)	Intensitate (texeli la 2K)
++	Interface	Interfață
++	Interface scale	Scară interfață
++	Inverse Subtract	Scădere inversă
++	Inverse divide	Împărțire inversă
++	Invert	Inversare
++	Invert mask	Inversare mască
++	Invert mask background	Inversare fundal mască
++	Invert mask value	Inversare valoare mască
++	Invert quick mask	Inversare mască rapidă
++	Jitters	Variații
++	Join the ArtCraft community on Discord	Alăturați-vă comunității ArtCraft pe Discord
++	Join the community (Discord)...	Alăturați-vă comunității (Discord)...
++	Key light (shadow-casting light, direct only)	Lumină principală (proiectează umbre, doar directă)
++	Keyboard	Tastatură
++	Keyboard shortcuts	Comenzi rapide de la tastatură
++	Light azimuth (degrees)	Azimut lumină (grade)
++	Light elevation (degrees)	Elevație lumină (grade)
++	Light intensity	Intensitate lumină
++	LMB	Buton stâng
++	Language	Limbă
++	Layer mask	Mască de strat
++	Layer memory: {mb} MB	Memorie straturi: {mb} MB
++	Layers	Straturi
++	Lazy mouse	Mouse leneș
++	Lazy mouse distance	Distanță mouse leneș
++	Leather grain	Granulație piele
++	Lens size: how quickly things blur away from the focus distance	Dimensiunea lentilei: cât de repede se estompează obiectele departe de distanța de focalizare
++	Level	Nivel
++	Levels	Niveluri
++	Lifetime (steps)	Durată de viață (pași)
++	Light / direction	Lumină / direcție
++	Lighten (Max)	Luminare (max.)
++	Lightness	Luminozitate
++	Linear	Liniar
++	Linear burn	Ardere liniară
++	Linear dodge (Add)	Sobreexpunere liniară (adunare)
++	Linear light	Lumină liniară
++	List of exports	Listă de exporturi
++	Load UI Layout	Încărcare aranjament interfață
++	Loaded UI layout {path}	S-a încărcat aranjamentul interfeței {path}
++	Log	Log
++	Low	Scăzută
++	Luminosity	Luminozitate
++	MMB drag / Alt + MMB	Tragere cu butonul din mijloc / Alt + buton mijloc
++	Made by the ArtCraft team and community.	Realizat de echipa și comunitatea ArtCraft.
++	Magenta / green	Magenta / verde
++	Main shader	Shader principal
++	Marble veins	Vinișoare de marmură
++	Mask	Mască
++	Mask Editor: Edge wear	Editor de mască: uzură margini
++	Mask value (gray)	Valoare mască (gri)
++	Mask with height	Mascare cu înălțime
++	MatFinish Grind	MatFinish șlefuit
++	MatFinish Hammered	MatFinish ciocănit
++	MatFinish Raw	MatFinish brut
++	MatFinish Sanded	MatFinish sablat
++	Material	Material
++	Material ball	Sferă de material
++	Material finish	Finisaj material
++	Materials	Materiale
++	Maximum	Maximum
++	Mesh fill	Umplere mesh
++	Mesh map: {map}	Hartă de mesh: {map}
++	Mesh maps	Hărți de mesh
++	Mesh maps baked	Hărți de mesh coapte
++	Meshes	Mesh-uri
++	Metallic	Metalicitate
++	Midtones	Tonuri medii
++	Minimum	Minimum
++	Minimum size (%)	Dimensiune minimă (%)
++	Missing (bake to create)	Lipsă (coaceți pentru a crea)
++	Mixed AO	AO mixt
++	Mode	Mod
++	More in Assets > Alphas: click one, or drag it here	Mai multe în Resurse > Alfa-uri: faceți clic pe unul sau trageți-l aici
++	Mosaic	Mozaic
++	Move down	Mutare în jos
++	Move up	Mutare în sus
++	Moves the surface by the height channel on a finer copy of the mesh, at the height to normal strength (viewport only: painting follows the base surface)	Deplasează suprafața după canalul de înălțime pe o copie mai fină a mesh-ului, la intensitatea înălțime în normală (doar în zona de vizualizare: pictura urmează suprafața de bază)
++	Multiply	Multiplicare
++	My smart materials	Materialele mele inteligente
++	Name	Nume
++	New project	Proiect nou
++	New project...	Proiect nou...
++	New template	Șablon nou
++	No GPU renderer available	Niciun motor de randare GPU disponibil
++	No font on this system can show this language	Niciun font de pe acest sistem nu poate afișa această limbă
++	No outputs yet: add one above, then drag input maps onto its channels.	Încă nu există ieșiri: adăugați una mai sus, apoi trageți hărți de intrare pe canalele acesteia.
++	No padding (passthrough)	Fără margine (pass-through)
++	Noise amount	Cantitate zgomot
++	Noise scale	Scară zgomot
++	None	Niciunul
++	Normal	Normal
++	Normal DirectX	Normală DirectX
++	Normal Invert	Inversare normală
++	Normal OpenGL	Normală OpenGL
++	Normal from height	Normală din înălțime
++	Normal map combine	Combinare hărți de normale
++	Normal map detail	Detaliu hartă de normale
++	Color space	Spațiu de culoare
++	Normal map format	Format hartă de normale
++	Normal map inverse detail	Detaliu invers hartă de normale
++	Normal: painting uses the flat normal	Normal: pictura folosește normala plată
++	Not enough GPU memory to show texture set "{name}" fully: lower the viewport Texture resolution in Settings. Painting and export are not affected.	Memorie GPU insuficientă pentru a afișa complet setul de texturi „{name}”: reduceți Rezoluția texturilor din zona de vizualizare în Setări. Pictura și exportul nu sunt afectate.
++	Not enough GPU memory to show {count} texture sets fully ({names}): lower the viewport Texture resolution in Settings. Painting and export are not affected.	Memorie GPU insuficientă pentru a afișa complet {count} seturi de texturi ({names}): reduceți Rezoluția texturilor din zona de vizualizare în Setări. Pictura și exportul nu sunt afectate.
++	Not exported: no source in this texture set	Neexportat: nicio sursă în acest set de texturi
++	Not saved: {error}	Nesalvat: {error}
++	Off	Dezactivat
++	Offset	Decalaj
++	Offset right	Decalaj la dreapta
++	Offset up	Decalaj în sus
++	Offset {axis}	Decalaj {axis}
++	Offsets the textures by the height channel, at the height to normal strength	Decalează texturile după canalul de înălțime, la intensitatea înălțime în normală
++	On	Activat
++	Opacity	Opacitate
++	Open sample project...	Deschidere proiect exemplu...
++	Open...	Deschidere...
++	Opened {name}	S-a deschis {name}
++	Optional channels add a clear coat (Coat weight, Coat roughness, Coat normal), sheen (Sheen weight, color, roughness), anisotropy (Anisotropy level, angle), subsurface scattering (Scattering weight) and transmission (Transmission).	Canalele opționale adaugă un strat de lac (Pondere strat lac, Rugozitate strat lac, Normală strat lac), luciu de țesătură (Pondere sheen, culoare, rugozitate), anizotropie (Nivel anizotropie, unghi), împrăștiere subsuprafață (Pondere împrăștiere) și transmisie (Transmisie).
++	Orbit	Orbitare
++	Orthographic	Ortografic
++	Perspective	Perspectivă
++	Output directory	Director de ieșire
++	Output high	Ieșire maximă
++	Output low	Ieșire minimă
++	Output template	Șablon de ieșire
++	Output templates	Șabloane de ieșire
++	Overlay	Suprapunere
++	Overlay opacity	Opacitate suprapunere
++	PBR - Metallic Roughness (TextureCraft)	PBR - Metalicitate/Rugozitate (TextureCraft)
++	Pick color	Preluare culoare
++	PNG image	Imagine PNG
++	Padding	Margine
++	Paint	Pictură
++	Paint chips	Vopsea ciobită
++	Paint on the mesh to edit the layer content.	Pictați pe mesh pentru a edita conținutul stratului.
++	Paint on the mesh to edit this mask. Use the Material tab's mask value for gray.	Pictați pe mesh pentru a edita această mască. Pentru gri folosiți valoarea măștii din fila Material.
++	Paint with the current tool	Pictare cu instrumentul curent
++	Painted layer pixels {pixels} MB, composited channels {composites} MB, compositing cache {cache} MB	Pixeli de straturi pictați {pixels} MB, canale compuse {composites} MB, cache de compoziție {cache} MB
++	Painting	Pictură
++	Pan	Panoramare
++	Parallax occlusion (height channel)	Ocluzie parallax (canal de înălțime)
++	Partial mask values follow the layer's height: high parts show first	Valorile parțiale ale măștii urmează înălțimea stratului: părțile înalte apar primele
++	Particle brush (slides down the surface)	Pensulă cu particule (alunecă pe suprafață)
++	Particle brush: particles slide down the surface	Pensulă cu particule: particulele alunecă în jos pe suprafață
++	Particles	Particule
++	Passthrough	Pass-through
++	Paste as instance	Lipire ca instanță
++	Paste effect	Lipire efect
++	Paste layer(s)	Lipire strat(uri)
++	Path	Traseu
++	Path trace on the processor instead of the graphics card (slower)	Path tracing pe procesor în loc de placa video (mai lent)
++	Path: click adds a point, click the curve inserts one, drag moves it, Enter applies, Esc cancels	Traseu: clic adaugă un punct, clic pe curbă inserează unul, tragerea îl mută, Enter aplică, Esc anulează
++	Pattern scale	Scară model
++	Perlin noise	Zgomot Perlin
++	Pick focus in the viewport	Alegere focalizare în zona de vizualizare
++	Pin light	Lumină punctuală
++	Place on the surface	Plasare pe suprafață
++	Place path points on the mesh	Plasare puncte de traseu pe mesh
++	Planar projection	Proiecție planară
++	Plane	Plan
++	Polygon fill	Umplere poligon
++	Pores	Pori
++	Position	Poziție
++	Position gradient	Degrade de poziție
++	Position jitter	Variație poziție
++	Posterize	Posterizare
++	Press a key...	Apăsați o tastă...
++	Procedurals	Procedurale
++	Project	Proiect
++	Project Configuration...	Configurare proiect...
++	Project opened	Proiect deschis
++	Project template	Șablon de proiect
++	Projection	Proiecție
++	Projects and meshes	Proiecte și mesh-uri
++	Properties	Proprietăți
++	Quarter	Sfert
++	Quick mask	Mască rapidă
++	Quit	Ieșire
++	Radius (texels at 2K)	Rază (texeli la 2K)
++	RENDERING	RANDARE
++	Range	Interval
++	Rebind any menu item, tool or command	Reatribuirea oricărui element de meniu, instrument sau comandă
++	Recent projects	Proiecte recente
++	Records the stack up to this layer. Fill effects in masks (and fill layers) above can read it as a source.	Înregistrează stiva până la acest strat. Efectele de umplere din măștile (și straturile de umplere) de deasupra o pot citi ca sursă.
++	Redo	Refacere
++	Reimport mesh	Reimport mesh
++	Remove	Eliminare
++	Remove channel	Eliminare canal
++	Remove effect	Eliminare efect
++	Remove last	Eliminare ultimul
++	Remove layer	Eliminare strat
++	Remove layer(s)	Eliminare strat(uri)
++	Remove mask	Eliminare mască
++	Remove point	Eliminare punct
++	Remove resource	Eliminare resursă
++	Remove the shortcut	Eliminare comandă rapidă
++	Remove this output	Eliminare această ieșire
++	Remove unused resources...	Eliminare resurse neutilizate...
++	Rename the selected template	Redenumire șablon selectat
++	Render on the CPU	Randare pe CPU
++	Rendering	Randare
++	Rendering (path traced)	Randare (path tracing)
++	Rendering on CPU: {n} / {max} samples, {s} s	Randare pe CPU: {n} / {max} eșantioane, {s} s
++	Rendering on GPU: {n} / {max} samples, {s} s	Randare pe GPU: {n} / {max} eșantioane, {s} s
++	Rendering, path traced	Randare, path tracing
++	Replace	Înlocuire
++	Replace Color	Înlocuire culoare
++	Replacement color	Culoare de înlocuire
++	Report a bug...	Raportare eroare...
++	Rescan the library folder	Rescanare folder bibliotecă
++	Reset	Resetare
++	Reset UI	Resetare interfață
++	Reset all	Resetare totală
++	Reset to defaults	Resetare la valorile implicite
++	Reset to {shortcut}	Resetare la {shortcut}
++	Resizing	Redimensionare
++	Restore every default shortcut	Restabilire a tuturor comenzilor rapide implicite
++	Return to this step	Revenire la acest pas
++	Right-click a layer > Create smart material	Clic dreapta pe un strat > Creare material inteligent
++	Rotation	Rotație
++	Rotation (degrees)	Rotație (grade)
++	Roughness	Rugozitate
++	Roughness from glossiness	Rugozitate din luciu
++	Round	Rotund
++	Rounded cube	Cub rotunjit
++	Samples	Eșantioane
++	Saturation	Saturație
++	Save	Salvare
++	Save UI Layout	Salvare aranjament interfață
++	Save a copy...	Salvare copie...
++	Save as...	Salvare ca...
++	Save current layout...	Salvare aranjament curent...
++	Save render...	Salvare randare...
++	Save view as camera	Salvare vizualizare ca cameră
++	Saved UI layout {path}	S-a salvat aranjamentul interfeței {path}
++	Saved {path}	S-a salvat {path}
++	Saving UI layouts to files is available in the desktop app	Salvarea aranjamentelor interfeței în fișiere este disponibilă în aplicația desktop
++	Scale	Scară
++	Scale / tiling	Scară / repetare
++	Scatter color	Culoare împrăștiere
++	Scatter radius	Rază împrăștiere
++	Scattering weight	Pondere împrăștiere
++	Scratches	Zgârieturi
++	Screen	Ecran
++	Screenshot of the viewport	Captură de ecran a zonei de vizualizare
++	Search	Căutare
++	Search all assets	Căutare în toate resursele
++	Search commands or keys	Căutare comenzi sau taste
++	Seed	Sămânță
++	Select a layer	Selectați un strat
++	Select an output template	Selectați un șablon de ieșire
++	Select source	Selectare sursă
++	Select the mask (Alt+click: show it in the viewport)	Selectare mască (Alt+clic: afișare în zona de vizualizare)
++	Select...	Selectare...
++	Settings	Setări
++	Settings...	Setări...
++	Shader Settings	Setări shader
++	Shader instance	Instanță shader
++	Shadows	Umbre
++	Sharpen	Accentuare
++	Sheen color	Culoare sheen
++	Sheen color × weight	Culoare sheen × pondere
++	Sheen roughness	Rugozitate sheen
++	Sheen weight	Pondere sheen
++	Shift + wheel	Shift + rotiță
++	Shortcuts list...	Listă comenzi rapide...
++	Show on all parts	Afișare pe toate părțile
++	Show UV wireframe in the 2D view	Afișare wireframe UV în vizualizarea 2D
++	Show entire mesh	Afișare mesh complet
++	Show log...	Afișare jurnal...
++	Show or hide the layer	Afișare sau ascundere strat
++	Show or hide the texture set	Afișare sau ascundere set de texturi
++	Show wireframe in the 3D view	Afișare wireframe în vizualizarea 3D
++	Signed addition (AddSub)	Adunare cu semn (AddSub)
++	Size	Dimensiune
++	Size in screen space	Dimensiune în spațiul ecranului
++	Size jitter	Variație dimensiune
++	Size of the textures the viewport shows: lower uses less GPU memory with large texture sets. Painting and export keep full resolution.	Dimensiunea texturilor afișate în zona de vizualizare: o valoare mai mică folosește mai puțină memorie GPU la seturi de texturi mari. Pictura și exportul păstrează rezoluția completă.
++	Slope Blur	Neclaritate după pantă
++	Slope scale	Scară pantă
++	Smart masks	Măști inteligente
++	Smart material saved to {path}	Material inteligent salvat în {path}
++	Smart materials	Materiale inteligente
++	Smudge	Deget
++	Soft light	Lumină difuză
++	Softness	Moliciune
++	Source	Sursă
++	Source  U {u}  V {v}	Sursă  U {u}  V {v}
++	Spacing	Spațiere
++	Specular	Specular
++	Specular level	Nivel specular
++	Sphere	Sferă
++	Spherical projection	Proiecție sferică
++	Spray	Spray
++	Square	Pătrat
++	Stamp depth	Adâncime amprentă
++	Star	Stea
++	Starting render...	Pornire randare...
++	Stencil	Stencil
++	Steps	Pași
++	Streaks	Dâre
++	Strength	Intensitate
++	Stripes	Dungi
++	Stroke opacity	Opacitate tușă
++	Subsampling 2x2	Subeșantionare 2x2
++	Subsampling 4x4	Subeșantionare 4x4
++	Subsampling 8x8	Subeșantionare 8x8
++	Subsurface scattering	Împrăștiere subsuprafață
++	Subtract	Scădere
++	Tangent | Wrap	Tangentă | Înfășurare
++	Temporal anti-aliasing (refines the 3D view while it is still)	Antialiasing temporal (rafinează vizualizarea 3D cât timp este nemișcată)
++	Texture Sets	Seturi de texturi
++	Texture Set Settings	Setări set de texturi
++	Texture resolution	Rezoluție texturi
++	Texture set channels	Canale set de texturi
++	Texture sets	Seturi de texturi
++	TextureCraft had to close:	TextureCraft a trebuit să se închidă:
++	TextureCraft PBR - Metallic Roughness	TextureCraft PBR - Metalicitate/Rugozitate
++	TextureCraft PBR - Specular Glossiness	TextureCraft PBR - Specular/Luciu
++	TextureCraft project	Proiect TextureCraft
++	TextureCraft project or mesh	Proiect TextureCraft sau mesh
++	Textures	Texturi
++	Textures embedded; for game engines and most viewers	Texturi încorporate; pentru motoare de jocuri și majoritatea vizualizatoarelor
++	Textures packaged; for USD tools and AR Quick Look	Texturi împachetate; pentru instrumente USD și AR Quick Look
++	The GPU couldn't render this scene: {error}	GPU-ul nu a putut randa această scenă: {error}
++	The bake worker stopped	Procesul de coacere s-a oprit
++	The eraser removes paint from the enabled channels.	Radiera elimină pictura de pe canalele activate.
++	The first stroke sets the offset from the source.	Prima tușă stabilește decalajul față de sursă.
++	The image's alpha cuts the decal's shape; faces turned away and surfaces beyond its depth stay clear.	Canalul alfa al imaginii decupează forma decalului; fețele orientate în altă parte și suprafețele dincolo de adâncimea sa rămân neatinse.
++	The next click in the 3D view moves the decal there	Următorul clic în vizualizarea 3D mută decalul acolo
++	The resize worker stopped	Procesul de redimensionare s-a oprit
++	Thickness	Grosime
++	Thin areas	Zone subțiri
++	Threshold	Prag
++	Tile	Repetare
++	Tiles	Plăci
++	Tint	Tentă
++	Toggle mask	Comutare mască
++	Tolerance	Toleranță
++	Tone mapping	Tone mapping
++	Tools	Instrumente
++	Torus	Tor
++	Transmission	Transmisie
++	Tri-planar projection	Proiecție triplanară
++	Triangle fill	Umplere triunghi
++	UDIM plane	Plan UDIM
++	UDIM tiles painted by this texture set, each at the set's size	Plăci UDIM pictate de acest set de texturi, fiecare la dimensiunea setului
++	UI layout	Aranjament interfață
++	UI layout: {error}	Aranjament interfață: {error}
++	UI layouts	Aranjamente interfață
++	UI {ms} ms	Interfață {ms} ms
++	USD binary, textures alongside	USD binar, texturi alături
++	USD text, textures alongside	USD text, texturi alături
++	USDZ with textures	USDZ cu texturi
++	UV checker	Verificator UV
++	UV island fill	Umplere insulă UV
++	UV transformations	Transformări UV
++	UV projection	Proiecție UV
++	UV tiles	Plăci UV
++	UV tiles (UDIM)	Plăci UV (UDIM)
++	Undo	Anulare
++	Uniform value	Valoare uniformă
++	Use an equirectangular .hdr or .exr image as the environment	Folosirea unei imagini echirectangulare .hdr sau .exr ca mediu
++	Use the control channel or `texturecraft-cli render` for screenshots	Folosiți canalul de control sau `texturecraft-cli render` pentru capturi de ecran
++	Value	Valoare
++	Version {version}	Versiune {version}
++	Version: {version} ({gpu})	Versiune: {version} ({gpu})
++	View through this camera	Vizualizare prin această cameră
++	Viewer settings	Setări vizualizator
++	Viewport	Zonă de vizualizare
++	Viewport and brush (fixed)	Zonă de vizualizare și pensulă (fixă)
++	Views	Vizualizări
++	Vivid light	Lumină vie
++	Voronoi	Voronoi
++	Warp	Deformare
++	Warp Directional	Deformare direcțională
++	Wavefront OBJ with MTL, textures alongside	Wavefront OBJ cu MTL, texturi alături
++	WebGPU isn't available in this browser, so TextureCraft runs on WebGL2: Rendering mode path traces on the CPU (slower) and large texture sets show at reduced resolution. A current Chrome, Edge or Safari has WebGPU.	WebGPU nu este disponibil în acest browser, așa că TextureCraft rulează pe WebGL2: modul Randare face path tracing pe CPU (mai lent), iar seturile de texturi mari sunt afișate la rezoluție redusă. Versiunile actuale de Chrome, Edge sau Safari au WebGPU.
++	Wheel / Alt + RMB drag	Rotiță / Alt + tragere cu butonul drept
++	White	Alb
++	Width	Lățime
++	Width (texels at 2K)	Lățime (texeli la 2K)
++	Window	Fereastră
++	Wood grain	Fibră de lemn
++	Works in texture space, like the blur: it does not cross UV seams.	Funcționează în spațiul texturii, ca neclaritatea: nu traversează cusăturile UV.
++	World Space Normal	Normală în spațiul lumii
++	Yellow / blue	Galben / albastru
++	Zoom	Zoom
++	a missing layer	un strat lipsă
++	aniso	aniso
++	aniso angle	unghi aniso
++	ao	ao
++	coat	lac
++	coat nrm	nrm lac
++	coat rough	rug lac
++	color	culoare
++	emiss	emis
++	glTF binary with textures	glTF binar cu texturi
++	gloss	luciu
++	height	înălțime
++	metal	metal
++	min	min
++	missing	lipsă
++	missing source	sursă lipsă
++	no GPU	fără GPU
++	none	niciunul
++	nrm	nrm
++	off	dezactivat
++	op	op
++	rough	rug
++	scatter	împrăștiere
++	sheen	sheen
++	sheen color	culoare sheen
++	sheen rough	rug sheen
++	spec	spec
++	specular	specular
++	transm	transm
++	{action} (undone)	{action} (anulat)
++	{file}: add above the selected layer (or drag it into the layer stack or onto the viewport)	{file}: adăugare deasupra stratului selectat (sau trageți-l în stiva de straturi ori pe zona de vizualizare)
++	{name} copy	Copie {name}
++	{n} bits	{n} biți
++	{n} control points. Click the mesh (or the 2D view) to add points and drag them to adjust; click the first point to close the path. Enter paints it with the brush (a closed, filled path fills its inside), Esc cancels.	Puncte de control: {n}. Faceți clic pe mesh (sau în vizualizarea 2D) pentru a adăuga puncte și trageți-le pentru ajustare; faceți clic pe primul punct pentru a închide traseul. Enter îl pictează cu pensula (un traseu închis și umplut își umple interiorul), Esc anulează.
++	{n} items share a shortcut; the first one listed wins.	Mai multe elemente ({n}) au aceeași comandă rapidă; primul din listă are prioritate.
++	{pattern} (scale {scale}, seed {seed})	{pattern} (scară {scale}, sămânță {seed})
++	Template name	Nume șablon
++	Save current project as template	Salvare proiect curent ca șablon
++	Distribution	Distribuție
++	Cosine	Cosinus
++	Uniform	Uniform
++	Normalization	Normalizare
++	Brightness	Luminozitate
++	Dark	Întunecat
++	Medium dark	Mediu întunecat
++	Medium light	Mediu luminos
++	Light	Luminos
++	Accent color	Culoare de accent
++	Copper	Cupru
++	Coral	Coral
++	Blue	Albastru
++	Violet	Violet
++	Green	Verde
++	Amber	Chihlimbar
++	Pink	Roz
++	Minimize	Minimizare
++	Maximize	Maximizare
++	Restore	Restaurare
++	Title bar	Bară de titlu
++	System title bar (applies on restart)	Bară de titlu a sistemului (se aplică după repornire)
++	Use the operating system's window frame and buttons instead of TextureCraft's own title bar	Folosirea cadrului și butoanelor ferestrei din sistemul de operare în locul barei de titlu proprii TextureCraft
++	Brushes	Pensule
++	My brushes	Pensulele mele
++	Use this brush (keeps its size)	Folosire această pensulă (își păstrează dimensiunea)
++	Brush name	Nume pensulă
++	Save current brush	Salvare pensulă curentă
++	Start window	Fereastră de pornire
++	Show at startup	Afișare la pornire
++	Continue with the sample project	Continuare cu proiectul exemplu
++	No recent projects yet	Încă nu există proiecte recente
++	Text	Text
++	Font	Font
++	Style	Stil
++	Use as brush alpha	Folosire ca alfa de pensulă
++	Place as decal	Plasare ca decal
++	Click: turn this channel on or off. Alt+click: this channel only	Clic: activare sau dezactivare canal. Alt+clic: doar acest canal
++	Show all	Afișare toate
++	Hide all	Ascundere toate
++	Invert show/hide	Inversare afișare/ascundere
++	Show or hide texture sets	Afișare sau ascundere seturi de texturi
++	Focus: show only the active texture set	Focalizare: afișare doar a setului de texturi activ
++	Unsaved changes	Modificări nesalvate
++	Don't save	Nu salvați
++	Save the changes to {name} before closing?	Salvați modificările din {name} înainte de închidere?
++	Radius	Rază
++	Remove skew correction	Eliminare corecție înclinare
++	Twill weave	Țesătură diagonală
++	Save the changes to {name} first?	Salvați mai întâi modificările din {name}?
++	Paths stay editable: pick one to move its points or change its brush and material, and the sublayer repaints at once. Add paths with the Path tool.	Traseele rămân editabile: alegeți unul pentru a-i muta punctele sau a-i schimba pensula și materialul, iar substratul se repictează imediat. Adăugați trasee cu instrumentul Traseu.
++	Import material...	Import material...
++	MaterialCraft material	Material MaterialCraft
++	Cooked at {size} px	Generat la {size} px
++	Preset	Presetare
++	Re-cook	Regenerare
++	Open in MaterialCraft	Deschidere în MaterialCraft
++	Opened in MaterialCraft: use File > Send to TextureCraft there to bring your changes back	Deschis în MaterialCraft: folosiți acolo Fișier > Trimitere la TextureCraft pentru a aduce modificările înapoi
++	Parameters change in the desktop app, with MaterialCraft installed	Parametrii se modifică în aplicația desktop, cu MaterialCraft instalat
++	Add High-Poly Meshes	Adăugare mesh-uri high poly
++	All	Toate
++	Apply Diffusion	Aplicare difuzie
++	Attenuation	Atenuare
++	Auto Tonemapping	Tone mapping automat
++	Average Normals	Medierea normalelor
++	BBox	Cutie de încadrare
++	BSphere	Sferă de încadrare
++	Mesh Map Bakers	Coacere hărți de mesh
++	Common Settings	Setări comune
++	Mesh Map Settings	Setări hărți de mesh
++	Check All	Bifare toate
++	No Parameters	Fără parametri
++	Bake Selected Textures ({n})	Coacere texturi selectate ({n})
++	By Mesh Name	După numele mesh-ului
++	Cage	Cușcă
++	Cage Scene	Scenă cușcă
++	Cage Type	Tip cușcă
++	Color Generator	Generator de culoare
++	Color Source	Sursă culoare
++	Common Parameters	Parametri comuni
++	Custom File	Fișier personalizat
++	Details	Detalii
++	Dilation Width	Lățime dilatare
++	Distance-Based	Bazat pe distanță
++	Edge Contrast	Contrast margini
++	Edge Distance	Distanță față de margine
++	Edge Protection	Protecție margini
++	Enable Seams	Activare cusături
++	File ID	ID fișier
++	Full Scene	Scenă completă
++	Generate from Mesh	Generare din mesh
++	Generate from Normal Map	Generare din harta de normale
++	Ground Plane	Plan de sol
++	Ground Plane Offset	Decalaj plan de sol
++	High Poly Mesh Suffix	Sufix mesh high poly
++	High Poly Scene	Scenă high poly
++	High-Poly Parameters	Parametri high poly
++	Hue Shift	Deplasare nuanță
++	Ignore Backface	Ignorare fețe din spate
++	Ignore Backface Suffix	Sufix ignorare fețe din spate
++	Include in Bake	Includere în coacere
++	Load Cage	Încărcare cușcă
++	Lock Output Size	Blocare dimensiune ieșire
++	Low Poly Mesh Suffix	Sufix mesh low poly
++	Manual	Manual
++	Material Color	Culoare material
++	Max Frontal Distance	Distanță frontală max.
++	Max Occluder Distance	Distanță max. ocluzor
++	Max Rear Distance	Distanță posterioară max.
++	Mesh ID	ID mesh
++	Method	Metodă
++	Min Occluder Distance	Distanță min. ocluzor
++	Never	Niciodată
++	No High-Poly Meshes	Niciun mesh high poly
++	Normalization Scale	Scară normalizare
++	Normalization Type	Tip normalizare
++	Only Same Mesh Name	Doar același nume de mesh
++	Output Size	Dimensiune ieșire
++	Match	Potrivire
++	Skew Correction Method	Metodă de corecție a înclinării
++	Mesh Normals Based	Pe baza normalelor mesh-ului
++	Face Normals Based	Pe baza normalelor fețelor
++	Reset Painted Cage	Resetare cușcă pictată
++	Paint Cage	Pictare cușcă
++	Paint Skew Correction	Pictare corecție înclinare
++	Per Material	Per material
++	Random	Aleatoriu
++	Relative to Bounding Box	Relativ la cutia de încadrare
++	Relative to Low Mesh	Relativ la mesh-ul low poly
++	Relative to Min/Max	Relativ la min./max.
++	Relative to Ray Distances	Relativ la distanțele razelor
++	Remove Cage	Eliminare cușcă
++	Remove Skew Correction	Eliminare corecție înclinare
++	Restore Defaults	Restaurare valori implicite
++	Return to Painting Mode	Revenire la modul Pictură
++	Sampling Radius	Rază de eșantionare
++	Scaling Divisor	Divizor de scalare
++	Seams Intensity	Intensitate cusături
++	Secondary Rays	Raze secundare
++	Self Intersection	Autointersecție
++	Self Occlusion	Autoocluzie
++	Skew Correction	Corecție înclinare
++	Smooth	Netezire
++	Spread Angle	Unghi de dispersie
++	Submesh	Submesh
++	Use Low Poly Mesh as High Poly Mesh	Folosire mesh low poly ca mesh high poly
++	Value Bounds Max	Limită valoare max.
++	Value Bounds Min	Limită valoare min.
++	Vertex Color	Culoare vertex
++	Select the layer content	Selectare conținut strat
++	Paint layer	Strat de pictură
++	Fill layer	Strat de umplere
++	1 effect	1 efect
++	{count} effects	Efecte: {count}
++	Mask effects	Efecte de mască
++	Content effects	Efecte de conținut
++	Fold or unfold these effects	Pliere sau depliere efecte
++	Remove resolution override	Eliminare suprascriere rezoluție
++	Texture set resolution	Rezoluție set de texturi
++	UV tile {tile} resolution	Rezoluție placă UV {tile}
++	Angle span	Interval unghi
++	Axis position	Poziție axă
++	Count	Număr
++	Display	Afișare
++	Hide while painting	Ascundere în timpul picturii
++	Manipulator size	Dimensiune manipulator
++	Mirror symmetry	Simetrie în oglindă
++	Radial settings	Setări radiale
++	Radial symmetry	Simetrie radială
++	Show axis	Afișare axă
++	Show axis position manipulator	Afișare manipulator poziție axă
++	Show cursor	Afișare cursor
++	Show intersection	Afișare intersecție
++	Show plane	Afișare plan
++	Symmetry	Simetrie
++	Symmetry color display	Afișare colorată simetrie
++	Symmetry settings	Setări simetrie
++	Type	Tip
++	Advanced settings	Setări avansate
++	Import baked maps	Import hărți coapte
++	Name each file after its texture set, like Body_normal.png	Denumiți fiecare fișier după setul său de texturi, de exemplu Body_normal.png
++	Add...	Adăugare...
++	Baked maps imported: {count}	Hărți coapte importate: {count}
++	Not imported: {files}	Neimportate: {files}
++	Baking Visualization	Vizualizare coacere
++	Show for Selected Texture Set Only	Afișare doar pentru setul de texturi selectat
++	High Definition Mesh (HP)	Mesh de înaltă definiție (HP)
++	UV Seams	Cusături UV
++	Project Mesh (LP)	Mesh de proiecție (LP)
++	Edges	Margini
++	Cavities	Cavități
++	Edges and cavities	Margini și cavități
++	Raw curvature	Curbură brută
++	Detail sizes	Dimensiuni detalii
++	Reads the curvature map as baked: changing the mode or a size turns detail sizes on.	Citește harta de curbură așa cum a fost coaptă: modificarea modului sau a unei dimensiuni activează dimensiunile detaliilor.
++	A click fills what is under it; a dragged rectangle fills what it selects as it grows	Un clic umple ce se află sub el; un dreptunghi tras umple ce selectează pe măsură ce crește
++	Contained center: fill polygons whose center is in the rectangle	Centru inclus: umplere poligoane al căror centru este în dreptunghi
++	Editing the quick mask: fills paint where painting is allowed. Press U to finish.	Editarea măștii rapide: umplerile pictează unde pictura este permisă. Apăsați U pentru a termina.
++	Fill mode	Mod de umplere
++	Fill only polygons the camera sees (3D view)	Umplere doar a poligoanelor văzute de cameră (vizualizarea 3D)
++	Hit-test	Test de atingere
++	How a rectangle selects polygons	Cum selectează dreptunghiul poligoanele
++	Intersection: fill polygons the rectangle touches	Intersecție: umplere poligoane atinse de dreptunghi
++	Rectangle fill	Umplere dreptunghi
++	Select a paint layer or a layer's mask to fill	Selectați un strat de pictură sau masca unui strat pentru umplere
++	Selection mode	Mod de selecție
++	Triangle fills single triangles, Polygon whole quads and n-gons, Mesh the connected geometry, UV island the UV islands	Triunghi umple triunghiuri individuale, Poligon patrulatere și n-goane întregi, Mesh geometria conectată, Insulă UV insulele UV
++	Visible polygons only	Doar poligoane vizibile
++	"{layer}" can't be filled: select a paint layer or a layer's mask	„{layer}” nu poate fi umplut: selectați un strat de pictură sau masca unui strat
++	The file dialog couldn't be shown: {error}	Dialogul de fișiere nu a putut fi afișat: {error}
++	The project changed while the dialog was open, so nothing was done	Proiectul s-a modificat cât timp dialogul era deschis, așa că nu s-a făcut nimic
++	Cores kept for the UI	Nuclee rezervate pentru interfață
++	Max RAM while saving	RAM max. la salvare
++	Saving uses the other cores and at most this share of the free RAM. At least one core always works.	Salvarea folosește celelalte nuclee și cel mult această parte din RAM-ul liber. Cel puțin un nucleu lucrează întotdeauna.
++	Max project size on open	Dimensiune max. proiect la deschidere
++	Maximum decompressed project data. Increase this limit to open larger projects.	Dimensiunea maximă a datelor de proiect decomprimate. Măriți această limită pentru a deschide proiecte mai mari.
++	Brush presets	Presetări pensulă
++	Use this brush (with its size)	Folosire pensulă (cu dimensiunea ei)
++	Rename this brush	Redenumire pensulă
++	Replace with the current brush	Înlocuire cu pensula curentă
++	Delete this brush	Ștergere pensulă
++	Add to the material library	Adăugare în biblioteca de materiale
++	Added {name} to the library	{name} a fost adăugat în bibliotecă
++	Automatic	Automat
++	Detected maps	Hărți detectate
++	Import	Importare
++	Import PBR texture folder...	Importare dosar de texturi PBR...
++	Import PBR textures	Importare texturi PBR
++	Layer name	Nume strat
++	Nothing recognised in this folder	Nimic recunoscut în acest dosar
++	Packed (occlusion, roughness, metallic)	Împachetat (ocluzie, rugozitate, metalic)
++	Triplanar	Triplanar
++	{n} files ignored	{n} fișiere ignorate
++	A mask anchor reads as its mask's gray.	O ancoră de mască se citește ca griul măștii sale.
++	Anchor points	Puncte de ancorare
++	Micro detail	Micro-detaliu
++	No anchor point below this layer	Niciun punct de ancorare sub acest strat
++	Rename effect	Redenumire efect
++	Filter by type	Filtrare după tip
++	All libraries	Toate bibliotecile
++	Browse folders	Răsfoire dosare
++	Starter assets	Resurse de început
++	Your assets	Resursele tale
++	Reset query	Resetare căutare
++	Refresh	Reîmprospătare
++	Saved searches	Căutări salvate
++	Save the current search	Salvare căutare curentă
++	Delete	Ștergere
++	Filter by path	Filtrare după cale
++	Hide non-applicable folders	Ascundere dosare neaplicabile
++	Thumbnail size	Dimensiune miniatură
++	Small	Mic
++	Medium	Mediu
++	Large	Mare
++	List	Listă
++	DirectX	DirectX
++	OpenGL	OpenGL
++	UV	UV
++	{layer} / mask / {name}	{layer} / mască / {name}
++	About TextureCraft	Despre TextureCraft
 diff --git a/locales/ro/wordcraft.tsv b/locales/ro/wordcraft.tsv
-index 3e4e8b6..af3e05c 100644
+index 3e4e8b6..04e9397 100644
 --- a/locales/ro/wordcraft.tsv
 +++ b/locales/ro/wordcraft.tsv
 @@ -3020,3 +3020,8 @@ preview	Title	Titlu
