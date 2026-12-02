@@ -170,17 +170,29 @@ jobs:
                    ro/ro_RO.aff ro/ro_RO.dic ro/hyph_ro_RO.dic ro/th_ro_RO_v2.dat; do
             curl -fsSL -o "out/szotarak/$(basename "$f")" "$B/$f" || echo "missing: $f"
           done
-          # the thesauri expanded: synonyms made two-way, and for Romanian the Romanian WordNet
-          # (RACAI, CC BY-SA, via the Open Multilingual Wordnet), pinned (extra/thesaurus_merge.py)
-          curl -fsSL -o wn-data-ron.tab "https://raw.githubusercontent.com/omwn/omw-data/$OMW_REF/wns/ron/wn-data-ron.tab"
-          python3 extra/thesaurus_merge.py out/szotarak/th_hu_HU_v2.dat out/szotarak/th_hu_HU_v2.dat --dic out/szotarak/hu_HU.dic
+          # the thesauri expanded: synonyms made two-way, for Romanian the Romanian WordNet (RACAI)
+          # and for Hungarian the Wiktionary-derived wordnet (Bond & Foster), both CC BY-SA via the
+          # Open Multilingual Wordnet, pinned (extra/thesaurus_merge.py; libhunspell checks the
+          # Hungarian lemmas)
+          sudo apt-get install -y libhunspell-1.7-0 >/dev/null
+          O="https://raw.githubusercontent.com/omwn/omw-data/$OMW_REF/wns"
+          curl -fsSL -o wn-data-ron.tab "$O/ron/wn-data-ron.tab"
+          curl -fsSL -o wn-wikt-hun.tab "$O/wikt/wn-wikt-hun.tab"
+          python3 extra/thesaurus_merge.py out/szotarak/th_hu_HU_v2.dat out/szotarak/th_hu_HU_v2.dat \
+            --omw wn-wikt-hun.tab --dic out/szotarak/hu_HU.dic --aff out/szotarak/hu_HU.aff --drop-narrower
           python3 extra/thesaurus_merge.py out/szotarak/th_ro_RO_v2.dat out/szotarak/th_ro_RO_v2.dat \
             --omw wn-data-ron.tab --dic out/szotarak/ro_RO.dic
           printf '%s\n' \
             "th_ro_RO_v2.dat also holds synsets of the Romanian WordNet (RoWN, Dan Tufiș, RACAI," \
             "http://www.racai.ro/), as published by the Open Multilingual Wordnet" \
             "(https://github.com/omwn/omw-data, wns/ron), licensed CC BY-SA" \
-            "(https://creativecommons.org/licenses/by-sa/3.0/)." > out/szotarak/TH-LICENSE.txt
+            "(https://creativecommons.org/licenses/by-sa/3.0/)." \
+            "" \
+            "th_hu_HU_v2.dat also holds synsets of the Wiktionary-derived wordnet for Hungarian" \
+            "(Francis Bond and Kyonghee Paik / Ryan Foster, 'Linking and extending an open multilingual" \
+            "wordnet', ACL 2013), made from Wiktionary (https://www.wiktionary.org/), as published by" \
+            "the Open Multilingual Wordnet (https://github.com/omwn/omw-data, wns/wikt), licensed" \
+            "CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)." > out/szotarak/TH-LICENSE.txt
           # word frequencies for ordering the spelling suggestions (hermitdave/FrequencyWords,
           # OpenSubtitles 2018, CC BY-SA 4.0), pinned
           F="https://raw.githubusercontent.com/hermitdave/FrequencyWords/$FREQ_REF/content/2018"

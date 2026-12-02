@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """CraftOffice: LibreOffice's Hungarian / Romanian thesaurus (MyThes .dat), expanded.
 
-Usage: thesaurus_merge.py LO_TH.dat OUT.dat [--omw wn-data-ron.tab --dic ro_RO.dic]
+Usage: thesaurus_merge.py LO_TH.dat OUT.dat [--omw WORDNET.tab]... [--dic X.dic [--aff X.aff]]
+                          [--drop-narrower]
 
 - every synonym relation is made two-way: when `A` lists `B` in a meaning of at most
   TWO_WAY_MAX words, `B` gets `A` (in one meaning per part of speech, of at most MAX_SYNS words).
@@ -12,12 +13,23 @@ Usage: thesaurus_merge.py LO_TH.dat OUT.dat [--omw wn-data-ron.tab --dic ro_RO.d
 - `--omw`: the Romanian WordNet (RACAI, CC BY-SA, as the Open Multilingual Wordnet publishes it,
   omwn/omw-data `wns/ron/wn-data-ron.tab`) adds each synset of 2 to OMW_MAX lemmas as a meaning of
   each of them; a lemma whose words the spelling dictionary (`--dic`, its stems) does not know
-  is left out (the data has glued phrases such as `casetăpentrubani`).
+  is left out (the data has glued phrases such as `casetăpentrubani`). `--omw` may be given more
+  than once: for Hungarian, the Wiktionary-derived wordnet (Bond & Foster 2013, CC BY-SA, omw-data
+  `wns/wikt/wn-wikt-hun.tab`), whose synsets group the Hungarian translations of one English
+  Wiktionary sense;
+- `--drop-narrower`: a WordNet lemma that is another one with a part put before it (`autógumi`
+  under `gumi`, `osztályterem` under `terem`) is not offered for it: in the translation-derived
+  Hungarian data these are kinds of the thing, not synonyms (Hungarian verbal prefixes excepted);
+- `--aff`: with it a lemma must pass the spelling check (libhunspell through ctypes), not only be
+  a stem in the .dic: Hungarian compounds (`forráskód`, `tejcukor`) are rarely stems. Without
+  libhunspell the stems are used.
 
 The output is MyThes text (UTF-8), the format Writer reads (`th_*.dat`). Antonyms (`≠ …`), notes
 in brackets and the Hungarian name days are kept as they are but are not made two-way.
 Pinned in CI by LO_DICT_REF and OMW_REF (.github/workflows)."""
 import collections
+import ctypes
+import ctypes.util
 import sys
 
 MAX_SENSES = 8       # meanings one word may get from WordNet (its own are all kept)
@@ -56,10 +68,46 @@ def clean(s):
     return s
 
 
+VERB_PREFIXES = ("meg", "el", "ki", "be", "fel", "föl", "le", "át", "össze", "vissza", "szét", "rá", "oda", "ide",
+                 "hozzá", "hátra", "előre", "fölé", "alá")
+
+
+def narrower(a, b):
+    """Whether one lemma is the other with a part put before it (`autógumi`, `osztályterem`,
+    `távolsági busz` under `gumi`, `terem`, `busz`): a kind of it, not a synonym. A Hungarian
+    verbal prefix (`megváltozik` / `változik`) doesn't count."""
+    if len(a) < len(b):
+        a, b = b, a
+    if a == b or not a.endswith(b):
+        return False
+    head = a[: -len(b)].rstrip(" -")
+    return head not in VERB_PREFIXES
+
+
+def speller(aff, dic):
+    """libhunspell's spell check of one word, or None when the library is missing."""
+    name = ctypes.util.find_library("hunspell-1.7") or ctypes.util.find_library("hunspell")
+    for cand in ([name] if name else []) + ["libhunspell-1.7.so.0", "libhunspell-1.7.so", "libhunspell.so"]:
+        try:
+            lib = ctypes.CDLL(cand)
+            break
+        except OSError:
+            continue
+    else:
+        return None
+    lib.Hunspell_create.restype = ctypes.c_void_p
+    lib.Hunspell_create.argtypes = [ctypes.c_char_p, ctypes.c_char_p]
+    lib.Hunspell_spell.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+    h = lib.Hunspell_create(aff.encode(), dic.encode())
+    return lambda w: bool(lib.Hunspell_spell(h, w.encode("utf-8")))
+
+
 def main():
     src, dst = sys.argv[1], sys.argv[2]
     arg = lambda k: sys.argv[sys.argv.index(k) + 1] if k in sys.argv else None
-    omw, dic = arg("--omw"), arg("--dic")
+    omws = [sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--omw"]
+    dic, aff = arg("--dic"), arg("--aff")
+    drop_narrower = "--drop-narrower" in sys.argv
     known = None
     if dic:
         known = set()
@@ -67,6 +115,16 @@ def main():
             w = line.split("/", 1)[0].strip()
             if w:
                 known.add(w.lower())
+    spell = speller(aff, dic) if aff and dic else None
+    if aff and dic and spell is None:
+        print("thesaurus_merge: no libhunspell, WordNet lemmas are checked against the stems", file=sys.stderr)
+
+    def word_ok(lemma):
+        if len(lemma) < 2:
+            return False
+        if spell is not None:
+            return all(spell(t) for t in lemma.split())
+        return known is None or all(t.lower() in known for t in lemma.split())
     th = parse(src)
     own = {w: len(s) for w, s in th.items()}
     sets = {w: [{c for c in (clean(x) for x in syns) if c} | {w} for _, syns in s] for w, s in th.items()}
@@ -86,7 +144,7 @@ def main():
         return True
 
     added_omw = 0
-    if omw:
+    for omw in omws:
         lemmas = collections.defaultdict(list)
         for line in open(omw, encoding="utf-8"):
             if line.startswith("#"):
@@ -97,13 +155,12 @@ def main():
                 if lemma and lemma not in lemmas[cols[0]]:
                     lemmas[cols[0]].append(lemma)
         for sid, ls in sorted(lemmas.items()):
-            if known is not None:
-                ls = [l for l in ls if all(t.lower() in known for t in l.split())]
+            ls = [l for l in ls if word_ok(l)]
             if not 2 <= len(ls) <= OMW_MAX:
                 continue
             pos = OMW_POS.get(sid.rsplit("-", 1)[-1], "-")
             for w in ls:
-                added_omw += add(w, pos, [x for x in ls if x != w])
+                added_omw += add(w, pos, [x for x in ls if x != w and not (drop_narrower and narrower(x, w))])
 
     # two-way: B gets A, in one meaning per part of speech
     back = collections.defaultdict(lambda: collections.defaultdict(list))
@@ -114,7 +171,7 @@ def main():
             cs = [c for c in (clean(x) for x in syns) if c and c != word]
             if len(cs) > TWO_WAY_MAX:
                 continue
-            if known is not None and not all(t.lower() in known for t in word.split()):
+            if known is not None and not word_ok(word):
                 continue
             for b in cs:
                 if not any(word in h for h in sets.get(b, [])):
