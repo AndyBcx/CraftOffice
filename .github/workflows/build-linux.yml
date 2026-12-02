@@ -14,6 +14,8 @@ on:
 env:
   LO_DICT_REF: c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb
   FREQ_REF: 525f9b560de45753a5ea01069454e72e9aa541c6
+  # omwn/omw-data (the Romanian WordNet for the thesaurus)
+  OMW_REF: 406bf83b3c507a3d1f26e88252d5d66893fd36bf
   # hunspell/hunspell v1.7.2
   HUNSPELL_REF: 2969be996acad84b91ab3875b1816636fe61a40e
   LO_CORE_REF: d9b2d316ec4d546f831415aa75514fa237f1fda4
@@ -168,6 +170,17 @@ jobs:
                    ro/ro_RO.aff ro/ro_RO.dic ro/hyph_ro_RO.dic ro/th_ro_RO_v2.dat; do
             curl -fsSL -o "out/szotarak/$(basename "$f")" "$B/$f" || echo "missing: $f"
           done
+          # the thesauri expanded: synonyms made two-way, and for Romanian the Romanian WordNet
+          # (RACAI, CC BY-SA, via the Open Multilingual Wordnet), pinned (extra/thesaurus_merge.py)
+          curl -fsSL -o wn-data-ron.tab "https://raw.githubusercontent.com/omwn/omw-data/$OMW_REF/wns/ron/wn-data-ron.tab"
+          python3 extra/thesaurus_merge.py out/szotarak/th_hu_HU_v2.dat out/szotarak/th_hu_HU_v2.dat --dic out/szotarak/hu_HU.dic
+          python3 extra/thesaurus_merge.py out/szotarak/th_ro_RO_v2.dat out/szotarak/th_ro_RO_v2.dat \
+            --omw wn-data-ron.tab --dic out/szotarak/ro_RO.dic
+          printf '%s\n' \
+            "th_ro_RO_v2.dat also holds synsets of the Romanian WordNet (RoWN, Dan Tufiș, RACAI," \
+            "http://www.racai.ro/), as published by the Open Multilingual Wordnet" \
+            "(https://github.com/omwn/omw-data, wns/ron), licensed CC BY-SA" \
+            "(https://creativecommons.org/licenses/by-sa/3.0/)." > out/szotarak/TH-LICENSE.txt
           # AutoCorrect lists (LibreOffice's), which Writer also reads from here
           python3 extra/acor_lists.py out/szotarak
           # word frequencies for ordering the spelling suggestions (hermitdave/FrequencyWords,

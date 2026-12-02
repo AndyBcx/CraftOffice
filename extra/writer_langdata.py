@@ -6,7 +6,8 @@ Usage: writer_langdata.py PROOF_DICTS_DIR ENGINE_LANGDATA_DIR
 - hyphenation: LibreOffice's hyph_hu_HU.dic / hyph_ro_RO.dic as plain Liang patterns
   (charset and keyword lines, comments and the non-standard `ssz/sz=sz,1,3` patterns dropped)
   -> PROOF_DICTS_DIR/hyph_{hu,ro}.pat.z  (craft-proof, extra/craft-proof.patch)
-- thesaurus: th_hu_HU_v2.dat / th_ro_RO_v2.dat (MyThes) -> ENGINE_LANGDATA_DIR/th_{hu,ro}.z
+- thesaurus: th_hu_HU_v2.dat / th_ro_RO_v2.dat (MyThes), expanded by extra/thesaurus_merge.py
+  (two-way synonyms; the Romanian WordNet, pinned by OMW_REF) -> ENGINE_LANGDATA_DIR/th_{hu,ro}.z
 - AutoCorrect: LibreOffice's autocorr lists (DocumentList, SentenceExceptList, WordExceptList)
   zipped like an acor_*.dat -> ENGINE_LANGDATA_DIR/acor_{hu,ro}.z  (extra/wordcraft-4.patch)
 
@@ -15,7 +16,9 @@ LO_CORE_REF (LibreOffice/core)."""
 import io
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import urllib.request
 import zipfile
 import zlib
@@ -55,8 +58,19 @@ def liang(text):
 for lang, path in [("hu", "hu_HU/hyph_hu_HU.dic"), ("ro", "ro/hyph_ro_RO.dic")]:
     put(os.path.join(proof_dir, f"hyph_{lang}.pat.z"), liang(get(f"{DICT}/{path}").decode("utf-8", "replace")))
 
-for lang, path in [("hu", "hu_HU/th_hu_HU_v2.dat"), ("ro", "ro/th_ro_RO_v2.dat")]:
-    put(os.path.join(engine_dir, f"th_{lang}.z"), get(f"{DICT}/{path}"))
+OMW = "https://raw.githubusercontent.com/omwn/omw-data/" + os.environ["OMW_REF"] + "/wns/ron/wn-data-ron.tab"
+with tempfile.TemporaryDirectory() as tmp:
+    for lang, path, dic in [("hu", "hu_HU/th_hu_HU_v2.dat", "hu_HU/hu_HU.dic"), ("ro", "ro/th_ro_RO_v2.dat", "ro/ro_RO.dic")]:
+        src, out, d = (os.path.join(tmp, f"{lang}.{x}") for x in ("in", "out", "dic"))
+        open(src, "wb").write(get(f"{DICT}/{path}"))
+        open(d, "wb").write(get(f"{DICT}/{dic}"))
+        args = [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "thesaurus_merge.py"), src, out, "--dic", d]
+        if lang == "ro":
+            omw = os.path.join(tmp, "ron.tab")
+            open(omw, "wb").write(get(OMW))
+            args += ["--omw", omw]
+        subprocess.run(args, check=True)
+        put(os.path.join(engine_dir, f"th_{lang}.z"), open(out, "rb").read())
 
 for lang in ["hu", "ro"]:
     buf = io.BytesIO()

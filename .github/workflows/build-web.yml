@@ -18,6 +18,8 @@ env:
   I18N_REF: e56d26244bbac099bfd42e23fb12f78a4be418a7
   TRUNK_VERSION: v0.21.14
   LO_DICT_REF: c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb
+  # omwn/omw-data (the Romanian WordNet for the thesaurus)
+  OMW_REF: 406bf83b3c507a3d1f26e88252d5d66893fd36bf
   PROOF_REF: 01315d9c92b5b0e69082d35ca56099461a1efd45
   LO_CORE_REF: d9b2d316ec4d546f831415aa75514fa237f1fda4
   CARGO_TERM_COLOR: never
