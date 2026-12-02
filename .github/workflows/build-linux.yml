@@ -181,8 +181,6 @@ jobs:
             "http://www.racai.ro/), as published by the Open Multilingual Wordnet" \
             "(https://github.com/omwn/omw-data, wns/ron), licensed CC BY-SA" \
             "(https://creativecommons.org/licenses/by-sa/3.0/)." > out/szotarak/TH-LICENSE.txt
-          # AutoCorrect lists (LibreOffice's), which Writer also reads from here
-          python3 extra/acor_lists.py out/szotarak
           # word frequencies for ordering the spelling suggestions (hermitdave/FrequencyWords,
           # OpenSubtitles 2018, CC BY-SA 4.0), pinned
           F="https://raw.githubusercontent.com/hermitdave/FrequencyWords/$FREQ_REF/content/2018"
@@ -192,7 +190,11 @@ jobs:
             "hu_HU.freq, ro_RO.freq: word frequencies from FrequencyWords by Hermit Dave" \
             "(https://github.com/hermitdave/FrequencyWords, OpenSubtitles 2018 data)," \
             "licensed CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)." \
-            "CraftOffice uses them to order spelling suggestions." > out/szotarak/FREQ-LICENSE.txt
+            "CraftOffice uses them to order spelling suggestions and to choose AutoCorrect entries." > out/szotarak/FREQ-LICENSE.txt
+          # AutoCorrect lists (LibreOffice's), which Writer also reads from here, with CraftOffice's
+          # entries that put back missing accents (extra/acor_accents.py: Hunspell, word frequencies)
+          sudo apt-get install -y libhunspell-1.7-0 hunspell-en-us >/dev/null
+          python3 extra/acor_lists.py out/szotarak out/szotarak
           ls -la out/szotarak
       - uses: actions/upload-artifact@v4
         with:
