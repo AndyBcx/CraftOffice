@@ -20,6 +20,8 @@ env:
   LO_DICT_REF: c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb
   # omwn/omw-data (the Romanian WordNet for the thesaurus)
   OMW_REF: 406bf83b3c507a3d1f26e88252d5d66893fd36bf
+  # hermitdave/FrequencyWords (word frequencies for the accent-restoring AutoCorrect entries)
+  FREQ_REF: 525f9b560de45753a5ea01069454e72e9aa541c6
   PROOF_REF: 01315d9c92b5b0e69082d35ca56099461a1efd45
   LO_CORE_REF: d9b2d316ec4d546f831415aa75514fa237f1fda4
   CARGO_TERM_COLOR: never
@@ -96,8 +98,8 @@ jobs:
                 | python3 -c "import sys, zlib; sys.stdout.buffer.write(zlib.compress(sys.stdin.buffer.read(), 9))" > "$Z/$(basename "$f").z"
             done
             # hyphenation patterns (craft-proof), thesaurus and AutoCorrect lists (Writer's engine);
-            # libhunspell checks the Hungarian thesaurus lemmas
-            sudo apt-get install -y libhunspell-1.7-0 >/dev/null || echo "no libhunspell: stems used"
+            # libhunspell checks the Hungarian thesaurus lemmas and chooses the AutoCorrect accent entries
+            sudo apt-get install -y libhunspell-1.7-0 hunspell-en-us >/dev/null || echo "no libhunspell: stems used, no accent entries"
             python3 extra/writer_langdata.py "$Z" appsrc/crates/engine/src/craftoffice_langdata
             ls -la "$Z" appsrc/crates/engine/src/craftoffice_langdata
             perl -pi -e 's#^wordcraft-proof = \{.*#wordcraft-proof = { package = "craft-proof", path = "'"$W"'/craft-libs-proof/crates/proof" }#' appsrc/Cargo.toml

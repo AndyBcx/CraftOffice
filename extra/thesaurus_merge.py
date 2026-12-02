@@ -2,7 +2,7 @@
 """CraftOffice: LibreOffice's Hungarian / Romanian thesaurus (MyThes .dat), expanded.
 
 Usage: thesaurus_merge.py LO_TH.dat OUT.dat [--omw WORDNET.tab]... [--dic X.dic [--aff X.aff]]
-                          [--drop-narrower]
+                          [--drop-narrower] [--confirm]
 
 - every synonym relation is made two-way: when `A` lists `B` in a meaning of at most
   TWO_WAY_MAX words, `B` gets `A` (in one meaning per part of speech, of at most MAX_SYNS words).
@@ -20,6 +20,11 @@ Usage: thesaurus_merge.py LO_TH.dat OUT.dat [--omw WORDNET.tab]... [--dic X.dic 
 - `--drop-narrower`: a WordNet lemma that is another one with a part put before it (`autógumi`
   under `gumi`, `osztályterem` under `terem`) is not offered for it: in the translation-derived
   Hungarian data these are kinds of the thing, not synonyms (Hungarian verbal prefixes excepted);
+- `--confirm`: a WordNet pair whose two words are both headwords of LibreOffice's thesaurus is
+  used only if there they share a synonym. When LibreOffice lists both words and doesn't link
+  them, the translation-derived Hungarian data is mostly wrong (`durva` / `rövid`, `kefe` /
+  `seprű`): on a hand-checked sample of 180 added pairs this took the right ones from 84% to 90%,
+  keeping 88% of them; the pairs with a word LibreOffice lacks are 90% right;
 - `--aff`: with it a lemma must pass the spelling check (libhunspell through ctypes), not only be
   a stem in the .dic: Hungarian compounds (`forráskód`, `tejcukor`) are rarely stems. Without
   libhunspell the stems are used.
@@ -78,6 +83,8 @@ def narrower(a, b):
     verbal prefix (`megváltozik` / `változik`) doesn't count."""
     if len(a) < len(b):
         a, b = b, a
+    if a == b + "nő":  # táncosnő under táncos: the female one
+        return True
     if a == b or not a.endswith(b):
         return False
     head = a[: -len(b)].rstrip(" -")
@@ -108,6 +115,7 @@ def main():
     omws = [sys.argv[i + 1] for i, a in enumerate(sys.argv[:-1]) if a == "--omw"]
     dic, aff = arg("--dic"), arg("--aff")
     drop_narrower = "--drop-narrower" in sys.argv
+    confirm = "--confirm" in sys.argv
     known = None
     if dic:
         known = set()
@@ -128,6 +136,16 @@ def main():
     th = parse(src)
     own = {w: len(s) for w, s in th.items()}
     sets = {w: [{c for c in (clean(x) for x in syns) if c} | {w} for _, syns in s] for w, s in th.items()}
+    # LibreOffice's own synonyms of each word, both ways (for --confirm)
+    lo_nb = collections.defaultdict(set)
+    for w, ss in sets.items():
+        for st in ss:
+            lo_nb[w] |= st - {w}
+            for c in st - {w}:
+                lo_nb[c].add(w)
+
+    def confirmed(a, b):
+        return not confirm or a not in lo_nb or b not in lo_nb or bool(lo_nb[a] & lo_nb[b])
 
     def add(word, pos, syns):
         syns = [s for s in dict.fromkeys(syns) if s != word][:MAX_SYNS]
@@ -160,7 +178,7 @@ def main():
                 continue
             pos = OMW_POS.get(sid.rsplit("-", 1)[-1], "-")
             for w in ls:
-                added_omw += add(w, pos, [x for x in ls if x != w and not (drop_narrower and narrower(x, w))])
+                added_omw += add(w, pos, [x for x in ls if x != w and not (drop_narrower and narrower(x, w)) and confirmed(w, x)])
 
     # two-way: B gets A, in one meaning per part of speech
     back = collections.defaultdict(lambda: collections.defaultdict(list))

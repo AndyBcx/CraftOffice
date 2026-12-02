@@ -10,10 +10,12 @@ Usage: writer_langdata.py PROOF_DICTS_DIR ENGINE_LANGDATA_DIR
   (two-way synonyms; the Romanian WordNet and the Wiktionary-derived Hungarian wordnet, pinned
   by OMW_REF) -> ENGINE_LANGDATA_DIR/th_{hu,ro}.z
 - AutoCorrect: LibreOffice's autocorr lists (DocumentList, SentenceExceptList, WordExceptList)
-  zipped like an acor_*.dat -> ENGINE_LANGDATA_DIR/acor_{hu,ro}.z  (extra/wordcraft-4.patch)
+  zipped like an acor_*.dat -> ENGINE_LANGDATA_DIR/acor_{hu,ro}.z  (extra/wordcraft-4.patch);
+  with FREQ_REF set and libhunspell installed, CraftOffice's entries that put back missing
+  accents (extra/acor_accents.py) follow LibreOffice's, as on the desktop (extra/acor_lists.py)
 
-Everything is zlib-compressed. Pinned by LO_DICT_REF (LibreOffice/dictionaries) and
-LO_CORE_REF (LibreOffice/core)."""
+Everything is zlib-compressed. Pinned by LO_DICT_REF (LibreOffice/dictionaries), LO_CORE_REF
+(LibreOffice/core), OMW_REF and FREQ_REF (hermitdave/FrequencyWords)."""
 import io
 import os
 import re
@@ -74,16 +76,58 @@ with tempfile.TemporaryDirectory() as tmp:
         if lang == "hu":
             # the lemmas through the spelling check where libhunspell is installed, else the stems
             open(a, "wb").write(get(f"{DICT}/{dic[:-4]}.aff"))
-            args += ["--aff", a, "--drop-narrower"]
+            args += ["--aff", a, "--drop-narrower", "--confirm"]
         subprocess.run(args, check=True)
         put(os.path.join(engine_dir, f"th_{lang}.z"), open(out, "rb").read())
+
+FREQ = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/" + os.environ.get("FREQ_REF", "") + "/content/2018"
+
+
+def accent_entries(lang):
+    """CraftOffice's accent-restoring AutoCorrect entries, or [] without FREQ_REF / libhunspell."""
+    if not os.environ.get("FREQ_REF"):
+        return []
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import acor_accents
+    import ctypes.util
+    if not (ctypes.util.find_library("hunspell-1.7") or ctypes.util.find_library("hunspell")):
+        print(f"autocorr {lang}: no libhunspell, no accent entries", file=sys.stderr)
+        return []
+    base = {"hu": "hu_HU", "ro": "ro_RO"}[lang]
+    lo = {"hu": "hu_HU/hu_HU", "ro": "ro/ro_RO"}[lang]
+    with tempfile.TemporaryDirectory() as d:
+        for ext in ("aff", "dic"):
+            open(os.path.join(d, f"{base}.{ext}"), "wb").write(get(f"{DICT}/{lo}.{ext}"))
+        # FrequencyWords' "word count" lines, as the desktop's dictionaries job keeps them
+        open(os.path.join(d, f"{base}.freq"), "wb").write(get(f"{FREQ}/{lang}/{lang}_50k.txt"))
+        return acor_accents.entries(d, lang)
+
+
+def with_accents(xml, lang):
+    import html
+    text = xml.decode("utf-8")
+    have = {html.unescape(m) for m in re.findall(r'block-list:abbreviated-name="([^"]*)"', text)}
+    pairs = [(a, b) for a, b in accent_entries(lang) if a not in have and a.capitalize() not in have]
+    if not pairs:
+        return xml
+    lines = "".join(
+        f'  <block-list:block block-list:abbreviated-name="{html.escape(a)}" block-list:name="{html.escape(b)}"/>\n'
+        for a, b in pairs
+    )
+    end = text.rindex("</block-list:block-list>")
+    print(f"autocorr {lang}: {len(pairs)} accent entries added (CraftOffice)", file=sys.stderr)
+    return (text[:end] + lines + text[end:]).encode("utf-8")
+
 
 for lang in ["hu", "ro"]:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for name in ["DocumentList.xml", "SentenceExceptList.xml", "WordExceptList.xml"]:
             try:
-                z.writestr(name, get(f"{CORE}/extras/source/autocorr/lang/{lang}/{name}"))
+                data = get(f"{CORE}/extras/source/autocorr/lang/{lang}/{name}")
+                if name == "DocumentList.xml":
+                    data = with_accents(data, lang)
+                z.writestr(name, data)
             except Exception as e:  # a language without one of the lists
                 print(f"autocorr {lang}/{name}: {e}", file=sys.stderr)
     put(os.path.join(engine_dir, f"acor_{lang}.z"), buf.getvalue())

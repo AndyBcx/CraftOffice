@@ -256,7 +256,7 @@ jobs:
           curl -fsSL -o wn-data-ron.tab "$O/ron/wn-data-ron.tab"
           curl -fsSL -o wn-wikt-hun.tab "$O/wikt/wn-wikt-hun.tab"
           python3 extra/thesaurus_merge.py out/szotarak/th_hu_HU_v2.dat out/szotarak/th_hu_HU_v2.dat \
-            --omw wn-wikt-hun.tab --dic out/szotarak/hu_HU.dic --aff out/szotarak/hu_HU.aff --drop-narrower
+            --omw wn-wikt-hun.tab --dic out/szotarak/hu_HU.dic --aff out/szotarak/hu_HU.aff --drop-narrower --confirm
           python3 extra/thesaurus_merge.py out/szotarak/th_ro_RO_v2.dat out/szotarak/th_ro_RO_v2.dat \
             --omw wn-data-ron.tab --dic out/szotarak/ro_RO.dic
           printf '%s\n' \
