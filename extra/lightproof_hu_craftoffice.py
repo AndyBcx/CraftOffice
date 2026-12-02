@@ -13,13 +13,20 @@ MEGY = (r"(megyek|mész|megy|megyünk|mentek|mennek|mentem|mentél|ment|mentünk
         r"jöttem|jött|jöttünk|jöttek|eljövök|eljön|eljöttem|eljött|elmennék|elmenne|menj|menjen|menjünk|"
         r"menjenek|menni|elmenni|elmegyünk)")
 END = r"(?=[.,!?;:…)]|$)"
+# the relative words that open a clause
+REL = (r"(amely(?:et|ek|eket|eknek|nek|ben|re|ből|hez|től|ről|nél|be)?|amellyel|amelyekkel|"
+       r"ami(?:t|nek|ben|re|ből|vel|hez|től|ről|nél|be)?|aki(?:t|k|ket|nek|knek|vel|kkel|hez|re|ben|től|ről|nél)?|"
+       r"ahol|ahová|ahonnan|amikor|amíg|ahogyan|ahogy)")
+# the words after which a relative word goes without a comma (a conjunction is there already)
+REL_OK = (r"(?i)(mint|és|s|meg|vagy|de|ha|hogy|sem|se|is|akár|illetve|ill|azaz|vagyis|mégpedig|például|pl|"
+          r"főleg|főként|kivéve|különösen|csak|pedig|nem|olya\w*|még|amíg|mert|majd|ám|tehát|így|aztán)$")
 dic = [
     # Hol? → -ban/-ben, not -ba/-be ("Budapestbe vagyok"); not the passive "a dobozba van téve"
-    [r"(?u)\b(\w[\w-]*?)ba " + VAN + r"\b(?! \w+(?:va|ve)\b)",
+    [r"(?u)\b(\w[\w-]*?)ba " + VAN + r"\b(?!(?:-e)? \w+(?:va|ve)\b)",
      r"\1ban \2",
      "Hol? kérdésre -ban (helyhatározó), nem -ba. | " + AKH,
      "option(LOCALE, 'grammar') and morph(LOCALE, m.group(1) + 'ba', 'is:ILL', False) and spell(LOCALE, m.group(1) + 'ban')", 0],
-    [r"(?u)\b(\w[\w-]*?)be " + VAN + r"\b(?! \w+(?:va|ve)\b)",
+    [r"(?u)\b(\w[\w-]*?)be " + VAN + r"\b(?!(?:-e)? \w+(?:va|ve)\b)",
      r"\1ben \2",
      "Hol? kérdésre -ben (helyhatározó), nem -be. | " + AKH,
      "option(LOCALE, 'grammar') and morph(LOCALE, m.group(1) + 'be', 'is:ILL', False) and spell(LOCALE, m.group(1) + 'ben')", 0],
@@ -56,4 +63,19 @@ dic = [
      r"\1, mint",
      "Hasonlításban a „mint” elé vesszőt teszünk. | " + AKH + "#249",
      "option(LOCALE, 'comma') and not re.match('(?i)(több|kevesebb|inkább)$', m.group(1)) and morph(LOCALE, m.group(1), 'bb_COMPARATIVE', False)", 0],
+    # a comma before the relative word that opens a clause: "a fájl amelyet" → "a fájl, amelyet"
+    [r"(?u)(?<![-\w.])(\w+) " + REL + r"\b",
+     r"\1, \2",
+     "Hiányzó vessző a mellékmondat előtt? | " + AKH + "#241",
+     "option(LOCALE, 'comma') and not re.match(" + repr(REL_OK) + ", m.group(1))", 0],
+] + [
+    # an acronym with a bare -al/-el: the v of -val/-vel assimilates to a consonant at the end of
+    # it as it is read (PDF-fel, HTML-lel, ENSZ-szel) and stays after a vowel (CD-vel, NATO-val)
+    [r"(?u)\b([A-ZÁÉÍÓÖŐÚÜŰ]+" + end + r")-(al|el)\b",
+     r"\1-" + suf,
+     "A -val/-vel rag v-je a betűszó kiejtett végéhez igazodik: PDF-fel, HTML-lel, CD-vel, NATO-val. | " + AKH + "#219",
+     "option(LOCALE, 'grammar')", 0]
+    for end, suf in [("F", "fel"), ("L", "lel"), ("M", "mel"), ("N", "nel"), ("R", "rel"), ("(?<!S)S", "sel"),
+                     ("SZ", "szel"), ("X", "szel"), ("Y", "nal"), ("[AÁHKOÓQUÚ]", "val"),
+                     ("[BCDEÉGIÍJPTVWÖŐÜŰ]", "vel"), ("(?<!S)Z", "vel")]
 ]

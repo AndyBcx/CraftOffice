@@ -38,6 +38,37 @@ dic = [
      "Comparativ de origine latină: nu primește „mai/foarte”.", "option(LOCALE, 'style')", 0],
     [r"(?u)\b(prevăz\w*|prevăd\w*|prevede\w*) (dinainte)\b", r"\1", "Pleonasm: „a prevedea” înseamnă deja dinainte.", "option(LOCALE, 'style')", 0],
     [r"(?u)\b(colaborare|colaborarea|colaborări|colaborările) (comună|comune)\b", r"\1", "Pleonasm: colaborarea e întotdeauna comună.", "option(LOCALE, 'style')", 0],
+    # "într o / dintr un": the shortened preposition joins the article with a hyphen
+    [r"(?u)\b([ÎîDdPp](?:ntr|intr|rintr)) (o|un|una|unul|unei|unui|unuia|uneia|altul|alta|alt|altă|acesta|aceasta|asta|ăsta)\b",
+     r"\1-\2", "Forma scurtă a prepoziției se leagă prin cratimă: într-o, dintr-un, printr-o.", "option(LOCALE, 'grammar')", 0],
+    # "pe care" for a direct object: "dosarul care l-ați selectat" → "pe care l-ați selectat"
+    [r"(?u)(?<![Pp]e )\b([Cc])are (l|o|i|le|ne|v|m)-(am|ai|ați)\b",
+     r"pe \1are \2-\3", "Complementul direct cere „pe care”: „pe care l-ați selectat”.", "option(LOCALE, 'grammar')", 0],
+    # "fiind că" opening a clause: the conjunction is fiindcă
+    [r"(?u)(?:(?<=^)|(?<=[,;] ))([Ff])iind că\b",
+     r"\1iindcă", "Conjuncția se scrie legat: fiindcă.", "option(LOCALE, 'grammar')", 0],
+    # "odată cu" (at the same time as) / "încă o dată" (once more)
+    [r"(?u)\b([Oo]) dată cu\b", r"\1dată cu", "Locuțiunea „odată cu” (în același timp cu) se scrie legat.", "option(LOCALE, 'grammar')", 0],
+    [r"(?u)\b([Îî]ncă|[Mm]ai mult de|[Mm]ai mult decât|[Nn]ici măcar) odată\b", r"\1 o dată",
+     "Numeralul („o singură dată”) se scrie în două cuvinte: încă o dată.", "option(LOCALE, 'grammar')", 0],
+    # "numai" (only) for "nu mai" (no longer) before a verb: "numai pot" → "nu mai pot"
+    [r"(?u)\b([Nn])umai (vreau|vrei|vrea|vrem|vreți|vor|pot|poți|poate|putem|puteți|știu|știi|știe|știm|știți|merge|există|funcționează|contează|văd|vede|vine|vin|găsesc|găsește)\b",
+     r"\1u mai \2", "Sens de „nu … mai mult”: nu mai.", "option(LOCALE, 'grammar')", 0],
+    # "mai mare de cât" in a comparison: decât
+    [r"(?u)\b([Mm]ai \w+) de cât\b", r"\1 decât", "În comparații: decât.", "option(LOCALE, 'grammar')", 0],
+    # a clitic pronoun after its verb joins it with a hyphen: "spune mi" → "spune-mi"
+    [r"(?u)\b(\w+) (mi|ți)\b(?!-)(?! (?:se|s-|le|l-|o|i|l|le-|o-)\b)",
+     r"\1-\2", "Pronumele neaccentuat se leagă de verb prin cratimă: spune-mi, dă-mi.",
+     "option(LOCALE, 'grammar') and not re.match('(?i)(și|nu|ce|cum|cine|când|unde|dacă|să|că|de|pe|la|în|dar|iar|mai|tot|doar|numai|nici|ori|sau|care)$', m.group(1))", 0],
+    # "iar" joining two clauses takes a comma: "Ion pleacă iar ea rămâne" → "Ion pleacă, iar ea rămâne"
+    [r"(?u)(\w) iar (eu|tu|el|ea|noi|voi|ei|ele|acesta|aceasta|aceștia|acestea|celălalt|cealaltă|ceilalți|celelalte|restul)\b",
+     r"\1, iar \2", "Conjuncția adversativă „iar” se desparte prin virgulă.", "option(LOCALE, 'punct')", 0],
+    # more pleonasms
+    [r"(?u)\b(colabor\w*|coopera\w*|cooperez\w*|conlucr\w*) (împreună)\b", r"\1", "Pleonasm: colaborarea înseamnă deja lucru împreună.", "option(LOCALE, 'style')", 0],
+    [r"(?u)\b(repet\w*|relu\w*|reîncep\w*) (din nou)\b", r"\1", "Pleonasm: „a repeta / a relua” înseamnă deja din nou.", "option(LOCALE, 'style')", 0],
+    [r"(?u)\b(ieș\w*|ies|iese|ieșim|ieșiți|ieși) (afară)\b", r"\1", "Pleonasm: „a ieși” înseamnă deja afară.", "option(LOCALE, 'style')", 0],
+    [r"(?u)\b(intr\w*) (înăuntru)\b", r"\1", "Pleonasm: „a intra” înseamnă deja înăuntru.", "option(LOCALE, 'style')", 0],
+    [r"(?u)\b(întoarce\w*|întors\w*|întoarse\w*) (înapoi)\b", r"\1", "Pleonasm: „a se întoarce” înseamnă deja înapoi.", "option(LOCALE, 'style')", 0],
     # "ci" is always preceded by a comma (nu …, ci …)
     [r"(?u)(\w) ci\b(?! (?:și|că)\b)", r"\1, ci", "Conjuncția adversativă „ci” se desparte prin virgulă.", "option(LOCALE, 'punct')", 0],
     # "dar" linking clauses takes a comma, not the noun "un dar"
