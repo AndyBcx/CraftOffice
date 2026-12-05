@@ -862,11 +862,25 @@ index 4d8c68e7..69069a21 100644
 +volume	volum
 +waveform	formă de undă
 +write	scriere
+diff --git a/apps/soundcraft/src/main.rs b/apps/soundcraft/src/main.rs
+index 063a088e..44b16870 100644
+--- a/apps/soundcraft/src/main.rs
++++ b/apps/soundcraft/src/main.rs
+@@ -428,7 +428,8 @@ fn main() -> eframe::Result {
+                 if no_audio { None } else { Some(soundcraft_playback::Player::with_config(Arc::new(engine.session().clone()), &prefs.audio)) };
+             let mut app = SoundApp::new(engine, player, services());
+             // Nightly is updated by ArtCraft Launcher only, never from inside the app.
+-            app.set_startup_update_check(!launch_profile::current().is_nightly());
++            // CraftOffice: updates come with the suite, not from ArtCraft.
++            app.set_startup_update_check(false);
+             app.set_system_fonts(env.system_fonts());
+             app.autosave_dir = env.config_dir.as_ref().map(|d| d.join("Autosave"));
+             app.leftovers = app.autosave_dir.as_deref().map(soundcraft_engine::autosave::leftovers).unwrap_or_default();
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index ca72c5cd..1b4bb1fd 100644
+index 293affd2..1d87e7ab 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -367,6 +367,8 @@ impl SoundApp {
+@@ -403,6 +403,8 @@ impl SoundApp {
          dialogs::show(self, &ctx);
          aaf_import::show(self, &ctx);
          updates_ui::show(self, &ctx);
@@ -1432,10 +1446,10 @@ index 00000000..b41f2ff0
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index bf151714..d8e859e0 100644
+index 4af27de5..3ba4b948 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -18,6 +18,7 @@ pub mod appearance;
+@@ -20,6 +20,7 @@ pub mod appearance;
  pub mod bounce;
  pub mod channel_titles;
  pub mod control;
@@ -1444,10 +1458,10 @@ index bf151714..d8e859e0 100644
  pub mod dialogs;
  pub mod docking;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 8d95c280..443967de 100644
+index 1296db3b..7a3d8e5c 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -293,6 +293,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
+@@ -303,6 +303,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
                          if ui.button(crate::localization::text("Session Audio Health")).clicked() {
                              let _ = app.run("window.audio_health", json!({"value": true}));
                          }
@@ -1458,6 +1472,19 @@ index 8d95c280..443967de 100644
                          ui.separator();
                          if ui.button(crate::localization::text("Quit")).clicked() {
                              let _ = crate::dialogs::run_or_ask(app, "app.quit", json!({}));
+diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
+index b96b7369..0fe30189 100644
+--- a/crates/ui-egui/src/os_window.rs
++++ b/crates/ui-egui/src/os_window.rs
+@@ -43,7 +43,7 @@ pub fn app_id() -> &'static str {
+ 
+ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
+     match identity {
+-        LaunchIdentity::Stable => "SoundCraft",
++        LaunchIdentity::Stable => "CraftOffice Audio",
+         LaunchIdentity::NightlyV1 => "SoundCraft Nightly",
+     }
+ }
 diff --git a/crates/ui-egui/src/panels/about.rs b/crates/ui-egui/src/panels/about.rs
 index 734ce0eb..324490ae 100644
 --- a/crates/ui-egui/src/panels/about.rs

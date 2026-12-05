@@ -58,10 +58,10 @@ index 9df0aae9..dd5a44cd 100644
  
  // Rendering and preferences use the UI thread, including independent test harnesses.
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 833fd606..c83a8f20 100644
+index 833fd606..35664201 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -1166,4 +1166,51 @@ pub const TABLE: &[(&str, &str)] = &[
+@@ -1166,4 +1166,52 @@ pub const TABLE: &[(&str, &str)] = &[
          "Maximum decompressed project data. Increase this limit to open larger projects.",
          "A kitömörített projektadatok maximális mérete. Nagyobb projektek megnyitásához növeld ezt a korlátot.",
      ),
@@ -112,12 +112,13 @@ index 833fd606..c83a8f20 100644
 +    ("OpenGL", "OpenGL"),
 +    ("UV", "UV"),
 +    ("{layer} / mask / {name}", "{layer} / maszk / {name}"),
++    ("Paste layer as instance", "Réteg beillesztése példányként"),
  ];
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 8d98bd19..22d4075f 100644
+index 8d98bd19..3319c255 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -1166,4 +1166,50 @@ pub const TABLE: &[(&str, &str)] = &[
+@@ -1166,4 +1166,51 @@ pub const TABLE: &[(&str, &str)] = &[
          "Maximum decompressed project data. Increase this limit to open larger projects.",
          "Dimensiunea maximă a datelor de proiect decomprimate. Măriți această limită pentru a deschide proiecte mai mari.",
      ),
@@ -167,6 +168,7 @@ index 8d98bd19..22d4075f 100644
 +    ("OpenGL", "OpenGL"),
 +    ("UV", "UV"),
 +    ("{layer} / mask / {name}", "{layer} / mască / {name}"),
++    ("Paste layer as instance", "Lipire strat ca instanță"),
  ];
 diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
 index f1b60cbe..8daa82e5 100644

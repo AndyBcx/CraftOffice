@@ -1,3 +1,18 @@
+diff --git a/apps/lightcraft/src/main.rs b/apps/lightcraft/src/main.rs
+index 420dfc574..62ca549c6 100644
+--- a/apps/lightcraft/src/main.rs
++++ b/apps/lightcraft/src/main.rs
+@@ -625,7 +625,9 @@ fn main() -> eframe::Result {
+                     app.ui = ui;
+                 }
+                 // Nightly uses the Launcher for updates. On Stable the flag overrides the loaded preference for this run.
+-                app.set_startup_update_check(!nightly && !skip_update_check && app.ui.settings.check_for_updates_at_start);
++                // CraftOffice: updates come with the suite, not from ArtCraft.
++                let _ = (nightly, skip_update_check);
++                app.set_startup_update_check(false);
+                 // the recent libraries to choose from (issue #1290), checked on a worker once shown
+                 if launch == Launch::Ask {
+                     problem = Some(LibraryProblem::choose_later(&app.ui.settings));
 diff --git a/crates/ui-egui/locales/hu.json b/crates/ui-egui/locales/hu.json
 index fc3475214..365ac1a55 100644
 --- a/crates/ui-egui/locales/hu.json
@@ -2382,11 +2397,47 @@ index 42e621b81..c2f553b50 100644
    "a literal %": "un % literal",
    "a removed photo": "o fotografie eliminată",
    "again.": "din nou.",
+diff --git a/crates/ui-egui/src/channel.rs b/crates/ui-egui/src/channel.rs
+index d82426d52..7d490c247 100644
+--- a/crates/ui-egui/src/channel.rs
++++ b/crates/ui-egui/src/channel.rs
+@@ -56,7 +56,7 @@ pub fn app_id() -> &'static str {
+ 
+ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
+     match identity {
+-        LaunchIdentity::Stable => APP_NAME,
++        LaunchIdentity::Stable => "CraftOffice Darkroom",
+         LaunchIdentity::NightlyV1 => NIGHTLY_APP_NAME,
+     }
+ }
+diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
+index 751079a31..542d6d0ea 100644
+--- a/crates/ui-egui/src/dialogs.rs
++++ b/crates/ui-egui/src/dialogs.rs
+@@ -2047,6 +2047,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+             AboutLink::new(crate::i18n::tr("LightCraft website"), crate::links::APP_PAGE),
+             AboutLink::new(crate::i18n::tr("Source code on GitHub"), crate::links::GITHUB),
+             AboutLink::new(crate::i18n::tr("ArtCraft — more creative apps"), crate::links::WEBSITE),
++            // CraftOffice edition by AndyBcx: Hungarian and Romanian interface.
++            AboutLink::new("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice"),
+         ])
+         .built_with(crate::i18n::tr_format!(
+             "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",
+@@ -2068,9 +2070,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+         }) && let Some(response) = root.ctx().read_response(element.id)
+         {
+             crate::widgets::register_response("button:dialogOk", element.rect, &response);
+-            ui.add_space(6.0);
+-            ui.label("CraftOffice edition by AndyBcx: Hungarian and Romanian interface."); // CraftOffice
+-            ui.hyperlink_to("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice");
+         }
+     }
+     if let Some(url) = out.link {
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 3a17c5174..29429a0ce 100644
+index be54f07b8..57697a12b 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -105,6 +105,8 @@ use clock::AppClock;
+@@ -104,6 +104,8 @@ use clock::AppClock;
  pub use clock::{monotonic_ms, now_ms};
  #[cfg(target_os = "linux")]
  pub use services::OpenModelFolderFn;

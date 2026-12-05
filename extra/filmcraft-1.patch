@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index a50ce74b..81a4bfe2 100644
+index 3ba1c2ea..ad2a4acf 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -551,6 +551,8 @@ impl eframe::App for FilmcraftApp {
+@@ -572,6 +572,8 @@ impl eframe::App for FilmcraftApp {
              self.suspended_ime_controls(&ctx);
          }
          self.ui_inner(ui, frame);
@@ -488,10 +488,10 @@ index 00000000..a58dc5f7
 +    Ok(Status::Done { before, after })
 +}
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 486e3fba..4482aaba 100644
+index 486e3fba..aa6dc411 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -3764,3 +3764,31 @@
+@@ -3764,3 +3764,43 @@
  	Toggle Color Grading Section	Színtónusozás szakasz be/ki
  	Color Grading Section	Színtónusozás szakasz
  	Read Video Scopes	Videómérők leolvasása
@@ -523,11 +523,23 @@ index 486e3fba..4482aaba 100644
 +	Slip: {offset} frames	Csúsztatás: {offset} képkocka
 +	at the media limit	a média határán
 +	Set Playhead	Lejátszófej beállítása
++	CQP (constant quantizer)	CQP (állandó kvantáló)
++	Quantizer (QP)	Kvantáló (QP)
++	Multipass	Többmenetes
++	Spatial AQ	Térbeli AQ
++	Lookahead	Előretekintés
++	Enable hardware two-pass / multipass rate control	Hardveres kétmenetes / többmenetes bitráta-szabályozás
++	Enable spatial adaptive quantization	Térbeli adaptív kvantálás bekapcsolása
++	Enable lookahead frame analysis	Előretekintő képkocka-elemzés bekapcsolása
++	AV1 1080p Full HD	AV1 1080p Full HD
++	AV1 2160p 4K Ultra HD	AV1 2160p 4K Ultra HD
++	AV1 1920×1080, VBR 1 pass, 14 Mbps target, AAC 320 kbps	AV1 1920×1080, VBR 1 menet, 14 Mbps cél, AAC 320 kbps
++	AV1 3840×2160, VBR 1 pass, 35 Mbps target, AAC 320 kbps	AV1 3840×2160, VBR 1 menet, 35 Mbps cél, AAC 320 kbps
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 658ff42d..ff567ee1 100644
+index 658ff42d..a0dccda5 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -3765,3 +3765,31 @@
+@@ -3765,3 +3765,43 @@
  	Toggle Color Grading Section	Comutare secțiune gradare culoare
  	Color Grading Section	Secțiune gradare culoare
  	Read Video Scopes	Citire instrumente de măsură video
@@ -559,21 +571,33 @@ index 658ff42d..ff567ee1 100644
 +	Slip: {offset} frames	Glisare: {offset} cadre
 +	at the media limit	la limita materialului
 +	Set Playhead	Setare cap de redare
++	CQP (constant quantizer)	CQP (cuantificator constant)
++	Quantizer (QP)	Cuantificator (QP)
++	Multipass	Multi-trecere
++	Spatial AQ	AQ spațial
++	Lookahead	Anticipare
++	Enable hardware two-pass / multipass rate control	Activare control al ratei hardware în două treceri / multi-trecere
++	Enable spatial adaptive quantization	Activare cuantificare adaptivă spațială
++	Enable lookahead frame analysis	Activare analiză anticipată a cadrelor
++	AV1 1080p Full HD	AV1 1080p Full HD
++	AV1 2160p 4K Ultra HD	AV1 2160p 4K Ultra HD
++	AV1 1920×1080, VBR 1 pass, 14 Mbps target, AAC 320 kbps	AV1 1920×1080, VBR 1 trecere, țintă 14 Mbps, AAC 320 kbps
++	AV1 3840×2160, VBR 1 pass, 35 Mbps target, AAC 320 kbps	AV1 3840×2160, VBR 1 trecere, țintă 35 Mbps, AAC 320 kbps
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index a80e9576..5546aacd 100644
+index 1b12246d..f8a924c9 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -446,3 +446,5 @@ pub struct GpuState {
+@@ -455,3 +455,5 @@ pub struct GpuState {
  
  #[doc(hidden)]
  pub mod craftoffice_brand;
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index d4e5ba4f..d9f1a4e5 100644
+index 1dc72246..7c31ec65 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -162,6 +162,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -165,6 +165,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      uic!("mode.import", "Import", [], None),
      uic!("mode.edit", "Edit", [], None),
      uic!("mode.export", "Export", ["File", "Export"], Some("Cmd+M")),
@@ -582,7 +606,7 @@ index d4e5ba4f..d9f1a4e5 100644
      uic!("help.discord", "Join the ArtCraft Discord…", ["Help"], None),
      uic!("help.website", "ArtCraft Website", ["Help"], None),
      uic!("help.appPage", "FilmCraft on getartcraft.com", ["Help"], None),
-@@ -630,6 +632,11 @@ pub fn invoke_command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, mut
+@@ -661,6 +663,11 @@ pub fn invoke_command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, mut
              app.set_mode(Mode::Export);
              return Ok(Value::Null);
          }

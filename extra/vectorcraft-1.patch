@@ -1,103 +1,103 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index d0216e296..222a61325 100644
+index f9720b738e..8e30b81542 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2759,7 +2759,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+@@ -2847,7 +2847,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
  [[package]]
  name = "ecolor"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "bytemuck",
   "emath",
-@@ -2792,7 +2791,6 @@ dependencies = [
+@@ -2880,7 +2879,6 @@ dependencies = [
  [[package]]
  name = "eframe"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2827,7 +2825,6 @@ dependencies = [
+@@ -2915,7 +2913,6 @@ dependencies = [
  [[package]]
  name = "egui"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "accesskit",
   "ahash",
-@@ -2846,7 +2843,6 @@ dependencies = [
+@@ -2934,7 +2931,6 @@ dependencies = [
  [[package]]
  name = "egui-wgpu"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2865,7 +2861,6 @@ dependencies = [
+@@ -2953,7 +2949,6 @@ dependencies = [
  [[package]]
  name = "egui-winit"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "accesskit_winit",
   "arboard",
-@@ -2890,7 +2885,6 @@ dependencies = [
+@@ -2979,7 +2974,6 @@ dependencies = [
  [[package]]
  name = "egui_extras"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "ahash",
   "egui",
-@@ -2904,7 +2898,6 @@ dependencies = [
+@@ -2993,7 +2987,6 @@ dependencies = [
  [[package]]
  name = "egui_glow"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "bytemuck",
   "egui",
-@@ -2917,7 +2910,6 @@ dependencies = [
+@@ -3006,7 +2999,6 @@ dependencies = [
  [[package]]
  name = "egui_kittest"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "dify",
   "eframe",
-@@ -2943,7 +2935,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+@@ -3032,7 +3024,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
  [[package]]
  name = "emath"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "bytemuck",
  ]
-@@ -3024,7 +3015,6 @@ dependencies = [
+@@ -3113,7 +3104,6 @@ dependencies = [
  [[package]]
  name = "epaint"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -3050,7 +3040,6 @@ dependencies = [
+@@ -3139,7 +3129,6 @@ dependencies = [
  [[package]]
  name = "epaint_default_fonts"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
  dependencies = [
   "brotli 9.1.3",
   "brotli-decompressor 6.3.2",
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index ce1104ecc..d208461c0 100644
+index 09b0909c48..ae38932b65 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -70,28 +70,8 @@ static EMBEDDED: &Embedded = &[
-     ("tr", "", include_str!("i18n/tr.tsv")),
-     ("ca", "", include_str!("i18n/ca.tsv")),
-     ("ar", "", include_str!("i18n/ar.tsv")),
+@@ -173,28 +173,6 @@ pub trait LangExt: Sized {
+     fn complete_menus(self) -> bool;
+     /// A language by its exact code, if this build offers it.
+     fn from_code(code: &str) -> Option<Lang>;
 -    // Romanian: the whole interface and the status and error messages, keeping the same names in
 -    // English as Hungarian, with one/few/other plurals ("1 strat", "3 straturi", "20 de
 -    // straturi"). An AI-assisted draft pending native review. Every `ro-*` locale (including
@@ -120,16 +120,14 @@ index ce1104ecc..d208461c0 100644
 -    }
 -}
 -
-+    // Romanian (CraftOffice): the whole interface, one|few|other plurals; an AI-assisted draft pending native review
-+    ("ro", "", include_str!("i18n/ro.tsv")),
- ];
- 
- /// The codes of [`EMBEDDED`] the interface offers. Browsers cannot use the native installed-font
+     /// Resolve the `interfaceLanguage` preference: a language code, or `auto` (and anything
+     /// unknown, e.g. a code from a newer version) to follow the system locale.
+     fn from_pref(pref: &str) -> Lang;
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 3116815ef..881c724b7 100644
+index 0bcb97fb7f..748c5dcdad 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11029,3 +11029,6 @@ breakText	Glyphs	Glifák
+@@ -11032,3 +11032,6 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -137,10 +135,10 @@ index 3116815ef..881c724b7 100644
 +@msg	Exported {what} with {_1} note(s): {first}	{what} exportálva, {_1} megjegyzéssel: {first}
 +@msg	give color, none, swatch, gradient or opacity	adj meg színt, semmit, színmintát, színátmenetet vagy átlátszatlanságot
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da8..15f564865 100644
+index 770fa5da80..f07e0c5e3d 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -6747,3 +6747,4182 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6747,4185 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -4323,3 +4321,6 @@ index 770fa5da8..15f564865 100644
 +@msg	Two panels pass through each other.	Două panouri trec unul prin celălalt.
 +	Edit Original with:	Editare original cu:
 +file-filter	Applications	Aplicații
++@msg	The script asks to turn off the warning shown before a script picked with File › Scripts › Other Script… runs. Scripts picked later would then run without it. Turn the warning off?	Scriptul cere dezactivarea avertismentului afișat înainte de rularea unui script ales cu Fișier › Scripturi › Alt script…. Scripturile alese ulterior ar rula apoi fără el. Dezactivați avertismentul?
++@msg	{MAX_WAITING} script palette events already wait; this one was not kept	{MAX_WAITING} evenimente ale paletei de scripturi așteaptă deja; acesta nu a fost păstrat
++@msg	The list's items changed before the choice was taken	Elementele listei s-au schimbat înainte ca alegerea să fie făcută

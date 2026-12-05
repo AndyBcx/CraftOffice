@@ -16,10 +16,10 @@ index a40a846..60cb78f 100644
 +`hu/common.tsv` already translates the same way are left to the shared catalog.
 diff --git a/locales/hu/texturecraft.tsv b/locales/hu/texturecraft.tsv
 new file mode 100644
-index 0000000..3050d5e
+index 0000000..bba7562
 --- /dev/null
 +++ b/locales/hu/texturecraft.tsv
-@@ -0,0 +1,936 @@
+@@ -0,0 +1,937 @@
 +# Magyar (hu) interface catalog for TextureCraft (CraftOffice).
 +# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
 +#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
@@ -956,6 +956,7 @@ index 0000000..3050d5e
 +	UV	UV
 +	{layer} / mask / {name}	{layer} / maszk / {name}
 +	About TextureCraft	A TextureCraft névjegye
++	Paste layer as instance	Réteg beillesztése példányként
 diff --git a/locales/hu/wordcraft.tsv b/locales/hu/wordcraft.tsv
 index e0406a2..8453754 100644
 --- a/locales/hu/wordcraft.tsv
@@ -971,10 +972,10 @@ index e0406a2..8453754 100644
 +	CraftOffice: github.com/AndyBcx/CraftOffice	CraftOffice: github.com/AndyBcx/CraftOffice
 diff --git a/locales/ro/texturecraft.tsv b/locales/ro/texturecraft.tsv
 new file mode 100644
-index 0000000..de2b93a
+index 0000000..555b1c2
 --- /dev/null
 +++ b/locales/ro/texturecraft.tsv
-@@ -0,0 +1,1071 @@
+@@ -0,0 +1,1072 @@
 +# Română (ro) interface catalog for TextureCraft (CraftOffice).
 +# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
 +#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
@@ -2046,6 +2047,7 @@ index 0000000..de2b93a
 +	UV	UV
 +	{layer} / mask / {name}	{layer} / mască / {name}
 +	About TextureCraft	Despre TextureCraft
++	Paste layer as instance	Lipire strat ca instanță
 diff --git a/locales/ro/wordcraft.tsv b/locales/ro/wordcraft.tsv
 index 3e4e8b6..04e9397 100644
 --- a/locales/ro/wordcraft.tsv

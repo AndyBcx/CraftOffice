@@ -38,42 +38,42 @@ index d8edc31c..a1374071 100644
                          if ui.selectable_label(s.sides == id, text).clicked() {
                              s.sides = id;
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 17a89ac0..d0ce965d 100644
+index 8263c1f0..ae0d92b6 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -59,7 +59,7 @@ pub enum Preference {
-     Tamil,
+@@ -67,7 +67,7 @@ pub enum Preference {
+     Finnish,
  }
  impl Preference {
--    pub const ALL: [Self; 22] = [
-+    pub const ALL: [Self; 23] = [
+-    pub const ALL: [Self; 26] = [
++    pub const ALL: [Self; 27] = [
          Self::Auto,
          Self::English,
          Self::Greek,
-@@ -245,7 +245,7 @@ pub struct Language {
+@@ -274,7 +274,7 @@ pub struct Language {
      catalog: OnceLock<Catalog<'static>>,
  }
  
--pub static LANGUAGES: [Language; 21] = [
-+pub static LANGUAGES: [Language; 22] = [
+-pub static LANGUAGES: [Language; 25] = [
++pub static LANGUAGES: [Language; 26] = [
      Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
      Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 54d102b4..9be4a9cc 100644
+index 12641571..da431619 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -1410,3 +1410,5 @@ menu	View	Nézet
+@@ -1412,3 +1412,5 @@ menu	View	Nézet
  
  # ArtCraft feature naming
  	Additional Tools	További eszközök
 +	Describe Properties	Tulajdonságok leírása
 +	Analyze Shapes	Alakzatok elemzése
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 4bb5530f..12f7f7cb 100644
+index 4bb5530f..2e308efd 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -1381,3 +1381,33 @@ menu	View	Vizualizare
+@@ -1381,3 +1381,35 @@ menu	View	Vizualizare
  	The plot made no PDF to print.	Plotarea nu a produs un PDF de imprimat.
  	Sending to the printer	Se trimite la imprimanta
  	CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
@@ -107,3 +107,5 @@ index 4bb5530f..12f7f7cb 100644
 +	This library has no drawings or blocks.	Această bibliotecă nu are desene sau blocuri.
 +	Only the first {n} are shown.	Sunt afișate doar primele {n}.
 +	Additional Tools	Instrumente suplimentare
++	Use system title bar	Utilizare bară de titlu a sistemului
++	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Afișează o bară de titlu simplă pentru butoanele ferestrei deasupra celei proprii a CADCraft. GNOME nu desenează bare de titlu pentru aplicații, deci aceasta nu urmează tema sa.

@@ -17,19 +17,19 @@ index 1add29d1..d85a3026 100644
  CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
 +Prints straight to the printer chosen below.	Tipărește direct la imprimanta aleasă mai jos.
 diff --git a/apps/deckcraft/src/main.rs b/apps/deckcraft/src/main.rs
-index 6ba0a11c..f063824b 100644
+index cfb46c42..c41d806c 100644
 --- a/apps/deckcraft/src/main.rs
 +++ b/apps/deckcraft/src/main.rs
-@@ -106,8 +106,6 @@ fn decode_png(bytes: &[u8]) -> Option<ClipboardImage> {
+@@ -144,8 +144,6 @@ mod printing;
+ fn decode_png(bytes: &[u8]) -> Option<ClipboardImage> {
+     let rgba = image::load_from_memory_with_format(bytes, image::ImageFormat::Png).ok()?.into_rgba8();
      Some(ClipboardImage { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() })
- }
- 
 -        printers: Some(Box::new(printing::discover)),
 -        print_submit: Some(Box::new(printing::submit)),
+ }
  
- mod printing;
  const USAGE: &str = "\
-@@ -276,6 +274,8 @@ pub(crate) const LOG_DIR: &str = "logs";
+@@ -314,6 +312,8 @@ pub(crate) const LOG_DIR: &str = "logs";
  fn main() -> eframe::Result {
      craftoffice_i18n::install();
      let Some(arguments) = prepare_launch() else { return Ok(()) };
@@ -38,7 +38,7 @@ index 6ba0a11c..f063824b 100644
      let nightly = launch_profile::current().is_nightly();
      // Nightly session health: the record names this window's owner and survives an abnormal end.
      let (watch, session_unavailable) = nightly_session::Session::begin_with_health(
-@@ -477,6 +477,8 @@ fn main() -> eframe::Result {
+@@ -520,6 +520,8 @@ fn main() -> eframe::Result {
      );
      // The exit hook normally finished it already; this covers a start that never created a window.
      nightly_session::finish_once(&session, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
@@ -48,10 +48,10 @@ index 6ba0a11c..f063824b 100644
  }
  
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 5babb331..b3cfb40c 100644
+index 3eaf953f..f46b96db 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -175,7 +175,7 @@ impl SlideApp {
+@@ -180,7 +180,7 @@ impl SlideApp {
              last_outline: json!("tx1"),
              table_pen: json!({"width": 1.0}),
              session,
@@ -61,12 +61,12 @@ index 5babb331..b3cfb40c 100644
              squiggles,
              thesaurus_query: String::new(),
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
-index c39560af..86edb5e9 100644
+index ff167979..df0aeace 100644
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
-@@ -311,12 +311,19 @@ impl SlideApp {
- 
-     pub fn open_path(&mut self, path: &str) -> Result<(), String> {
+@@ -314,12 +314,19 @@ impl SlideApp {
+             return Ok(());
+         }
          let files = self.host.files();
 -        let loaded = deckcraft_engine::cmd::file::read_presentation_file_with(
 +        let loaded = match deckcraft_engine::cmd::file::read_presentation_file_with(
@@ -119,7 +119,7 @@ index 774df415..e4357e51 100644
              .selected_text(colour)
              .show_ui(ui, |ui| {
 diff --git a/crates/ui-egui/src/backstage/info.rs b/crates/ui-egui/src/backstage/info.rs
-index 99490dae..7177ce06 100644
+index 67e154a6..28479289 100644
 --- a/crates/ui-egui/src/backstage/info.rs
 +++ b/crates/ui-egui/src/backstage/info.rs
 @@ -110,10 +110,10 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
@@ -136,7 +136,7 @@ index 99490dae..7177ce06 100644
              }
          });
 diff --git a/crates/ui-egui/src/backstage/print.rs b/crates/ui-egui/src/backstage/print.rs
-index d699488b..cc61c027 100644
+index 7c3f0b0c..3db659c3 100644
 --- a/crates/ui-egui/src/backstage/print.rs
 +++ b/crates/ui-egui/src/backstage/print.rs
 @@ -94,30 +94,36 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
@@ -192,16 +192,16 @@ index d699488b..cc61c027 100644
 +                Text::new("Printer").role(TypeRole::Heading).show(ui);
 +                super::direct_print::settings(app, ui);
              }
-             Text::new("Settings").role(TypeRole::Heading).show(ui);
-             FieldGroup::new("Settings").show(ui, |ui, _| {
+             Text::new(tl!("Settings")).role(TypeRole::Heading).show(ui);
+             FieldGroup::new(tl!("Settings")).show(ui, |ui, _| {
 diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
-index 7437306f..2e4fc52a 100644
+index 5c7c5bc1..7b2e7938 100644
 --- a/crates/ui-egui/src/dialogs/about.rs
 +++ b/crates/ui-egui/src/dialogs/about.rs
-@@ -17,14 +17,16 @@ fn about_info() -> AboutInfo {
+@@ -18,14 +18,16 @@ fn about_info() -> AboutInfo {
      )
      .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")))
-     .community(AboutLink::new("Join our community on Discord", links::DISCORD))
+     .community(AboutLink::new(tl!("Join our community on Discord"), links::DISCORD))
 -    .links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new("Source on GitHub", links::GITHUB)])
 +    .links([
 +        AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE),
@@ -209,7 +209,7 @@ index 7437306f..2e4fc52a 100644
 +        // CraftOffice edition by AndyBcx: Hungarian and Romanian interface.
 +        AboutLink::new("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice"),
 +    ])
-     .built_with("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors")
+     .built_with(tl!("MIT OR Apache-2.0 · © 2026 ArtCraft Team and the DeckCraft contributors"))
  }
  
  /// "Version X.Y.Z", with the build of [`build_version`].
@@ -243,10 +243,10 @@ index 60d6900f..b94754b8 100644
      }
  
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 9787a735..9bab0d73 100644
+index 7007b5b4..c9c2fc1d 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -66,7 +66,7 @@ pub use panels as panes;
+@@ -79,7 +79,7 @@ pub use panels as panes;
  pub use panels::{animtimeline, fillui, notes, selpane, thumbs};
  pub use platform::Platform;
  pub use ribbon::qat;
@@ -256,10 +256,10 @@ index 9787a735..9bab0d73 100644
  pub use state::{Brightness, RECENT_MAX, UiState, ViewMode, ZOOM_RANGE};
  
 diff --git a/crates/ui-egui/src/opening.rs b/crates/ui-egui/src/opening.rs
-index 0e9fb4d3..d28314ce 100644
+index fb8eb853..8004fe73 100644
 --- a/crates/ui-egui/src/opening.rs
 +++ b/crates/ui-egui/src/opening.rs
-@@ -82,10 +82,10 @@ impl SlideApp {
+@@ -110,10 +110,10 @@ impl SlideApp {
                          Err(e) => self.notify(e.to_string()),
                      }
                  }
@@ -286,7 +286,7 @@ index 04c067d4..b4c8c8b8 100644
      }
  }
 diff --git a/crates/ui-egui/src/ribbon/title_bar.rs b/crates/ui-egui/src/ribbon/title_bar.rs
-index cbdd6368..de71d78a 100644
+index 04d4460a..74d41091 100644
 --- a/crates/ui-egui/src/ribbon/title_bar.rs
 +++ b/crates/ui-egui/src/ribbon/title_bar.rs
 @@ -12,7 +12,7 @@ use crate::icons::Icon;

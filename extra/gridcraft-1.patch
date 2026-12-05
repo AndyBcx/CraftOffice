@@ -1,8 +1,8 @@
 diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
-index 0d07f4bd..194ab37e 100644
+index 8a61f5d0..41c91065 100644
 --- a/crates/engine/src/cmd/file.rs
 +++ b/crates/engine/src/cmd/file.rs
-@@ -90,10 +90,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
+@@ -93,10 +93,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
      } else {
          std::path::Path::new(&name).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("Book").to_string()
      };
@@ -18,7 +18,7 @@ index 0d07f4bd..194ab37e 100644
      if s.documents().len() == 1
          && s.active().is_some_and(|d| d.path.is_none() && !d.is_dirty() && d.undo.is_empty() && d.wb.sheets.iter().all(|sh| sh.cells.is_empty()))
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
-index 74de61aa..82ce4bf2 100644
+index 5c8cf27a..816d9da3 100644
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
 @@ -9,7 +9,7 @@ impl SheetApp {
@@ -40,12 +40,15 @@ index 74de61aa..82ce4bf2 100644
              self.after_engine();
          }
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 24c3b284..4b6a269b 100644
+index 24c3b284..b1a0e17e 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -9,6 +9,59 @@
+@@ -8,7 +8,62 @@
+ /// Returns the Hungarian translation for `text`, or `None` so callers fall back to English.
  pub(super) fn translate(text: &str) -> Option<&'static str> {
      Some(match text {
++        "Pareto" => "Pareto",
++        "Cumulative %" => "Halmozott %",
          "Diagram" => "Ábra",
 +        // CraftOffice: strings new in GridCraft
 +        "Linear Trend" => "Lineáris trend",
@@ -104,7 +107,7 @@ index 24c3b284..4b6a269b 100644
          "Paste" => "Beillesztés",
          "Paste Values" => "Értékek beillesztése",
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index b9c02e33..561a5163 100644
+index e29bcac5..d6938635 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
 @@ -9,6 +9,24 @@
@@ -132,7 +135,7 @@ index b9c02e33..561a5163 100644
          "Growth Trend" => "Tendință de creștere",
          "Diagram" => "Schemă",
          "Decorative Text" => "Text decorativ",
-@@ -488,7 +506,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
+@@ -490,7 +508,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
          "Conditional Formatting Rules Manager" => "Manager de reguli de formatare condiționată",
          "Search Commands" => "Căutare comenzi",
          "Agent Control" => "Control prin agenți",
@@ -142,7 +145,7 @@ index b9c02e33..561a5163 100644
          "Select Data Source" => "Selectare sursă de date",
          "Action Journal" => "Jurnal de acțiuni",
 diff --git a/crates/xlsx/src/lib.rs b/crates/xlsx/src/lib.rs
-index a1537533..28326f13 100644
+index a4890ec3..df7d0cbe 100644
 --- a/crates/xlsx/src/lib.rs
 +++ b/crates/xlsx/src/lib.rs
 @@ -47,7 +47,7 @@ mod tests;

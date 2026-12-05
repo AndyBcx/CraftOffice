@@ -1,19 +1,19 @@
 diff --git a/apps/wordcraft/src/main.rs b/apps/wordcraft/src/main.rs
-index 561c9ff1..468fdc1a 100644
+index 7b1a6cf1..a7fb1828 100644
 --- a/apps/wordcraft/src/main.rs
 +++ b/apps/wordcraft/src/main.rs
-@@ -748,7 +748,8 @@ fn main() -> eframe::Result {
-                 // The Launcher installs Nightly; Help › Check for Updates says so instead.
-                 app.use_launcher_updates();
-             } else {
--                app.set_startup_update_check(true);
-+                // CraftOffice: updates come with the suite, not from ArtCraft.
-+                app.set_startup_update_check(false);
-                 // After the preferences, so the reason it gives is in the interface language.
-                 if updates_unsafe {
-                     app.disable_self_update();
+@@ -828,7 +828,8 @@ fn main() -> eframe::Result {
+             // The Launcher installs Nightly; Help › Check for Updates says so instead.
+             app.use_launcher_updates();
+         } else {
+-            app.set_startup_update_check(true);
++            // CraftOffice: updates come with the suite, not from ArtCraft.
++            app.set_startup_update_check(false);
+             // After the preferences, so the reason it gives is in the interface language.
+             if updates_unsafe {
+                 app.disable_self_update();
 diff --git a/crates/ui-egui/src/chrome/title_bar.rs b/crates/ui-egui/src/chrome/title_bar.rs
-index 90cdfb33..3b4f3f97 100644
+index 34636adb..8901578d 100644
 --- a/crates/ui-egui/src/chrome/title_bar.rs
 +++ b/crates/ui-egui/src/chrome/title_bar.rs
 @@ -5,7 +5,6 @@ use std::cell::RefCell;
@@ -33,7 +33,7 @@ index 90cdfb33..3b4f3f97 100644
      };
      // The controls at the end give way in a narrow window (#5886): the step that fits the room the leading controls
      // left in the last pass.
-@@ -241,53 +240,27 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
+@@ -259,53 +258,27 @@ fn qat_menu(app: &mut WordApp, ui: &mut Ui) -> egui::Rect {
  }
  
  /// Solid accent pill look for the full title bar Discord button (#656, #7311).
@@ -107,7 +107,7 @@ index a104ca92..0ec9f19d 100644
          .built_with(tl!("MIT OR Apache-2.0. Copyright (c) 2026 ArtCraft Team and the WordCraft contributors.").to_string())
  }
 diff --git a/crates/ui-egui/src/language_packs.rs b/crates/ui-egui/src/language_packs.rs
-index fe3d2aa7..d72f83d1 100644
+index 8ffa0f16..20c84201 100644
 --- a/crates/ui-egui/src/language_packs.rs
 +++ b/crates/ui-egui/src/language_packs.rs
 @@ -964,27 +964,18 @@ fn licence_texts() -> Arc<Vec<(String, String)>> {
@@ -160,10 +160,10 @@ index 7bcc78ac..cc6f144a 100644
  }
  
 diff --git a/crates/ui-egui/src/ribbon.rs b/crates/ui-egui/src/ribbon.rs
-index fa64db4d..a61f9c4a 100644
+index d9444f33..7e3b6de2 100644
 --- a/crates/ui-egui/src/ribbon.rs
 +++ b/crates/ui-egui/src/ribbon.rs
-@@ -158,7 +158,6 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
+@@ -161,7 +161,6 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
              tl!("Share").to_string(),
              IconSpec::svg(IconId::new("share")),
              CommandRef::with_params("ui.backstage", json!({"value": true, "page": "export"})),

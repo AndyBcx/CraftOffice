@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 4df8d6ae..36c66418 100644
+index 725948a9..9a6e2b38 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -2004,6 +2004,363 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -2014,6 +2014,364 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Shape:", "Alakzat:"),
      ("(no attributes)", "(nincsenek attribútumok)"),
      ("Enter a style name.", "Adjon meg egy stílusnevet."),
@@ -363,14 +363,15 @@ index 4df8d6ae..36c66418 100644
 +    ("Show/Hide Link Badge", "Hivatkozásjelvény megjelenítése/elrejtése"),
 +    ("Layer Options for \"{name}\"…", "„{name}” réteg beállításai…"),
 +    ("Font Style", "Betűstílus"),
++    ("Keep with Previous", "Együtt az előzővel"),
  ];
  
  pub(super) const CONTEXT: &[(&str, &str, &str)] =
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 6f295a37..e3f61f41 100644
+index 6f295a37..d4f99a19 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -1931,6 +1931,370 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -1931,6 +1931,371 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Measure Tool", "Instrument Măsurare"),
      ("Hand Tool", "Instrument Mână"),
      ("Zoom Tool", "Instrument Zoom"),
@@ -738,6 +739,7 @@ index 6f295a37..e3f61f41 100644
 +    ("Layer Options for \"{name}\"…", "Opțiuni strat pentru „{name}”…"),
 +    ("Duplicate Layer \"{name}\"", "Duplicare strat „{name}”"),
 +    ("Font Style", "Stil font"),
++    ("Keep with Previous", "Păstrare cu precedentul"),
  ];
  
  pub(super) const CONTEXT: &[(&str, &str, &str)] =
