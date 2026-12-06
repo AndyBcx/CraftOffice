@@ -1,8 +1,8 @@
 diff --git a/locales/hu/pdfcraft.tsv b/locales/hu/pdfcraft.tsv
-index 618df5f..e2d0365 100644
+index 618df5f7..cb6aebdd 100644
 --- a/locales/hu/pdfcraft.tsv
 +++ b/locales/hu/pdfcraft.tsv
-@@ -3681,3 +3681,517 @@ document scrollbar width	Wide	Széles
+@@ -3681,3 +3681,559 @@ document scrollbar width	Wide	Széles
  	This document's script is asking	A dokumentum szkriptje kérdez
  	Document: {name}	Dokumentum: {name}
  	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Ez a kérés a dokumentumtól származik, nem a PdfCrafttól. Csak akkor adjon meg jelszót, ha megbízik ebben a dokumentumban.
@@ -84,7 +84,7 @@ index 618df5f..e2d0365 100644
 +	Reset side panels	Oldalpanelek visszaállítása
 +	Search all tools…	Keresés az összes eszköz között…
 +	Search settings…	Keresés a beállításokban…
-+	Selects paper size and orientation from the printer driver. For paper tray, print quality or other driver defaults, use Properties…	A papírméretet és a tájolást a nyomtató-illesztőprogramból választja. A papírtálcához, a nyomtatási minőséghez és más alapértékekhez használd a Tulajdonságok… gombot.
++	Selects paper size and orientation from the printer driver. For paper tray, print quality or other driver defaults, use Properties…	A papírméretet és a tájolást a nyomtató-illesztőprogramból választja. A papírtálcához, a nyomtatási minőséghez és más illesztőprogram-alapértékekhez: Tulajdonságok…
 +	Show or hide the Tools panel	Az Eszközök panel megjelenítése vagy elrejtése
 +	Show or hide the side panel	Az oldalpanel megjelenítése vagy elrejtése
 +	Show tab numbers	Tabulátorsorszámok megjelenítése
@@ -520,11 +520,53 @@ index 618df5f..e2d0365 100644
 +# pending review by a native speaker).
 +	Start number	Kezdőszám
 +	Suffix	Utótag
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	A run numbers at most {n} files.	Egy futás legfeljebb {n} fájlt számoz.
++	Add Bates Numbering to Files	Bates-számozás hozzáadása fájlokhoz
++	Add the files to number.	Add hozzá a számozandó fájlokat.
++	Agents use PdfCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Az ügynökök ablak nélkül használják a PdfCraftot. Az ArtCraft Launcher Beállítások › MI-ügynökök kapcsolójával a nyitott ablakba is bejuthatnak, ha a csomag AI-MCP jelzője be van kapcsolva.
++	Beside each original	Mindegyik eredeti mellé
++	Box edge marks: bleed has one tick, trim has two, and art has three.	Dobozszéljelek: a kifutónak egy, a vágásnak kettő, a grafikai doboznak három vonása van.
++	Choose a folder for the numbered copies	Válassz mappát a számozott másolatoknak
++	Choose where the number goes.	Válaszd ki, hová kerüljön a szám.
++	Copies beside the originals need a name ending, so they don't replace them.	Az eredetik melletti másolatoknak névvégződés kell, hogy ne írják felül az eredetit.
++	Copy into Grid	Másolás rácsba
++	Copy into Grid…	Másolás rácsba…
++	Copy name ending	Másolat névvégződése
++	Files, numbered in this order	Fájlok, ebben a sorrendben számozva
++	In a folder I choose	Egy általam választott mappába
++	Mark the selected text instead	Inkább a kijelölt szöveg megjelölése
++	Measuring…	Mérés…
++	Nothing was numbered: {reason}	Semmi sem lett számozva: {reason}
++	Numbered copies are written; the original files are not changed.	Számozott másolatok készülnek; az eredeti fájlok nem változnak.
++	Only text fields and check boxes with one export value can be copied into a grid	Csak szövegmezők és egyetlen exportértékű jelölőnégyzetek másolhatók rácsba
++	Save copies	Másolatok mentése
++	Select one field to copy it into a grid	Jelölj ki egy mezőt, hogy rácsba másold
++	Select the text it should mark first	Előbb jelöld ki a megjelölendő szöveget
++	The first page is numbered {label}.	Az első oldal száma: {label}.
++	The name ending can't contain / \\ : * ? " < > |	A névvégződés nem tartalmazhatja ezeket: / \\ : * ? " < > |
++	The number of digits must be from 1 to 12.	A számjegyek száma 1 és 12 között lehet.
++	The prefix and suffix can have at most 128 characters, and no # or >>.	Az előtag és az utótag legfeljebb 128 karakteres lehet, és nem tartalmazhat # vagy >> jelet.
++	The start number must be at least 1.	A kezdőszám legalább 1 legyen.
++	couldn't number {name}: {e}	nem sikerült számozni: {name}: {e}
++	couldn't open {name}: {e}	nem sikerült megnyitni: {name}: {e}
++	couldn't read {name}: {e}	nem sikerült beolvasni: {name}: {e}
++	the copy {name} would replace an original	a(z) {name} másolat felülírna egy eredetit
++	the file says {size}	a fájl szerint {size}
++	the files come to more than {n} MB at {name}	a fájlok mérete {name} fájlnál meghaladja a {n} MB-ot
++	the numbers run out at {name}	a számok elfogynak ennél: {name}
++	two copies would be named {name}	két másolat neve is {name} lenne
++	{name} already exists	{name} már létezik
++	{name} has no pages	{name} nem tartalmaz oldalt
++	{name} is password-protected	{name} jelszóval védett
++	{name} is signed, and numbering it would break the signature	{name} alá van írva, és a számozás érvénytelenítené az aláírást
 diff --git a/locales/ro/pdfcraft.tsv b/locales/ro/pdfcraft.tsv
-index 0342973..1352bb7 100644
+index 03429736..b5139621 100644
 --- a/locales/ro/pdfcraft.tsv
 +++ b/locales/ro/pdfcraft.tsv
-@@ -4047,3 +4047,415 @@ calendar weekday	We	Mi
+@@ -4047,3 +4047,457 @@ calendar weekday	We	Mi
  	−LOC	−LOC
  	This document's script is asking	Scriptul acestui document întreabă
  	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Această solicitare vine de la document, nu de la PdfCraft. Introduceți o parolă doar dacă aveți încredere în acest document.
@@ -940,3 +982,45 @@ index 0342973..1352bb7 100644
 +	Show/Hide	Afișare/ascundere
 +	Start number	Număr de start
 +	Suffix	Sufix
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	A run numbers at most {n} files.	O rulare numerotează cel mult {n} fișiere.
++	Add Bates Numbering to Files	Adăugare numerotare Bates la fișiere
++	Add the files to number.	Adăugați fișierele de numerotat.
++	Agents use PdfCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenții folosesc PdfCraft fără fereastră. Comutatorul Setări › Agenți AI din ArtCraft Launcher îi lasă în fereastra deschisă după ce indicatorul AI-MCP al suitei este activat.
++	Beside each original	Lângă fiecare original
++	Box edge marks: bleed has one tick, trim has two, and art has three.	Marcaje de margine a casetelor: bleed are o liniuță, trim are două, iar art are trei.
++	Choose a folder for the numbered copies	Alegeți un dosar pentru copiile numerotate
++	Choose where the number goes.	Alegeți unde se plasează numărul.
++	Copies beside the originals need a name ending, so they don't replace them.	Copiile de lângă originale au nevoie de o terminație a numelui, ca să nu le înlocuiască.
++	Copy into Grid	Copiere în grilă
++	Copy into Grid…	Copiere în grilă…
++	Copy name ending	Terminația numelui copiei
++	Files, numbered in this order	Fișiere, numerotate în această ordine
++	In a folder I choose	Într-un dosar ales de mine
++	Mark the selected text instead	Marcare text selectat în schimb
++	Measuring…	Se măsoară…
++	Nothing was numbered: {reason}	Nu s-a numerotat nimic: {reason}
++	Numbered copies are written; the original files are not changed.	Se scriu copii numerotate; fișierele originale nu se modifică.
++	Only text fields and check boxes with one export value can be copied into a grid	Doar câmpurile de text și casetele de selectare cu o singură valoare de export pot fi copiate într-o grilă
++	Save copies	Salvare copii
++	Select one field to copy it into a grid	Selectați un câmp pentru a-l copia într-o grilă
++	Select the text it should mark first	Selectați mai întâi textul pe care trebuie să-l marcheze
++	The first page is numbered {label}.	Prima pagină este numerotată {label}.
++	The name ending can't contain / \\ : * ? " < > |	Terminația numelui nu poate conține / \\ : * ? " < > |
++	The number of digits must be from 1 to 12.	Numărul de cifre trebuie să fie între 1 și 12.
++	The prefix and suffix can have at most 128 characters, and no # or >>.	Prefixul și sufixul pot avea cel mult 128 de caractere, fără # sau >>.
++	The start number must be at least 1.	Numărul de început trebuie să fie cel puțin 1.
++	couldn't number {name}: {e}	{name} nu a putut fi numerotat: {e}
++	couldn't open {name}: {e}	{name} nu a putut fi deschis: {e}
++	couldn't read {name}: {e}	{name} nu a putut fi citit: {e}
++	the copy {name} would replace an original	copia {name} ar înlocui un original
++	the file says {size}	fișierul indică {size}
++	the files come to more than {n} MB at {name}	fișierele depășesc {n} MB la {name}
++	the numbers run out at {name}	numerele se epuizează la {name}
++	two copies would be named {name}	două copii s-ar numi {name}
++	{name} already exists	{name} există deja
++	{name} has no pages	{name} nu are pagini
++	{name} is password-protected	{name} este protejat cu parolă
++	{name} is signed, and numbering it would break the signature	{name} este semnat, iar numerotarea ar invalida semnătura

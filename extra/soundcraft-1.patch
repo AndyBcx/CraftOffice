@@ -1,8 +1,8 @@
 diff --git a/apps/soundcraft/src/craftoffice_i18n/hu.tsv b/apps/soundcraft/src/craftoffice_i18n/hu.tsv
-index 221b4632..f8ece8d3 100644
+index 221b4632..526844ae 100644
 --- a/apps/soundcraft/src/craftoffice_i18n/hu.tsv
 +++ b/apps/soundcraft/src/craftoffice_i18n/hu.tsv
-@@ -1397,3 +1397,456 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
+@@ -1397,3 +1397,482 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
  Divergence (0 = point source)	Divergencia (0 = pontforrás)
  Elevation (height speakers)	Magasság (magassági hangsugárzók)
  CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	CraftOffice-kiadás – AndyBcx: magyar és román felület.
@@ -459,11 +459,37 @@ index 221b4632..f8ece8d3 100644
 +ΔLOC	Δsor
 +−Bin	−bin
 +−LOC	−sor
++AI Agents	MI-ügynökök
++Browse… isn't available on this page yet: type the folder's path.	A Tallózás… ezen az oldalon még nem érhető el: írd be a mappa útvonalát.
++Clear Room Tone	Teremzaj törlése
++Fill Gaps with Room Tone	Hézagok kitöltése teremzajjal
++Remove deletes the loop iterations and keeps the source clip. Flatten keeps each loop iteration as its own clip.	Az Eltávolítás törli az ismétléseket, és megtartja a forrásklipet. Az Egyesítés minden ismétlést külön klipként megtart.
++Room Tone	Teremzaj
++Set Room Tone	Teremzaj beállítása
++These settings are saved as you change them; Cancel doesn't undo them.	Ezek a beállítások módosításkor azonnal mentődnek; a Mégse nem vonja vissza őket.
++Unloop	Ismétlés feloldása
++bit_depth must be 16, 24 or 32f	a bit_depth értéke 16, 24 vagy 32f lehet
++clip must be an id	a clip értékének azonosítónak kell lennie
++each note needs `start` or `start_ticks`	minden hanghoz `start` vagy `start_ticks` kell
++give `factor` (0.05..20) or a new `length`	adj meg `factor` (0.05..20) vagy új `length` értéket
++give `start` and `end`	adj meg `start` és `end` értéket
++give `start` and `length` or `end`	adj meg `start` és `length` vagy `end` értéket
++journal entry cap	naplóbejegyzések felső korlátja
++mode must be shuffle|slip|spot|grid|relative_grid	a mode értéke shuffle|slip|spot|grid|relative_grid lehet
++mode must be strip, extract or separate	a mode értéke strip, extract vagy separate lehet
++no path yet: pass `path` (Save As)	még nincs útvonal: add meg a `path` értéket (Mentés másként)
++nothing to clear: pass `clips` or `sources`, or select them in the Clip List	nincs mit törölni: add meg a `clips` vagy `sources` értéket, vagy jelöld ki őket a kliplistában
++pass `start` and/or `end`	add meg a `start` és/vagy `end` értéket
++select a clip in the Clip List, or pass `clips`	jelölj ki egy klipet a kliplistában, vagy add meg a `clips` értéket
++shape must be linear|equal power|s-curve|exponential|logarithmic	a shape értéke linear|equal power|s-curve|exponential|logarithmic lehet
++source_bpm must be 5..1000	a source_bpm értéke 5..1000 lehet
++unknown `group`	ismeretlen `group`
++unknown memory location (give `number`, `id` or `name`)	ismeretlen memóriahely (add meg a `number`, `id` vagy `name` értéket)
 diff --git a/apps/soundcraft/src/craftoffice_i18n/ro.tsv b/apps/soundcraft/src/craftoffice_i18n/ro.tsv
-index 4d8c68e7..24e86f39 100644
+index 4d8c68e7..ce82c046 100644
 --- a/apps/soundcraft/src/craftoffice_i18n/ro.tsv
 +++ b/apps/soundcraft/src/craftoffice_i18n/ro.tsv
-@@ -1397,3 +1397,455 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
+@@ -1397,3 +1397,481 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
  Divergence (0 = point source)	Divergență (0 = sursă punctiformă)
  Elevation (height speakers)	Elevație (difuzoare de înălțime)
  CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
@@ -919,6 +945,32 @@ index 4d8c68e7..24e86f39 100644
 +ΔLOC	Δlinii
 +−Bin	−bin
 +−LOC	−linii
++AI Agents	Agenți AI
++Browse… isn't available on this page yet: type the folder's path.	Răsfoire… nu este încă disponibil pe această pagină: tastați calea dosarului.
++Clear Room Tone	Ștergere zgomot de cameră
++Fill Gaps with Room Tone	Umplere goluri cu zgomot de cameră
++Remove deletes the loop iterations and keeps the source clip. Flatten keeps each loop iteration as its own clip.	Eliminare șterge iterațiile buclei și păstrează clipul sursă. Aplatizare păstrează fiecare iterație a buclei ca clip separat.
++Room Tone	Zgomot de cameră
++Set Room Tone	Setare zgomot de cameră
++These settings are saved as you change them; Cancel doesn't undo them.	Aceste setări se salvează pe măsură ce le modificați; Anulare nu le anulează.
++Unloop	Anulare buclă
++bit_depth must be 16, 24 or 32f	bit_depth trebuie să fie 16, 24 sau 32f
++clip must be an id	clip trebuie să fie un id
++each note needs `start` or `start_ticks`	fiecare notă necesită `start` sau `start_ticks`
++give `factor` (0.05..20) or a new `length`	specificați `factor` (0.05..20) sau o nouă `length`
++give `start` and `end`	specificați `start` și `end`
++give `start` and `length` or `end`	specificați `start` și `length` sau `end`
++journal entry cap	limita intrărilor din jurnal
++mode must be shuffle|slip|spot|grid|relative_grid	mode trebuie să fie shuffle|slip|spot|grid|relative_grid
++mode must be strip, extract or separate	mode trebuie să fie strip, extract sau separate
++no path yet: pass `path` (Save As)	încă nu există cale: transmiteți `path` (Salvare ca)
++nothing to clear: pass `clips` or `sources`, or select them in the Clip List	nimic de șters: transmiteți `clips` sau `sources` ori selectați-le în Lista de clipuri
++pass `start` and/or `end`	transmiteți `start` și/sau `end`
++select a clip in the Clip List, or pass `clips`	selectați un clip în Lista de clipuri sau transmiteți `clips`
++shape must be linear|equal power|s-curve|exponential|logarithmic	shape trebuie să fie linear|equal power|s-curve|exponential|logarithmic
++source_bpm must be 5..1000	source_bpm trebuie să fie 5..1000
++unknown `group`	`group` necunoscut
++unknown memory location (give `number`, `id` or `name`)	locație de memorie necunoscută (specificați `number`, `id` sau `name`)
 diff --git a/apps/soundcraft/src/main.rs b/apps/soundcraft/src/main.rs
 index 063a088e..44b16870 100644
 --- a/apps/soundcraft/src/main.rs

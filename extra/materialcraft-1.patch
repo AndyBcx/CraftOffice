@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 9b30147..d440a1d 100644
+index 9b30147..710bf71 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -694,4 +694,286 @@ pub const TABLE: &[(&str, &str)] = &[
+@@ -694,4 +694,295 @@ pub const TABLE: &[(&str, &str)] = &[
      ("Width", "Szélesség"),
      ("Wood", "Fa"),
      ("sRGB", "sRGB"),
@@ -288,12 +288,21 @@ index 9b30147..d440a1d 100644
 +    ("Zoom out", "Kicsinyítés"),
 +    ("is already the shortcut of", "már a billentyűparancsa ennek:"),
 +    ("packages saved", "csomag mentve"),
++    ("An AI agent can't do this", "Ezt egy MI-ügynök nem teheti meg"),
++    ("An AI agent can't export from this window: it writes outside the agent folders", "MI-ügynök nem exportálhat ebből az ablakból: az ügynökmappákon kívülre írna"),
++    ("An AI agent opened", "Egy MI-ügynök megnyitotta"),
++    ("An AI agent saved", "Egy MI-ügynök mentette"),
++    ("The 3D view has not drawn a mesh yet", "A 3D nézet még nem rajzolt hálót"),
++    ("The AI agent settings were not saved", "Az MI-ügynök beállításai nem lettek mentve"),
++    ("The export package changed. Reopen the Export window", "Az exportcsomag megváltozott. Nyisd meg újra az Exportálás ablakot"),
++    ("Updates are managed by ArtCraft Launcher", "A frissítéseket az ArtCraft Launcher kezeli"),
++    ("an AI agent is using the window; press the button again once it has finished", "egy MI-ügynök használja az ablakot; nyomd meg újra a gombot, ha végzett"),
  ];
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 8a51c3e..9f44775 100644
+index 8a51c3e..49939fc 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -694,4 +694,286 @@ pub const TABLE: &[(&str, &str)] = &[
+@@ -694,4 +694,295 @@ pub const TABLE: &[(&str, &str)] = &[
      ("Width", "Lățime"),
      ("Wood", "Lemn"),
      ("sRGB", "sRGB"),
@@ -579,6 +588,15 @@ index 8a51c3e..9f44775 100644
 +    ("Zoom out", "Micșorare"),
 +    ("is already the shortcut of", "este deja comanda rapidă pentru"),
 +    ("packages saved", "pachete salvate"),
++    ("An AI agent can't do this", "Un agent AI nu poate face acest lucru"),
++    ("An AI agent can't export from this window: it writes outside the agent folders", "Un agent AI nu poate exporta din această fereastră: scrie în afara dosarelor agenților"),
++    ("An AI agent opened", "Un agent AI a deschis"),
++    ("An AI agent saved", "Un agent AI a salvat"),
++    ("The 3D view has not drawn a mesh yet", "Vizualizarea 3D nu a desenat încă o plasă"),
++    ("The AI agent settings were not saved", "Setările agentului AI nu au fost salvate"),
++    ("The export package changed. Reopen the Export window", "Pachetul de export s-a schimbat. Redeschideți fereastra Exportare"),
++    ("Updates are managed by ArtCraft Launcher", "Actualizările sunt gestionate de ArtCraft Launcher"),
++    ("an AI agent is using the window; press the button again once it has finished", "un agent AI folosește fereastra; apăsați din nou butonul după ce termină"),
  ];
 diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
 index a8b5e48..d1a145c 100644

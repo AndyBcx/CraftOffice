@@ -1,8 +1,8 @@
 diff --git a/locales/hu/photocraft.tsv b/locales/hu/photocraft.tsv
-index 227504b..eeb9c0f 100644
+index 227504bd..7663834f 100644
 --- a/locales/hu/photocraft.tsv
 +++ b/locales/hu/photocraft.tsv
-@@ -3613,3 +3613,762 @@ navigator	Zoom	Nagyítás mértéke
+@@ -3613,3 +3613,954 @@ navigator	Zoom	Nagyítás mértéke
  	…and {n} more	…és még {n}
  	↑↓ navigate   {key} run   esc close	↑↓ navigálás   {key} futtatás   esc bezárás
  	↑↓ navigate   ↵ run   esc close	↑↓ léptetés   ↵ futtatás   esc bezárás
@@ -765,11 +765,203 @@ index 227504b..eeb9c0f 100644
 +	Turkish	Török
 +	Ukrainian	Ukrán
 +	Vietnamese	vietnami
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	16 Bits	16 bit
++	32 Bits	32 bit
++	8 Bits	8 bit
++	Add Frame to Layer	Keret hozzáadása a réteghez
++	Add from device	Hozzáadás eszközről
++	Add or generate images	Képek hozzáadása vagy generálása
++	Add to brushed area	Hozzáadás a beecsetelt területhez
++	Adjust the degree of diffusion	A szórás mértékének beállítása
++	Align Layers to Selection	Rétegek igazítása a kijelöléshez
++	All Paths	Összes útvonal
++	Answer the open question first, then delete the group again.	Előbb válaszolj a nyitott kérdésre, aztán töröld újra a csoportot.
++	Answer the open question first, then delete the tool preset again.	Előbb válaszolj a nyitott kérdésre, aztán töröld újra az eszköz-előbeállítást.
++	Apply to object	Alkalmazás az objektumra
++	Batch finished with errors.	A kötegelt feldolgozás hibákkal fejeződött be.
++	Batch finished with errors. Check the error log.	A kötegelt feldolgozás hibákkal fejeződött be. Nézd meg a hibanaplót.
++	Batch finished, but the error log could not be saved.	A kötegelt feldolgozás befejeződött, de a hibanaplót nem sikerült menteni.
++	Bottom align text	Szöveg igazítása alulra
++	Brush Leash	Ecsetpóráz
++	Brush Leash Color	Ecsetpóráz színe
++	Brush Leash Color:	Ecsetpóráz színe:
++	Brush Preview Color	Ecset előnézeti színe
++	Brush Tip Outline	Ecsethegy körvonala
++	Brushed area	Beecsetelt terület
++	Byte Order	Bájtsorrend
++	CSV (*.CSV)	CSV (*.CSV)
++	Cannot erase to history because the source history state has no matching layer.	Nem lehet az előzményekhez visszaradírozni, mert a forrás előzményállapotban nincs megfelelő réteg.
++	Changes all layers below. Click to change only the layer below.	Az összes alatta lévő réteget módosítja. Kattints, hogy csak az alatta lévőt módosítsa.
++	Changes only the layer below. Click to change all layers below.	Csak az alatta lévő réteget módosítja. Kattints, hogy az összes alatta lévőt módosítsa.
++	Changing modes will discard an adjustment layer; change mode anyway?	A mód váltása elvet egy korrekciós réteget. Mégis váltasz?
++	Check the error log for details.	A részleteket a hibanaplóban találod.
++	Choose an object rectangle	Válassz objektumtéglalapot
++	Clear Tools	Eszközök törlése
++	Click and drag to adjust the satin effect.	Kattints és húzd a szatén effektus beállításához.
++	Close the current confirmation before changing modes.	A mód váltása előtt zárd be a jelenlegi megerősítést.
++	Color marks masked areas	A szín a maszkolt területeket jelöli
++	Color marks selected areas	A szín a kijelölt területeket jelöli
++	Content-Aware Move Selection	Tartalomérzékeny kijelölésmozgatás
++	Converted to a linked Smart Object	Csatolt intelligens objektummá alakítva
++	Could not complete your request because its group is locked	A kérés nem teljesíthető, mert a csoportja zárolva van
++	Could not use the brush tool because the target channel is hidden.	Az ecset nem használható, mert a célcsatorna rejtett.
++	Crop Preview	Körbevágás előnézete
++	Customize Save Dialog File Formats	A mentési párbeszédablak fájlformátumainak testreszabása
++	Customize Toolbar	Eszköztár testreszabása
++	Delete the group “{group}” and its contents or delete only the group?	Törlöd a(z) „{group}” csoportot a tartalmával együtt, vagy csak a csoportot?
++	Delete the tool preset "{name}"?	Törlöd a(z) „{name}” eszköz-előbeállítást?
++	Delete this adjustment layer.	A korrekciós réteg törlése.
++	Describe "{name}": ({bytes} bytes)	„{name}” leírása: ({bytes} bájt)
++	Disable Format	Formátum letiltása
++	Disabled File Formats	Letiltott fájlformátumok
++	Drag and drop file formats to customize the saved lists. Save As and Save a Copy still use their standard lists.	Húzd át a fájlformátumokat a mentett listák testreszabásához. A Mentés másként és a Másolat mentése továbbra is a szokásos listát használja.
++	Dragged tools	Áthúzott eszközök
++	Draws a crosshair at the center of the brush outline.	Szálkeresztet rajzol az ecset körvonalának közepére.
++	Enable Format	Formátum engedélyezése
++	Encoding:	Kódolás:
++	English (UK)	Angol (Egyesült Királyság)
++	English (US)	Angol (Egyesült Államok)
++	Enter a pixel value between {low} and {high}. The previous value was kept.	Adj meg {low} és {high} közötti képpontértéket. Az előző érték megmaradt.
++	Export Data Sets as Files	Adatkészletek exportálása fájlokként
++	Flame can't draw on this layer because the layer is locked.	A Láng nem rajzolhat erre a rétegre, mert a réteg zárolva van.
++	Free Transform is unavailable for an artboard. Select a layer inside it to transform its contents.	A szabad alakítás rajztáblán nem érhető el. A tartalom alakításához jelölj ki egy réteget benne.
++	French (Canada)	Francia (Kanada)
++	Full Size Brush Tip	Teljes méretű ecsethegy
++	German (Switzerland)	Német (Svájc)
++	Group Only	Csak a csoport
++	Group and Contents	Csoport és tartalma
++	Height (pixels)	Magasság (képpont)
++	Hide count group	Számlálócsoport elrejtése
++	Hides the cursor during a stroke, which keeps large brushes responsive.	Ecsetvonás közben elrejti a kurzort, így a nagy ecsetek is gyorsan reagálnak.
++	Hold to see the image without this layer's latest changes.	Tartsd lenyomva, hogy a képet e réteg legutóbbi módosításai nélkül lásd.
++	How thick the brush outline is drawn on the canvas.	Milyen vastagon rajzolódik az ecset körvonala a vásznon.
++	IBM PC	IBM PC
++	Import Data Set	Adatkészlet importálása
++	Import Data Set is not open.	Az Adatkészlet importálása nincs megnyitva.
++	Interleaved	Átlapolt
++	Keeping existing data sets during import is not supported yet.	A meglévő adatkészletek megtartása importáláskor még nem támogatott.
++	Keyboard Shortcut	Billentyűparancs
++	Last Channel is Transparency	Az utolsó csatorna az átlátszóság
++	Layer from Background was cancelled	Réteg a háttérből megszakítva
++	Layer visibility	Réteg láthatósága
++	Log (*.TXT)	Napló (*.TXT)
++	Log Errors to File	Hibák naplózása fájlba
++	Mask Color	Maszk színe
++	Match Best Profile	Legjobb profil illesztése
++	Mixer Brush tool	Keverőecset eszköz
++	New Workflow Preset	Új munkafolyamat-előbeállítás
++	New Workflow Preset…	Új munkafolyamat-előbeállítás…
++	No Cursor While Painting	Nincs kurzor festés közben
++	No brushed area to subtract from. Turn off Remove after each stroke to brush one first.	Nincs beecsetelt terület, amiből kivonni lehetne. Kapcsold ki az Eltávolítás minden vonás után beállítást, és előbb ecsetelj be egyet.
++	No characters are selected	Nincs kijelölt karakter
++	No file has been selected	Nincs kiválasztott fájl
++	No pixels are more than 50% selected. The selection edges will not be visible.	Egyetlen képpont sincs 50%-nál nagyobb mértékben kijelölve. A kijelölés szélei nem lesznek láthatók.
++	No sky was detected	Nem található égbolt
++	No text is being edited	Nincs szerkesztés alatt álló szöveg
++	Normal Brush Tip	Normál ecsethegy
++	Only 8 bits can be read so far	Egyelőre csak 8 bit olvasható
++	Other Cursor	Egyéb kurzor
++	Other Cursors	Egyéb kurzorok
++	Other tools show a crosshair as the pointer.	A többi eszköz szálkeresztet mutat mutatóként.
++	Other tools show their tool icon as the pointer.	A többi eszköz a saját ikonját mutatja mutatóként.
++	Painting Cursor	Festőkurzor
++	Painting Cursors	Festőkurzorok
++	Painting tools show a crosshair as the pointer.	A festőeszközök szálkeresztet mutatnak mutatóként.
++	Painting tools show their tool icon as the pointer.	A festőeszközök a saját ikonjukat mutatják mutatóként.
++	Palette	Paletta
++	Pattern Name	Minta neve
++	Pattern preview	Minta előnézete
++	PhotoCraft could not save your unsaved work for recovery after a graphics error; save it yourself.	A PhotoCraft grafikus hiba után nem tudta helyreállításhoz menteni a nem mentett munkádat; mentsd el magad.
++	Picture Frame can't draw on this layer because the layer is locked.	A Képkeret nem rajzolhat erre a rétegre, mert a réteg zárolva van.
++	Please select the lens profile (LCP) to apply.	Válaszd ki az alkalmazandó objektívprofilt (LCP).
++	Preset options	Előbeállítás beállításai
++	Preview (Alt+P)	Előnézet (Alt+P)
++	Preview off	Előnézet ki
++	Preview on	Előnézet be
++	RAW color profile unavailable	A RAW színprofil nem érhető el
++	Raw Options	Raw beállítások
++	Raw Options is already open	A Raw beállítások már meg van nyitva
++	Rec. 2020	Rec. 2020
++	Relinked Smart Object	Újracsatolt intelligens objektum
++	Replace Adjustment	Korrekció cseréje
++	Replace Existing Data Sets	Meglévő adatkészletek cseréje
++	Replace Vector Mask?	Lecseréled a vektormaszkot?
++	Replace the Shape's Path?	Lecseréled az alakzat útvonalát?
++	Replaced Smart Object contents	Intelligens objektum tartalma lecserélve
++	Restore the defaults for every tool?	Visszaállítod minden eszköz alapértelmezését?
++	Retain When Saving	Megtartás mentéskor
++	Return this adjustment to its default settings.	A korrekció visszaállítása az alapbeállításokra.
++	Save Dialog File Format Options	Mentési párbeszédablak fájlformátum-beállításai
++	Save this document to apply your changes to the smart object in "{name}".	Mentsd ezt a dokumentumot, hogy a módosításaid érvényesüljenek a(z) „{name}” intelligens objektumban.
++	Saved RGB profile unavailable	A mentett RGB-profil nem érhető el
++	Select File…	Fájl kiválasztása…
++	Serbian	Szerb
++	Set Frame stroke type	Keret körvonaltípusának beállítása
++	Set Frame stroke width	Keret körvonalvastagságának beállítása
++	Set align type for stroke	A körvonal igazításának beállítása
++	Set radius of rounded corners	Lekerekített sarkok sugarának beállítása
++	Set text color	Szövegszín beállítása
++	Shape preview	Alakzat előnézete
++	Show Brush Leash While Smoothing	Ecsetpóráz megjelenítése simításkor
++	Show Crosshair in Brush Tip	Szálkereszt az ecsethegyben
++	Show Inactive Artboard Guides	Inaktív rajztábla-segédvonalak megjelenítése
++	Show Only Crosshair While Painting	Csak szálkereszt festés közben
++	Show count group	Számlálócsoport megjelenítése
++	Show or hide this adjustment layer.	A korrekciós réteg megjelenítése vagy elrejtése.
++	Shows just a crosshair during a stroke, which keeps large brushes responsive.	Ecsetvonás közben csak szálkeresztet mutat, így a nagy ecsetek is gyorsan reagálnak.
++	Size (bytes)	Méret (bájt)
++	Some file formats cannot be disabled	Néhány fájlformátum nem tiltható le
++	Star Ratio	Csillagarány
++	Stop for Errors	Leállás hibánál
++	Subtract from brushed area	Kivonás a beecsetelt területből
++	Tab Group	Lapcsoport
++	Text Anti-aliasing	Szöveg élsimítása
++	Text File (*.TXT)	Szövegfájl (*.TXT)
++	The Spot Healing Brush Tool automatically samples pixels to correct a spot with one step. To manually set the source, use the Healing Brush Tool.	A Foltjavító ecset automatikusan mintát vesz a képpontokból, és egy lépésben kijavít egy foltot. A forrás kézi megadásához használd a Javítóecsetet.
++	The brush outline marks the whole area the brush covers.	Az ecset körvonala az ecset által fedett teljes területet jelöli.
++	The brush outline marks where the brush paints at half strength.	Az ecset körvonala azt jelöli, ahol az ecset fél erővel fest.
++	The color of the line that joins a smoothed stroke to the pointer.	A simított vonást a mutatóval összekötő vonal színe.
++	The color of the preview shown while you edit a brush.	Az ecset szerkesztése közben látható előnézet színe.
++	The data set file is not valid UTF-8	Az adatkészletfájl nem érvényes UTF-8
++	The document changed. Choose the image mode again.	A dokumentum megváltozott. Válaszd ki újra a képmódot.
++	The picker did not return a data file.	A választó nem adott vissza adatfájlt.
++	The selected file must be a path or file name.	A kiválasztott fájlnak útvonalnak vagy fájlnévnek kell lennie.
++	The selected path is not valid Unicode.	A kiválasztott útvonal nem érvényes Unicode.
++	The shortcut '{letter}' is already in use by {command}.	A(z) „{letter}” billentyűparancsot már ez használja: {command}.
++	The tool preset changed. Select it again to delete it.	Az eszköz-előbeállítás megváltozott. Jelöld ki újra a törléséhez.
++	The video layer changed before it could be converted.	A videoréteg megváltozott, mielőtt át lehetett volna alakítani.
++	There is no color to sample at this point in this tile.	Ennek a csempének ezen a pontján nincs mintavehető szín.
++	This command is unavailable while a Perspective Crop is pending.	Ez a parancs nem érhető el, amíg perspektivikus körbevágás van folyamatban.
++	This data set encoding is not supported yet.	Ez az adatkészlet-kódolás még nem támogatott.
++	This key is free, but an action can be given it too, and then the action runs instead of this command.	Ez a billentyű szabad, de egy művelethez is hozzárendelhető, és akkor e parancs helyett a művelet fut.
++	This layer uses a font that is not installed.	Ez a réteg nem telepített betűtípust használ.
++	To change a shortcut: choose the set to change, or make a copy with New Set. Click the command's shortcut, press the keys, then press Accept or Enter. OK saves the set.	Billentyűparancs módosítása: válaszd ki a módosítandó készletet, vagy készíts másolatot az Új készlettel. Kattints a parancs billentyűparancsára, nyomd le a billentyűket, majd nyomd meg az Elfogadás gombot vagy az Entert. Az OK menti a készletet.
++	Top align text	Szöveg igazítása felülre
++	Transforming a video layer requires converting it to a smart object layer.	A videoréteg alakításához intelligensobjektum-réteggé kell alakítani.
++	Tree can't draw on this layer because the layer is locked.	A Fa nem rajzolhat erre a rétegre, mert a réteg zárolva van.
++	Urdu	Urdu
++	Use First Column For Data Set Names	Az első oszlop használata adatkészletnevekhez
++	Use Legacy Channel Shortcuts	Régi csatorna-billentyűparancsok használata
++	Use Legacy Undo Shortcuts	Régi visszavonási billentyűparancsok használata
++	Use transparency when blending patch	Átlátszóság használata a folt keverésekor
++	Using the first column for data set names is not supported yet.	Az első oszlop adatkészletnevekhez való használata még nem támogatott.
++	View previous state	Előző állapot megtekintése
++	Whether to show inactive Artboard guides	Megjelenjenek-e az inaktív rajztábla-segédvonalak
++	While smoothing makes the stroke trail behind the pointer, a line joins the stroke to the pointer.	Amíg a simítás miatt a vonás lemarad a mutató mögött, egy vonal köti össze a vonást a mutatóval.
++	Width (pixels)	Szélesség (képpont)
++	the layer is locked	a réteg zárolva van
++	the layer is locked, so Content-Aware Fill cannot fill it	a réteg zárolva van, ezért a tartalomérzékeny kitöltés nem töltheti ki
++	the layer's group is locked, so Content-Aware Fill cannot add a layer to it	a réteg csoportja zárolva van, ezért a tartalomérzékeny kitöltés nem adhat hozzá réteget
++	{char} is an invalid shortcut.  You can only use A-Z for tool shortcuts.	{char} érvénytelen billentyűparancs.  Eszközparancsokhoz csak A–Z használható.
++	{name} moved to {list}, position {position}.	{name} áthelyezve ide: {list}, {position}. hely.
 diff --git a/locales/ro/photocraft.tsv b/locales/ro/photocraft.tsv
-index 16d633b..f3567bd 100644
+index 16d633be..b044ced3 100644
 --- a/locales/ro/photocraft.tsv
 +++ b/locales/ro/photocraft.tsv
-@@ -4572,3 +4572,749 @@ navigator	Zoom	Zoom
+@@ -4572,3 +4572,943 @@ navigator	Zoom	Zoom
  	↑↓ navigate   ↵ run   esc close	↑↓ navigare   ↵ executare   esc închidere
  	✓ Color Indicates Masked Areas	✓ Culoarea indică zone mascate
  	✓ Color Indicates Selected Areas	✓ Culoarea indică zone selectate
@@ -1519,3 +1711,197 @@ index 16d633b..f3567bd 100644
 +	Turkish	Turcă
 +	Ukrainian	Ucraineană
 +	Vietnamese	vietnameză
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	16 Bits	16 biți
++	32 Bits	32 de biți
++	8 Bits	8 biți
++	Add Frame to Layer	Adăugare ramă la strat
++	Add from device	Adăugare de pe dispozitiv
++	Add or generate images	Adăugare sau generare imagini
++	Add to brushed area	Adăugare la zona pensulată
++	Adjust the degree of diffusion	Ajustarea gradului de difuzie
++	Align Layers to Selection	Aliniere straturi la selecție
++	All Paths	Toate traseele
++	Answer the open question first, then delete the group again.	Răspundeți mai întâi la întrebarea deschisă, apoi ștergeți din nou grupul.
++	Answer the open question first, then delete the tool preset again.	Răspundeți mai întâi la întrebarea deschisă, apoi ștergeți din nou presetarea de instrument.
++	Apply to object	Aplicare la obiect
++	Batch finished with errors.	Procesarea în lot s-a încheiat cu erori.
++	Batch finished with errors. Check the error log.	Procesarea în lot s-a încheiat cu erori. Verificați jurnalul de erori.
++	Batch finished, but the error log could not be saved.	Procesarea în lot s-a încheiat, dar jurnalul de erori nu a putut fi salvat.
++	Bottom align text	Aliniere text jos
++	Brush Leash	Lesa pensulei
++	Brush Leash Color	Culoarea lesei pensulei
++	Brush Leash Color:	Culoarea lesei pensulei:
++	Brush Preview Color	Culoarea previzualizării pensulei
++	Brush Tip Outline	Contur vârf pensulă
++	Brushed area	Zonă pensulată
++	Byte Order	Ordinea octeților
++	CSV (*.CSV)	CSV (*.CSV)
++	Cannot erase to history because the source history state has no matching layer.	Nu se poate șterge până la istoric deoarece starea sursă din istoric nu are un strat corespunzător.
++	Changes all layers below. Click to change only the layer below.	Modifică toate straturile de dedesubt. Faceți clic pentru a modifica doar stratul de dedesubt.
++	Changes only the layer below. Click to change all layers below.	Modifică doar stratul de dedesubt. Faceți clic pentru a modifica toate straturile de dedesubt.
++	Changing modes will discard an adjustment layer; change mode anyway?	Schimbarea modului va elimina un strat de ajustare. Schimbați totuși modul?
++	Check the error log for details.	Verificați jurnalul de erori pentru detalii.
++	Choose an object rectangle	Alegeți un dreptunghi de obiect
++	Clear Tools	Golire instrumente
++	Click and drag to adjust the satin effect.	Faceți clic și trageți pentru a ajusta efectul satin.
++	Close the current confirmation before changing modes.	Închideți confirmarea curentă înainte de a schimba modul.
++	Color marks masked areas	Culoarea marchează zonele mascate
++	Color marks selected areas	Culoarea marchează zonele selectate
++	Content-Aware Move Selection	Mutare selecție sensibilă la conținut
++	Converted to a linked Smart Object	Convertit în obiect inteligent legat
++	Could not complete your request because its group is locked	Cererea nu a putut fi finalizată deoarece grupul său este blocat
++	Could not use the brush tool because the target channel is hidden.	Instrumentul pensulă nu a putut fi folosit deoarece canalul țintă este ascuns.
++	Crop Preview	Previzualizare decupare
++	Customize Save Dialog File Formats	Personalizare formate de fișier în dialogul de salvare
++	Customize Toolbar	Personalizare bară de instrumente
++	Delete the group “{group}” and its contents or delete only the group?	Ștergeți grupul „{group}” împreună cu conținutul sau doar grupul?
++	Delete the tool preset "{name}"?	Ștergeți presetarea de instrument „{name}”?
++	Delete this adjustment layer.	Ștergerea acestui strat de ajustare.
++	Describe "{name}": ({bytes} bytes)	Descriere „{name}”: ({bytes} octeți)
++	Disable Format	Dezactivare format
++	Disabled File Formats	Formate de fișier dezactivate
++	Drag and drop file formats to customize the saved lists. Save As and Save a Copy still use their standard lists.	Trageți și plasați formatele de fișier pentru a personaliza listele salvate. Salvare ca și Salvare copie folosesc în continuare listele standard.
++	Dragged tools	Instrumente trase
++	Draws a crosshair at the center of the brush outline.	Desenează o reticulă în centrul conturului pensulei.
++	Enable Format	Activare format
++	Encoding:	Codificare:
++	English (UK)	Engleză (Regatul Unit)
++	English (US)	Engleză (SUA)
++	Enter a pixel value between {low} and {high}. The previous value was kept.	Introduceți o valoare în pixeli între {low} și {high}. Valoarea anterioară a fost păstrată.
++	Export Data Sets as Files	Exportare seturi de date ca fișiere
++	Flame can't draw on this layer because the layer is locked.	Flacăra nu poate desena pe acest strat deoarece stratul este blocat.
++	Free Transform is unavailable for an artboard. Select a layer inside it to transform its contents.	Transformarea liberă nu este disponibilă pentru o planșă de lucru. Selectați un strat din interiorul ei pentru a-i transforma conținutul.
++	French (Canada)	Franceză (Canada)
++	Full Size Brush Tip	Vârf de pensulă la dimensiune completă
++	German (Switzerland)	Germană (Elveția)
++	Group Only	Doar grupul
++	Group and Contents	Grupul și conținutul
++	Height (pixels)	Înălțime (pixeli)
++	Hide count group	Ascundere grup de numărare
++	Hides the cursor during a stroke, which keeps large brushes responsive.	Ascunde cursorul în timpul unei tușe, ceea ce menține pensulele mari receptive.
++	Hold to see the image without this layer's latest changes.	Țineți apăsat pentru a vedea imaginea fără ultimele modificări ale acestui strat.
++	How thick the brush outline is drawn on the canvas.	Cât de gros este desenat conturul pensulei pe pânză.
++	IBM PC	IBM PC
++	Import Data Set	Importare set de date
++	Import Data Set is not open.	Importare set de date nu este deschis.
++	Interleaved	Intercalat
++	Keeping existing data sets during import is not supported yet.	Păstrarea seturilor de date existente la import nu este încă acceptată.
++	Keyboard Shortcut	Comandă rapidă de la tastatură
++	Last Channel is Transparency	Ultimul canal este transparența
++	Layer from Background was cancelled	Strat din fundal a fost anulat
++	Layer visibility	Vizibilitatea stratului
++	Log (*.TXT)	Jurnal (*.TXT)
++	Log Errors to File	Înregistrare erori în fișier
++	Marathi	Marathi
++	Mask Color	Culoarea măștii
++	Match Best Profile	Potrivire cel mai bun profil
++	Mixer Brush tool	Instrument Pensulă de mixare
++	New Workflow Preset	Presetare nouă de flux de lucru
++	New Workflow Preset…	Presetare nouă de flux de lucru…
++	No Cursor While Painting	Fără cursor în timpul pictării
++	No brushed area to subtract from. Turn off Remove after each stroke to brush one first.	Nu există o zonă pensulată din care să se scadă. Dezactivați Eliminare după fiecare tușă pentru a pensula mai întâi una.
++	No characters are selected	Nu sunt selectate caractere
++	No file has been selected	Nu a fost selectat niciun fișier
++	No pixels are more than 50% selected. The selection edges will not be visible.	Niciun pixel nu este selectat în proporție de peste 50%. Marginile selecției nu vor fi vizibile.
++	No sky was detected	Nu a fost detectat cerul
++	No text is being edited	Nu se editează niciun text
++	Normal Brush Tip	Vârf de pensulă normal
++	Only 8 bits can be read so far	Deocamdată se pot citi doar 8 biți
++	Other Cursor	Alt cursor
++	Other Cursors	Alte cursoare
++	Other tools show a crosshair as the pointer.	Celelalte instrumente afișează o reticulă ca indicator.
++	Other tools show their tool icon as the pointer.	Celelalte instrumente își afișează pictograma ca indicator.
++	Painting Cursor	Cursor de pictare
++	Painting Cursors	Cursoare de pictare
++	Painting tools show a crosshair as the pointer.	Instrumentele de pictare afișează o reticulă ca indicator.
++	Painting tools show their tool icon as the pointer.	Instrumentele de pictare își afișează pictograma ca indicator.
++	Palette	Paletă
++	Pattern Name	Numele modelului
++	Pattern preview	Previzualizare model
++	PhotoCraft could not save your unsaved work for recovery after a graphics error; save it yourself.	PhotoCraft nu a putut salva munca nesalvată pentru recuperare după o eroare grafică; salvați-o dvs.
++	Picture Frame can't draw on this layer because the layer is locked.	Rama foto nu poate desena pe acest strat deoarece stratul este blocat.
++	Please select the lens profile (LCP) to apply.	Selectați profilul de obiectiv (LCP) de aplicat.
++	Preset options	Opțiuni presetare
++	Preview (Alt+P)	Previzualizare (Alt+P)
++	Preview off	Previzualizare dezactivată
++	Preview on	Previzualizare activată
++	Punjabi	Punjabi
++	RAW color profile unavailable	Profilul de culoare RAW nu este disponibil
++	Raw Options	Opțiuni Raw
++	Raw Options is already open	Opțiuni Raw este deja deschis
++	Rec. 2020	Rec. 2020
++	Relinked Smart Object	Obiect inteligent relegat
++	Replace Adjustment	Înlocuire ajustare
++	Replace Existing Data Sets	Înlocuire seturi de date existente
++	Replace Vector Mask?	Înlocuiți masca vectorială?
++	Replace the Shape's Path?	Înlocuiți traseul formei?
++	Replaced Smart Object contents	Conținutul obiectului inteligent a fost înlocuit
++	Restore the defaults for every tool?	Restabiliți valorile implicite pentru toate instrumentele?
++	Retain When Saving	Păstrare la salvare
++	Return this adjustment to its default settings.	Readucerea acestei ajustări la setările implicite.
++	Save Dialog File Format Options	Opțiuni formate de fișier în dialogul de salvare
++	Save this document to apply your changes to the smart object in "{name}".	Salvați acest document pentru a aplica modificările la obiectul inteligent din „{name}”.
++	Saved RGB profile unavailable	Profilul RGB salvat nu este disponibil
++	Select File…	Selectare fișier…
++	Serbian	Sârbă
++	Set Frame stroke type	Setare tip de contur al ramei
++	Set Frame stroke width	Setare grosime contur ramă
++	Set align type for stroke	Setare tip de aliniere pentru contur
++	Set radius of rounded corners	Setare rază colțuri rotunjite
++	Set text color	Setare culoare text
++	Shape preview	Previzualizare formă
++	Show Brush Leash While Smoothing	Afișare lesă pensulă în timpul netezirii
++	Show Crosshair in Brush Tip	Afișare reticulă în vârful pensulei
++	Show Inactive Artboard Guides	Afișare ghidaje planșe de lucru inactive
++	Show Only Crosshair While Painting	Afișare doar reticulă în timpul pictării
++	Show count group	Afișare grup de numărare
++	Show or hide this adjustment layer.	Afișarea sau ascunderea acestui strat de ajustare.
++	Shows just a crosshair during a stroke, which keeps large brushes responsive.	Afișează doar o reticulă în timpul unei tușe, ceea ce menține pensulele mari receptive.
++	Size (bytes)	Dimensiune (octeți)
++	Some file formats cannot be disabled	Unele formate de fișier nu pot fi dezactivate
++	Star Ratio	Raport stea
++	Stop for Errors	Oprire la erori
++	Subtract from brushed area	Scădere din zona pensulată
++	Tab Group	Grup de file
++	Text Anti-aliasing	Anticrenelare text
++	Text File (*.TXT)	Fișier text (*.TXT)
++	The Spot Healing Brush Tool automatically samples pixels to correct a spot with one step. To manually set the source, use the Healing Brush Tool.	Instrumentul Pensulă corectoare punctuală eșantionează automat pixelii pentru a corecta o pată dintr-un singur pas. Pentru a seta manual sursa, folosiți Pensula corectoare.
++	The brush outline marks the whole area the brush covers.	Conturul pensulei marchează întreaga zonă acoperită de pensulă.
++	The brush outline marks where the brush paints at half strength.	Conturul pensulei marchează zona în care pensula pictează la jumătate din intensitate.
++	The color of the line that joins a smoothed stroke to the pointer.	Culoarea liniei care unește o tușă netezită cu indicatorul.
++	The color of the preview shown while you edit a brush.	Culoarea previzualizării afișate în timp ce editați o pensulă.
++	The data set file is not valid UTF-8	Fișierul setului de date nu este UTF-8 valid
++	The document changed. Choose the image mode again.	Documentul s-a schimbat. Alegeți din nou modul imaginii.
++	The picker did not return a data file.	Selectorul nu a returnat un fișier de date.
++	The selected file must be a path or file name.	Fișierul selectat trebuie să fie o cale sau un nume de fișier.
++	The selected path is not valid Unicode.	Calea selectată nu este Unicode valid.
++	The shortcut '{letter}' is already in use by {command}.	Comanda rapidă „{letter}” este deja folosită de {command}.
++	The tool preset changed. Select it again to delete it.	Presetarea de instrument s-a schimbat. Selectați-o din nou pentru a o șterge.
++	The video layer changed before it could be converted.	Stratul video s-a schimbat înainte de a putea fi convertit.
++	There is no color to sample at this point in this tile.	Nu există nicio culoare de eșantionat în acest punct al acestei dale.
++	This command is unavailable while a Perspective Crop is pending.	Această comandă nu este disponibilă cât timp o decupare cu perspectivă este în curs.
++	This data set encoding is not supported yet.	Această codificare a setului de date nu este încă acceptată.
++	This key is free, but an action can be given it too, and then the action runs instead of this command.	Această tastă este liberă, dar poate fi atribuită și unei acțiuni, iar atunci acțiunea rulează în locul acestei comenzi.
++	This layer uses a font that is not installed.	Acest strat folosește un font care nu este instalat.
++	To change a shortcut: choose the set to change, or make a copy with New Set. Click the command's shortcut, press the keys, then press Accept or Enter. OK saves the set.	Pentru a schimba o comandă rapidă: alegeți setul de modificat sau faceți o copie cu Set nou. Faceți clic pe comanda rapidă a comenzii, apăsați tastele, apoi apăsați Acceptare sau Enter. OK salvează setul.
++	Top align text	Aliniere text sus
++	Transforming a video layer requires converting it to a smart object layer.	Transformarea unui strat video necesită convertirea lui într-un strat obiect inteligent.
++	Tree can't draw on this layer because the layer is locked.	Arborele nu poate desena pe acest strat deoarece stratul este blocat.
++	Urdu	Urdu
++	Use First Column For Data Set Names	Utilizare prima coloană pentru numele seturilor de date
++	Use Legacy Channel Shortcuts	Utilizare comenzi rapide vechi pentru canale
++	Use Legacy Undo Shortcuts	Utilizare comenzi rapide vechi pentru anulare
++	Use transparency when blending patch	Utilizare transparență la amestecarea petecului
++	Using the first column for data set names is not supported yet.	Utilizarea primei coloane pentru numele seturilor de date nu este încă acceptată.
++	View previous state	Vizualizare stare anterioară
++	Whether to show inactive Artboard guides	Dacă se afișează ghidajele planșelor de lucru inactive
++	While smoothing makes the stroke trail behind the pointer, a line joins the stroke to the pointer.	Cât timp netezirea face ca tușa să rămână în urma indicatorului, o linie unește tușa cu indicatorul.
++	Width (pixels)	Lățime (pixeli)
++	the layer is locked	stratul este blocat
++	the layer is locked, so Content-Aware Fill cannot fill it	stratul este blocat, deci Umplerea sensibilă la conținut nu îl poate umple
++	the layer's group is locked, so Content-Aware Fill cannot add a layer to it	grupul stratului este blocat, deci Umplerea sensibilă la conținut nu îi poate adăuga un strat
++	{char} is an invalid shortcut.  You can only use A-Z for tool shortcuts.	{char} este o comandă rapidă nevalidă.  Pentru comenzile rapide ale instrumentelor puteți folosi doar A-Z.
++	{name} moved to {list}, position {position}.	{name} a fost mutat în {list}, poziția {position}.

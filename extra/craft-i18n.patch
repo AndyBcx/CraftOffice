@@ -5313,10 +5313,10 @@ index 00000000..cdeecccf
 +	{values} · {count} more	{values} · további {count}
 +	{width}x{height} (Texture Set size)	{width}x{height} (textúrakészlet mérete)
 diff --git a/locales/hu/wordcraft.tsv b/locales/hu/wordcraft.tsv
-index e3a6ba34..51607205 100644
+index e3a6ba34..61560b04 100644
 --- a/locales/hu/wordcraft.tsv
 +++ b/locales/hu/wordcraft.tsv
-@@ -2599,3 +2599,308 @@
+@@ -2599,3 +2599,348 @@
  @msg	a diagram holds at most {MAX_ITEMS} items	egy diagram legfeljebb {MAX_ITEMS} elemet tartalmazhat
  @msg	unknown decorative text style `{id}`	ismeretlen díszítő szövegstílus: `{id}`
  	select a shape or decorative text first	először jelöljön ki egy alakzatot vagy díszítő szöveget
@@ -5625,6 +5625,46 @@ index e3a6ba34..51607205 100644
 +# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
 +# pending review by a native speaker).
 +	Inserted	Beszúrva
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	<<Selection in document>>	<<Kijelölés a dokumentumban>>
++	A window for “{name}” could not be opened, so that document has no window.	Nem sikerült ablakot nyitni ehhez: „{name}”, ezért ennek a dokumentumnak nincs ablaka.
++	Agents can't open or save files: there is no agent folder. Choose one below.	Az ügynökök nem nyithatnak meg és nem menthetnek fájlokat: nincs ügynökmappa. Válassz egyet lent.
++	Agents can't open or save files: {error}	Az ügynökök nem nyithatnak meg és nem menthetnek fájlokat: {error}
++	Animation effects are turned off because the window is drawn using software rendering.	Az animációs effektusok ki vannak kapcsolva, mert az ablakot szoftveres megjelenítés rajzolja.
++	Change to Level {n}	Váltás {n}. szintre
++	Comment edits paused. Reopen the comment with the draft.	A megjegyzés szerkesztése szünetel. Nyisd meg újra a piszkozatot tartalmazó megjegyzést.
++	Convert Indents to Spaces	Behúzások átalakítása szóközökké
++	Convert Line Breaks to Paragraphs	Sortörések átalakítása bekezdésekké
++	Convert Spaces to Indentation	Szóközök átalakítása behúzássá
++	Default (field language)	Alapértelmezett (a mező nyelve)
++	Delete Blank Paragraphs	Üres bekezdések törlése
++	Delete Previous Sentence	Előző mondat törlése
++	Emphasis Mark	Kiemelőjel
++	Exit Focus	Kilépés a fókusz módból
++	Exit Focus (Esc)	Kilépés a fókusz módból (Esc)
++	Fit One Page	Egy oldalra igazítás
++	Flat OpenDocument Text (*.fodt)	Egyfájlos OpenDocument szöveg (*.fodt)
++	Insert Blank Paragraphs Between	Üres bekezdések beszúrása közéjük
++	Item Color	Elem színe
++	Language packs aren't available in the browser	A nyelvi csomagok a böngészőben nem érhetők el
++	Missing Fonts	Hiányzó betűtípusok
++	OpenDocument Text Template (*.ott)	OpenDocument szövegsablon (*.ott)
++	Paste as Nested Table	Beillesztés beágyazott táblázatként
++	Remove Extra Spaces	Fölösleges szóközök eltávolítása
++	Remove Leading Spaces	Kezdő szóközök eltávolítása
++	Remove Line Breaks	Sortörések eltávolítása
++	Reopen this comment to recover its draft.	Nyisd meg újra ezt a megjegyzést a piszkozata visszanyeréséhez.
++	Screen Paper Color	Papír színe a képernyőn
++	Screen only. Subpixel smoothing makes the edges of page text finer sideways, with faint colour in them, and takes longer to draw. Printing and exports are unchanged.	Csak a képernyőn. A szubpixeles simítás vízszintesen finomabbá teszi az oldal szövegének széleit, halvány színszegéllyel, és lassabb a rajzolása. A nyomtatás és az exportálás nem változik.
++	Screen text smoothing:	Szövegsimítás a képernyőn:
++	Select Canvas Member	Vászonelem kijelölése
++	Separate Paragraphs	Bekezdések szétválasztása
++	Strict Export Report	Szigorú exportjelentés
++	The comment was removed. Its draft could not be saved.	A megjegyzés törölve lett. A piszkozatát nem sikerült menteni.
++	This comment is resolved. Reopen it to save the draft.	Ez a megjegyzés le van zárva. Nyisd meg újra a piszkozat mentéséhez.
++	a shape inside a drawing canvas is placed by the canvas	a rajzvásznon belüli alakzatot a vászon helyezi el
 diff --git a/locales/ro/anicraft.tsv b/locales/ro/anicraft.tsv
 new file mode 100644
 index 00000000..eff2e9c7
@@ -11429,10 +11469,10 @@ index 00000000..9cc341bd
 +	{values} · {count} more	{values} · încă {count}
 +	{width}x{height} (Texture Set size)	{width}x{height} (mărimea setului de texturi)
 diff --git a/locales/ro/wordcraft.tsv b/locales/ro/wordcraft.tsv
-index 3c577e19..79f93be4 100644
+index 3c577e19..aefcfd43 100644
 --- a/locales/ro/wordcraft.tsv
 +++ b/locales/ro/wordcraft.tsv
-@@ -3028,3 +3028,322 @@ preview	Title	Titlu
+@@ -3028,3 +3028,370 @@ preview	Title	Titlu
  @msg	a diagram holds at most {MAX_ITEMS} items	o diagramă poate conține cel mult {MAX_ITEMS} elemente
  @msg	unknown decorative text style `{id}`	stil de text decorativ necunoscut `{id}`
  	select a shape or decorative text first	selectați mai întâi o formă sau un text decorativ
@@ -11755,3 +11795,51 @@ index 3c577e19..79f93be4 100644
 +# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
 +# pending review by a native speaker).
 +	Inserted	Inserat
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	<<Selection in document>>	<<Selecție în document>>
++	A window for “{name}” could not be opened, so that document has no window.	Nu s-a putut deschide o fereastră pentru „{name}”, deci acel document nu are fereastră.
++	Agents can't open or save files: there is no agent folder. Choose one below.	Agenții nu pot deschide sau salva fișiere: nu există un dosar pentru agenți. Alegeți unul mai jos.
++	Agents can't open or save files: {error}	Agenții nu pot deschide sau salva fișiere: {error}
++	Animation effects are turned off because the window is drawn using software rendering.	Efectele de animație sunt dezactivate deoarece fereastra este desenată prin randare software.
++	Black	Negru
++	Blue	Albastru
++	Change to Level {n}	Trecere la nivelul {n}
++	Comment edits paused. Reopen the comment with the draft.	Editarea comentariului este suspendată. Redeschideți comentariul care conține ciorna.
++	Convert Indents to Spaces	Conversie indentări în spații
++	Convert Line Breaks to Paragraphs	Conversie sfârșituri de rând în paragrafe
++	Convert Spaces to Indentation	Conversie spații în indentare
++	Default (field language)	Implicit (limba câmpului)
++	Delete Blank Paragraphs	Ștergere paragrafe goale
++	Delete Previous Sentence	Ștergere propoziția anterioară
++	Emphasis Mark	Semn de accentuare
++	Exit Focus	Ieșire din modul de focalizare
++	Exit Focus (Esc)	Ieșire din modul de focalizare (Esc)
++	Fit One Page	Încadrare pe o pagină
++	Flat OpenDocument Text (*.fodt)	Text OpenDocument plat (*.fodt)
++	Green	Verde
++	Insert Blank Paragraphs Between	Inserare paragrafe goale între ele
++	Item Color	Culoarea elementului
++	Language packs aren't available in the browser	Pachetele de limbă nu sunt disponibile în browser
++	Missing Fonts	Fonturi lipsă
++	OpenDocument Text Template (*.ott)	Șablon de text OpenDocument (*.ott)
++	Paste as Nested Table	Lipire ca tabel imbricat
++	Pink	Roz
++	Red	Roșu
++	Remove Extra Spaces	Eliminare spații în plus
++	Remove Leading Spaces	Eliminare spații de la început
++	Remove Line Breaks	Eliminare întreruperi de rând
++	Reopen this comment to recover its draft.	Redeschideți acest comentariu pentru a recupera ciorna.
++	Screen Paper Color	Culoarea hârtiei pe ecran
++	Screen only. Subpixel smoothing makes the edges of page text finer sideways, with faint colour in them, and takes longer to draw. Printing and exports are unchanged.	Doar pe ecran. Netezirea subpixel face marginile textului mai fine pe orizontală, cu o ușoară tentă de culoare, și se desenează mai lent. Tipărirea și exporturile nu se schimbă.
++	Screen text smoothing:	Netezirea textului pe ecran:
++	Select Canvas Member	Selectare membru al canvasului
++	Separate Paragraphs	Separare paragrafe
++	Strict Export Report	Raport de export strict
++	The comment was removed. Its draft could not be saved.	Comentariul a fost eliminat. Ciorna sa nu a putut fi salvată.
++	This comment is resolved. Reopen it to save the draft.	Acest comentariu este rezolvat. Redeschideți-l pentru a salva ciorna.
++	Violet	Violet
++	White	Alb
++	Yellow	Galben
++	a shape inside a drawing canvas is placed by the canvas	o formă din interiorul unui canvas de desen este poziționată de canvas

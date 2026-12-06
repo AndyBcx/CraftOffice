@@ -60,10 +60,10 @@ index 8263c1f0..ae0d92b6 100644
      Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 12641571..1ca0647a 100644
+index 12641571..0e4c3f5b 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -1412,3 +1412,857 @@ menu	View	Nézet
+@@ -1412,3 +1412,904 @@ menu	View	Nézet
  
  # ArtCraft feature naming
  	Additional Tools	További eszközök
@@ -921,11 +921,58 @@ index 12641571..1ca0647a 100644
 +	{n} in the working set	{n} a munkakészletben
 +	{n} more warnings; see the command line.	További {n} figyelmeztetés; lásd a parancssort.
 +	{property}: that value can't be used here.	{property}: ez az érték itt nem használható.
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	(select)	(kijelölés)
++	A file path is required.	Fájlútvonal megadása kötelező.
++	AI apps reach the open CADCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with CADCraft without a window.	Az MI-alkalmazások akkor érik el a nyitott CADCraft-ablakot, ha ezen a gépen elérhető az ArtCraft Launcher › Beállítások › MI-ügynökök. Addig ablak nélkül dolgoznak a CADCrafttal.
++	AI apps work with the desktop app; the web version has no connection for them.	Az MI-alkalmazások az asztali alkalmazással működnek; a webes változatban nincs kapcsolat számukra.
++	ATTEDIT: another command is still active.	ATTEDIT: egy másik parancs még fut.
++	Another program or person saved this file after you opened it. Overwrite replaces their changes with this drawing.	Egy másik program vagy személy mentette ezt a fájlt, miután megnyitottad. A Felülírás az ő módosításaikat ezzel a rajzzal cseréli le.
++	Attribute Editor	Attribútumszerkesztő
++	Block:	Blokk:
++	Color-dependent (.ctb): a style for each color	Színfüggő (.ctb): minden színhez egy stílus
++	DXF 2007 and later keep them. Use Save As to keep them in the drawing.	A DXF 2007 és újabb megőrzi őket. A Mentés másként paranccsal tarthatod meg őket a rajzban.
++	DXF 2013 and later keep them. Use Save As to keep them in the drawing.	A DXF 2013 és újabb megőrzi őket. A Mentés másként paranccsal tarthatod meg őket a rajzban.
++	Delete...	Törlés...
++	File name and path	Fájlnév és útvonal
++	Import Page	Oldal importálása
++	Import filled shapes as solid hatches	Kitöltött alakzatok importálása tömör sraffozásként
++	Import text as TEXT	Szöveg importálása TEXT objektumként
++	Invalid base X coordinate.	Érvénytelen X bázispont-koordináta.
++	Invalid base Y coordinate.	Érvénytelen Y bázispont-koordináta.
++	Kept in this drawing only.	Csak ebben a rajzban tárolva.
++	Kept in this drawing, which plots with it. The plot styles folder has a file of the same name, listed apart.	Ebben a rajzban tárolva, amely ezzel nyomtat. A nyomtatásistílus-mappában van egy azonos nevű fájl, külön listázva.
++	Named (.stb): styles that layers and objects name	Elnevezett (.stb): stílusok, amelyekre a rétegek és objektumok név szerint hivatkoznak
++	New plot style table	Új nyomtatásistílus-táblázat
++	No objects selected	Nincs kijelölt objektum
++	No table: object properties	Nincs táblázat: objektumtulajdonságok
++	Only the file is renamed: drawings that keep a copy of the table keep its old name.	Csak a fájl kap új nevet: a táblázat másolatát tároló rajzok a régi nevet tartják meg.
++	Paper units	Papíregységek
++	Pick point	Pont kijelölése
++	Plot styles folder:	Nyomtatásistílus-mappa:
++	Plot styles folder: every drawing can use it	Nyomtatásistílus-mappa: minden rajz használhatja
++	Prompt	Felszólítás
++	Save As keeps both: this drawing goes to a new file and the file on disk stays as it is.	A Mentés másként mindkettőt megtartja: ez a rajz új fájlba kerül, a lemezen lévő fájl pedig változatlan marad.
++	Save in	Mentés helye
++	Saved in the plot styles folder. A layout that chooses it takes a copy into the drawing; later changes to the file don't reach that copy.	A nyomtatásistílus-mappába mentve. Az ezt választó elrendezés másolatot visz a rajzba; a fájl későbbi módosításai nem érintik ezt a másolatot.
++	Select a block.	Válassz egy blokkot.
++	Start from	Kiindulás
++	The attributes changed while this dialog was open. Review them and apply again.	Az attribútumok megváltoztak, amíg ez a párbeszédablak nyitva volt. Ellenőrizd őket, és alkalmazd újra.
++	The drawing this window was opened for is closed; nothing was imported.	A rajz, amelyhez ez az ablak megnyílt, be van zárva; semmi sem lett importálva.
++	The file is removed from the plot styles folder. Undo doesn't bring it back. Drawings that keep a copy of the table still plot with it.	A fájl törlődik a nyomtatásistílus-mappából. A visszavonás nem hozza vissza. A táblázat másolatát tároló rajzok továbbra is azzal nyomtatnak.
++	The table is removed from this drawing. Undo brings it back.	A táblázat törlődik ebből a rajzból. A visszavonás visszahozza.
++	There is no plot styles folder here: tables are kept in the drawing.	Itt nincs nyomtatásistílus-mappa: a táblázatok a rajzban tárolódnak.
++	This drawing only	Csak ez a rajz
++	This drawing's layouts that use the table follow the new name.	A rajz táblázatot használó elrendezései követik az új nevet.
++	Use for Model	Használat a modellhez
++	Use the PDF's line widths	A PDF vonalvastagságainak használata
++	What one paper-space unit is on this layout	Mennyi egy papírtér-egység ezen az elrendezésen
++	Write Block was opened on another drawing; open it again.	A Blokk kiírása egy másik rajzon nyílt meg; nyisd meg újra.
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 4bb5530f..5c61b432 100644
+index 4bb5530f..6627e661 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -1381,3 +1381,886 @@ menu	View	Vizualizare
+@@ -1381,3 +1381,934 @@ menu	View	Vizualizare
  	The plot made no PDF to print.	Plotarea nu a produs un PDF de imprimat.
  	Sending to the printer	Se trimite la imprimanta
  	CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
@@ -1812,3 +1859,51 @@ index 4bb5530f..5c61b432 100644
 +	{n} in the working set	{n} în setul de lucru
 +	{n} more warnings; see the command line.	Încă {n} avertismente; vedeți linia de comandă.
 +	{property}: that value can't be used here.	{property}: această valoare nu poate fi folosită aici.
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	(select)	(selectare)
++	A file path is required.	Este necesară o cale de fișier.
++	AI apps reach the open CADCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with CADCraft without a window.	Aplicațiile AI ajung la fereastra CADCraft deschisă după ce ArtCraft Launcher › Setări › Agenți AI este disponibil pe acest computer. Până atunci lucrează cu CADCraft fără fereastră.
++	AI apps work with the desktop app; the web version has no connection for them.	Aplicațiile AI funcționează cu aplicația desktop; versiunea web nu are o conexiune pentru ele.
++	ATTEDIT: another command is still active.	ATTEDIT: o altă comandă este încă activă.
++	Another program or person saved this file after you opened it. Overwrite replaces their changes with this drawing.	Un alt program sau o altă persoană a salvat acest fișier după ce l-ați deschis. Suprascrierea înlocuiește modificările lor cu acest desen.
++	Attribute Editor	Editor de atribute
++	Block:	Bloc:
++	Color-dependent (.ctb): a style for each color	Dependent de culoare (.ctb): un stil pentru fiecare culoare
++	DXF 2007 and later keep them. Use Save As to keep them in the drawing.	DXF 2007 și versiunile ulterioare le păstrează. Folosiți Salvare ca pentru a le păstra în desen.
++	DXF 2013 and later keep them. Use Save As to keep them in the drawing.	DXF 2013 și versiunile ulterioare le păstrează. Folosiți Salvare ca pentru a le păstra în desen.
++	Delete...	Ștergere...
++	File name and path	Numele și calea fișierului
++	Import PDF	Importare PDF
++	Import Page	Importare pagină
++	Import filled shapes as solid hatches	Importare forme umplute ca hașuri solide
++	Import text as TEXT	Importare text ca TEXT
++	Invalid base X coordinate.	Coordonată X de bază nevalidă.
++	Invalid base Y coordinate.	Coordonată Y de bază nevalidă.
++	Kept in this drawing only.	Păstrat doar în acest desen.
++	Kept in this drawing, which plots with it. The plot styles folder has a file of the same name, listed apart.	Păstrat în acest desen, care se plotează cu el. Dosarul de stiluri de plotare are un fișier cu același nume, listat separat.
++	Named (.stb): styles that layers and objects name	Denumite (.stb): stiluri pe care straturile și obiectele le numesc
++	New plot style table	Tabel nou de stiluri de plotare
++	No objects selected	Niciun obiect selectat
++	No table: object properties	Fără tabel: proprietățile obiectelor
++	Only the file is renamed: drawings that keep a copy of the table keep its old name.	Doar fișierul este redenumit: desenele care păstrează o copie a tabelului îi păstrează vechiul nume.
++	Paper units	Unități de hârtie
++	Pick point	Selectare punct
++	Plot styles folder:	Dosar stiluri de plotare:
++	Plot styles folder: every drawing can use it	Dosar stiluri de plotare: orice desen îl poate folosi
++	Prompt	Solicitare
++	Save As keeps both: this drawing goes to a new file and the file on disk stays as it is.	Salvare ca le păstrează pe amândouă: acest desen merge într-un fișier nou, iar fișierul de pe disc rămâne neschimbat.
++	Save in	Salvare în
++	Saved in the plot styles folder. A layout that chooses it takes a copy into the drawing; later changes to the file don't reach that copy.	Salvat în dosarul de stiluri de plotare. Un aspect care îl alege preia o copie în desen; modificările ulterioare ale fișierului nu ajung la acea copie.
++	Select a block.	Selectați un bloc.
++	Start from	Pornire de la
++	The attributes changed while this dialog was open. Review them and apply again.	Atributele s-au schimbat cât timp acest dialog a fost deschis. Revizuiți-le și aplicați din nou.
++	The drawing this window was opened for is closed; nothing was imported.	Desenul pentru care a fost deschisă această fereastră este închis; nu s-a importat nimic.
++	The file is removed from the plot styles folder. Undo doesn't bring it back. Drawings that keep a copy of the table still plot with it.	Fișierul este eliminat din dosarul de stiluri de plotare. Anularea nu îl readuce. Desenele care păstrează o copie a tabelului se plotează în continuare cu ea.
++	The table is removed from this drawing. Undo brings it back.	Tabelul este eliminat din acest desen. Anularea îl readuce.
++	There is no plot styles folder here: tables are kept in the drawing.	Aici nu există un dosar de stiluri de plotare: tabelele sunt păstrate în desen.
++	This drawing only	Doar acest desen
++	This drawing's layouts that use the table follow the new name.	Aspectele acestui desen care folosesc tabelul urmează noul nume.
++	Use for Model	Utilizare pentru model
++	Use the PDF's line widths	Utilizare grosimi de linie din PDF
++	What one paper-space unit is on this layout	Cât reprezintă o unitate din spațiul hârtiei pe acest aspect
++	Write Block was opened on another drawing; open it again.	Scriere bloc a fost deschis pe alt desen; deschideți-l din nou.

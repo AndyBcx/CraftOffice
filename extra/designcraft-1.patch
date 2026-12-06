@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 725948a9..fa2a55cf 100644
+index 725948a9..23ee45c4 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -2014,6 +2014,857 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -2014,6 +2014,859 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Shape:", "Alakzat:"),
      ("(no attributes)", "(nincsenek attribútumok)"),
      ("Enter a style name.", "Adjon meg egy stílusnevet."),
@@ -857,14 +857,16 @@ index 725948a9..fa2a55cf 100644
 +    ("ΔLOC", "Δsor"),
 +    ("−Bin", "−bin"),
 +    ("−LOC", "−sor"),
++    ("Browse… isn't available on this page yet: type the folder's path.", "A Tallózás… ezen az oldalon még nem érhető el: írja be a mappa útvonalát."),
++    ("These settings are saved as you change them; Cancel doesn't undo them.", "Ezek a beállítások módosításkor azonnal mentődnek; a Mégse nem vonja vissza őket."),
  ];
  
  pub(super) const CONTEXT: &[(&str, &str, &str)] =
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 6f295a37..862d02d2 100644
+index 6f295a37..84f06400 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -1931,6 +1931,889 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -1931,6 +1931,891 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Measure Tool", "Instrument Măsurare"),
      ("Hand Tool", "Instrument Mână"),
      ("Zoom Tool", "Instrument Zoom"),
@@ -1751,6 +1753,8 @@ index 6f295a37..862d02d2 100644
 +    ("ΔLOC", "Δlinii"),
 +    ("−Bin", "−bin"),
 +    ("−LOC", "−linii"),
++    ("Browse… isn't available on this page yet: type the folder's path.", "Răsfoire… nu este încă disponibil pe această pagină: tastați calea dosarului."),
++    ("These settings are saved as you change them; Cancel doesn't undo them.", "Aceste setări se salvează pe măsură ce le modificați; Anulare nu le anulează."),
  ];
  
  pub(super) const CONTEXT: &[(&str, &str, &str)] =

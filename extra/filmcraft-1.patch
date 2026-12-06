@@ -12,7 +12,7 @@ index 3ba1c2ea..ad2a4acf 100644
          crate::framework::zoom_keys(&ctx);
      }
 diff --git a/crates/ui-egui/src/app/input.rs b/crates/ui-egui/src/app/input.rs
-index 288a9b9f..a64e214a 100644
+index 9c878622..99f58cc7 100644
 --- a/crates/ui-egui/src/app/input.rs
 +++ b/crates/ui-egui/src/app/input.rs
 @@ -5,6 +5,11 @@ impl FilmcraftApp {
@@ -488,10 +488,10 @@ index 00000000..a58dc5f7
 +    Ok(Status::Done { before, after })
 +}
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 486e3fba..e1a578a1 100644
+index 486e3fba..102c60ba 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -3764,3 +3764,69 @@
+@@ -3764,3 +3764,222 @@
  	Toggle Color Grading Section	Színtónusozás szakasz be/ki
  	Color Grading Section	Színtónusozás szakasz
  	Read Video Scopes	Videómérők leolvasása
@@ -561,11 +561,164 @@ index 486e3fba..e1a578a1 100644
 +	Tint:	Százalékos árnyalat:
 +	White Balance	Fehéregyensúly
 +	White balance:	Fehéregyensúly:
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	AI apps reach the open FilmCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with FilmCraft without a window.	Az MI-alkalmazások akkor érik el a nyitott FilmCraft-ablakot, ha ezen a gépen elérhető az ArtCraft Launcher › Beállítások › MI-ügynökök. Addig ablak nélkül dolgoznak a FilmCrafttal.
++	AI apps work with the desktop app; the web version has no connection for them.	Az MI-alkalmazások az asztali alkalmazással működnek; a webes változatban nincs kapcsolat számukra.
++	Add Another Candle	Újabb gyertya hozzáadása
++	Add a mark at the Source playhead; cues the selected candle's source if needed	Jelölő hozzáadása a Forrás lejátszófejénél; szükség esetén előkészíti a kijelölt gyertya forrását
++	Add script mark	Forgatókönyv-jelölő hozzáadása
++	Assign page number to selected row	Oldalszám hozzárendelése a kijelölt sorhoz
++	Assign scene number to selected row	Jelenetszám hozzárendelése a kijelölt sorhoz
++	Blank line {number}	{number}. üres sor
++	Cancel relink	Újracsatolás megszakítása
++	Candle Color	Gyertya színe
++	Candle color	Gyertya színe
++	Candle distance	Gyertyák távolsága
++	Candle width	Gyertya szélessége
++	Cannot read script as UTF-8 text: {error}	A forgatókönyv nem olvasható UTF-8 szövegként: {error}
++	Cannot read script: {error}	A forgatókönyv nem olvasható: {error}
++	Caption Track	Feliratsáv
++	Caption style actions and presets	Feliratstílus-műveletek és -előbeállítások
++	Choose linked take ({count})	Csatolt felvétel kiválasztása ({count})
++	Choose “Import” and open a UTF-8 plain-text file. Or choose “Blank” and paste script text inside.	Válaszd az „Importálás” lehetőséget, és nyiss meg egy UTF-8 egyszerű szövegfájlt. Vagy válaszd az „Üres” lehetőséget, és illeszd be a forgatókönyv szövegét.
++	Clear Offscreen	Képen kívüli jelölés törlése
++	Click a candle on the row to mark offscreen. Shift-click the same candle to select a range.	Kattints a sor egyik gyertyájára a képen kívülinek jelöléshez. Shift+kattintás ugyanarra a gyertyára tartományt jelöl ki.
++	Click a candle on the row where you want to add a script mark.	Kattints annak a sornak a gyertyájára, ahová forgatókönyv-jelölőt szeretnél.
++	Click to cue Source; Command/Ctrl-drag to move this mark to another script line	Kattints a Forrás előkészítéséhez; Command/Ctrl+húzással a jelölő másik forgatókönyvsorra helyezhető
++	Color candle: {color}	Gyertya színezése: {color}
++	Command-drag (Mac) or Ctrl-drag (Windows) to adjust candle length	Command+húzás (Mac) vagy Ctrl+húzás (Windows) a gyertya hosszának állításához
++	Confirm Same Footage and Relink	Azonos felvétel megerősítése és újracsatolás
++	Copy Track Style	Sávstílus másolása
++	Copy of the project saved to {path}	A projekt másolata mentve ide: {path}
++	Cube LUT	Cube LUT
++	Cue Source this many seconds before a script mark or candle row.	A Forrás ennyi másodperccel a forgatókönyv-jelölő vagy a gyertyasor előtt áll be.
++	Delete Line	Sor törlése
++	Delete Mark	Jelölő törlése
++	Double-click to edit Page	Dupla kattintás az oldal szerkesztéséhez
++	Double-click to edit Scene	Dupla kattintás a jelenet szerkesztéséhez
++	Drag the source clip from Project onto this candle to reconnect it.	Húzd a forrásklipet a Projektből erre a gyertyára az újracsatoláshoz.
++	Drag the tab to move the panel	Húzd a fület a panel áthelyezéséhez
++	Drag to change script wrapping	Húzd a forgatókönyv tördelésének módosításához
++	Drag to change the script's left margin	Húzd a forgatókönyv bal margójának módosításához
++	Edit Line	Sor szerkesztése
++	Edit page number	Oldalszám szerkesztése
++	Edit scene number	Jelenetszám szerkesztése
++	Edit screenplay text and headings	Forgatókönyv szövegének és címsorainak szerkesztése
++	Example clip unavailable	A példaklip nem érhető el
++	Export .cube…	.cube exportálása…
++	Exported {path}; not in the LUT: {effects}	Exportálva: {path}; a LUT-ból kimaradt: {effects}
++	FilmCraft cannot confirm this is the same footage used by linked Lined Script takes.	A FilmCraft nem tudja megerősíteni, hogy ez ugyanaz a felvétel, amelyet a csatolt Vonalazott forgatókönyv-felvételek használnak.
++	Find in Lined Script	Keresés a vonalazott forgatókönyvben
++	Find in Project	Keresés a projektben
++	Get started with Lined Script	Első lépések a vonalazott forgatókönyvvel
++	HELP	SÚGÓ
++	HLG to SDR conversion:	HLG–SDR átalakítás:
++	Help script unavailable	A súgó-forgatókönyv nem érhető el
++	Hide page numbers in the right margin	Oldalszámok elrejtése a jobb margón
++	How do I add a take?	Hogyan adhatok hozzá felvételt?
++	How do I get back to a line?	Hogyan juthatok vissza egy sorhoz?
++	How do I get my script in?	Hogyan tölthetem be a forgatókönyvemet?
++	INT. CUTTING ROOM - DAY	BELSŐ. VÁGÓSZOBA – NAPPAL
++	If it is the same footage, confirm the relink to preserve their marks. Otherwise cancel and replace the takes in Lined Script.	Ha ugyanaz a felvétel, erősítsd meg az újracsatolást, hogy a jelölők megmaradjanak. Ellenkező esetben szakítsd meg, és cseréld le a felvételeket a vonalazott forgatókönyvben.
++	In scripted film and TV, editors use it to see which takes cover each line and compare readings of the same dialogue. These clips are examples. Usually you’d see actors delivering these lines.	Forgatókönyv alapján készülő filmeknél és tévéműsoroknál a vágók ezzel látják, mely felvételek fedik le az egyes sorokat, és így vetik össze ugyanannak a párbeszédnek a különböző előadásait. Ezek a klipek csak példák; általában színészek mondják el ezeket a sorokat.
++	Insert Line Below	Sor beszúrása alá
++	Keep setup thumbnails visible while scrolling	A beállítási bélyegképek görgetés közben is látszanak
++	Left/Right changes the thumbnail frame. Hold to shuttle faster. Command-drag (Mac) or Ctrl-drag (Windows/Linux) to reorder.	A Bal/Jobb a bélyegkép képkockáját váltja. Lenyomva tartva gyorsabban léptet. Command+húzással (Mac) vagy Ctrl+húzással (Windows/Linux) átrendezhető.
++	Lined Script Display Settings	A vonalazott forgatókönyv megjelenítési beállításai
++	Lined Script help	Vonalazott forgatókönyv súgó
++	Mark Offscreen	Jelölés képen kívüliként
++	Mark offscreen	Jelölés képen kívüliként
++	Mark or clear the selected candle rows as off-screen	A kijelölt gyertyasorok képen kívüliként jelölése vagy a jelölés törlése
++	Move Left	Mozgatás balra
++	Move Right	Mozgatás jobbra
++	Next match (Enter)	Következő találat (Enter)
++	Only you can change AI Integrations: control input can't set its values.	Az MI-integrációkat csak te módosíthatod: vezérlőbemenet nem állíthatja be az értékeit.
++	Only you can change AI Integrations: these values were changed by an agent or a script, so they were put back. Set them yourself and click OK.	Az MI-integrációkat csak te módosíthatod: ezeket az értékeket egy ügynök vagy szkript változtatta meg, ezért visszaálltak. Állítsd be őket magad, és kattints az OK gombra.
++	Open Help first	Előbb nyisd meg a súgót
++	Open a lined script first.	Előbb nyiss meg egy vonalazott forgatókönyvet.
++	Open a project clip in Source to insert or overwrite.	Beszúráshoz vagy felülíráshoz nyiss meg egy projektklipet a Forrásban.
++	Open in Lined Script	Megnyitás a vonalazott forgatókönyvben
++	Open scripts	Megnyitott forgatókönyvek
++	Paste Track Style	Sávstílus beillesztése
++	Pasted text exceeds the 4 MiB limit.	A beillesztett szöveg meghaladja a 4 MiB-os korlátot.
++	Pg:	Old.:
++	Pg: Jump to page	Old.: ugrás oldalra
++	Plain text .txt supported.	Egyszerű .txt szöveg támogatott.
++	Plain-text script	Egyszerű szöveges forgatókönyv
++	Play take	Felvétel lejátszása
++	Play the selected take in Source.	A kijelölt felvétel lejátszása a Forrásban.
++	Play the take and click candle rows to time script marks.	Játszd le a felvételt, és kattints a gyertyasorokra a forgatókönyv-jelölők időzítéséhez.
++	Pre-Roll Playback	Lejátszás előfutással
++	Previous match (Shift+Enter)	Előző találat (Shift+Enter)
++	Project saved to {path}	A projekt mentve ide: {path}
++	Read the Lined Script guide	A vonalazott forgatókönyv útmutatójának elolvasása
++	Reattach this candle's source first.	Előbb csatold újra ennek a gyertyának a forrását.
++	Rebind to Selected Project Clip	Újrakötés a kijelölt projektklipre
++	Reconnect every matching candle in all scripts. Matching footage keeps its marks; other replacements require review.	Az összes egyező gyertya újracsatolása minden forgatókönyvben. Az egyező felvétel megtartja a jelölőit; a többi csere ellenőrzést igényel.
++	Reconnect matching practice candles. Changes reset when you leave Help.	Egyező gyakorlógyertyák újracsatolása. A módosítások visszaállnak, ha kilépsz a súgóból.
++	Reconnect the candle’s source first.	Előbb csatold újra a gyertya forrását.
++	Reconnected {count} Lined Script candle(s)	{count} gyertya újracsatolva a vonalazott forgatókönyvben
++	Record script mark on row {row}	Forgatókönyv-jelölő rögzítése a(z) {row}. sorban
++	Record script marks	Forgatókönyv-jelölők rögzítése
++	Relink canceled; Script marks were preserved.	Újracsatolás megszakítva; a forgatókönyv-jelölők megmaradtak.
++	Replace and Clear Marks	Csere és a jelölők törlése
++	Replace matching candles and clear their marks?	Lecseréled az egyező gyertyákat, és törlöd a jelölőiket?
++	Replace take?	Lecseréled a felvételt?
++	Review Script marks	Forgatókönyv-jelölők ellenőrzése
++	Save Caption Style Preset	Feliratstílus-előbeállítás mentése
++	Save Current Style as Preset…	Jelenlegi stílus mentése előbeállításként…
++	Sc:	Jel.:
++	Sc: Jump to scene	Jel.: ugrás jelenetre
++	Script section copied	Forgatókönyv-részlet másolva
++	Script text exceeds the 4 MiB import limit	A forgatókönyv szövege meghaladja a 4 MiB-os importálási korlátot
++	Script text needs room for five leading setup lines	A forgatókönyv szövegének helyet kell hagynia öt kezdő beállítósornak
++	Search script	Keresés a forgatókönyvben
++	Select a candle first.	Előbb jelölj ki egy gyertyát.
++	Select a row to add a page number in the right margin.	Jelölj ki egy sort, hogy oldalszámot adj hozzá a jobb margón.
++	Select a row to add a scene number in the left margin.	Jelölj ki egy sort, hogy jelenetszámot adj hozzá a bal margón.
++	Select one available media clip, subclip, or multicamera source in Project first.	Előbb jelölj ki a Projektben egy elérhető médiaklipet, alklipet vagy többkamerás forrást.
++	Select the candle row, find the frame in Source, and click “Add script mark”. Click the mark to cue Source half a second early by default.	Jelöld ki a gyertyasort, keresd meg a képkockát a Forrásban, és kattints a „Forgatókönyv-jelölő hozzáadása” gombra. A jelölőre kattintva a Forrás alapértelmezésként fél másodperccel korábban áll be.
++	Select the candle rows to color.	Jelöld ki a színezendő gyertyasorokat.
++	Select the rows the take covers. Drag a clip or group from the Project panel onto that selection.	Jelöld ki a felvétel által lefedett sorokat. Húzz egy klipet vagy csoportot a Projekt panelről a kijelölésre.
++	Set selected candle rows to the current color; right-click or press Shift+F10 for palette	A kijelölt gyertyasorok beállítása a jelenlegi színre; a palettához kattints jobb gombbal vagy nyomd meg a Shift+F10-et
++	Setup thumbnail: {name}	Beállítási bélyegkép: {name}
++	Show Help script	Súgó-forgatókönyv megjelenítése
++	Show line numbers	Sorszámok megjelenítése
++	Show page controls	Oldalvezérlők megjelenítése
++	Show row colors	Sorszínek megjelenítése
++	Space between the outer edges of script marks on adjacent takes.	A szomszédos felvételek forgatókönyv-jelölőinek külső széle közötti távolság.
++	Step #1: Import a script	1. lépés: forgatókönyv importálása
++	Step #2: Add clips	2. lépés: klipek hozzáadása
++	Step #3: Follow candles	3. lépés: gyertyák követése
++	Step #4: Add marks	4. lépés: jelölők hozzáadása
++	Step #{number}: {answer}	{number}. lépés: {answer}
++	Stop take playback	Felvétel lejátszásának leállítása
++	Stop the running take before marking another candle.	Másik gyertya jelölése előtt állítsd le a futó felvételt.
++	That’s the candle. It shows which rows the take covers. Double-click the candle or its thumbnail to open the take in Source. Press Space to play.	Ez a gyertya. Azt mutatja, mely sorokat fedi le a felvétel. Dupla kattintás a gyertyára vagy a bélyegképére megnyitja a felvételt a Forrásban. A lejátszáshoz nyomd meg a szóközt.
++	The control server can't listen on 127.0.0.1:{port}: {error}	A vezérlőszerver nem tud figyelni a 127.0.0.1:{port} címen: {error}
++	Theme Default	Téma alapértelmezése
++	This replacement could be different footage. Old script marks would point to the wrong frames.	Ez a csere más felvétel lehet. A régi forgatókönyv-jelölők rossz képkockákra mutatnának.
++	This updates every matching candle in all scripts.	Ez minden egyező gyertyát frissít az összes forgatókönyvben.
++	This updates matching candles in Help.	Ez a súgóban lévő egyező gyertyákat frissíti.
++	Ticked attributes are removed from the selected clips.	A bejelölt attribútumok törlődnek a kijelölt klipekből.
++	To mark during playback, select a candle and choose Record. Click its rows as you hear each line. Click Record again to stop.	Lejátszás közbeni jelöléshez jelölj ki egy gyertyát, és válaszd a Rögzítés lehetőséget. Kattints a soraira, ahogy elhangzanak. A leállításhoz kattints újra a Rögzítésre.
++	Tree Outline Color	Fa körvonalszíne
++	Turn on Edit to paste script text.	A forgatókönyv szövegének beillesztéséhez kapcsold be a Szerkesztést.
++	USER	FELHASZNÁLÓ
++	Untitled Script	Névtelen forgatókönyv
++	What’s a lined script for?	Mire jó a vonalazott forgatókönyv?
++	What’s the vertical line?	Mi a függőleges vonal?
++	Wrap margin	Tördelési margó
++	close sequence	szekvencia bezárása
++	{current} of {count}	{current} / {count}
++	{field} (metadata)	{field} (metaadat)
++	{number} – Take	{number} – felvétel
++	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} forgatókönyvhöz csatolt klip még ellenőrzésre vár. Az újracsatoláshoz jelöld ki a maradék forrásokat egyenként.
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 658ff42d..43eef122 100644
+index 658ff42d..5c36db37 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -3765,3 +3765,69 @@
+@@ -3765,3 +3765,222 @@
  	Toggle Color Grading Section	Comutare secțiune gradare culoare
  	Color Grading Section	Secțiune gradare culoare
  	Read Video Scopes	Citire instrumente de măsură video
@@ -635,6 +788,159 @@ index 658ff42d..43eef122 100644
 +	Tint:	Nuanță:
 +	White Balance	Balans de alb
 +	White balance:	Balans de alb:
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	AI apps reach the open FilmCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with FilmCraft without a window.	Aplicațiile AI ajung la fereastra FilmCraft deschisă după ce ArtCraft Launcher › Setări › Agenți AI este disponibil pe acest computer. Până atunci lucrează cu FilmCraft fără fereastră.
++	AI apps work with the desktop app; the web version has no connection for them.	Aplicațiile AI funcționează cu aplicația desktop; versiunea web nu are o conexiune pentru ele.
++	Add Another Candle	Adăugare altă lumânare
++	Add a mark at the Source playhead; cues the selected candle's source if needed	Adăugare marcaj la capul de redare Sursă; pregătește sursa lumânării selectate dacă e nevoie
++	Add script mark	Adăugare marcaj de scenariu
++	Assign page number to selected row	Atribuire număr de pagină rândului selectat
++	Assign scene number to selected row	Atribuire număr de scenă rândului selectat
++	Blank line {number}	Rândul gol {number}
++	Cancel relink	Anulare relegare
++	Candle Color	Culoarea lumânării
++	Candle color	Culoarea lumânării
++	Candle distance	Distanța dintre lumânări
++	Candle width	Lățimea lumânării
++	Cannot read script as UTF-8 text: {error}	Scenariul nu poate fi citit ca text UTF-8: {error}
++	Cannot read script: {error}	Scenariul nu poate fi citit: {error}
++	Caption Track	Pistă de subtitrări
++	Caption style actions and presets	Acțiuni și presetări pentru stilul subtitrărilor
++	Choose linked take ({count})	Alegere dublă legată ({count})
++	Choose “Import” and open a UTF-8 plain-text file. Or choose “Blank” and paste script text inside.	Alegeți „Importare” și deschideți un fișier text simplu UTF-8. Sau alegeți „Gol” și lipiți textul scenariului.
++	Clear Offscreen	Ștergere marcaj în afara cadrului
++	Click a candle on the row to mark offscreen. Shift-click the same candle to select a range.	Faceți clic pe o lumânare de pe rând pentru a o marca în afara cadrului. Shift-clic pe aceeași lumânare selectează un interval.
++	Click a candle on the row where you want to add a script mark.	Faceți clic pe o lumânare de pe rândul unde doriți să adăugați un marcaj de scenariu.
++	Click to cue Source; Command/Ctrl-drag to move this mark to another script line	Faceți clic pentru a pregăti Sursa; Command/Ctrl-tragere mută acest marcaj pe alt rând de scenariu
++	Color candle: {color}	Colorare lumânare: {color}
++	Command-drag (Mac) or Ctrl-drag (Windows) to adjust candle length	Command-tragere (Mac) sau Ctrl-tragere (Windows) pentru a ajusta lungimea lumânării
++	Confirm Same Footage and Relink	Confirmare material identic și relegare
++	Copy Track Style	Copiere stil pistă
++	Copy of the project saved to {path}	Copia proiectului a fost salvată în {path}
++	Cube LUT	LUT Cube
++	Cue Source this many seconds before a script mark or candle row.	Pregătește Sursa cu atâtea secunde înaintea unui marcaj de scenariu sau a unui rând de lumânare.
++	Delete Line	Ștergere rând
++	Delete Mark	Ștergere marcaj
++	Double-click to edit Page	Dublu clic pentru a edita Pagina
++	Double-click to edit Scene	Dublu clic pentru a edita Scena
++	Drag the source clip from Project onto this candle to reconnect it.	Trageți clipul sursă din Proiect pe această lumânare pentru a-l reconecta.
++	Drag the tab to move the panel	Trageți fila pentru a muta panoul
++	Drag to change script wrapping	Trageți pentru a modifica încadrarea scenariului
++	Drag to change the script's left margin	Trageți pentru a modifica marginea stângă a scenariului
++	Edit Line	Editare rând
++	Edit page number	Editare număr de pagină
++	Edit scene number	Editare număr de scenă
++	Edit screenplay text and headings	Editare text și titluri ale scenariului
++	Example clip unavailable	Clipul exemplu nu este disponibil
++	Export .cube…	Exportare .cube…
++	Exported {path}; not in the LUT: {effects}	Exportat {path}; nu sunt în LUT: {effects}
++	FilmCraft cannot confirm this is the same footage used by linked Lined Script takes.	FilmCraft nu poate confirma că acesta este același material folosit de dublele legate din Scenariul liniat.
++	Find in Lined Script	Căutare în Scenariul liniat
++	Find in Project	Căutare în Proiect
++	Get started with Lined Script	Primii pași cu Scenariul liniat
++	HELP	AJUTOR
++	HLG to SDR conversion:	Conversie HLG în SDR:
++	Help script unavailable	Scenariul de ajutor nu este disponibil
++	Hide page numbers in the right margin	Ascundere numere de pagină în marginea dreaptă
++	How do I add a take?	Cum adaug o dublă?
++	How do I get back to a line?	Cum revin la un rând?
++	How do I get my script in?	Cum îmi încarc scenariul?
++	INT. CUTTING ROOM - DAY	INT. CAMERA DE MONTAJ - ZI
++	If it is the same footage, confirm the relink to preserve their marks. Otherwise cancel and replace the takes in Lined Script.	Dacă este același material, confirmați relegarea pentru a păstra marcajele. Altfel anulați și înlocuiți dublele în Scenariul liniat.
++	In scripted film and TV, editors use it to see which takes cover each line and compare readings of the same dialogue. These clips are examples. Usually you’d see actors delivering these lines.	În filmele și emisiunile TV după scenariu, editorii îl folosesc pentru a vedea ce duble acoperă fiecare replică și pentru a compara interpretările aceluiași dialog. Aceste clipuri sunt exemple. De obicei ați vedea actori rostind aceste replici.
++	Insert Line Below	Inserare rând dedesubt
++	Keep setup thumbnails visible while scrolling	Păstrare miniaturi de cadru vizibile la derulare
++	Left/Right changes the thumbnail frame. Hold to shuttle faster. Command-drag (Mac) or Ctrl-drag (Windows/Linux) to reorder.	Stânga/Dreapta schimbă cadrul miniaturii. Țineți apăsat pentru a derula mai repede. Command-tragere (Mac) sau Ctrl-tragere (Windows/Linux) pentru reordonare.
++	Lined Script Display Settings	Setări de afișare a Scenariului liniat
++	Lined Script help	Ajutor Scenariu liniat
++	Mark Offscreen	Marcare în afara cadrului
++	Mark offscreen	Marcare în afara cadrului
++	Mark or clear the selected candle rows as off-screen	Marcarea sau ștergerea marcării rândurilor de lumânare selectate ca fiind în afara cadrului
++	Move Left	Mutare la stânga
++	Move Right	Mutare la dreapta
++	Next match (Enter)	Potrivirea următoare (Enter)
++	Only you can change AI Integrations: control input can't set its values.	Doar dvs. puteți modifica Integrările AI: intrarea de control nu le poate seta valorile.
++	Only you can change AI Integrations: these values were changed by an agent or a script, so they were put back. Set them yourself and click OK.	Doar dvs. puteți modifica Integrările AI: aceste valori au fost modificate de un agent sau de un script, așa că au fost restabilite. Setați-le dvs. și faceți clic pe OK.
++	Open Help first	Deschideți mai întâi Ajutorul
++	Open a lined script first.	Deschideți mai întâi un scenariu liniat.
++	Open a project clip in Source to insert or overwrite.	Deschideți un clip de proiect în Sursă pentru a insera sau suprascrie.
++	Open in Lined Script	Deschidere în Scenariul liniat
++	Open scripts	Scenarii deschise
++	Paste Track Style	Lipire stil pistă
++	Pasted text exceeds the 4 MiB limit.	Textul lipit depășește limita de 4 MiB.
++	Pg:	Pag.:
++	Pg: Jump to page	Pag.: salt la pagină
++	Plain text .txt supported.	Este acceptat text simplu .txt.
++	Plain-text script	Scenariu în text simplu
++	Play take	Redare dublă
++	Play the selected take in Source.	Redarea dublei selectate în Sursă.
++	Play the take and click candle rows to time script marks.	Redați dubla și faceți clic pe rândurile lumânării pentru a cronometra marcajele de scenariu.
++	Pre-Roll Playback	Redare cu pre-roll
++	Previous match (Shift+Enter)	Potrivirea anterioară (Shift+Enter)
++	Project saved to {path}	Proiectul a fost salvat în {path}
++	Read the Lined Script guide	Citiți ghidul Scenariului liniat
++	Reattach this candle's source first.	Reatașați mai întâi sursa acestei lumânări.
++	Rebind to Selected Project Clip	Relegare la clipul de proiect selectat
++	Reconnect every matching candle in all scripts. Matching footage keeps its marks; other replacements require review.	Reconectarea tuturor lumânărilor potrivite din toate scenariile. Materialul potrivit își păstrează marcajele; celelalte înlocuiri necesită revizuire.
++	Reconnect matching practice candles. Changes reset when you leave Help.	Reconectarea lumânărilor de exercițiu potrivite. Modificările se resetează când părăsiți Ajutorul.
++	Reconnect the candle’s source first.	Reconectați mai întâi sursa lumânării.
++	Reconnected {count} Lined Script candle(s)	Au fost reconectate {count} lumânări din Scenariul liniat
++	Record script mark on row {row}	Înregistrare marcaj de scenariu pe rândul {row}
++	Record script marks	Înregistrare marcaje de scenariu
++	Relink canceled; Script marks were preserved.	Relegare anulată; marcajele de scenariu au fost păstrate.
++	Replace and Clear Marks	Înlocuire și ștergere marcaje
++	Replace matching candles and clear their marks?	Înlocuiți lumânările potrivite și le ștergeți marcajele?
++	Replace take?	Înlocuiți dubla?
++	Review Script marks	Revizuire marcaje de scenariu
++	Save Caption Style Preset	Salvare presetare stil subtitrare
++	Save Current Style as Preset…	Salvare stil curent ca presetare…
++	Sc:	Sc.:
++	Sc: Jump to scene	Sc.: salt la scenă
++	Script section copied	Secțiune de scenariu copiată
++	Script text exceeds the 4 MiB import limit	Textul scenariului depășește limita de import de 4 MiB
++	Script text needs room for five leading setup lines	Textul scenariului are nevoie de spațiu pentru cinci rânduri inițiale de configurare
++	Search script	Căutare în scenariu
++	Select a candle first.	Selectați mai întâi o lumânare.
++	Select a row to add a page number in the right margin.	Selectați un rând pentru a adăuga un număr de pagină în marginea dreaptă.
++	Select a row to add a scene number in the left margin.	Selectați un rând pentru a adăuga un număr de scenă în marginea stângă.
++	Select one available media clip, subclip, or multicamera source in Project first.	Selectați mai întâi în Proiect un clip media disponibil, un subclip sau o sursă multicam.
++	Select the candle row, find the frame in Source, and click “Add script mark”. Click the mark to cue Source half a second early by default.	Selectați rândul lumânării, găsiți cadrul în Sursă și faceți clic pe „Adăugare marcaj de scenariu”. Clic pe marcaj pregătește implicit Sursa cu o jumătate de secundă mai devreme.
++	Select the candle rows to color.	Selectați rândurile de lumânare de colorat.
++	Select the rows the take covers. Drag a clip or group from the Project panel onto that selection.	Selectați rândurile acoperite de dublă. Trageți un clip sau un grup din panoul Proiect pe acea selecție.
++	Set selected candle rows to the current color; right-click or press Shift+F10 for palette	Setarea rândurilor de lumânare selectate la culoarea curentă; clic dreapta sau Shift+F10 pentru paletă
++	Setup thumbnail: {name}	Miniatură de cadru: {name}
++	Show Help script	Afișare scenariu de ajutor
++	Show line numbers	Afișare numere de rând
++	Show page controls	Afișare controale de pagină
++	Show row colors	Afișare culori rânduri
++	Space between the outer edges of script marks on adjacent takes.	Spațiul dintre marginile exterioare ale marcajelor de scenariu de pe duble adiacente.
++	Step #1: Import a script	Pasul 1: importați un scenariu
++	Step #2: Add clips	Pasul 2: adăugați clipuri
++	Step #3: Follow candles	Pasul 3: urmăriți lumânările
++	Step #4: Add marks	Pasul 4: adăugați marcaje
++	Step #{number}: {answer}	Pasul {number}: {answer}
++	Stop take playback	Oprire redare dublă
++	Stop the running take before marking another candle.	Opriți dubla în curs înainte de a marca altă lumânare.
++	That’s the candle. It shows which rows the take covers. Double-click the candle or its thumbnail to open the take in Source. Press Space to play.	Aceasta este lumânarea. Arată ce rânduri acoperă dubla. Dublu clic pe lumânare sau pe miniatura ei deschide dubla în Sursă. Apăsați Spațiu pentru redare.
++	The control server can't listen on 127.0.0.1:{port}: {error}	Serverul de control nu poate asculta pe 127.0.0.1:{port}: {error}
++	Theme Default	Implicit temă
++	This replacement could be different footage. Old script marks would point to the wrong frames.	Această înlocuire ar putea fi alt material. Vechile marcaje de scenariu ar indica cadre greșite.
++	This updates every matching candle in all scripts.	Aceasta actualizează toate lumânările potrivite din toate scenariile.
++	This updates matching candles in Help.	Aceasta actualizează lumânările potrivite din Ajutor.
++	Ticked attributes are removed from the selected clips.	Atributele bifate sunt eliminate din clipurile selectate.
++	To mark during playback, select a candle and choose Record. Click its rows as you hear each line. Click Record again to stop.	Pentru a marca în timpul redării, selectați o lumânare și alegeți Înregistrare. Faceți clic pe rândurile ei pe măsură ce auziți fiecare replică. Faceți clic din nou pe Înregistrare pentru a opri.
++	Tree Outline Color	Culoarea conturului arborelui
++	Turn on Edit to paste script text.	Activați Editare pentru a lipi textul scenariului.
++	USER	UTILIZATOR
++	Untitled Script	Scenariu fără titlu
++	What’s a lined script for?	La ce folosește un scenariu liniat?
++	What’s the vertical line?	Ce este linia verticală?
++	Wrap margin	Margine de încadrare
++	close sequence	închidere secvență
++	{current} of {count}	{current} din {count}
++	{field} (metadata)	{field} (metadate)
++	{number} – Take	{number} – dublă
++	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} clipuri legate de scenariu încă necesită revizuire. Selectați fiecare sursă rămasă pentru relegare.
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 index 1b12246d..f8a924c9 100644
 --- a/crates/ui-egui/src/lib.rs
@@ -646,10 +952,10 @@ index 1b12246d..f8a924c9 100644
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 1dc72246..7c31ec65 100644
+index 8f9c93a4..fa292f47 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -165,6 +165,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -167,6 +167,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      uic!("mode.import", "Import", [], None),
      uic!("mode.edit", "Edit", [], None),
      uic!("mode.export", "Export", ["File", "Export"], Some("Cmd+M")),
@@ -658,7 +964,7 @@ index 1dc72246..7c31ec65 100644
      uic!("help.discord", "Join the ArtCraft Discord…", ["Help"], None),
      uic!("help.website", "ArtCraft Website", ["Help"], None),
      uic!("help.appPage", "FilmCraft on getartcraft.com", ["Help"], None),
-@@ -661,6 +663,11 @@ pub fn invoke_command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, mut
+@@ -711,6 +713,11 @@ pub fn invoke_command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, mut
              app.set_mode(Mode::Export);
              return Ok(Value::Null);
          }

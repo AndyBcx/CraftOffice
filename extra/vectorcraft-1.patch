@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index f9720b738e..8e30b81542 100644
+index dda832542b..ecaa9ff529 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2847,7 +2847,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+@@ -2850,7 +2850,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
  [[package]]
  name = "ecolor"
  version = "0.37.0"
@@ -10,7 +10,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "bytemuck",
   "emath",
-@@ -2880,7 +2879,6 @@ dependencies = [
+@@ -2883,7 +2882,6 @@ dependencies = [
  [[package]]
  name = "eframe"
  version = "0.37.0"
@@ -18,7 +18,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2915,7 +2913,6 @@ dependencies = [
+@@ -2918,7 +2916,6 @@ dependencies = [
  [[package]]
  name = "egui"
  version = "0.37.0"
@@ -26,7 +26,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "accesskit",
   "ahash",
-@@ -2934,7 +2931,6 @@ dependencies = [
+@@ -2937,7 +2934,6 @@ dependencies = [
  [[package]]
  name = "egui-wgpu"
  version = "0.37.0"
@@ -34,7 +34,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2953,7 +2949,6 @@ dependencies = [
+@@ -2956,7 +2952,6 @@ dependencies = [
  [[package]]
  name = "egui-winit"
  version = "0.37.0"
@@ -42,7 +42,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "accesskit_winit",
   "arboard",
-@@ -2979,7 +2974,6 @@ dependencies = [
+@@ -2981,7 +2976,6 @@ dependencies = [
  [[package]]
  name = "egui_extras"
  version = "0.37.0"
@@ -50,7 +50,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "ahash",
   "egui",
-@@ -2993,7 +2987,6 @@ dependencies = [
+@@ -2995,7 +2989,6 @@ dependencies = [
  [[package]]
  name = "egui_glow"
  version = "0.37.0"
@@ -58,7 +58,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "bytemuck",
   "egui",
-@@ -3006,7 +2999,6 @@ dependencies = [
+@@ -3008,7 +3001,6 @@ dependencies = [
  [[package]]
  name = "egui_kittest"
  version = "0.37.0"
@@ -66,7 +66,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "dify",
   "eframe",
-@@ -3032,7 +3024,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+@@ -3034,7 +3026,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
  [[package]]
  name = "emath"
  version = "0.37.0"
@@ -74,7 +74,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "bytemuck",
  ]
-@@ -3113,7 +3104,6 @@ dependencies = [
+@@ -3115,7 +3106,6 @@ dependencies = [
  [[package]]
  name = "epaint"
  version = "0.37.0"
@@ -82,7 +82,7 @@ index f9720b738e..8e30b81542 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -3139,7 +3129,6 @@ dependencies = [
+@@ -3141,7 +3131,6 @@ dependencies = [
  [[package]]
  name = "epaint_default_fonts"
  version = "0.37.0"
@@ -124,10 +124,10 @@ index 09b0909c48..ae38932b65 100644
      /// unknown, e.g. a code from a newer version) to follow the system locale.
      fn from_pref(pref: &str) -> Lang;
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 0bcb97fb7f..85856ea7ef 100644
+index 0bcb97fb7f..9cda440b94 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11032,3 +11032,1220 @@ breakText	Glyphs	Glifák
+@@ -11032,3 +11032,1650 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -1348,11 +1348,441 @@ index 0bcb97fb7f..85856ea7ef 100644
 +swatch	Yellow Green	Sárgászöld
 +swatch	[None]	[Nincs]
 +swatch	[Registration]	[Illesztés]
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	(No artwork selected)	(Nincs kijelölt grafika)
++	A data set needs a name	Az adatkészletnek név kell
++	A linked color swatch can only be applied in its own document.	Csatolt színminta csak a saját dokumentumában alkalmazható.
++	Active Artboard	Aktív rajztábla
++	Active Artboard Only	Csak az aktív rajztábla
++	Add Around Object	Hozzáadás az objektum köré
++	Add Artboards When Full	Rajztáblák hozzáadása, ha betelt
++	Add Command	Parancs hozzáadása
++	Agents can't change the agent settings: the person sets them in Preferences › AI Integrations.	Az ügynökök nem módosíthatják az ügynökbeállításokat: ezeket a felhasználó adja meg a Beállítások › MI-integrációk részben.
++	Agents use VectorCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Az ügynökök ablak nélkül használják a VectorCraftot. Az ArtCraft Launcher Beállítások › MI-ügynökök kapcsolójával a nyitott ablakba is bejuthatnak, ha a csomag AI-MCP jelzője be van kapcsolva.
++	Always Export Group as Block Reference	Csoport exportálása mindig blokkhivatkozásként
++	An artboard selected when the dialog opened was removed.	Egy rajztábla, amely a párbeszédablak megnyitásakor ki volt jelölve, törlődött.
++	Another edit was canceled. The stop is selected again.	Egy másik szerkesztés megszakadt. A színátmenetpont újra ki van jelölve.
++	Apply Alternate	Változat alkalmazása
++	Apply Font	Betűtípus alkalmazása
++	Apply a saved preset first	Előbb alkalmazz egy mentett előbeállítást
++	Apply {filter}	{filter} alkalmazása
++	Arrow Style	Nyílstílus
++	Art box	Grafikai doboz
++	Artboard Layout	Rajztábla-elrendezés
++	Artboard Options can only change the document where it was opened.	A Rajztábla beállításai csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Artboards:	Rajztáblák:
++	Bullets and Numbering can only change the document where it was opened.	A Felsorolásjelek és számozás csak abban a dokumentumban módosíthat, ahol megnyílt.
++	CMYK Values	CMYK-értékek
++	CSS code	CSS-kód
++	CSS hsl()	CSS hsl()
++	CSS oklch()	CSS oklch()
++	CSS rgb()	CSS rgb()
++	Cell Value	Cellaérték
++	Character Alternates	Karakterváltozatok
++	Character Set	Karakterkészlet
++	Checks update after edits. Linked files are rechecked every two seconds.	Az ellenőrzések szerkesztés után frissülnek. A csatolt fájlokat kétmásodpercenként újra ellenőrzi.
++	Choose Size, Rotation or Stacking Order.	Válaszd a Méret, Elforgatás vagy Halmozási sorrend lehetőséget.
++	Choose how to merge the template first.	Előbb válaszd ki, hogyan egyesüljön a sablon.
++	Circle Center	Kör középpontja
++	Circle Radii Lines	Körsugárvonalak
++	Closest Passing Color	Legközelebbi megfelelő szín
++	Coincidence	Egybeesés
++	Color Bars	Színsávok
++	Color Groups	Színcsoportok
++	Color display	Színmegjelenítés
++	Color mode	Színmód
++	Color vision preview	Színlátás-előnézet
++	Column Type	Oszloptípus
++	Composite Font	Összetett betűtípus
++	Composite Fonts can only change the document where it was opened.	Az Összetett betűtípusok csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Concept to Vector	Ötletből vektor
++	Connect tangents	Érintők összekötése
++	Copied finding	Megállapítás másolva
++	Copy Color As	Szín másolása mint
++	Copy Finding	Megállapítás másolása
++	Copy Line	Sor másolása
++	Copy Location	Hely másolása
++	Corner options	Sarokbeállítások
++	Couldn't get the list of Language packs: {error}	Nem sikerült lekérni a nyelvi csomagok listáját: {error}
++	Couldn't install the {language} Language pack: {error}	Nem sikerült telepíteni a(z) {language} nyelvi csomagot: {error}
++	Couldn't remove the {language} Language pack: {error}	Nem sikerült eltávolítani a(z) {language} nyelvi csomagot: {error}
++	Create Font Sheet	Betűtípus-lap készítése
++	Create New Document from Current State	Új dokumentum a jelenlegi állapotból
++	Create Screen Print Marks	Szitanyomási jelek készítése
++	Create this color group in the document that opened the dialog.	Ezt a színcsoportot abban a dokumentumban hozd létre, amelyik a párbeszédablakot megnyitotta.
++	Crop Box	Vágódoboz
++	Current Fill	Jelenlegi kitöltés
++	DWG Options	DWG-beállítások
++	DXF and DWG Drawings	DXF- és DWG-rajzok
++	Define Grid can only change the document where it was opened.	A Rács meghatározása csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Delete Brushes	Ecsetek törlése
++	Delete Effect	Effektus törlése
++	Delete Effects	Effektusok törlése
++	Delete Fill	Kitöltés törlése
++	Delete Items	Elemek törlése
++	Delete Stroke	Körvonal törlése
++	Deselect any selected blends before applying the options for new blends.	Az új összemosások beállításainak alkalmazása előtt szüntesd meg a kijelölt összemosások kijelölését.
++	Designs	Tervek
++	Dimension Type	Méretezés típusa
++	Disable Listed Plug-ins and Continue	A felsorolt bővítmények letiltása és folytatás
++	Dither Amount:	Pontozás mértéke:
++	Do you want to reset profiles?	Visszaállítod a profilokat?
++	Document Setup can only change the document where it was opened.	A Dokumentumbeállítás csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Document colors	Dokumentumszínek
++	Downloading is off. Install or Refresh List turns it on, for every Craft app.	A letöltés ki van kapcsolva. A Telepítés vagy a Lista frissítése bekapcsolja, minden Craft-alkalmazásban.
++	Duplicate Brushes	Ecsetek kettőzése
++	Duplicate Fill	Kitöltés kettőzése
++	Duplicate Items	Elemek kettőzése
++	Duplicate Stroke	Körvonal kettőzése
++	Each Design Represents	Egy terv jelentése
++	Edit Effect…	Effektus szerkesztése…
++	Edit Points Only	Csak a pontok szerkesztése
++	Every Other Column	Minden második oszlop
++	Every Other Row	Minden második sor
++	Every Style	Minden stílus
++	Export Asset…	Eszköz exportálása…
++	Export {count} Assets…	{count} eszköz exportálása…
++	External References	Külső hivatkozások
++	Eyedropper: click the art to sample the point's colour	Pipetta: kattints a grafikára a pont színének mintavételéhez
++	Eyedropper: click the source image to sample the ignored color	Pipetta: kattints a forrásképre a figyelmen kívül hagyott szín mintavételéhez
++	Fidelity	Hűség
++	File Info can only change the document it was opened for.	A Fájlinformáció csak azt a dokumentumot módosíthatja, amelyhez megnyílt.
++	File Name and Date	Fájlnév és dátum
++	Fill the Artboard	Rajztábla kitöltése
++	Finding printers. PDF File and Done are available.	Nyomtatók keresése. A PDF-fájl és a Kész elérhető.
++	Findings	Megállapítások
++	Finish the active edit before applying Bullets and Numbering.	A Felsorolásjelek és számozás alkalmazása előtt fejezd be az aktív szerkesztést.
++	Finish the active edit before applying Split Into Grid.	A Felosztás rácsra alkalmazása előtt fejezd be az aktív szerkesztést.
++	Finish the active edit before confirming.	A megerősítés előtt fejezd be az aktív szerkesztést.
++	Finish the active edit first.	Előbb fejezd be az aktív szerkesztést.
++	Finish the current edit before applying Blend Options.	Az Összemosási beállítások alkalmazása előtt fejezd be a jelenlegi szerkesztést.
++	Finish the current edit before applying the effect	Az effektus alkalmazása előtt fejezd be a jelenlegi szerkesztést
++	Finish the current edit before applying the effects	Az effektusok alkalmazása előtt fejezd be a jelenlegi szerkesztést
++	Finish the current edit before changing this swatch	A színminta módosítása előtt fejezd be a jelenlegi szerkesztést
++	Finish the current edit before converting its images	A képek átalakítása előtt fejezd be a jelenlegi szerkesztést
++	Finish the current edit before drawing the flare	A fényvillanás rajzolása előtt fejezd be a jelenlegi szerkesztést
++	Fixed Number of Digits	Rögzített számjegyszám
++	Flattener options	Egyszerűsítő beállításai
++	Flood Fill Artboards	Rajztáblák elárasztásos kitöltése
++	Fold line roles	Hajtásvonalak szerepe
++	Folder Name	Mappa neve
++	Font Names Containing:	Betűtípusnevek, amelyek tartalmazzák:
++	For Fractions	Törtekhez
++	Gap Length	Hézag hossza
++	Gap Preview Color	Hézag előnézeti színe
++	Gradient Fill	Színátmenetes kitöltés
++	Gradient Fill: click to apply	Színátmenetes kitöltés: kattints az alkalmazáshoz
++	Graphic handles	Grafikus fogantyúk
++	Grid Colors: {number}	Rácsszínek: {number}
++	HSB	HSB
++	Harmony wheel	Harmóniakerék
++	Hex Color	Hex szín
++	Hex with Alpha	Hex alfával
++	Hide Effect	Effektus elrejtése
++	Hide Fill	Kitöltés elrejtése
++	Hide Plate	Lemez elrejtése
++	Hide Stroke	Körvonal elrejtése
++	Horizontal Gap	Vízszintes hézag
++	Image Resolution	Képfelbontás
++	Image resolution is below the minimum	A képfelbontás a minimum alatt van
++	Included files not listed: {count}	Nem listázott mellékelt fájlok: {count}
++	Ink:	Festék:
++	Insert Glyph	Glifa beszúrása
++	Insert Selected	Kijelölt beszúrása
++	Isolation mode	Elkülönítési mód
++	Isolation path	Elkülönítési útvonal
++	Issues	Problémák
++	Join to Open Path Ends	Nyitott útvonalvégek összekapcsolása
++	Keep Ends of Selected Segments	Kijelölt szakaszok végeinek megtartása
++	Label Each Font	Minden betűtípus feliratozása
++	Language packs add spelling and hyphenation for languages other than English. They are shared with the other Craft apps.	A nyelvi csomagok helyesírás-ellenőrzést és elválasztást adnak az angolon kívüli nyelvekhez. A többi Craft-alkalmazással közösek.
++	Language packs aren't available: there is no font store folder for this user.	A nyelvi csomagok nem érhetők el: ennek a felhasználónak nincs betűtípustár-mappája.
++	Language packs can't be installed in the browser yet: only English is spell-checked here.	A nyelvi csomagok a böngészőben még nem telepíthetők: itt csak az angol helyesírás-ellenőrzés működik.
++	Layer Options can only change the document it was opened for.	A Réteg beállításai csak azt a dokumentumot módosíthatja, amelyhez megnyílt.
++	Leading Zeros	Bevezető nullák
++	Light Settings	Fénybeállítások
++	Line Angle	Vonal szöge
++	Line Length	Vonal hossza
++	Linked file changed; update it before delivery	A csatolt fájl megváltozott; átadás előtt frissítsd
++	Linked file is missing	A csatolt fájl hiányzik
++	Linked files	Csatolt fájlok
++	Loading color profiles requires a desktop file picker.	A színprofilok betöltéséhez asztali fájlválasztó kell.
++	Locate…	Keresés…
++	Low Quality	Alacsony minőség
++	Make Numbers Sequence	Számok sorozattá alakítása
++	Making the Concept to Vector styles	Az Ötletből vektor stílusok készítése
++	Map Art surface	Grafika leképezési felülete
++	Mapped graphic	Leképezett grafika
++	Margin:	Margó:
++	Matching fonts	Egyező betűtípusok
++	Medium Quality	Közepes minőség
++	Minimum PPI:	Minimális PPI:
++	Missing font style; closest style will be used	Hiányzó betűstílus; a legközelebbi stílus lesz használva
++	Missing font; fallback will be used	Hiányzó betűtípus; tartalék betűtípus lesz használva
++	Name the layer.	Nevezd el a réteget.
++	Names no file	Nem nevez meg fájlt
++	Needs attention	Figyelmet igényel
++	New Color	Új szín
++	No JavaScript files linked	Nincs csatolt JavaScript-fájl
++	No Language packs are installed.	Nincs telepített nyelvi csomag.
++	No gradient to save	Nincs menthető színátmenet
++	No library is open	Nincs megnyitott könyvtár
++	No matching images	Nincs egyező kép
++	No plug-in failed to load	Minden bővítmény betöltődött
++	No window to show the dialog in.	Nincs ablak, amelyben a párbeszédablak megjelenhetne.
++	Not found: {path}	Nem található: {path}
++	Nothing is selected.	Nincs semmi kijelölve.
++	Number of Decimals	Tizedesjegyek száma
++	Number to Last Text	Számozás az utolsó szövegig
++	Object type	Objektumtípus
++	Offline Image Trace styles, made on this computer	Offline képkövetési stílusok, ezen a gépen készítve
++	Offline styles do not use prompts	Az offline stílusok nem használnak promptot
++	One of the artboards being renamed no longer exists.	Az átnevezés alatt álló rajztáblák egyike már nem létezik.
++	Opacity mask thumbnails	Átlátszatlansági maszk bélyegképei
++	Open Export As from the drawing you want to export	Az Exportálás másként parancsot az exportálandó rajzból nyisd meg
++	Open a document before drawing a shape	Alakzat rajzolása előtt nyiss meg egy dokumentumot
++	Open a document to check it before delivery.	Nyiss meg egy dokumentumot, hogy átadás előtt ellenőrizd.
++	Open a document to convert lengths.	Nyiss meg egy dokumentumot a hosszak átváltásához.
++	Open a document to see its properties.	Nyiss meg egy dokumentumot a tulajdonságai megtekintéséhez.
++	Open a drawing to convert its images	Nyiss meg egy rajzot a képei átalakításához
++	Open the original drawing to continue with Recolor with Preset.	Nyisd meg az eredeti rajzot az Átszínezés előbeállítással folytatásához.
++	Open-source vector illustration in pure Rust.	Nyílt forráskódú vektoros illusztráció tisztán Rustban.
++	Overprints	Felülnyomások
++	Package can only save and collect the document where it was opened.	A Csomagolás csak azt a dokumentumot mentheti és gyűjtheti össze, ahol megnyílt.
++	Packs come from a test list: {source}	A csomagok tesztlistából származnak: {source}
++	Page preview	Oldalelőnézet
++	Paint Stops At	Festés megáll ennél
++	Pen color	Toll színe
++	Perspective Plane Options can only change the document where it was opened.	A Perspektívasík beállításai csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Pick Color From	Szín vétele innen
++	Picked files	Kiválasztott fájlok
++	Pie End Angle	Körcikk végszöge
++	Pie Start Angle	Körcikk kezdőszöge
++	Pivot	Forgáspont
++	Place:	Elhelyezés:
++	Placement Options can only change the document where it was opened.	Az Elhelyezési beállítások csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Platform	Platform
++	Plug-ins loaded on retry: {loaded} of {count}	Újrapróbálkozáskor betöltött bővítmények: {loaded} / {count}
++	Plug-ins that didn't load: {count}	Be nem töltődött bővítmények: {count}
++	Preflight Options	Elővizsgálati beállítások
++	Preflight could not complete	Az elővizsgálat nem fejeződhetett be
++	Preflight updates when the edit finishes.	Az elővizsgálat a szerkesztés végén frissül.
++	Preview is paused. Return to the document this dialog was opened for.	Az előnézet szünetel. Térj vissza ahhoz a dokumentumhoz, amelyhez ez a párbeszédablak megnyílt.
++	Printer's Marks Type:	Nyomdai jelek típusa:
++	Printers are ready. Selected printer: {printer}.	A nyomtatók készen állnak. Kiválasztott nyomtató: {printer}.
++	Production Preflight	Gyártási elővizsgálat
++	Randomize Fill Colors	Kitöltőszínek véletlenszerűsítése
++	Raster Settings	Raszterbeállítások
++	Raster Settings…	Raszterbeállítások…
++	Reading the installed fonts…	A telepített betűtípusok beolvasása…
++	Rearrange Artboards can only change the document where it was opened.	A Rajztáblák átrendezése csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Recheck	Újraellenőrzés
++	Recolored without linking to swatches that are gone: {names}	Átszínezve a már nem létező színmintákhoz kapcsolás nélkül: {names}
++	Reduction	Csökkentés
++	Reference Point:	Referenciapont:
++	Refresh List	Lista frissítése
++	Release All Containers	Összes tároló feloldása
++	Release In:	Feloldás itt:
++	Relink can only change links in the document where it was opened.	Az Újracsatolás csak abban a dokumentumban módosíthat csatolásokat, ahol megnyílt.
++	Remove Command	Parancs eltávolítása
++	Remove Event	Esemény eltávolítása
++	Remove Unused Texts	Nem használt szövegek eltávolítása
++	Remove from Toolbar	Eltávolítás az eszköztárról
++	Remove {count} Assets	{count} eszköz eltávolítása
++	Removed SVG event {event}	SVG-esemény eltávolítva: {event}
++	Rename Button	Gomb átnevezése
++	Rename Button…	Gomb átnevezése…
++	Rendered	Megjelenítve
++	Reopen Apply SVG Filter after reverting the drawing	A rajz visszaállítása után nyisd meg újra az SVG-szűrő alkalmazását
++	Reopen Convert to Indexed Color after reverting the drawing	A rajz visszaállítása után nyisd meg újra az Indexelt színné alakítást
++	Reopen Create Object Mosaic after Undo, Redo or a canceled edit.	Visszavonás, Mégis vagy megszakított szerkesztés után nyisd meg újra az Objektummozaik létrehozását.
++	Reopen Document Setup after reverting the drawing.	A rajz visszaállítása után nyisd meg újra a Dokumentumbeállítást.
++	Reopen File Info after reverting the drawing	A rajz visszaállítása után nyisd meg újra a Fájlinformációt
++	Reopen Placement Options after Undo, Redo or a canceled edit.	Visszavonás, Mégis vagy megszakított szerkesztés után nyisd meg újra az Elhelyezési beállításokat.
++	Reopen Raster Settings after Undo, Redo or a canceled edit.	Visszavonás, Mégis vagy megszakított szerkesztés után nyisd meg újra a Raszterbeállításokat.
++	Reopen Rearrange Artboards after reverting the drawing	A rajz visszaállítása után nyisd meg újra a Rajztáblák átrendezését
++	Reopen Symbolism Tools Options after reverting the drawing	A rajz visszaállítása után nyisd meg újra a Szimbólumeszközök beállításait
++	Reopen the color adjustment after reverting the drawing	A rajz visszaállítása után nyisd meg újra a színkorrekciót
++	Resolution (ppi):	Felbontás (ppi):
++	Resolution inside resource art or placed documents is not checked.	Az erőforrás-grafikákon és elhelyezett dokumentumokon belüli felbontás nincs ellenőrizve.
++	Retry All	Összes újrapróbálása
++	Return to the document where this dialog opened.	Térj vissza ahhoz a dokumentumhoz, ahol ez a párbeszédablak megnyílt.
++	Return to the opening drawing, or reopen this dialog after File Revert.	Térj vissza a megnyitó rajzhoz, vagy a Fájl visszaállítása után nyisd meg újra ezt a párbeszédablakot.
++	Return to the original drawing to apply Blend Options.	Az Összemosási beállítások alkalmazásához térj vissza az eredeti rajzhoz.
++	Return to the original drawing to apply Vector Halftone	A vektoros rácspontozás alkalmazásához térj vissza az eredeti rajzhoz
++	Return to the original drawing to apply the effect	Az effektus alkalmazásához térj vissza az eredeti rajzhoz
++	Return to the original drawing to apply the envelope	A burkoló alkalmazásához térj vissza az eredeti rajzhoz
++	Return to the original drawing to apply the transform	Az alakítás alkalmazásához térj vissza az eredeti rajzhoz
++	Return to the original drawing to apply these effects	Ezeknek az effektusoknak az alkalmazásához térj vissza az eredeti rajzhoz
++	Return to the original drawing to change its raster settings.	A raszterbeállítások módosításához térj vissza az eredeti rajzhoz.
++	Return to the original drawing to change its symbol set density	A szimbólumkészlet sűrűségének módosításához térj vissza az eredeti rajzhoz
++	Return to the original drawing to continue	A folytatáshoz térj vissza az eredeti rajzhoz
++	Return to the original drawing to convert its images	A képek átalakításához térj vissza az eredeti rajzhoz
++	Return to the original drawing to create the mosaic.	A mozaik létrehozásához térj vissza az eredeti rajzhoz.
++	Return to the original drawing to create this swatch	A színminta létrehozásához térj vissza az eredeti rajzhoz
++	Return to the original drawing to edit its SVG filters	Az SVG-szűrők szerkesztéséhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to edit its brush	Az ecset szerkesztéséhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to edit this swatch	A színminta szerkesztéséhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to expand the artwork	A grafika kibontásához térj vissza az eredeti rajzhoz
++	Return to the original drawing to export it	Az exportáláshoz térj vissza az eredeti rajzhoz
++	Return to the original drawing to flatten its transparency	Az átlátszóság egyszerűsítéséhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to make the brush	Az ecset elkészítéséhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to place or edit the flare	A fényvillanás elhelyezéséhez vagy szerkesztéséhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to place the file	A fájl elhelyezéséhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to print it	A nyomtatáshoz térj vissza az eredeti rajzhoz
++	Return to the original drawing to replace its punctuation	Az írásjelek cseréjéhez térj vissza az eredeti rajzhoz
++	Return to the original drawing to save its library	A könyvtár mentéséhez térj vissza az eredeti rajzhoz
++	Rotation relative to	Elforgatás ehhez képest
++	Rounding	Kerekítés
++	Run on its own when the selection, a document or a layer changes	Magától fut, ha a kijelölés, egy dokumentum vagy egy réteg megváltozik
++	Sample Text:	Mintaszöveg:
++	Saved names can only be edited in the document this dialog was opened for.	A mentett nevek csak abban a dokumentumban szerkeszthetők, amelyhez ez a párbeszédablak megnyílt.
++	Scale mode	Méretezési mód
++	Scale: Maximum	Méretezés: legnagyobb
++	Scale: Mode	Méretezés: mód
++	Scroll	Görgetés
++	Select Affected Objects	Érintett objektumok kijelölése
++	Select Art of Highlighted Rows	A kiemelt sorok grafikájának kijelölése
++	Select Artwork on Canvas	Grafika kijelölése a vásznon
++	Select an SVG filter	Válassz SVG-szűrőt
++	Select and Zoom	Kijelölés és nagyítás
++	Select art of {row}	{row} grafikájának kijelölése
++	Select the original artwork to export it, or reopen Text Export Options.	Jelöld ki az eredeti grafikát az exportáláshoz, vagy nyisd meg újra a Szövegexport beállításait.
++	Select the original blends before applying these options.	E beállítások alkalmazása előtt jelöld ki az eredeti összemosásokat.
++	Select the original image to create the mosaic.	A mozaik létrehozásához jelöld ki az eredeti képet.
++	Send PDF directly (bypass driver)	PDF küldése közvetlenül (illesztőprogram megkerülésével)
++	Shape widgets	Alakzatvezérlők
++	Show Affected Artwork	Érintett grafika megjelenítése
++	Show Effect	Effektus megjelenítése
++	Show Fill	Kitöltés megjelenítése
++	Show Missing Links	Hiányzó csatolások megjelenítése
++	Show Only This Plate	Csak ez a lemez
++	Show Plate	Lemez megjelenítése
++	Show Stroke	Körvonal megjelenítése
++	Shuffle Numbers	Számok összekeverése
++	Side 1	1. oldal
++	Side 2	2. oldal
++	Side Length	Oldalhossz
++	Smoothness:	Simaság:
++	Snap Tolerance	Illesztési tűrés
++	Snap Tolerance:	Illesztési tűrés:
++	Snap When Smart Guides Are Off	Illesztés kikapcsolt intelligens segédvonalaknál is
++	Snap Where the Arc Continues a Path	Illesztés ott, ahol az ív egy útvonalat folytat
++	Some affected artwork could not be selected. Unlock it or its artboard, or leave isolation mode, then try again.	Néhány érintett grafika nem jelölhető ki. Oldd fel a zárolását vagy a rajztáblájáét, vagy lépj ki az elkülönítési módból, majd próbáld újra.
++	Spelling and hyphenation	Helyesírás és elválasztás
++	Split Into Grid can only change the document where it was opened.	A Felosztás rácsra csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Spot Ink Names	Direkt színek nevei
++	Star Properties:	Csillag tulajdonságai:
++	Step to This State	Ugrás erre az állapotra
++	Step:	Lépés:
++	Subscript Position:	Alsó index helyzete:
++	Subscript Size:	Alsó index mérete:
++	Superscript Position:	Felső index helyzete:
++	Superscript Size:	Felső index mérete:
++	Swatch:	Színminta:
++	Switch back to the document where you clicked to draw the shape	Válts vissza ahhoz a dokumentumhoz, ahol az alakzat rajzolásához kattintottál
++	Tangents:	Érintők:
++	Target appearance: not targeted, additional appearance or transparency	Célmegjelenés: nincs célozva, további megjelenés vagy átlátszóság
++	Target appearance: not targeted, basic appearance	Célmegjelenés: nincs célozva, alapmegjelenés
++	Target appearance: targeted, additional appearance or transparency	Célmegjelenés: célozva, további megjelenés vagy átlátszóság
++	Target appearance: targeted, basic appearance	Célmegjelenés: célozva, alapmegjelenés
++	Target {row}	{row} célzása
++	Targets:	Célok:
++	Tate-chu-yoko Settings can only change the document where it was opened.	A Tate-chu-yoko beállítások csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Text Overflow	Szövegtúlcsordulás
++	Text past the frame will be left out	A kereten túlnyúló szöveg kimarad
++	That history state is no longer available.	Ez az előzményállapot már nem érhető el.
++	The Effect Gallery is closed	Az Effektusgaléria be van zárva
++	The Print Tiling tool placed the pages (uncheck to place them with the placement again)	A Nyomtatási mozaik eszköz helyezte el az oldalakat (kapcsold ki, hogy újra az elhelyezés szerint kerüljenek)
++	The Recolor Artwork rows changed while the Color Picker was open	A Grafika átszínezése sorai megváltoztak, amíg a színválasztó nyitva volt
++	The Split Into Grid dialog is closed.	A Felosztás rácsra párbeszédablak be van zárva.
++	The active document changed. Review the export selection and try again.	Az aktív dokumentum megváltozott. Ellenőrizd az exportálandó kijelölést, és próbáld újra.
++	The agent settings were changed while automation used this window, so they were put back: only the person at the keyboard can change them. Close Preferences and open it again to change them.	Az ügynökbeállítások megváltoztak, amíg automatizálás használta ezt az ablakot, ezért visszaálltak: csak a billentyűzetnél ülő személy módosíthatja őket. A módosításhoz zárd be, majd nyisd meg újra a Beállításokat.
++	The artboards being renamed could not be found.	Az átnevezés alatt álló rajztáblák nem találhatók.
++	The document has no artboards	A dokumentumnak nincsenek rajztáblái
++	The document was reverted. Reopen Width Point Edit.	A dokumentum vissza lett állítva. Nyisd meg újra a Szélességpont szerkesztését.
++	The document was reverted. Reopen the dialog to edit saved names.	A dokumentum vissza lett állítva. A mentett nevek szerkesztéséhez nyisd meg újra a párbeszédablakot.
++	The document was reverted. Reopen the dialog to rename artboards.	A dokumentum vissza lett állítva. A rajztáblák átnevezéséhez nyisd meg újra a párbeszédablakot.
++	The document where you clicked to draw the shape has closed	A dokumentum, ahol az alakzat rajzolásához kattintottál, bezárult
++	The drawing dragged from was reverted.	A rajz, ahonnan áthúztad, vissza lett állítva.
++	The drawing was closed while its export options were open	A rajz bezárult, amíg az exportbeállításai nyitva voltak
++	The drawing was reverted while its export options were open	A rajz vissza lett állítva, amíg az exportbeállításai nyitva voltak
++	The drawing was reverted while its file dialog was open	A rajz vissza lett állítva, amíg a fájl-párbeszédablaka nyitva volt
++	The last launch of VectorCraft stopped while these plug-ins were loading. Any one of them, or none, may be what stopped it.	A VectorCraft legutóbbi indítása leállt, miközben ezek a bővítmények töltődtek. Bármelyikük okozhatta, de az is lehet, hogy egyik sem.
++	The layer holds a clipping mask.	A réteg vágómaszkot tartalmaz.
++	The list of Language packs hasn't been fetched yet: Refresh List gets it.	A nyelvi csomagok listája még nincs lekérve: a Lista frissítése lekéri.
++	The metadata template is larger than 8 MB.	A metaadatsablon nagyobb 8 MB-nál.
++	The objects were changed, deleted or locked. Reopen Raster Settings to continue.	Az objektumok megváltoztak, törlődtek vagy zárolva lettek. A folytatáshoz nyisd meg újra a Raszterbeállításokat.
++	The opening artboard was deleted. Reopen this dialog to continue.	A megnyitó rajztábla törlődött. A folytatáshoz nyisd meg újra ezt a párbeszédablakot.
++	The path dialog is closed.	Az útvonal-párbeszédablak be van zárva.
++	The perspective plane is missing	A perspektívasík hiányzik
++	The preview leaves out part of this style	Az előnézetből kimarad ennek a stílusnak egy része
++	The profile's file is a link or a folder, so new documents get the default settings	A profil fájlja hivatkozás vagy mappa, ezért az új dokumentumok az alapbeállításokat kapják
++	The script asks to print these jobs. Its changes to the documents are kept whether or not you print.	A szkript ezeknek a feladatoknak a kinyomtatását kéri. A dokumentumokon végzett módosításai akkor is megmaradnak, ha nem nyomtatsz.
++	The script reports an error.	A szkript hibát jelez.
++	The selected artwork changed. Restore the selection to continue.	A kijelölt grafika megváltozott. A folytatáshoz állítsd vissza a kijelölést.
++	The selected text changed. Restore the selection to continue.	A kijelölt szöveg megváltozott. A folytatáshoz állítsd vissza a kijelölést.
++	The selection changed. Run Export Selection again.	A kijelölés megváltozott. Futtasd újra a Kijelölés exportálása parancsot.
++	The selection has no key object.	A kijelölésnek nincs kulcsobjektuma.
++	The shape click document is missing	Az alakzatkattintás dokumentuma hiányzik
++	The shape click position is missing	Az alakzatkattintás helye hiányzik
++	The slice selection changed while the dialog was open.	A szeletkijelölés megváltozott, amíg a párbeszédablak nyitva volt.
++	The stop was changed by another edit. No stop is selected.	A színátmenetpontot egy másik szerkesztés módosította. Nincs kijelölt pont.
++	The swatch could not be kept because another swatch has its name and color.	A színminta nem tartható meg, mert egy másik színmintának ugyanaz a neve és színe.
++	The {language} Language pack is installed.	A(z) {language} nyelvi csomag telepítve.
++	The {language} Language pack is removed.	A(z) {language} nyelvi csomag eltávolítva.
++	Theme colors	Témaszínek
++	There is no Language pack for {language} yet.	{language} nyelvhez még nincs nyelvi csomag.
++	There is no current fill.	Nincs jelenlegi kitöltés.
++	There is no window to show New Document in.	Nincs ablak, amelyben az Új dokumentum megjelenhetne.
++	There is no window to show Proof Setup in.	Nincs ablak, amelyben a Próbanyomat beállítása megjelenhetne.
++	There is no window to show the dialog in	Nincs ablak, amelyben a párbeszédablak megjelenhetne
++	These changes belong to the document this dialog was opened for.	Ezek a módosítások ahhoz a dokumentumhoz tartoznak, amelyhez ez a párbeszédablak megnyílt.
++	These checks do not certify an exported file.	Ezek az ellenőrzések nem hitelesítik az exportált fájlt.
++	This adjustment can only apply to the document where it was opened.	Ez a korrekció csak abban a dokumentumban alkalmazható, ahol megnyílt.
++	This artboard was removed.	Ez a rajztábla törlődött.
++	This dialog was opened in a different document.	Ez a párbeszédablak egy másik dokumentumban nyílt meg.
++	This graph design belongs to the document that opened the dialog.	Ez a diagramterv ahhoz a dokumentumhoz tartozik, amelyik a párbeszédablakot megnyitotta.
++	This graphic style belongs to the document that opened the dialog.	Ez a grafikai stílus ahhoz a dokumentumhoz tartozik, amelyik a párbeszédablakot megnyitotta.
++	This symbol belongs to the document that opened the dialog.	Ez a szimbólum ahhoz a dokumentumhoz tartozik, amelyik a párbeszédablakot megnyitotta.
++	Tick Width or Height.	Jelöld be a Szélességet vagy a Magasságot.
++	Tick a target or a line of text.	Jelölj be egy célt vagy egy szövegsort.
++	Tick at least one kind of container.	Jelölj be legalább egyféle tárolót.
++	To link a script here, enter its URL.	Szkript ide csatolásához add meg az URL-jét.
++	Tones	Tónusok
++	Total Width	Teljes szélesség
++	Tracing Settings	Követési beállítások
++	Trailing Zeros	Záró nullák
++	Transparency Dither Amount:	Átlátszóság pontozásának mértéke:
++	Transparency Dither:	Átlátszóság pontozása:
++	Trim Mark Weight:	Vágójelek vastagsága:
++	Trim Marks	Vágójelek
++	Turn On	Bekapcsolás
++	Type Size:	Betűméret:
++	Type a sample text.	Írj be egy mintaszöveget.
++	Type is written as glyph outlines, which need no fonts.	A szöveg glifakörvonalakként íródik ki, amelyekhez nem kell betűtípus.
++	Type to find a command	Gépelj egy parancs kereséséhez
++	Use at most 255 characters for the layer name.	A réteg neve legfeljebb 255 karakter lehet.
++	Variations	Változatok
++	VectorCraft Nightly's updates come from ArtCraft Launcher.	A VectorCraft Nightly frissítései az ArtCraft Launcherből érkeznek.
++	Vertical Gap	Függőleges hézag
++	Warichu Settings can only change the document where it was opened.	A Warichu beállítások csak abban a dokumentumban módosíthat, ahol megnyílt.
++	Width: Maximum	Szélesség: legnagyobb
++	Width: Mode	Szélesség: mód
++	Write each artboard, or the bounds of all art when off	Minden rajztábla kiírása, kikapcsolva pedig az összes grafika befoglaló területéé
++	Writes the print-ready PDF to the printer's TCP/IP RAW port, for PCL-only drivers that change the custom page size.	A nyomdakész PDF-et a nyomtató TCP/IP RAW portjára küldi, olyan csak PCL-es illesztőprogramokhoz, amelyek megváltoztatják az egyéni oldalméretet.
++	XMP metadata templates	XMP-metaadatsablonok
++	not an application	nem alkalmazás
++	spelling dictionary hyphenation language download install remove	helyesírás szótár elválasztás nyelv letöltés telepítés eltávolítás
++	{count} more	még {count}
++	{file}: {error}	{file}: {error}
++	{language} spelling and hyphenation need a Language pack.	A(z) {language} helyesírás-ellenőrzéséhez és elválasztásához nyelvi csomag kell.
++	{row} swatch	{row} színminta
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..c7907008b0 100644
+index 770fa5da80..9debd989d1 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -6747,3 +6747,5403 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6747,5833 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -6756,3 +7186,433 @@ index 770fa5da80..c7907008b0 100644
 +swatch	Yellow Green	Galben-verde
 +swatch	[None]	[Niciuna]
 +swatch	[Registration]	[Înregistrare]
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	(No artwork selected)	(Nicio grafică selectată)
++	A data set needs a name	Un set de date are nevoie de un nume
++	A linked color swatch can only be applied in its own document.	O mostră de culoare legată poate fi aplicată doar în propriul document.
++	Active Artboard	Planșa de lucru activă
++	Active Artboard Only	Doar planșa de lucru activă
++	Add Around Object	Adăugare în jurul obiectului
++	Add Artboards When Full	Adăugare planșe de lucru când este plin
++	Add Command	Adăugare comandă
++	Agents can't change the agent settings: the person sets them in Preferences › AI Integrations.	Agenții nu pot modifica setările agenților: persoana le stabilește în Preferințe › Integrări AI.
++	Agents use VectorCraft without a window. The ArtCraft Launcher's Settings › AI agents switch lets them into the open window once the suite's AI-MCP flag is on.	Agenții folosesc VectorCraft fără fereastră. Comutatorul Setări › Agenți AI din ArtCraft Launcher îi lasă în fereastra deschisă după ce indicatorul AI-MCP al suitei este activat.
++	Always Export Group as Block Reference	Exportare grup întotdeauna ca referință de bloc
++	An artboard selected when the dialog opened was removed.	O planșă de lucru selectată la deschiderea dialogului a fost eliminată.
++	Another edit was canceled. The stop is selected again.	O altă editare a fost anulată. Oprirea este selectată din nou.
++	Apply Alternate	Aplicare variantă
++	Apply Font	Aplicare font
++	Apply a saved preset first	Aplicați mai întâi o presetare salvată
++	Apply {filter}	Aplicare {filter}
++	Arrow Style	Stil săgeată
++	Art box	Casetă artă
++	Artboard Layout	Aspect planșe de lucru
++	Artboard Options can only change the document where it was opened.	Opțiuni planșă de lucru poate modifica doar documentul în care a fost deschis.
++	Artboards:	Planșe de lucru:
++	Bullets and Numbering can only change the document where it was opened.	Marcatori și numerotare poate modifica doar documentul în care a fost deschis.
++	CMYK Values	Valori CMYK
++	CSS code	Cod CSS
++	CSS hsl()	CSS hsl()
++	CSS oklch()	CSS oklch()
++	CSS rgb()	CSS rgb()
++	Cell Value	Valoare celulă
++	Character Alternates	Variante de caractere
++	Character Set	Set de caractere
++	Checks update after edits. Linked files are rechecked every two seconds.	Verificările se actualizează după editări. Fișierele legate sunt reverificate la fiecare două secunde.
++	Choose Size, Rotation or Stacking Order.	Alegeți Dimensiune, Rotire sau Ordine de suprapunere.
++	Choose how to merge the template first.	Alegeți mai întâi cum se îmbină șablonul.
++	Circle Center	Centrul cercului
++	Circle Radii Lines	Linii de rază ale cercului
++	Closest Passing Color	Cea mai apropiată culoare conformă
++	Coincidence	Coincidență
++	Color Bars	Bare de culoare
++	Color Groups	Grupuri de culori
++	Color display	Afișare culoare
++	Color mode	Mod de culoare
++	Color vision preview	Previzualizare vedere a culorilor
++	Column Type	Tip coloană
++	Composite Font	Font compus
++	Composite Fonts can only change the document where it was opened.	Fonturi compuse poate modifica doar documentul în care a fost deschis.
++	Concept to Vector	Din concept în vector
++	Connect tangents	Conectare tangente
++	Copied finding	Constatare copiată
++	Copy Color As	Copiere culoare ca
++	Copy Finding	Copiere constatare
++	Copy Line	Copiere linie
++	Copy Location	Copiere locație
++	Corner options	Opțiuni colțuri
++	Couldn't get the list of Language packs: {error}	Lista pachetelor de limbă nu a putut fi obținută: {error}
++	Couldn't install the {language} Language pack: {error}	Pachetul de limbă {language} nu a putut fi instalat: {error}
++	Couldn't remove the {language} Language pack: {error}	Pachetul de limbă {language} nu a putut fi eliminat: {error}
++	Create Font Sheet	Creare foaie de fonturi
++	Create New Document from Current State	Creare document nou din starea curentă
++	Create Screen Print Marks	Creare marcaje pentru serigrafie
++	Create this color group in the document that opened the dialog.	Creați acest grup de culori în documentul care a deschis dialogul.
++	Crop Box	Casetă de decupare
++	Current Fill	Umplere curentă
++	DWG Options	Opțiuni DWG
++	DXF and DWG Drawings	Desene DXF și DWG
++	Define Grid can only change the document where it was opened.	Definire grilă poate modifica doar documentul în care a fost deschis.
++	Delete Brushes	Ștergere pensule
++	Delete Effect	Ștergere efect
++	Delete Effects	Ștergere efecte
++	Delete Fill	Ștergere umplere
++	Delete Items	Ștergere elemente
++	Delete Stroke	Ștergere contur
++	Deselect any selected blends before applying the options for new blends.	Deselectați amestecurile selectate înainte de a aplica opțiunile pentru amestecuri noi.
++	Designs	Designuri
++	Dimension Type	Tip cotă
++	Disable Listed Plug-ins and Continue	Dezactivare plugin-uri listate și continuare
++	Dither Amount:	Cantitate dithering:
++	Do you want to reset profiles?	Doriți să resetați profilurile?
++	Document Setup can only change the document where it was opened.	Configurare document poate modifica doar documentul în care a fost deschis.
++	Document colors	Culorile documentului
++	Downloading is off. Install or Refresh List turns it on, for every Craft app.	Descărcarea este dezactivată. Instalare sau Reîmprospătare listă o activează, pentru toate aplicațiile Craft.
++	Duplicate Brushes	Duplicare pensule
++	Duplicate Fill	Duplicare umplere
++	Duplicate Items	Duplicare elemente
++	Duplicate Stroke	Duplicare contur
++	Each Design Represents	Fiecare design reprezintă
++	Edit Effect…	Editare efect…
++	Edit Points Only	Editare doar puncte
++	Every Other Column	Fiecare a doua coloană
++	Every Other Row	Fiecare al doilea rând
++	Every Style	Toate stilurile
++	Export Asset…	Exportare resursă…
++	Export {count} Assets…	Exportare {count} resurse…
++	External References	Referințe externe
++	Eyedropper: click the art to sample the point's colour	Pipetă: faceți clic pe grafică pentru a eșantiona culoarea punctului
++	Eyedropper: click the source image to sample the ignored color	Pipetă: faceți clic pe imaginea sursă pentru a eșantiona culoarea ignorată
++	Fidelity	Fidelitate
++	File Info can only change the document it was opened for.	Informații fișier poate modifica doar documentul pentru care a fost deschis.
++	File Name and Date	Numele fișierului și data
++	Fill the Artboard	Umplere planșă de lucru
++	Finding printers. PDF File and Done are available.	Se caută imprimante. Fișier PDF și Gata sunt disponibile.
++	Findings	Constatări
++	Finish the active edit before applying Bullets and Numbering.	Finalizați editarea activă înainte de a aplica Marcatori și numerotare.
++	Finish the active edit before applying Split Into Grid.	Finalizați editarea activă înainte de a aplica Împărțire în grilă.
++	Finish the active edit before confirming.	Finalizați editarea activă înainte de confirmare.
++	Finish the active edit first.	Finalizați mai întâi editarea activă.
++	Finish the current edit before applying Blend Options.	Finalizați editarea curentă înainte de a aplica Opțiuni amestec.
++	Finish the current edit before applying the effect	Finalizați editarea curentă înainte de a aplica efectul
++	Finish the current edit before applying the effects	Finalizați editarea curentă înainte de a aplica efectele
++	Finish the current edit before changing this swatch	Finalizați editarea curentă înainte de a modifica această mostră
++	Finish the current edit before converting its images	Finalizați editarea curentă înainte de a-i converti imaginile
++	Finish the current edit before drawing the flare	Finalizați editarea curentă înainte de a desena reflexia
++	Fixed Number of Digits	Număr fix de cifre
++	Flattener options	Opțiuni aplatizare
++	Flood Fill Artboards	Umplere completă planșe de lucru
++	Fold line roles	Rolurile liniilor de pliere
++	Folder Name	Numele dosarului
++	Font Names Containing:	Nume de fonturi care conțin:
++	For Fractions	Pentru fracții
++	Gap Length	Lungimea golului
++	Gap Preview Color	Culoarea previzualizării golurilor
++	Gradient Fill	Umplere cu degrade
++	Gradient Fill: click to apply	Umplere cu degrade: faceți clic pentru a aplica
++	Graphic handles	Mânere grafice
++	Grid Colors: {number}	Culori grilă: {number}
++	HSB	HSB
++	Harmony wheel	Roată de armonie
++	Hex Color	Culoare hex
++	Hex with Alpha	Hex cu alfa
++	Hide Effect	Ascundere efect
++	Hide Fill	Ascundere umplere
++	Hide Plate	Ascundere placă
++	Hide Stroke	Ascundere contur
++	Horizontal Gap	Spațiu orizontal
++	Image Resolution	Rezoluția imaginii
++	Image resolution is below the minimum	Rezoluția imaginii este sub minim
++	Included files not listed: {count}	Fișiere incluse nelistate: {count}
++	Ink:	Cerneală:
++	Insert Glyph	Inserare glifă
++	Insert Selected	Inserare selecție
++	Isolation mode	Mod izolare
++	Isolation path	Cale de izolare
++	Issues	Probleme
++	Join to Open Path Ends	Unire capete de trasee deschise
++	Keep Ends of Selected Segments	Păstrare capete ale segmentelor selectate
++	Label Each Font	Etichetare fiecare font
++	Language packs add spelling and hyphenation for languages other than English. They are shared with the other Craft apps.	Pachetele de limbă adaugă verificare ortografică și despărțire în silabe pentru alte limbi decât engleza. Sunt partajate cu celelalte aplicații Craft.
++	Language packs aren't available: there is no font store folder for this user.	Pachetele de limbă nu sunt disponibile: nu există un dosar de stocare a fonturilor pentru acest utilizator.
++	Language packs can't be installed in the browser yet: only English is spell-checked here.	Pachetele de limbă nu pot fi încă instalate în browser: aici se verifică doar ortografia în engleză.
++	Layer Options can only change the document it was opened for.	Opțiuni strat poate modifica doar documentul pentru care a fost deschis.
++	Leading Zeros	Zerouri la început
++	Light Settings	Setări de lumină
++	Line Angle	Unghiul liniei
++	Line Length	Lungimea liniei
++	Linked file changed; update it before delivery	Fișierul legat s-a schimbat; actualizați-l înainte de livrare
++	Linked file is missing	Fișierul legat lipsește
++	Linked files	Fișiere legate
++	Loading color profiles requires a desktop file picker.	Încărcarea profilurilor de culoare necesită un selector de fișiere desktop.
++	Locate…	Localizare…
++	Low Quality	Calitate scăzută
++	Make Numbers Sequence	Transformare numere în secvență
++	Making the Concept to Vector styles	Se creează stilurile Din concept în vector
++	Map Art surface	Suprafață de mapare a graficii
++	Mapped graphic	Grafică mapată
++	Margin:	Margine:
++	Matching fonts	Fonturi potrivite
++	Medium Quality	Calitate medie
++	Minimum PPI:	PPI minim:
++	Missing font style; closest style will be used	Stil de font lipsă; se va folosi cel mai apropiat stil
++	Missing font; fallback will be used	Font lipsă; se va folosi un font de rezervă
++	Name the layer.	Denumiți stratul.
++	Names no file	Nu numește niciun fișier
++	Needs attention	Necesită atenție
++	New Color	Culoare nouă
++	No JavaScript files linked	Niciun fișier JavaScript legat
++	No Language packs are installed.	Nu este instalat niciun pachet de limbă.
++	No gradient to save	Niciun degrade de salvat
++	No library is open	Nicio bibliotecă nu este deschisă
++	No matching images	Nicio imagine potrivită
++	No plug-in failed to load	Niciun plugin nu a eșuat la încărcare
++	No window to show the dialog in.	Nu există nicio fereastră în care să se afișeze dialogul.
++	Not found: {path}	Nu a fost găsit: {path}
++	Nothing is selected.	Nu este selectat nimic.
++	Number of Decimals	Număr de zecimale
++	Number to Last Text	Numerotare până la ultimul text
++	Object type	Tip obiect
++	Offline Image Trace styles, made on this computer	Stiluri offline de vectorizare a imaginii, create pe acest computer
++	Offline styles do not use prompts	Stilurile offline nu folosesc solicitări
++	One of the artboards being renamed no longer exists.	Una dintre planșele de lucru redenumite nu mai există.
++	Opacity mask thumbnails	Miniaturi ale măștilor de opacitate
++	Open Export As from the drawing you want to export	Deschideți Exportare ca din desenul pe care doriți să-l exportați
++	Open a document before drawing a shape	Deschideți un document înainte de a desena o formă
++	Open a document to check it before delivery.	Deschideți un document pentru a-l verifica înainte de livrare.
++	Open a document to convert lengths.	Deschideți un document pentru a converti lungimi.
++	Open a document to see its properties.	Deschideți un document pentru a-i vedea proprietățile.
++	Open a drawing to convert its images	Deschideți un desen pentru a-i converti imaginile
++	Open the original drawing to continue with Recolor with Preset.	Deschideți desenul original pentru a continua cu Recolorare cu presetare.
++	Open-source vector illustration in pure Rust.	Ilustrație vectorială open-source în Rust pur.
++	Overprints	Supratipăriri
++	Package can only save and collect the document where it was opened.	Împachetare poate salva și colecta doar documentul în care a fost deschis.
++	Packs come from a test list: {source}	Pachetele provin dintr-o listă de test: {source}
++	Page preview	Previzualizare pagină
++	Paint Stops At	Pictarea se oprește la
++	Pen color	Culoarea stiloului
++	Perspective Plane Options can only change the document where it was opened.	Opțiuni plan de perspectivă poate modifica doar documentul în care a fost deschis.
++	Pick Color From	Preluare culoare din
++	Picked files	Fișiere alese
++	Pie End Angle	Unghiul de sfârșit al sectorului
++	Pie Start Angle	Unghiul de început al sectorului
++	Pivot	Pivot
++	Place:	Plasare:
++	Placement Options can only change the document where it was opened.	Opțiuni plasare poate modifica doar documentul în care a fost deschis.
++	Plug-ins loaded on retry: {loaded} of {count}	Plugin-uri încărcate la reîncercare: {loaded} din {count}
++	Plug-ins that didn't load: {count}	Plugin-uri care nu s-au încărcat: {count}
++	Prefix	Prefix
++	Preflight Options	Opțiuni preflight
++	Preflight could not complete	Verificarea preflight nu s-a putut finaliza
++	Preflight updates when the edit finishes.	Verificarea preflight se actualizează când se termină editarea.
++	Preview is paused. Return to the document this dialog was opened for.	Previzualizarea este întreruptă. Reveniți la documentul pentru care a fost deschis acest dialog.
++	Printer's Marks Type:	Tip marcaje de tipar:
++	Printers are ready. Selected printer: {printer}.	Imprimantele sunt pregătite. Imprimanta selectată: {printer}.
++	Production Preflight	Preflight de producție
++	Randomize Fill Colors	Culori de umplere aleatorii
++	Raster Settings	Setări raster
++	Raster Settings…	Setări raster…
++	Reading the installed fonts…	Se citesc fonturile instalate…
++	Rearrange Artboards can only change the document where it was opened.	Rearanjare planșe de lucru poate modifica doar documentul în care a fost deschis.
++	Recheck	Reverificare
++	Recolored without linking to swatches that are gone: {names}	Recolorat fără legare la mostrele care nu mai există: {names}
++	Reduction	Reducere
++	Reference Point:	Punct de referință:
++	Refresh List	Reîmprospătare listă
++	Release All Containers	Eliberare toate containerele
++	Release In:	Eliberare în:
++	Relink can only change links in the document where it was opened.	Relegare poate modifica legăturile doar în documentul în care a fost deschis.
++	Remove Command	Eliminare comandă
++	Remove Event	Eliminare eveniment
++	Remove Unused Texts	Eliminare texte nefolosite
++	Remove from Toolbar	Eliminare din bara de instrumente
++	Remove {count} Assets	Eliminare {count} resurse
++	Removed SVG event {event}	Evenimentul SVG {event} a fost eliminat
++	Rename Button	Redenumire buton
++	Rename Button…	Redenumire buton…
++	Rendered	Randat
++	Reopen Apply SVG Filter after reverting the drawing	Redeschideți Aplicare filtru SVG după revenirea desenului
++	Reopen Convert to Indexed Color after reverting the drawing	Redeschideți Conversie în culoare indexată după revenirea desenului
++	Reopen Create Object Mosaic after Undo, Redo or a canceled edit.	Redeschideți Creare mozaic de obiecte după Anulare, Refacere sau o editare anulată.
++	Reopen Document Setup after reverting the drawing.	Redeschideți Configurare document după revenirea desenului.
++	Reopen File Info after reverting the drawing	Redeschideți Informații fișier după revenirea desenului
++	Reopen Placement Options after Undo, Redo or a canceled edit.	Redeschideți Opțiuni plasare după Anulare, Refacere sau o editare anulată.
++	Reopen Raster Settings after Undo, Redo or a canceled edit.	Redeschideți Setări raster după Anulare, Refacere sau o editare anulată.
++	Reopen Rearrange Artboards after reverting the drawing	Redeschideți Rearanjare planșe de lucru după revenirea desenului
++	Reopen Symbolism Tools Options after reverting the drawing	Redeschideți Opțiuni instrumente simboluri după revenirea desenului
++	Reopen the color adjustment after reverting the drawing	Redeschideți ajustarea culorii după revenirea desenului
++	Resolution (ppi):	Rezoluție (ppi):
++	Resolution inside resource art or placed documents is not checked.	Rezoluția din grafica de resurse sau din documentele plasate nu este verificată.
++	Retry All	Reîncercare toate
++	Return to the document where this dialog opened.	Reveniți la documentul în care s-a deschis acest dialog.
++	Return to the opening drawing, or reopen this dialog after File Revert.	Reveniți la desenul de deschidere sau redeschideți acest dialog după Revenire fișier.
++	Return to the original drawing to apply Blend Options.	Reveniți la desenul original pentru a aplica Opțiuni amestec.
++	Return to the original drawing to apply Vector Halftone	Reveniți la desenul original pentru a aplica Semiton vectorial
++	Return to the original drawing to apply the effect	Reveniți la desenul original pentru a aplica efectul
++	Return to the original drawing to apply the envelope	Reveniți la desenul original pentru a aplica plicul
++	Return to the original drawing to apply the transform	Reveniți la desenul original pentru a aplica transformarea
++	Return to the original drawing to apply these effects	Reveniți la desenul original pentru a aplica aceste efecte
++	Return to the original drawing to change its raster settings.	Reveniți la desenul original pentru a-i modifica setările raster.
++	Return to the original drawing to change its symbol set density	Reveniți la desenul original pentru a modifica densitatea setului de simboluri
++	Return to the original drawing to continue	Reveniți la desenul original pentru a continua
++	Return to the original drawing to convert its images	Reveniți la desenul original pentru a-i converti imaginile
++	Return to the original drawing to create the mosaic.	Reveniți la desenul original pentru a crea mozaicul.
++	Return to the original drawing to create this swatch	Reveniți la desenul original pentru a crea această mostră
++	Return to the original drawing to edit its SVG filters	Reveniți la desenul original pentru a-i edita filtrele SVG
++	Return to the original drawing to edit its brush	Reveniți la desenul original pentru a-i edita pensula
++	Return to the original drawing to edit this swatch	Reveniți la desenul original pentru a edita această mostră
++	Return to the original drawing to expand the artwork	Reveniți la desenul original pentru a extinde grafica
++	Return to the original drawing to export it	Reveniți la desenul original pentru a-l exporta
++	Return to the original drawing to flatten its transparency	Reveniți la desenul original pentru a-i aplatiza transparența
++	Return to the original drawing to make the brush	Reveniți la desenul original pentru a crea pensula
++	Return to the original drawing to place or edit the flare	Reveniți la desenul original pentru a plasa sau edita reflexia
++	Return to the original drawing to place the file	Reveniți la desenul original pentru a plasa fișierul
++	Return to the original drawing to print it	Reveniți la desenul original pentru a-l tipări
++	Return to the original drawing to replace its punctuation	Reveniți la desenul original pentru a-i înlocui punctuația
++	Return to the original drawing to save its library	Reveniți la desenul original pentru a-i salva biblioteca
++	Rotation relative to	Rotire relativ la
++	Rounding	Rotunjire
++	Run on its own when the selection, a document or a layer changes	Rulează singur când se schimbă selecția, un document sau un strat
++	Sample Text:	Text exemplu:
++	Saved names can only be edited in the document this dialog was opened for.	Numele salvate pot fi editate doar în documentul pentru care a fost deschis acest dialog.
++	Scale mode	Mod de scalare
++	Scale: Maximum	Scalare: maximă
++	Scale: Mode	Scalare: mod
++	Scroll	Derulare
++	Select Affected Objects	Selectare obiecte afectate
++	Select Art of Highlighted Rows	Selectare grafica rândurilor evidențiate
++	Select Artwork on Canvas	Selectare grafică pe pânză
++	Select an SVG filter	Selectați un filtru SVG
++	Select and Zoom	Selectare și mărire
++	Select art of {row}	Selectare grafica pentru {row}
++	Select the original artwork to export it, or reopen Text Export Options.	Selectați grafica originală pentru a o exporta sau redeschideți Opțiuni export text.
++	Select the original blends before applying these options.	Selectați amestecurile originale înainte de a aplica aceste opțiuni.
++	Select the original image to create the mosaic.	Selectați imaginea originală pentru a crea mozaicul.
++	Send PDF directly (bypass driver)	Trimitere PDF direct (fără driver)
++	Shape widgets	Controale de formă
++	Show Affected Artwork	Afișare grafică afectată
++	Show Effect	Afișare efect
++	Show Fill	Afișare umplere
++	Show Missing Links	Afișare legături lipsă
++	Show Only This Plate	Afișare doar această placă
++	Show Plate	Afișare placă
++	Show Stroke	Afișare contur
++	Shuffle Numbers	Amestecare numere
++	Side 1	Latura 1
++	Side 2	Latura 2
++	Side Length	Lungimea laturii
++	Smoothness:	Netezime:
++	Snap Tolerance	Toleranță de aliniere
++	Snap Tolerance:	Toleranță de aliniere:
++	Snap When Smart Guides Are Off	Aliniere când ghidajele inteligente sunt dezactivate
++	Snap Where the Arc Continues a Path	Aliniere unde arcul continuă un traseu
++	Some affected artwork could not be selected. Unlock it or its artboard, or leave isolation mode, then try again.	O parte din grafica afectată nu a putut fi selectată. Deblocați-o pe ea sau planșa ei de lucru ori ieșiți din modul izolare, apoi încercați din nou.
++	Spelling and hyphenation	Ortografie și despărțire în silabe
++	Split Into Grid can only change the document where it was opened.	Împărțire în grilă poate modifica doar documentul în care a fost deschis.
++	Spot Ink Names	Nume cerneluri spot
++	Star Properties:	Proprietăți stea:
++	Step to This State	Salt la această stare
++	Step:	Pas:
++	Subscript Position:	Poziție indice:
++	Subscript Size:	Dimensiune indice:
++	Superscript Position:	Poziție exponent:
++	Superscript Size:	Dimensiune exponent:
++	Swatch:	Mostră:
++	Switch back to the document where you clicked to draw the shape	Reveniți la documentul în care ați făcut clic pentru a desena forma
++	Tangents:	Tangente:
++	Target appearance: not targeted, additional appearance or transparency	Aspect țintă: nețintit, aspect suplimentar sau transparență
++	Target appearance: not targeted, basic appearance	Aspect țintă: nețintit, aspect de bază
++	Target appearance: targeted, additional appearance or transparency	Aspect țintă: țintit, aspect suplimentar sau transparență
++	Target appearance: targeted, basic appearance	Aspect țintă: țintit, aspect de bază
++	Target {row}	Țintire {row}
++	Targets:	Ținte:
++	Tate-chu-yoko Settings can only change the document where it was opened.	Setări Tate-chu-yoko poate modifica doar documentul în care a fost deschis.
++	Text Overflow	Depășire text
++	Text past the frame will be left out	Textul care depășește cadrul va fi omis
++	That history state is no longer available.	Acea stare din istoric nu mai este disponibilă.
++	The Effect Gallery is closed	Galeria de efecte este închisă
++	The Print Tiling tool placed the pages (uncheck to place them with the placement again)	Instrumentul Paginare tipărire a plasat paginile (debifați pentru a le plasa din nou cu plasarea)
++	The Recolor Artwork rows changed while the Color Picker was open	Rândurile Recolorare grafică s-au schimbat cât timp selectorul de culori a fost deschis
++	The Split Into Grid dialog is closed.	Dialogul Împărțire în grilă este închis.
++	The active document changed. Review the export selection and try again.	Documentul activ s-a schimbat. Revizuiți selecția de export și încercați din nou.
++	The agent settings were changed while automation used this window, so they were put back: only the person at the keyboard can change them. Close Preferences and open it again to change them.	Setările agenților au fost modificate cât timp automatizarea folosea această fereastră, așa că au fost restabilite: doar persoana de la tastatură le poate modifica. Închideți Preferințe și deschideți-l din nou pentru a le modifica.
++	The artboards being renamed could not be found.	Planșele de lucru care se redenumesc nu au fost găsite.
++	The document has no artboards	Documentul nu are planșe de lucru
++	The document was reverted. Reopen Width Point Edit.	Documentul a fost readus. Redeschideți Editare punct de lățime.
++	The document was reverted. Reopen the dialog to edit saved names.	Documentul a fost readus. Redeschideți dialogul pentru a edita numele salvate.
++	The document was reverted. Reopen the dialog to rename artboards.	Documentul a fost readus. Redeschideți dialogul pentru a redenumi planșele de lucru.
++	The document where you clicked to draw the shape has closed	Documentul în care ați făcut clic pentru a desena forma s-a închis
++	The drawing dragged from was reverted.	Desenul din care s-a tras a fost readus.
++	The drawing was closed while its export options were open	Desenul a fost închis cât timp opțiunile sale de export erau deschise
++	The drawing was reverted while its export options were open	Desenul a fost readus cât timp opțiunile sale de export erau deschise
++	The drawing was reverted while its file dialog was open	Desenul a fost readus cât timp dialogul său de fișier era deschis
++	The last launch of VectorCraft stopped while these plug-ins were loading. Any one of them, or none, may be what stopped it.	Ultima pornire a VectorCraft s-a oprit în timp ce se încărcau aceste plugin-uri. Oricare dintre ele, sau niciunul, poate fi cauza.
++	The layer holds a clipping mask.	Stratul conține o mască de decupare.
++	The list of Language packs hasn't been fetched yet: Refresh List gets it.	Lista pachetelor de limbă nu a fost încă preluată: Reîmprospătare listă o preia.
++	The metadata template is larger than 8 MB.	Șablonul de metadate depășește 8 MB.
++	The objects were changed, deleted or locked. Reopen Raster Settings to continue.	Obiectele au fost modificate, șterse sau blocate. Redeschideți Setări raster pentru a continua.
++	The opening artboard was deleted. Reopen this dialog to continue.	Planșa de lucru de deschidere a fost ștearsă. Redeschideți acest dialog pentru a continua.
++	The path dialog is closed.	Dialogul de traseu este închis.
++	The perspective plane is missing	Planul de perspectivă lipsește
++	The preview leaves out part of this style	Previzualizarea omite o parte din acest stil
++	The profile's file is a link or a folder, so new documents get the default settings	Fișierul profilului este o legătură sau un dosar, deci documentele noi primesc setările implicite
++	The script asks to print these jobs. Its changes to the documents are kept whether or not you print.	Scriptul cere tipărirea acestor lucrări. Modificările sale asupra documentelor se păstrează indiferent dacă tipăriți sau nu.
++	The script reports an error.	Scriptul raportează o eroare.
++	The selected artwork changed. Restore the selection to continue.	Grafica selectată s-a schimbat. Restabiliți selecția pentru a continua.
++	The selected text changed. Restore the selection to continue.	Textul selectat s-a schimbat. Restabiliți selecția pentru a continua.
++	The selection changed. Run Export Selection again.	Selecția s-a schimbat. Rulați din nou Exportare selecție.
++	The selection has no key object.	Selecția nu are un obiect cheie.
++	The shape click document is missing	Documentul clicului pentru formă lipsește
++	The shape click position is missing	Poziția clicului pentru formă lipsește
++	The slice selection changed while the dialog was open.	Selecția de felii s-a schimbat cât timp dialogul era deschis.
++	The stop was changed by another edit. No stop is selected.	Oprirea a fost modificată de o altă editare. Nicio oprire nu este selectată.
++	The swatch could not be kept because another swatch has its name and color.	Mostra nu a putut fi păstrată deoarece o altă mostră are același nume și aceeași culoare.
++	The {language} Language pack is installed.	Pachetul de limbă {language} este instalat.
++	The {language} Language pack is removed.	Pachetul de limbă {language} a fost eliminat.
++	Theme colors	Culori temă
++	There is no Language pack for {language} yet.	Încă nu există un pachet de limbă pentru {language}.
++	There is no current fill.	Nu există o umplere curentă.
++	There is no window to show New Document in.	Nu există nicio fereastră în care să se afișeze Document nou.
++	There is no window to show Proof Setup in.	Nu există nicio fereastră în care să se afișeze Configurare probă.
++	There is no window to show the dialog in	Nu există nicio fereastră în care să se afișeze dialogul
++	These changes belong to the document this dialog was opened for.	Aceste modificări aparțin documentului pentru care a fost deschis acest dialog.
++	These checks do not certify an exported file.	Aceste verificări nu certifică un fișier exportat.
++	This adjustment can only apply to the document where it was opened.	Această ajustare se poate aplica doar documentului în care a fost deschisă.
++	This artboard was removed.	Această planșă de lucru a fost eliminată.
++	This dialog was opened in a different document.	Acest dialog a fost deschis într-un alt document.
++	This graph design belongs to the document that opened the dialog.	Acest design de grafic aparține documentului care a deschis dialogul.
++	This graphic style belongs to the document that opened the dialog.	Acest stil grafic aparține documentului care a deschis dialogul.
++	This symbol belongs to the document that opened the dialog.	Acest simbol aparține documentului care a deschis dialogul.
++	Tick Width or Height.	Bifați Lățime sau Înălțime.
++	Tick a target or a line of text.	Bifați o țintă sau un rând de text.
++	Tick at least one kind of container.	Bifați cel puțin un tip de container.
++	To link a script here, enter its URL.	Pentru a lega un script aici, introduceți URL-ul său.
++	Tones	Tonuri
++	Total Width	Lățime totală
++	Tracing Settings	Setări de vectorizare
++	Trailing Zeros	Zerouri la sfârșit
++	Transparency Dither Amount:	Cantitate dithering transparență:
++	Transparency Dither:	Dithering transparență:
++	Trim Mark Weight:	Grosime marcaje de tăiere:
++	Trim Marks	Marcaje de tăiere
++	Turn On	Activare
++	Type Size:	Dimensiune font:
++	Type a sample text.	Tastați un text exemplu.
++	Type is written as glyph outlines, which need no fonts.	Textul este scris ca contururi de glife, care nu necesită fonturi.
++	Type to find a command	Tastați pentru a găsi o comandă
++	Use at most 255 characters for the layer name.	Folosiți cel mult 255 de caractere pentru numele stratului.
++	Variations	Variații
++	VectorCraft Nightly's updates come from ArtCraft Launcher.	Actualizările VectorCraft Nightly provin din ArtCraft Launcher.
++	Vertical Gap	Spațiu vertical
++	Warichu Settings can only change the document where it was opened.	Setări Warichu poate modifica doar documentul în care a fost deschis.
++	Width: Maximum	Lățime: maximă
++	Width: Mode	Lățime: mod
++	Write each artboard, or the bounds of all art when off	Scrie fiecare planșă de lucru sau, când este dezactivat, limitele întregii grafici
++	Writes the print-ready PDF to the printer's TCP/IP RAW port, for PCL-only drivers that change the custom page size.	Scrie PDF-ul gata de tipar pe portul TCP/IP RAW al imprimantei, pentru driverele doar PCL care modifică dimensiunea personalizată a paginii.
++	XMP metadata templates	Șabloane de metadate XMP
++	not an application	nu este o aplicație
++	spelling dictionary hyphenation language download install remove	ortografie dicționar despărțire silabe limbă descărcare instalare eliminare
++	{count} more	încă {count}
++	{file}: {error}	{file}: {error}
++	{language} spelling and hyphenation need a Language pack.	Ortografia și despărțirea în silabe pentru {language} necesită un pachet de limbă.
++	{row} swatch	Mostră {row}

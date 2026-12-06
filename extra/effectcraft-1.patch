@@ -12,10 +12,10 @@ index c19941cc7..52bf6ad5b 100644
  /// The active interface language: the stored preference when it names a catalog, otherwise `en`
  /// (English is the source of every label and needs no lookup).
 diff --git a/crates/ui-egui/src/i18n/ui.rs b/crates/ui-egui/src/i18n/ui.rs
-index 24aeabb30..476139c34 100644
+index 24aeabb30..76803ea4d 100644
 --- a/crates/ui-egui/src/i18n/ui.rs
 +++ b/crates/ui-egui/src/i18n/ui.rs
-@@ -11721,6 +11721,93 @@ const HUNGARIAN: &[(&str, &str)] = &[
+@@ -11721,6 +11721,96 @@ const HUNGARIAN: &[(&str, &str)] = &[
      ("Available", "Elérhető"),
      ("Missing", "Hiányzó"),
      ("Filter by footage status", "Szűrés felvételállapot szerint"),
@@ -106,10 +106,13 @@ index 24aeabb30..476139c34 100644
 +    ("{}, {}, uses {}", "{}, {}, használja: {}"),
 +    ("Collapse", "Összecsukás"),
 +    ("Expand", "Kibontás"),
++    ("Browse… isn't available on this page yet: type the folder's path.", "A Tallózás… ezen az oldalon még nem érhető el: írd be a mappa útvonalát."),
++    ("Composition: {}", "Kompozíció: {}"),
++    ("These settings are saved as you change them; Cancel doesn't undo them.", "Ezek a beállítások módosításkor azonnal mentődnek; a Mégse nem vonja vissza őket."),
  ];
  
  /// Romanian (`ro`) panel, dialog, button and tooltip rows: every English source the other catalogs list.
-@@ -13023,6 +13110,93 @@ const ROMANIAN: &[(&str, &str)] = &[
+@@ -13023,6 +13113,96 @@ const ROMANIAN: &[(&str, &str)] = &[
      ("Available", "Disponibile"),
      ("Missing", "Lipsă"),
      ("Filter by footage status", "Filtrare după starea materialului"),
@@ -200,6 +203,9 @@ index 24aeabb30..476139c34 100644
 +    ("{}, {}, uses {}", "{}, {}, folosește {}"),
 +    ("Collapse", "Restrângere"),
 +    ("Expand", "Extindere"),
++    ("Browse… isn't available on this page yet: type the folder's path.", "Răsfoire… nu este încă disponibil pe această pagină: tastați calea dosarului."),
++    ("Composition: {}", "Compoziție: {}"),
++    ("These settings are saved as you change them; Cancel doesn't undo them.", "Aceste setări se salvează pe măsură ce le modificați; Anulare nu le anulează."),
  ];
  
  #[cfg(test)]
