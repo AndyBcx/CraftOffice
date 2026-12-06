@@ -5,7 +5,9 @@ Usage: writer_langdata.py PROOF_DICTS_DIR ENGINE_LANGDATA_DIR
 
 - hyphenation: LibreOffice's hyph_hu_HU.dic / hyph_ro_RO.dic as plain Liang patterns
   (charset and keyword lines, comments and the non-standard `ssz/sz=sz,1,3` patterns dropped)
-  -> PROOF_DICTS_DIR/hyph_{hu,ro}.pat.z  (craft-proof, extra/craft-proof.patch)
+  -> PROOF_DICTS_DIR/hyph_{hu,ro}.pat.z  (craft-proof, extra/craft-proof-desktop.patch)
+- word frequencies (hermitdave/FrequencyWords, FREQ_REF) for ordering the spelling suggestions
+  -> PROOF_DICTS_DIR/{hu_HU,ro_RO}.freq.z  (empty without FREQ_REF)
 - thesaurus: th_hu_HU_v2.dat / th_ro_RO_v2.dat (MyThes), expanded by extra/thesaurus_merge.py
   (two-way synonyms; the Romanian WordNet and the Wiktionary-derived Hungarian wordnet, pinned
   by OMW_REF) -> ENGINE_LANGDATA_DIR/th_{hu,ro}.z
@@ -61,6 +63,13 @@ def liang(text):
 for lang, path in [("hu", "hu_HU/hyph_hu_HU.dic"), ("ro", "ro/hyph_ro_RO.dic")]:
     put(os.path.join(proof_dir, f"hyph_{lang}.pat.z"), liang(get(f"{DICT}/{path}").decode("utf-8", "replace")))
 
+FREQ = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/" + os.environ.get("FREQ_REF", "") + "/content/2018"
+
+# the word frequencies the desktop keeps beside the dictionaries (`word count` lines), for craft-proof
+# to order its suggestions by: closest first, then the more frequent word
+for lang, base in [("hu", "hu_HU"), ("ro", "ro_RO")]:
+    put(os.path.join(proof_dir, f"{base}.freq.z"), get(f"{FREQ}/{lang}/{lang}_50k.txt") if os.environ.get("FREQ_REF") else b"")
+
 OMW = "https://raw.githubusercontent.com/omwn/omw-data/" + os.environ["OMW_REF"] + "/wns/"
 # the Romanian WordNet (RACAI) and the Wiktionary-derived Hungarian wordnet (Bond & Foster), CC BY-SA
 OMW_TAB = {"ro": "ron/wn-data-ron.tab", "hu": "wikt/wn-wikt-hun.tab"}
@@ -80,7 +89,6 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(args, check=True)
         put(os.path.join(engine_dir, f"th_{lang}.z"), open(out, "rb").read())
 
-FREQ = "https://raw.githubusercontent.com/hermitdave/FrequencyWords/" + os.environ.get("FREQ_REF", "") + "/content/2018"
 
 
 def accent_entries(lang):

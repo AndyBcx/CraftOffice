@@ -238,10 +238,18 @@ index 000000000..7169bf83f
 +    }
 +}
 diff --git a/crates/proof/Cargo.toml b/crates/proof/Cargo.toml
-index 632016f4f..9c3bb1878 100644
+index 632016f4f..bb03d9277 100644
 --- a/crates/proof/Cargo.toml
 +++ b/crates/proof/Cargo.toml
-@@ -20,3 +20,11 @@ unicode-normalization = "0.1"
+@@ -17,6 +17,16 @@ miniz_oxide = "0.9"
+ toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
+ unicode-normalization = "0.1"
+ 
++# CraftOffice: the Hungarian (LibreOffice's Lightproof) and Romanian sentence checkers: their
++# Python patterns and rule data
++fancy-regex = "0.17"
++serde_json = "1"
++
  [dev-dependencies]
  craft-testkit = { workspace = true }
  proptest = { workspace = true }
@@ -250,40 +258,373 @@ index 632016f4f..9c3bb1878 100644
 +# languages whose dictionaries lean on its language-specific rules (Hungarian, Romanian).
 +[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 +craftoffice-hunspell = { path = "../craftoffice-hunspell" }
-+# LibreOffice's Hungarian sentence checker (Lightproof): its Python patterns and rule data
-+fancy-regex = "0.17"
-+serde_json = "1"
+diff --git a/crates/proof/src/craftoffice.rs b/crates/proof/src/craftoffice.rs
+new file mode 100644
+index 000000000..dbe718987
+--- /dev/null
++++ b/crates/proof/src/craftoffice.rs
+@@ -0,0 +1,298 @@
++//! CraftOffice: Hungarian and Romanian helpers shared by every build, the desktop's (with the
++//! reference Hunspell engine, [`crate::native`]) and the browser's and Android's (craft-proof's
++//! own engine only).
++//!
++//! - The dictionaries built into the browser build, which has no dictionaries folder to read
++//!   (LibreOffice's, zlib-compressed, found last under pseudo-paths in [`BUILT_IN_DIR`]), and the
++//!   word-frequency lists beside them.
++//! - CraftOffice's vocabulary (`vocab_hu.txt`, `vocab_ro.txt`): words of reviewed software
++//!   translations the dictionaries lack, each inflected like a dictionary word it names, or as
++//!   listed forms. The reference engine adds them in memory; for craft-proof's own engine they are
++//!   written into the `.dic` text before it is read ([`with_vocabulary`]).
++//! - Suggestions ordered again: the candidates closest to the typed word first (a changed accent
++//!   counts half a letter: `fuggveny` → `függvény`), and among equally close ones the more
++//!   frequent word ([`reorder`]).
++use std::collections::HashMap;
++use std::path::{Path, PathBuf};
++use std::sync::Mutex;
++
++/// The Hungarian and Romanian dictionaries built into the browser (and Android) build.
++#[cfg(target_arch = "wasm32")]
++const BUILT_IN: &[(&str, &[u8], &[u8])] = &[
++    ("hu_HU", include_bytes!("craftoffice_dicts/hu_HU.aff.z"), include_bytes!("craftoffice_dicts/hu_HU.dic.z")),
++    ("ro_RO", include_bytes!("craftoffice_dicts/ro_RO.aff.z"), include_bytes!("craftoffice_dicts/ro_RO.dic.z")),
++];
++#[cfg(not(target_arch = "wasm32"))]
++const BUILT_IN: &[(&str, &[u8], &[u8])] = &[];
++
++/// Their word-frequency lists: words, most frequent first, one per line (zlib-compressed).
++#[cfg(target_arch = "wasm32")]
++const BUILT_IN_FREQ: &[(&str, &[u8])] =
++    &[("hu", include_bytes!("craftoffice_dicts/hu_HU.freq.z")), ("ro", include_bytes!("craftoffice_dicts/ro_RO.freq.z"))];
++#[cfg(not(target_arch = "wasm32"))]
++const BUILT_IN_FREQ: &[(&str, &[u8])] = &[];
++
++/// The pseudo-folder of the built-in dictionaries.
++pub(crate) const BUILT_IN_DIR: &str = "craftoffice-built-in";
++
++/// The built-in dictionary for any of `names` (`hu_HU`, `hu-HU` or `hu`).
++pub(crate) fn built_in(names: &[&str]) -> Option<(PathBuf, PathBuf)> {
++    let norm = |n: &str| n.to_ascii_lowercase().replace('-', "_");
++    BUILT_IN.iter().find_map(|(b, _, _)| {
++        let full = norm(b);
++        let lang = full.split('_').next().unwrap_or_default().to_string();
++        names.iter().any(|n| norm(n) == full || norm(n) == lang).then(|| {
++            let dir = PathBuf::from(BUILT_IN_DIR);
++            (dir.join(format!("{b}.aff")), dir.join(format!("{b}.dic")))
++        })
++    })
++}
++
++/// A dictionary's `.aff` and `.dic` bytes, or why they can't be had.
++pub(crate) type DictBytes = Result<(Vec<u8>, Vec<u8>), String>;
++
++/// The `.aff` and `.dic` bytes of a built-in dictionary's pseudo-paths.
++pub(crate) fn built_in_bytes(aff: &Path) -> Option<DictBytes> {
++    if !aff.starts_with(BUILT_IN_DIR) {
++        return None;
++    }
++    let stem = aff.file_stem()?.to_str()?;
++    let (_, a, d) = BUILT_IN.iter().find(|(b, _, _)| *b == stem)?;
++    let unpack = |z: &[u8]| miniz_oxide::inflate::decompress_to_vec_zlib(z).map_err(|e| format!("built-in {stem}: {e:?}"));
++    Some(unpack(a).and_then(|a| unpack(d).map(|d| (a, d))))
++}
++
++/// The languages with CraftOffice's Hungarian and Romanian proofing.
++pub(crate) fn wanted(primary: &str) -> bool {
++    matches!(primary, "hu" | "ro")
++}
++
++/// The language of a dictionary file, by its name (`hu_HU.dic`, `ro_RO.aff` …).
++fn lang_of(file: &Path) -> Option<&'static str> {
++    let name = file.file_name().and_then(|n| n.to_str()).unwrap_or("").to_ascii_lowercase();
++    if name.starts_with("hu") {
++        Some("hu")
++    } else if name.starts_with("ro") {
++        Some("ro")
++    } else {
++        None
++    }
++}
++
++/// CraftOffice's vocabulary for a dictionary file: `word` or `word<TAB>dictionary word it
++/// inflects like` lines, `#` comments.
++pub(crate) fn vocabulary(dic: &Path) -> &'static str {
++    match lang_of(dic) {
++        Some("hu") => include_str!("vocab_hu.txt"),
++        Some("ro") => include_str!("vocab_ro.txt"),
++        _ => "",
++    }
++}
++
++/// The vocabulary's entries: the word, and the dictionary word it inflects like.
++pub(crate) fn vocabulary_entries(list: &str) -> impl Iterator<Item = (&str, Option<&str>)> {
++    list.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')).map(|l| match l.split_once('\t') {
++        Some((w, like)) => (w.trim(), Some(like.trim())),
++        None => (l, None),
++    })
++}
++
++/// The `.dic` text of `dic` with CraftOffice's vocabulary in it, for craft-proof's own engine: a
++/// word inflected like another gets that word's flags (and data), each homonym's; a listed form,
++/// or a word whose model is missing, comes alone.
++pub(crate) fn with_vocabulary(dic: &Path, text: String) -> String {
++    let list = vocabulary(dic);
++    if list.is_empty() {
++        return text;
++    }
++    let entries: Vec<(&str, Option<&str>)> = vocabulary_entries(list).collect();
++    let wanted: std::collections::HashSet<&str> = entries.iter().filter_map(|(_, l)| *l).collect();
++    // the dictionary lines of the model words: `pont/AB po:noun` → `/AB po:noun`
++    let mut tails: HashMap<&str, Vec<&str>> = HashMap::new();
++    for line in text.lines().skip(1) {
++        let end = line.find(['/', '\t', ' ']).unwrap_or(line.len());
++        let (word, tail) = line.split_at(end);
++        if wanted.contains(word) {
++            tails.entry(word).or_default().push(tail);
++        }
++    }
++    let mut added = Vec::new();
++    for (w, like) in entries {
++        match like.and_then(|l| tails.get(l)) {
++            Some(ts) => added.extend(ts.iter().map(|t| format!("{w}{t}"))),
++            None => added.push(w.to_string()),
++        }
++    }
++    let mut lines = text.lines();
++    let count = lines.next().unwrap_or("0");
++    let n = count.trim().parse::<usize>().map_or_else(|_| count.to_string(), |n| (n + added.len()).to_string());
++    let mut out = String::with_capacity(text.len() + added.len() * 24);
++    out.push_str(&n);
++    out.push('\n');
++    for l in lines.chain(added.iter().map(String::as_str)) {
++        out.push_str(l);
++        out.push('\n');
++    }
++    out
++}
++
++/// Most words read from a frequency list.
++const MAX_FREQ_WORDS: usize = 200_000;
++
++/// A word-frequency list: the word (lowercase) and its weight, larger for more frequent.
++pub(crate) type Freq = HashMap<String, u64>;
++
++/// A `word count` list (the first count of a word wins); empty when unreadable.
++pub(crate) fn read_freq(path: &Path) -> Freq {
++    let Ok(text) = std::fs::read_to_string(path) else { return HashMap::new() };
++    parse_freq(&text)
++}
++
++/// `word count` lines, or bare words most frequent first (the built-in lists).
++fn parse_freq(text: &str) -> Freq {
++    let mut out = HashMap::new();
++    for (i, line) in text.lines().take(MAX_FREQ_WORDS).enumerate() {
++        let mut f = line.split_whitespace();
++        let Some(w) = f.next() else { continue };
++        let c = f.next().and_then(|c| c.parse::<u64>().ok()).unwrap_or((MAX_FREQ_WORDS - i) as u64);
++        out.entry(w.to_lowercase()).or_insert(c);
++    }
++    out
++}
++
++/// The frequency list for `locale`'s dictionary `dic` for craft-proof's own engine: the
++/// built-in one in the browser build, else `<dic>.freq` beside the dictionary (read once).
++pub(crate) fn freq_for(primary: &str, dic: Option<&Path>) -> std::sync::Arc<Freq> {
++    static LISTS: Mutex<Option<HashMap<String, std::sync::Arc<Freq>>>> = Mutex::new(None);
++    let key = dic.map_or_else(|| primary.to_string(), |d| d.display().to_string());
++    let mut g = LISTS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
++    let map = g.get_or_insert_with(HashMap::new);
++    if let Some(f) = map.get(&key) {
++        return f.clone();
++    }
++    let built_in = BUILT_IN_FREQ.iter().find(|(l, _)| *l == primary).and_then(|(_, z)| miniz_oxide::inflate::decompress_to_vec_zlib(z).ok());
++    let f = std::sync::Arc::new(match (built_in, dic) {
++        (Some(raw), _) => parse_freq(&String::from_utf8_lossy(&raw)),
++        (None, Some(d)) if !d.starts_with(BUILT_IN_DIR) => read_freq(&d.with_extension("freq")),
++        _ => HashMap::new(),
++    });
++    map.insert(key, f.clone());
++    f
++}
++
++/// The letter without its accent, for the half-cost accent changes (Hungarian and Romanian).
++fn base(c: char) -> char {
++    match c {
++        'á' => 'a',
++        'é' => 'e',
++        'í' => 'i',
++        'ó' | 'ö' | 'ő' => 'o',
++        'ú' | 'ü' | 'ű' => 'u',
++        'ă' | 'â' => 'a',
++        'î' => 'i',
++        'ș' | 'ş' => 's',
++        'ț' | 'ţ' => 't',
++        _ => c,
++    }
++}
++
++/// Edit distance in half letters: an inserted, deleted or different letter and two neighbours
++/// swapped cost two, a letter with another accent one. Case is ignored.
++pub(crate) fn distance(a: &str, b: &str) -> u32 {
++    let a: Vec<char> = a.chars().flat_map(char::to_lowercase).collect();
++    let b: Vec<char> = b.chars().flat_map(char::to_lowercase).collect();
++    let (n, m) = (a.len(), b.len());
++    let mut d = vec![vec![0u32; m + 1]; n + 1];
++    for (i, row) in d.iter_mut().enumerate() {
++        row[0] = 2 * i as u32;
++    }
++    for (j, v) in d[0].iter_mut().enumerate() {
++        *v = 2 * j as u32;
++    }
++    for i in 1..=n {
++        for j in 1..=m {
++            let sub = if a[i - 1] == b[j - 1] {
++                0
++            } else if base(a[i - 1]) == base(b[j - 1]) {
++                1
++            } else {
++                2
++            };
++            let mut v = (d[i - 1][j] + 2).min(d[i][j - 1] + 2).min(d[i - 1][j - 1] + sub);
++            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
++                v = v.min(d[i - 2][j - 2] + 2);
++            }
++            d[i][j] = v;
++        }
++    }
++    d[n][m]
++}
++
++/// How many of an engine's suggestions are ordered again.
++pub(crate) const POOL: usize = 12;
++
++/// Suggestions ordered again: closest first, then the more frequent, then the engine's order.
++pub(crate) fn reorder(word: &str, cands: Vec<String>, freq: &Freq) -> Vec<String> {
++    let mut keyed: Vec<(u32, std::cmp::Reverse<u64>, usize, String)> = cands
++        .into_iter()
++        .enumerate()
++        .map(|(i, c)| (distance(word, &c), std::cmp::Reverse(freq.get(&c.to_lowercase()).copied().unwrap_or(0)), i, c))
++        .collect();
++    keyed.sort();
++    keyed.into_iter().map(|k| k.3).collect()
++}
++
++/// Is the Hungarian `w` two words the dictionary knows, each of at least four letters (the first
++/// a word alone, or itself two such words)?
++pub(crate) fn hu_two_words(w: &str, check: &dyn Fn(&str) -> bool) -> bool {
++    let idx: Vec<usize> = w.char_indices().map(|(i, _)| i).collect();
++    let n = idx.len();
++    if n < 8 {
++        return false;
++    }
++    (4..=n - 4).any(|k| {
++        let (a, b) = w.split_at(idx[k]);
++        check(b) && (check(a) || hu_two_words(a, check))
++    })
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn accent_slips_cost_half() {
++        assert_eq!(distance("fuggveny", "függvény"), 2);
++        assert_eq!(distance("almfa", "almafa"), 2);
++        assert_eq!(distance("Alma", "alma"), 0);
++        assert_eq!(distance("ab", "ba"), 2);
++        assert_eq!(distance("tara", "țară"), 2);
++    }
++
++    #[test]
++    fn closest_first_then_most_frequent() {
++        let freq: Freq = [("alfa".to_string(), 900), ("almafa".to_string(), 100)].into_iter().collect();
++        // `almafa` and `alfa` are both one letter away; `alma` too, but unknown to the list;
++        // `almák` is further.
++        let out = reorder("almfa", vec!["almák".into(), "alma".into(), "almafa".into(), "alfa".into()], &freq);
++        assert_eq!(out, ["alfa", "almafa", "alma", "almák"]);
++    }
++
++    #[test]
++    fn built_in_lists_rank_by_place() {
++        let f = parse_freq("a\nnem\naz 5\n");
++        assert!(f["a"] > f["nem"]);
++        assert_eq!(f["az"], 5);
++    }
++
++    #[test]
++    fn vocabulary_goes_into_the_dic_text() {
++        let text = with_vocabulary(Path::new("/x/hu_HU.dic"), "2\npont/AB po:noun\nalma/C\n".to_string());
++        let mut lines = text.lines();
++        let n: usize = lines.next().unwrap().parse().unwrap();
++        assert_eq!(n, text.lines().count() - 1);
++        assert!(text.contains("\nbájt/AB po:noun\n"), "{text}");
++        assert_eq!(with_vocabulary(Path::new("/x/de_DE.dic"), "1\nx\n".to_string()), "1\nx\n");
++        assert!(vocabulary(Path::new("/x/ro_RO.dic")).contains("macrocomenzile"));
++    }
++}
+diff --git a/crates/proof/src/hunspell.rs b/crates/proof/src/hunspell.rs
+index 6369e41e2..730190243 100644
+--- a/crates/proof/src/hunspell.rs
++++ b/crates/proof/src/hunspell.rs
+@@ -54,9 +54,16 @@ pub(crate) fn read_capped(p: &Path) -> Result<Vec<u8>, String> {
+ 
+ /// Read a Hunspell pair from disk (size-capped), decoded per the `.aff`'s `SET` line.
+ pub fn load(aff: &Path, dic: &Path) -> Result<AffixDict, String> {
++    // CraftOffice: the dictionaries built into the browser build, and CraftOffice's Hungarian and
++    // Romanian vocabulary in the word list
++    if let Some(bytes) = crate::craftoffice::built_in_bytes(aff) {
++        let (a, d) = bytes?;
++        let (aff_text, dic_text) = decode(&a, &d)?;
++        return AffixDict::from_hunspell(&aff_text, &crate::craftoffice::with_vocabulary(dic, dic_text), &["Hunspell dictionary (built in)"]);
++    }
+     let (aff_text, dic_text) = decode(&read_capped(aff)?, &read_capped(dic)?)?;
+     let source = format!("Hunspell dictionary {}", dic.display());
+-    AffixDict::from_hunspell(&aff_text, &dic_text, &[source.as_str()])
++    AffixDict::from_hunspell(&aff_text, &crate::craftoffice::with_vocabulary(dic, dic_text), &[source.as_str()])
+ }
+ 
+ /// [`load`] for an English dictionary: flag-based compounding (`COMPOUNDFLAG`…), which this engine
 diff --git a/crates/proof/src/hunspell/search.rs b/crates/proof/src/hunspell/search.rs
-index e0ccb4628..ed6e7d3a6 100644
+index e0ccb4628..71b6fa9cb 100644
 --- a/crates/proof/src/hunspell/search.rs
 +++ b/crates/proof/src/hunspell/search.rs
-@@ -35,6 +35,8 @@ pub fn load_error(key: &str) -> Option<(PathBuf, String)> {
+@@ -35,6 +35,7 @@ pub fn load_error(key: &str) -> Option<(PathBuf, String)> {
  /// Takes effect for dictionaries not loaded yet.
  pub fn set_dictionary_dir(dir: Option<PathBuf>) {
      *EXTRA_DIR.write().unwrap_or_else(std::sync::PoisonError::into_inner) = dir;
-+    #[cfg(not(target_arch = "wasm32"))]
 +    crate::native::clear(); // CraftOffice: the reference engine's dictionaries may be others now
      LOAD_ERRORS.write().unwrap_or_else(std::sync::PoisonError::into_inner).clear(); // they belong to the old search path
  }
  
+@@ -165,7 +166,10 @@ pub fn candidates(names: &[&str]) -> Vec<(PathBuf, PathBuf)> {
+     let lo = names.first().copied().map(lo_ext_dirs);
+     let (dirs, system) = search_tiers(lo.as_deref());
+     let (region_packs, other_packs) = crate::packs::spelling_dirs(names);
+-    ordered(names, &dirs, &region_packs, &system, &other_packs)
++    let mut out = ordered(names, &dirs, &region_packs, &system, &other_packs);
++    // CraftOffice: the Hungarian and Romanian dictionaries built into the browser build, last
++    out.extend(crate::craftoffice::built_in(names));
++    out
+ }
+ 
+ /// [`candidates`] over the given folders.
 diff --git a/crates/proof/src/hyphen.rs b/crates/proof/src/hyphen.rs
-index ac4d5f76e..02b1906b3 100644
+index ac4d5f76e..3595cc12f 100644
 --- a/crates/proof/src/hyphen.rs
 +++ b/crates/proof/src/hyphen.rs
-@@ -155,7 +155,11 @@ fn core_breaks(core: &[char], lang: ProofLang) -> (Vec<usize>, Source) {
+@@ -155,7 +155,10 @@ fn core_breaks(core: &[char], lang: ProofLang) -> (Vec<usize>, Source) {
      if let Some(p) = crate::packs::hyphenation(lang)
          && pack_patterns_fit(lang.built_in(), &p, core)
      {
 -        return if lang == ProofLang::Pl { core_breaks_pl_with(&p, core) } else { core_breaks_patterns(&p, core) };
 +        let r = if lang == ProofLang::Pl { core_breaks_pl_with(&p, core) } else { core_breaks_patterns(&p, core) };
-+        #[cfg(not(target_arch = "wasm32"))]
 +        let r = hu_compounds(lang, core, r);
 +        let r = ro_syllables(lang, core, r);
 +        return r;
      }
      // Swiss German and European Portuguese without patterns of their own use German's and
      // Portuguese's.
-@@ -243,6 +247,101 @@ fn composed_chars(core: &[char]) -> (Vec<char>, Vec<Option<usize>>) {
+@@ -243,6 +246,103 @@ fn composed_chars(core: &[char]) -> (Vec<char>, Vec<Option<usize>>) {
      (nfc, starts)
  }
  
@@ -293,8 +634,10 @@ index ac4d5f76e..02b1906b3 100644
 +/// boundaries every Hunspell analysis of the word agrees on ([`crate::native::Engine::compound_boundaries`])
 +/// become breaks, a pattern break next to one goes, and so does one that would leave a piece
 +/// without a vowel beside it (`bónu-sz-élvezet`). In 3000 new two-noun compounds the boundary
-+/// went wrong 231 times with the patterns alone, 39 times so.
-+#[cfg(not(target_arch = "wasm32"))]
++/// went wrong 231 times with the patterns alone, 39 times so. Only with the reference engine: the
++/// browser build's own engine also reads suffixes as compound parts (`törlés|éhez`, `mező|ként`;
++/// 656 of its 3600 boundaries in LibreOffice's translations differ), so there the patterns alone
++/// hyphenate.
 +fn hu_compounds(lang: ProofLang, core: &[char], r: (Vec<usize>, Source)) -> (Vec<usize>, Source) {
 +    let ProofLang::Pack(locale) = lang else { return r };
 +    if locale.primary() != "hu" || core.len() < 8 || core.contains(&'\'') {
@@ -385,7 +728,7 @@ index ac4d5f76e..02b1906b3 100644
  /// Does a pack's `pats` hyphenate `core` in `lang`? Russian, Bulgarian, Turkish and the Indic
  /// languages: a word in their script (the guard their rules use; for the Indic ones, the script's
  /// letters and marks and the joiners inside a conjunct, [`crate::indic`]) whose letters the
-@@ -569,4 +668,30 @@ fn heuristic_points_pl(c: &[char]) -> Vec<usize> {
+@@ -569,4 +669,30 @@ fn heuristic_points_pl(c: &[char]) -> Vec<usize> {
  }
  
  #[cfg(test)]
@@ -418,31 +761,35 @@ index ac4d5f76e..02b1906b3 100644
 +    }
 +}
 diff --git a/crates/proof/src/lib.rs b/crates/proof/src/lib.rs
-index a9b5e9046..f70d4707e 100644
+index a9b5e9046..3a632a970 100644
 --- a/crates/proof/src/lib.rs
 +++ b/crates/proof/src/lib.rs
-@@ -98,6 +98,10 @@ pub mod indic;
+@@ -98,6 +98,14 @@ pub mod indic;
  pub mod it;
  pub mod lang;
  mod languages;
-+#[cfg(not(target_arch = "wasm32"))]
++mod craftoffice;
 +mod lightproof;
++// CraftOffice: the reference Hunspell engine on the desktop; none in the browser build
 +#[cfg(not(target_arch = "wasm32"))]
++mod native;
++#[cfg(target_arch = "wasm32")]
++#[path = "native_stub.rs"]
 +mod native;
  mod pack_lang;
  pub mod packs;
  pub mod patterns;
-@@ -697,6 +701,17 @@ fn grammar_in(text: &str, lang: ProofLang, capital_first: bool) -> Vec<Issue> {
+@@ -697,6 +705,17 @@ fn grammar_in(text: &str, lang: ProofLang, capital_first: bool) -> Vec<Issue> {
          ProofLang::En => grammar_en(text, capital_first),
          ProofLang::EnGb | ProofLang::EnAu | ProofLang::EnCa => grammar_en(text, capital_first).into_iter().map(|i| Issue { lang, ..i }).collect(),
          ProofLang::Pack(locale) if locale.primary() == "fr" => fr::grammar::check_in(text, lang),
 +        // CraftOffice: LibreOffice's Hungarian sentence checker (Lightproof) with CraftOffice's rules,
-+        // and CraftOffice's Romanian one in the same format, with Hunspell's analyses
-+        #[cfg(not(target_arch = "wasm32"))]
++        // and CraftOffice's Romanian one in the same format, with Hunspell's analyses (craft-proof's
++        // own engine where the reference one isn't built in: the rules that need analyses rest)
 +        ProofLang::Pack(locale) if matches!(locale.primary(), "hu" | "ro") => lightproof::check(
 +            if locale.primary() == "hu" { lightproof::Lang::Hu } else { lightproof::Lang::Ro },
 +            text,
-+            pack_lang::native_engine(locale),
++            Some(&pack_lang::proof_engine(locale)),
 +        )
 +        .into_iter()
 +            .map(|(r, message, suggestions)| Issue { start: r.start, end: r.end, kind: IssueKind::Grammar, message, suggestions, lang })
@@ -452,10 +799,10 @@ index a9b5e9046..f70d4707e 100644
              .map_or_else(Vec::new, |l| (l.grammar)(text, lang, capital_first).into_iter().map(|i| Issue { lang, ..i }).collect()),
 diff --git a/crates/proof/src/lightproof.rs b/crates/proof/src/lightproof.rs
 new file mode 100644
-index 000000000..57282ad67
+index 000000000..607f9d034
 --- /dev/null
 +++ b/crates/proof/src/lightproof.rs
-@@ -0,0 +1,853 @@
+@@ -0,0 +1,919 @@
 +//! CraftOffice: LibreOffice's Hungarian sentence checker (Lightproof, László Németh, MPL 1.1 /
 +//! GPLv3+ / LGPLv3+) for Writer's grammar marks.
 +//!
@@ -475,7 +822,57 @@ index 000000000..57282ad67
 +use fancy_regex::{Captures, Regex};
 +use serde_json::Value as J;
 +
++use crate::lang::PackLocale;
 +use crate::native::Engine;
++
++/// The engine answering the rules' questions: the reference Hunspell engine (the desktop), or
++/// craft-proof's own (the browser build), which spells and suggests but gives no analyses — the
++/// rules that ask for analyses (`morph`, `affix`, `stem`, `generate`) rest then.
++pub(crate) enum Hun {
++    Native(Arc<Engine>),
++    Own(PackLocale),
++}
++
++impl Hun {
++    fn analyses(&self) -> bool {
++        matches!(self, Hun::Native(_))
++    }
++
++    fn spell(&self, w: &str) -> bool {
++        match self {
++            Hun::Native(e) => e.spell(w),
++            Hun::Own(l) => crate::pack_lang::own_spell(w, *l),
++        }
++    }
++
++    fn suggest_raw(&self, w: &str) -> Vec<String> {
++        match self {
++            Hun::Native(e) => e.suggest_raw(w),
++            Hun::Own(l) => crate::pack_lang::own_suggest_raw(w, *l),
++        }
++    }
++
++    fn analyze(&self, w: &str) -> Vec<String> {
++        match self {
++            Hun::Native(e) => e.analyze(w),
++            Hun::Own(_) => Vec::new(),
++        }
++    }
++
++    fn stem(&self, w: &str) -> Vec<String> {
++        match self {
++            Hun::Native(e) => e.stem(w),
++            Hun::Own(_) => Vec::new(),
++        }
++    }
++
++    fn generate(&self, w: &str, example: &str) -> Vec<String> {
++        match self {
++            Hun::Native(e) => e.generate(w, example),
++            Hun::Own(_) => Vec::new(),
++        }
++    }
++}
 +
 +/// The rules, as `extra/lightproof_rules.py` writes them: LibreOffice's Hungarian ones with
 +/// CraftOffice's after them, and CraftOffice's own Romanian checker.
@@ -511,6 +908,19 @@ index 000000000..57282ad67
 +    rep: Rep,
 +    msg: String,
 +    cond: Option<J>,
++    /// Does the condition or the suggestion ask for analyses (`morph`, `affix`, `stem`, `generate`)?
++    analyses: bool,
++}
++
++/// Does the syntax tree `n` call one of the functions that need a word's analyses?
++fn asks_analyses(n: &J) -> bool {
++    match n {
++        J::Object(o) => {
++            o.get("n").and_then(J::as_str).is_some_and(|f| matches!(f, "morph" | "affix" | "stem" | "generate")) || o.values().any(asks_analyses)
++        }
++        J::Array(a) => a.iter().any(asks_analyses),
++        _ => false,
++    }
 +}
 +
 +enum Rep {
@@ -684,7 +1094,8 @@ index 000000000..57282ad67
 +                            None => Rep::Template(r["rep"].as_str().unwrap_or("_").to_string()),
 +                        };
 +                        let cond = r.get("cond").filter(|c| !c.is_null()).cloned();
-+                        Some(Rule { re, cap: r["cap"].as_bool().unwrap_or(false), rep, msg: r["msg"].as_str().unwrap_or("").to_string(), cond })
++                        let analyses = cond.as_ref().is_some_and(asks_analyses) || matches!(&rep, Rep::Expr(e) if asks_analyses(e));
++                        Some(Rule { re, cap: r["cap"].as_bool().unwrap_or(false), rep, msg: r["msg"].as_str().unwrap_or("").to_string(), cond, analyses })
 +                    })
 +                    .collect()
 +            })
@@ -841,7 +1252,7 @@ index 000000000..57282ad67
 +    m: &'a Captures<'a>,
 +    names: &'a [(String, usize)],
 +    s: &'a str,
-+    engine: Option<&'a Engine>,
++    engine: Option<&'a Hun>,
 +    on: &'a HashSet<&'a str>,
 +    rules: &'a Rules,
 +    analyses: &'a mut HashMap<String, Vec<String>>,
@@ -1100,7 +1511,7 @@ index 000000000..57282ad67
 +    }
 +
 +    /// A Hunspell list answer for the word `w` (empty without a word or an engine).
-+    fn hun(&self, w: &V, f: impl Fn(&Engine, &str) -> Vec<String>) -> Vec<String> {
++    fn hun(&self, w: &V, f: impl Fn(&Hun, &str) -> Vec<String>) -> Vec<String> {
 +        match (w, self.engine) {
 +            (V::Str(w), Some(e)) if !w.is_empty() => f(e, w),
 +            _ => Vec::new(),
@@ -1186,11 +1597,11 @@ index 000000000..57282ad67
 +/// The Hungarian sentence checker's marks in a paragraph: byte range, message, suggestions.
 +#[cfg(test)]
 +pub(crate) fn check_hu(text: &str, engine: Option<Arc<Engine>>) -> Vec<(std::ops::Range<usize>, String, Vec<String>)> {
-+    check(Lang::Hu, text, engine)
++    check(Lang::Hu, text, engine.map(Hun::Native).as_ref())
 +}
 +
 +/// A sentence checker's marks in a paragraph: byte range, message, suggestions.
-+pub(crate) fn check(lang: Lang, text: &str, engine: Option<Arc<Engine>>) -> Vec<(std::ops::Range<usize>, String, Vec<String>)> {
++pub(crate) fn check(lang: Lang, text: &str, engine: Option<&Hun>) -> Vec<(std::ops::Range<usize>, String, Vec<String>)> {
 +    let rules = rules_of(lang);
 +    // CRAFTOFFICE_LIGHTPROOF_OPTS=a,b,… names the Hungarian groups (for comparing with
 +    // LibreOffice); `all` is every one
@@ -1203,14 +1614,16 @@ index 000000000..57282ad67
 +    };
 +    let mut analyses = HashMap::new();
 +    let mut out = Vec::new();
-+    for rule in &rules.rules {
++    // without any engine every rule runs (its questions get no answer, as in LibreOffice)
++    let analyses_ok = engine.is_none_or(Hun::analyses);
++    for rule in rules.rules.iter().filter(|r| analyses_ok || !r.analyses) {
 +        for m in rule.re.re.captures_iter(text) {
 +            let Ok(m) = m else { break };
 +            let Some(whole) = m.get(0) else { continue };
 +            if whole.start() == whole.end() {
 +                continue;
 +            }
-+            let mut cx = Ctx { m: &m, names: &rule.re.names, s: text, engine: engine.as_deref(), on: &on, rules, analyses: &mut analyses };
++            let mut cx = Ctx { m: &m, names: &rule.re.names, s: text, engine, on: &on, rules, analyses: &mut analyses };
 +            let fires = match &rule.cond {
 +                None => true,
 +                Some(c) => match cx.eval(c) {
@@ -1327,10 +1740,10 @@ index 000000000..cda11af72
 \ No newline at end of file
 diff --git a/crates/proof/src/native.rs b/crates/proof/src/native.rs
 new file mode 100644
-index 000000000..e08530275
+index 000000000..9f93ab65f
 --- /dev/null
 +++ b/crates/proof/src/native.rs
-@@ -0,0 +1,385 @@
+@@ -0,0 +1,275 @@
 +//! CraftOffice: the reference Hunspell engine for the languages whose dictionaries lean on
 +//! Hunspell's own language rules. Hungarian (Magyar Ispell) needs the Hungarian compound rules
 +//! (the 6–3 syllable rule, the "moving rule" of a compound ending in a hyphen, prefixed and
@@ -1354,17 +1767,6 @@ index 000000000..e08530275
 +use std::path::{Path, PathBuf};
 +use std::sync::{Arc, Mutex};
 +
-+/// The languages checked with the reference engine.
-+pub(crate) fn wanted(primary: &str) -> bool {
-+    matches!(primary, "hu" | "ro")
-+}
-+
-+/// How many of Hunspell's suggestions are ordered again.
-+const POOL: usize = 12;
-+
-+/// Most words read from a frequency list.
-+const MAX_FREQ_WORDS: usize = 200_000;
-+
 +pub(crate) struct Engine {
 +    h: Mutex<craftoffice_hunspell::Hunspell>,
 +    freq: HashMap<String, u64>,
@@ -1374,6 +1776,8 @@ index 000000000..e08530275
 +
 +/// Most words whose compound boundaries are kept; the cache starts over past it.
 +const MAX_COMPOUND_CACHE: usize = 50_000;
++
++use crate::craftoffice::{POOL, read_freq, reorder, vocabulary};
 +
 +type Shared = Arc<Engine>;
 +
@@ -1389,44 +1793,22 @@ index 000000000..e08530275
 +    })
 +}
 +
-+/// A `word count` list (the first count of a word wins); empty when unreadable.
-+fn read_freq(path: &Path) -> HashMap<String, u64> {
-+    let Ok(text) = std::fs::read_to_string(path) else { return HashMap::new() };
-+    let mut out = HashMap::new();
-+    for line in text.lines().take(MAX_FREQ_WORDS) {
-+        let mut f = line.split_whitespace();
-+        if let (Some(w), Some(c)) = (f.next(), f.next().and_then(|c| c.parse::<u64>().ok())) {
-+            out.entry(w.to_lowercase()).or_insert(c);
-+        }
-+    }
-+    out
-+}
-+
-+/// CraftOffice's vocabulary for a dictionary file (by its name: `hu_HU.dic`, `ro_RO.dic` …):
-+/// `word` or `word<TAB>dictionary word it inflects like` lines, `#` comments.
-+fn vocabulary(dic: &Path) -> &'static str {
-+    let name = dic.file_name().and_then(|n| n.to_str()).unwrap_or("").to_ascii_lowercase();
-+    if name.starts_with("hu") {
-+        include_str!("vocab_hu.txt")
-+    } else if name.starts_with("ro") {
-+        include_str!("vocab_ro.txt")
-+    } else {
-+        ""
-+    }
-+}
-+
 +fn add_vocabulary(h: &mut craftoffice_hunspell::Hunspell, list: &str) {
-+    for line in list.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with('#')) {
-+        match line.split_once('\t') {
-+            Some((w, like)) if h.spell(like.trim()) => h.add_with_affix(w.trim(), like.trim()),
-+            Some((w, _)) => h.add(w.trim()),
-+            None => h.add(line),
++    for (w, like) in crate::craftoffice::vocabulary_entries(list) {
++        match like {
++            Some(like) if h.spell(like) => h.add_with_affix(w, like),
++            _ => h.add(w),
 +        }
 +    }
 +}
 +
 +/// The engine for the dictionary `dic` (its `.aff` and optional `.freq` beside it), loaded once.
 +pub(crate) fn get(dic: &Path) -> Option<Shared> {
++    // CRAFTOFFICE_PURE_HUNSPELL=1: craft-proof's own engine only, as in the browser build (for
++    // comparing the two)
++    if std::env::var_os("CRAFTOFFICE_PURE_HUNSPELL").is_some() {
++        return None;
++    }
 +    let mut g = ENGINES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
 +    let map = g.get_or_insert_with(HashMap::new);
 +    if let Some(e) = map.get(dic) {
@@ -1450,65 +1832,6 @@ index 000000000..e08530275
 +/// Forgets every loaded engine (the dictionaries may be others now).
 +pub(crate) fn clear() {
 +    *ENGINES.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = None;
-+}
-+
-+/// The letter without its accent, for the half-cost accent changes (Hungarian and Romanian).
-+fn base(c: char) -> char {
-+    match c {
-+        'á' => 'a',
-+        'é' => 'e',
-+        'í' => 'i',
-+        'ó' | 'ö' | 'ő' => 'o',
-+        'ú' | 'ü' | 'ű' => 'u',
-+        'ă' | 'â' => 'a',
-+        'î' => 'i',
-+        'ș' | 'ş' => 's',
-+        'ț' | 'ţ' => 't',
-+        _ => c,
-+    }
-+}
-+
-+/// Edit distance in half letters: an inserted, deleted or different letter and two neighbours
-+/// swapped cost two, a letter with another accent one. Case is ignored.
-+fn distance(a: &str, b: &str) -> u32 {
-+    let a: Vec<char> = a.chars().flat_map(char::to_lowercase).collect();
-+    let b: Vec<char> = b.chars().flat_map(char::to_lowercase).collect();
-+    let (n, m) = (a.len(), b.len());
-+    let mut d = vec![vec![0u32; m + 1]; n + 1];
-+    for (i, row) in d.iter_mut().enumerate() {
-+        row[0] = 2 * i as u32;
-+    }
-+    for (j, v) in d[0].iter_mut().enumerate() {
-+        *v = 2 * j as u32;
-+    }
-+    for i in 1..=n {
-+        for j in 1..=m {
-+            let sub = if a[i - 1] == b[j - 1] {
-+                0
-+            } else if base(a[i - 1]) == base(b[j - 1]) {
-+                1
-+            } else {
-+                2
-+            };
-+            let mut v = (d[i - 1][j] + 2).min(d[i][j - 1] + 2).min(d[i - 1][j - 1] + sub);
-+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
-+                v = v.min(d[i - 2][j - 2] + 2);
-+            }
-+            d[i][j] = v;
-+        }
-+    }
-+    d[n][m]
-+}
-+
-+/// Suggestions ordered again: closest first, then the more frequent, then Hunspell's order.
-+fn reorder(word: &str, cands: Vec<String>, freq: &HashMap<String, u64>) -> Vec<String> {
-+    let mut keyed: Vec<(u32, std::cmp::Reverse<u64>, usize, String)> = cands
-+        .into_iter()
-+        .enumerate()
-+        .map(|(i, c)| (distance(word, &c), std::cmp::Reverse(freq.get(&c.to_lowercase()).copied().unwrap_or(0)), i, c))
-+        .collect();
-+    keyed.sort();
-+    keyed.into_iter().map(|k| k.3).collect()
 +}
 +
 +impl Engine {
@@ -1668,24 +1991,6 @@ index 000000000..e08530275
 +        assert!(!utf8_aff(&b));
 +    }
 +
-+    #[test]
-+    fn accent_slips_cost_half() {
-+        assert_eq!(distance("fuggveny", "függvény"), 2);
-+        assert_eq!(distance("almfa", "almafa"), 2);
-+        assert_eq!(distance("Alma", "alma"), 0);
-+        assert_eq!(distance("ab", "ba"), 2);
-+        assert_eq!(distance("tara", "țară"), 2);
-+    }
-+
-+    #[test]
-+    fn closest_first_then_most_frequent() {
-+        let freq: HashMap<String, u64> = [("alfa".to_string(), 900), ("almafa".to_string(), 100)].into_iter().collect();
-+        // `almafa` and `alfa` are both one letter away; `alma` too, but unknown to the list;
-+        // `almák` is further.
-+        let out = reorder("almfa", vec!["almák".into(), "alma".into(), "almafa".into(), "alfa".into()], &freq);
-+        assert_eq!(out, ["alfa", "almafa", "alma", "almák"]);
-+    }
-+
 +    /// CraftOffice's vocabulary: a word inflected like a dictionary word, and a listed form.
 +    #[test]
 +    fn vocabulary_is_added() {
@@ -1698,8 +2003,6 @@ index 000000000..e08530275
 +        add_vocabulary(&mut h, "# comment\nbájt\tpont\nsubnivel\n");
 +        assert!(h.spell("bájt") && h.spell("bájtok") && h.spell("subnivel") && !h.spell("subnivelok"));
 +        assert!(vocabulary(Path::new("/x/hu_HU.dic")).contains("bájt\tpont"));
-+        assert!(vocabulary(Path::new("/x/ro_RO.dic")).contains("macrocomenzile"));
-+        assert!(vocabulary(Path::new("/x/de_DE.dic")).is_empty());
 +    }
 +
 +    /// The whole path on a tiny dictionary with a frequency list.
@@ -1716,8 +2019,52 @@ index 000000000..e08530275
 +        assert!(s.iter().any(|x| x == "almafa" || x == "alma" || x == "alfa"), "{s:?}");
 +    }
 +}
+diff --git a/crates/proof/src/native_stub.rs b/crates/proof/src/native_stub.rs
+new file mode 100644
+index 000000000..28945b344
+--- /dev/null
++++ b/crates/proof/src/native_stub.rs
+@@ -0,0 +1,38 @@
++//! CraftOffice: where the reference Hunspell engine isn't built in (the browser and Android
++//! build), there is none: every question goes to craft-proof's own engine
++//! ([`crate::craftoffice`]). The same calls as the desktop's `native.rs`.
++use std::path::Path;
++use std::sync::Arc;
++
++/// No engine is ever made.
++pub(crate) enum Engine {}
++
++pub(crate) fn get(_dic: &Path) -> Option<Arc<Engine>> {
++    None
++}
++
++pub(crate) fn clear() {}
++
++impl Engine {
++    pub(crate) fn spell(&self, _w: &str) -> bool {
++        match *self {}
++    }
++    pub(crate) fn analyze(&self, _w: &str) -> Vec<String> {
++        match *self {}
++    }
++    pub(crate) fn stem(&self, _w: &str) -> Vec<String> {
++        match *self {}
++    }
++    pub(crate) fn generate(&self, _w: &str, _example: &str) -> Vec<String> {
++        match *self {}
++    }
++    pub(crate) fn suggest_raw(&self, _w: &str) -> Vec<String> {
++        match *self {}
++    }
++    pub(crate) fn suggest(&self, _w: &str, _max: usize) -> Vec<String> {
++        match *self {}
++    }
++    pub(crate) fn compound_boundaries(&self, _word: &str) -> Vec<usize> {
++        match *self {}
++    }
++}
 diff --git a/crates/proof/src/pack_lang.rs b/crates/proof/src/pack_lang.rs
-index 16fc2cc3f..313d88152 100644
+index 16fc2cc3f..d529d6fc3 100644
 --- a/crates/proof/src/pack_lang.rs
 +++ b/crates/proof/src/pack_lang.rs
 @@ -241,6 +241,11 @@ pub(crate) fn names(locale: PackLocale) -> Vec<String> {
@@ -1732,27 +2079,61 @@ index 16fc2cc3f..313d88152 100644
      out
  }
  
-@@ -328,6 +333,12 @@ pub(crate) fn load_error(locale: PackLocale) -> Option<String> {
+@@ -328,6 +333,47 @@ pub(crate) fn load_error(locale: PackLocale) -> Option<String> {
      crate::hunspell::load_error(names(locale).first()?).map(|(_, e)| e)
  }
  
 +/// CraftOffice: the reference Hunspell engine of `locale`'s dictionary, if it has one.
-+#[cfg(not(target_arch = "wasm32"))]
 +pub(crate) fn native_engine(locale: PackLocale) -> Option<Arc<crate::native::Engine>> {
 +    dictionary_file(locale).as_deref().and_then(crate::native::get)
++}
++
++/// CraftOffice: the engine answering the sentence checker's questions for `locale`: the
++/// reference one, else craft-proof's own (spelling and suggestions, no analyses).
++pub(crate) fn proof_engine(locale: PackLocale) -> crate::lightproof::Hun {
++    match native_engine(locale) {
++        Some(n) => crate::lightproof::Hun::Native(n),
++        None => crate::lightproof::Hun::Own(locale),
++    }
++}
++
++/// CraftOffice: suggestions of craft-proof's own engine for a Hungarian or Romanian word,
++/// ordered again by closeness and word frequency ([`crate::craftoffice::reorder`]).
++fn own_suggest(d: &AffixDict, word: &str, max: usize, locale: PackLocale) -> Vec<String> {
++    let pool = crate::affix_suggest::suggest_in(d, word, crate::craftoffice::POOL.max(max), &Tuning::DEFAULT);
++    let freq = crate::craftoffice::freq_for(locale.primary(), dictionary_file(locale).as_deref());
++    let mut out = crate::craftoffice::reorder(word, pool, &freq);
++    out.truncate(max);
++    out
++}
++
++/// CraftOffice: craft-proof's own engine's raw suggestions for `word` in `locale` (the sentence
++/// checker's `suggest`).
++pub(crate) fn own_suggest_raw(word: &str, locale: PackLocale) -> Vec<String> {
++    let (d, _) = get(locale);
++    if d.is_empty() {
++        return Vec::new();
++    }
++    crate::affix_suggest::suggest_in(&d, word, crate::craftoffice::POOL, &Tuning::DEFAULT)
++}
++
++/// CraftOffice: does craft-proof's own engine know `word` in `locale` (the sentence checker's
++/// `spell`)?
++pub(crate) fn own_spell(word: &str, locale: PackLocale) -> bool {
++    let (d, _) = get(locale);
++    !d.is_empty() && d.check(word)
 +}
 +
  /// Is `word` right in `locale`? Every word is when there is no dictionary.
  pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options) -> bool {
      let (d, _, scripts) = get_with_scripts(locale);
-@@ -341,6 +352,19 @@ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options)
+@@ -341,7 +387,24 @@ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options)
      if locale.primary() == "fr" {
          return crate::fr::check(&d, w, opts);
      }
 +    // CraftOffice: Hungarian and Romanian through the reference Hunspell engine (its BREAK
 +    // splitting, compound rules and the Hungarian hyphen rules), the user's words beside it.
-+    #[cfg(not(target_arch = "wasm32"))]
-+    if crate::native::wanted(locale.primary())
++    if crate::craftoffice::wanted(locale.primary())
 +        && let Some(n) = dictionary_file(locale).as_deref().and_then(crate::native::get)
 +    {
 +        let known = |w: &str| n.spell(w) || crate::in_user_dictionary(&w.to_lowercase());
@@ -1763,22 +2144,28 @@ index 16fc2cc3f..313d88152 100644
 +        return w.contains('-') && w.split('-').any(|p| crate::in_user_dictionary(&p.to_lowercase())) && w.split('-').all(|p| p.chars().count() <= 1 || known(p));
 +    }
      let known = |w: &str| d.check(w) || crate::in_user_dictionary(&w.to_lowercase());
++    // CraftOffice: Hungarian compounds craft-proof's own engine doesn't build (three parts, a
++    // prefixed last part: `valószínűségsűrűség`, `fájlbetöltéskor`), where the reference engine
++    // isn't there: in LibreOffice's translations 30 false marks in 19 000 words become 5, and 10
++    // of 386 typing slips pass (`tartálmával` = `tart` + `álmával`)
++    let known = |w: &str| known(w) || (locale.primary() == "hu" && crate::craftoffice::hu_two_words(w, &|p: &str| d.check(p)));
      if w.contains('-') && !known(w) {
          return w.split('-').all(|p| p.chars().count() <= 1 || known(p));
-@@ -374,6 +398,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
+     }
+@@ -374,6 +437,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
      if d.is_empty() {
          return Vec::new();
      }
-+    #[cfg(not(target_arch = "wasm32"))]
-+    if crate::native::wanted(locale.primary())
-+        && let Some(n) = dictionary_file(locale).as_deref().and_then(crate::native::get)
-+    {
-+        return n.suggest(word, max);
++    if crate::craftoffice::wanted(locale.primary()) {
++        return match dictionary_file(locale).as_deref().and_then(crate::native::get) {
++            Some(n) => n.suggest(word, max),
++            None => own_suggest(&d, word, max, locale),
++        };
 +    }
      if locale.primary() == "fr" { crate::fr::suggest_in(&d, word, max) } else { crate::affix_suggest::suggest_in(&d, word, max, &Tuning::DEFAULT) }
  }
  
-@@ -417,6 +447,9 @@ mod tests {
+@@ -417,6 +486,9 @@ mod tests {
              assert_eq!(PackLocale::new(bad), None, "{bad}");
          }
          assert_eq!(names(l("nl")), ["nl"]);
@@ -1788,6 +2175,56 @@ index 16fc2cc3f..313d88152 100644
          assert_eq!(names(l("fr-FR")), ["fr_FR", "fr-FR", "fr"]);
          assert_eq!(names(l("sr-Latn")), ["sr_Latn", "sr-Latn"]);
          assert_eq!(names(l("sr-Latn-RS")), ["sr_Latn_RS", "sr-Latn-RS", "sr_Latn", "sr-Latn"]);
+diff --git a/crates/proof/src/packs.rs b/crates/proof/src/packs.rs
+index 955982dcd..14dd8c730 100644
+--- a/crates/proof/src/packs.rs
++++ b/crates/proof/src/packs.rs
+@@ -556,6 +556,9 @@ fn hyphenation_locales(lang: ProofLang) -> Vec<String> {
+ /// after each change). A pack file that fails to load is reported by [`load_errors`] and the next
+ /// pack (or the embedded patterns) is used.
+ pub(crate) fn hyphenation(lang: ProofLang) -> Option<Arc<Patterns>> {
++    if let Some(p) = built_in_hyphenation(lang) {
++        return Some(p);
++    }
+     let changes = {
+         let s = read();
+         s.dir.as_ref()?;
+@@ -593,6 +596,35 @@ pub(crate) fn hyphenation(lang: ProofLang) -> Option<Arc<Patterns>> {
+     found
+ }
+ 
++/// CraftOffice: Hungarian and Romanian hyphenation built into the browser (and Android) build,
++/// which has no packs folder: LibreOffice's patterns as plain Liang patterns (the non-standard
++/// `ssz/sz=` ones left out), zlib-compressed by the web build.
++#[cfg(target_arch = "wasm32")]
++const BUILT_IN_HYPHENATION: &[(&str, &[u8])] =
++    &[("hu", include_bytes!("craftoffice_dicts/hyph_hu.pat.z")), ("ro", include_bytes!("craftoffice_dicts/hyph_ro.pat.z"))];
++#[cfg(not(target_arch = "wasm32"))]
++const BUILT_IN_HYPHENATION: &[(&str, &[u8])] = &[];
++
++fn built_in_hyphenation(lang: ProofLang) -> Option<Arc<Patterns>> {
++    static PARSED: std::sync::OnceLock<Vec<Option<Arc<Patterns>>>> = std::sync::OnceLock::new();
++    if BUILT_IN_HYPHENATION.is_empty() {
++        return None;
++    }
++    let locales = hyphenation_locales(lang);
++    let i = BUILT_IN_HYPHENATION.iter().position(|(l, _)| locales.iter().any(|x| x == l || x.split('-').next() == Some(l)))?;
++    let all = PARSED.get_or_init(|| {
++        BUILT_IN_HYPHENATION
++            .iter()
++            .map(|(_, z)| {
++                let raw = miniz_oxide::inflate::decompress_to_vec_zlib(z).ok()?;
++                let p = Patterns::parse(std::str::from_utf8(&raw).ok()?);
++                (!p.is_empty()).then(|| Arc::new(p))
++            })
++            .collect()
++    });
++    all.get(i).cloned().flatten()
++}
++
+ /// Estimated memory of `p`.
+ fn pattern_bytes(p: &Patterns) -> u64 {
+     (p.len() as u64).saturating_add(p.exception_count() as u64).saturating_mul(BYTES_PER_PATTERN)
 diff --git a/crates/proof/src/vocab_hu.txt b/crates/proof/src/vocab_hu.txt
 new file mode 100644
 index 000000000..a297c1dfd
