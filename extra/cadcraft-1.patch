@@ -60,20 +60,872 @@ index 8263c1f0..ae0d92b6 100644
      Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 12641571..da431619 100644
+index 12641571..1ca0647a 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -1412,3 +1412,5 @@ menu	View	Nézet
+@@ -1412,3 +1412,857 @@ menu	View	Nézet
  
  # ArtCraft feature naming
  	Additional Tools	További eszközök
 +	Describe Properties	Tulajdonságok leírása
 +	Analyze Shapes	Alakzatok elemzése
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	(1, 2, 4, 8, 16, 32, 64, 128, or 256)	(1, 2, 4, 8, 16, 32, 64, 128 vagy 256)
++	3 Point	3 pontos
++	<Offset>	<Eltolás>
++	<style overrides>	<stílusfelülbírálások>
++	>> Expression	>> Kifejezés
++	A dimension style with this name already exists.	Már létezik ilyen nevű méretezési stílus.
++	A segment is too small for the tile capture precision.	Egy szakasz túl kicsi a csempés rögzítés pontosságához.
++	A shortcut you give wins over CADCraft's own. Changes apply at once and are kept for next time.	Az általad megadott billentyűparancs elsőbbséget élvez a CADCraft sajátjával szemben. A módosítások azonnal életbe lépnek, és megmaradnak a következő alkalomra is.
++	Above	Fölötte
++	Above text	Szöveg fölött
++	Add line family	Vonalcsalád hozzáadása
++	Add…	Hozzáadás…
++	Alias	Álnév
++	Alias file: {file}	Álnévfájl: {file}
++	Alias files (PGP)	Álnévfájlok (PGP)
++	Aliases are saved in your CADCraft profile and survive restarts.	Az álnevek a CADCraft-profilodban tárolódnak, és újraindítás után is megmaradnak.
++	Align block with object?	Igazítod a blokkot az objektumhoz?
++	All properties of {style}	{style} összes tulajdonsága
++	All styles	Minden stílus
++	Alt enabled	Alternatív egység engedélyezve
++	Alt format	Alternatív formátum
++	Alt precision	Alternatív pontosság
++	Alt prefix	Alternatív előtag
++	Alt prefix and suffix	Alternatív elő- és utótag
++	Alt round	Alternatív kerekítés
++	Alt scale factor	Alternatív léptéktényező
++	Alt suffix	Alternatív utótag
++	Alt zero suppression	Alternatív nullák elhagyása
++	Alternate Units	Alternatív egységek
++	Analyze Usage	Használat elemzése
++	Angle between	Bezárt szög
++	Angle format	Szögformátum
++	Angle precision	Szögpontosság
++	Angstroms	Angström
++	Angular zero suppression	Szögnullák elhagyása
++	Annotation	Széljegyzet
++	Annotative	Annotatív
++	Apply to Layout	Alkalmazás az elrendezésre
++	Arc length symbol	Ívhossz jele
++	Architectural	Építészeti
++	Architectural stacked	Építészeti, egymás alatti
++	Architectural tick	Építészeti jelölés
++	Arrow 1	1. nyíl
++	Arrow 2	2. nyíl
++	Arrow size	Nyílméret
++	Arrowheads	Nyílhegyek
++	Arrows	Nyilak
++	Associate the hatch with the new boundary?	Társítod a sraffozást az új határvonalhoz?
++	Associative dimension priority	Asszociatív méretezés prioritása
++	Astronomical Units	Csillagászati egység
++	At Ext Line 1	Az 1. segédvonalnál
++	At Ext Line 2	A 2. segédvonalnál
++	At least	Legalább
++	Attributes	Attribútumok
++	AutoLISP (LSP)	AutoLISP (LSP)
++	Back	Vissza
++	Back to CADCraft's shortcut	Vissza a CADCraft billentyűparancsához
++	Backup copies are off, so the current file will be replaced.	A biztonsági másolatok ki vannak kapcsolva, így a jelenlegi fájl felülíródik.
++	Backup copy	Biztonsági másolat
++	Backwards	Visszafelé
++	Base point	Bázispont
++	Baseline spacing	Alapvonal-térköz
++	Before text	Szöveg előtt
++	Below	Alatta
++	Best fit	Legjobb illeszkedés
++	Black	Fekete
++	Block name:	Blokk neve:
++	Both	Mindkettő
++	Bottom	Alul
++	Bottom center	Alul középen
++	Box blank	Üres négyzet
++	Box filled	Kitöltött négyzet
++	Break-line Symbol	Szakadásvonal-jel
++	Breakline extension distance	Szakadásvonal túlnyúlása
++	Breakline symbol size	Szakadásvonal-jel mérete
++	Bring to front	Legelőre
++	CADCraft	CADCraft
++	Calculate rectangle dimensions based on	A téglalap méreteinek számítása ez alapján:
++	Capture hatch tile	Sraffozási csempe rögzítése
++	Capture square tile from drawing	Négyzetes csempe rögzítése a rajzból
++	Center mark size	Középpontjel mérete
++	Center the plot	A nyomtatás középre igazítása
++	Centimeters	Centiméter
++	Change	Módosítás
++	Change Properties	Tulajdonságok módosítása
++	Check for updates when CADCraft starts	Frissítések keresése a CADCraft indításakor
++	Check the pattern name, spacing and dash values.	Ellenőrizd a minta nevét, a térközt és a szaggatási értékeket.
++	Choose mode for selected object conversion	Válassz módot a kijelölt objektum átalakításához
++	Choose the command the alias starts.	Válaszd ki, melyik parancsot indítja az álnév.
++	Clip Xref	Külső hivatkozás kivágása
++	Closed blank	Zárt üres
++	Closed filled	Zárt kitöltött
++	Column spacing	Oszlopköz
++	Columns	Oszlopok
++	Combine collinear objects that meet end to end	Egymás végéhez illeszkedő kollineáris objektumok egyesítése
++	Combine collinear objects that partially overlap	Részben átfedő kollineáris objektumok egyesítése
++	Combine identical rows?	Egyesíted az azonos sorokat?
++	Combine layer property changes into one undo step?	Egyetlen visszavonási lépésbe vonod a fóliatulajdonság-változásokat?
++	Combine text into a single MTEXT?	Egyetlen MTEXT-be egyesíted a szöveget?
++	Combine zooms and pans into one undo step?	Egyetlen visszavonási lépésbe vonod a nagyításokat és mozgatásokat?
++	Comma	Vessző
++	Command	Parancs
++	Command Mode	Parancsmód
++	Compare	Összehasonlítás
++	Compare Dimension Styles	Méretezési stílusok összehasonlítása
++	Compare...	Összehasonlítás...
++	Constant	Állandó
++	Constant?	Állandó?
++	Continuous	Folyamatos
++	Convert Lines and Arcs to polylines	Vonalak és ívek átalakítása vonalláncokká
++	Convert Text to Mtext	Szöveg átalakítása MText-té
++	Create	Létrehozás
++	Create New Dimension Style	Új méretezési stílus létrehozása
++	Create a custom hatch pattern	Egyéni sraffozási minta létrehozása
++	Create associative array	Asszociatív tömb létrehozása
++	Create backup copy with each save	Biztonsági másolat készítése minden mentéskor
++	Current	Jelenlegi
++	Current dimension style: {style}	Aktuális méretezési stílus: {style}
++	Customize	Testreszabás
++	DView	DView
++	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	A DXF 2010 és korábbi megtartja őket. A rajzban való megtartásukhoz használd a Mentés másként parancsot.
++	DXF keeps them. Use Save As to keep them in the drawing.	A DXF megtartja őket. A rajzban való megtartásukhoz használd a Mentés másként parancsot.
++	Dash	Szakasz
++	Dashed	Szaggatott
++	Dashes	Szaggatás
++	Datum triangle	Bázisháromszög
++	Datum triangle filled	Kitöltött bázisháromszög
++	Decameters	Dekaméter
++	Decimal	Decimális
++	Decimal Degrees	Tizedes fok
++	Decimal degrees	Tizedes fok
++	Decimal separator	Tizedesjel
++	Decimeters	Deciméter
++	Default Mode	Alapértelmezett mód
++	Define each corner of the selection window with a separate click.	A kijelölőablak minden sarkát külön kattintással add meg.
++	Deg/Min/Sec	Fok/perc/mp
++	Degrees Minutes Seconds	Fok, perc, másodperc
++	Delete old boundary(s)?	Törlöd a régi határvonal(ak)at?
++	Destination	Cél
++	Diagonal stacking	Átlós halmozás
++	Dim line color	Méretvonal színe
++	Dim line ext	Méretvonal túlnyúlása
++	Dim line forced	Méretvonal kényszerítése
++	Dim line linetype	Méretvonal vonaltípusa
++	Dim line lineweight	Méretvonal vonalvastagsága
++	Dim prefix	Méret előtagja
++	Dim roundoff	Méret kerekítése
++	Dim scale linear	Lineáris méretlépték
++	Dim scale overall	Teljes méretlépték
++	Dim suffix	Méret utótagja
++	Dim units	Méretegységek
++	Dimension Style	Méretezési stílus
++	Dimension Style Manager	Méretezésistílus-kezelő
++	Dimension Style Overrides	Méretezési stílus felülbírálásai
++	Dimensions	Méretek
++	Discard	Elvetés
++	Discard Changes	Módosítások elvetése
++	Don't Save	Nincs mentés
++	Dot	Pont
++	Dot blank	Üres pont
++	Dot small	Kis pont
++	Drafting mode?	Rajzmód?
++	Drawing	Rajz
++	Drawing Units	Rajzegységek
++	ENTER	ENTER
++	Edit Attributes	Attribútumok szerkesztése
++	Edit Command Aliases (PGP)...	Parancsálnevek szerkesztése (PGP)...
++	Edit Mode	Szerkesztési mód
++	Edit Reference	Hivatkozás szerkesztése
++	Edit attributes one at a time?	Egyenként szerkeszted az attribútumokat?
++	Edit only attributes visible on screen?	Csak a képernyőn látható attribútumokat szerkeszted?
++	Edit path for which xref(s)	Mely külső hivatkozás(ok) útvonalát szerkeszted
++	Edit…	Szerkesztés…
++	End	Vége
++	Engineering	Mérnöki
++	Enter Trim mode option	Add meg a Nyesés mód beállítását
++	Enter UNDO Auto mode	Add meg a VISSZA Automatikus módot
++	Enter X scale factor, specify opposite corner	Add meg az X léptéktényezőt, vagy add meg a szemközti sarkot
++	Enter Y scale factor	Add meg az Y léptéktényezőt
++	Enter a boundary loop number to remove (starting at 1)	Add meg az eltávolítandó határhurok számát (1-től kezdve)
++	Enter a configuration option	Add meg a konfigurációs beállítást
++	Enter a default viewport visibility option	Add meg az alapértelmezett nézetablak-láthatósági beállítást
++	Enter a group description	Add meg a csoport leírását
++	Enter a group name	Add meg a csoport nevét
++	Enter a group option	Add meg a csoportbeállítást
++	Enter a hatch option	Add meg a sraffozási beállítást
++	Enter a loaded linetype name	Add meg egy betöltött vonaltípus nevét
++	Enter a name for the new plotter	Add meg az új plotter nevét
++	Enter a new name for the group	Add meg a csoport új nevét
++	Enter a plotter option	Add meg a plotterbeállítást
++	Enter a plotting preference	Add meg a nyomtatási preferenciát
++	Enter a projection option	Add meg a vetítési beállítást
++	Enter a property to turn on or off	Add meg a be- vagy kikapcsolandó tulajdonságot
++	Enter a scale factor (nX or nXP)	Add meg a léptéktényezőt (nX vagy nXP)
++	Enter a text edit mode option	Add meg a szövegszerkesztési mód beállítását
++	Enter an UNDO control option	Add meg a VISSZA vezérlőbeállítást
++	Enter an annotation option	Add meg a feliratozási beállítást
++	Enter an implied edge extension mode	Add meg a feltételezett élhosszabbítási módot
++	Enter an option [Add/Remove] <Add>	Add meg a beállítást [Hozzáadás/Eltávolítás] <Hozzáadás>
++	Enter an option to change	Add meg a módosítandó beállítást
++	Enter array type	Add meg a tömb típusát
++	Enter attribute tag	Add meg az attribútumcímkét
++	Enter attribute tag specification	Add meg az attribútumcímke-specifikációt
++	Enter attribute value specification	Add meg az attribútumérték-specifikációt
++	Enter attribute visibility setting	Add meg az attribútum láthatósági beállítását
++	Enter block name or select a block reference	Add meg a blokk nevét, vagy jelölj ki egy blokkhivatkozást
++	Enter block name or select a block reference [?]	Add meg a blokk nevét, vagy jelölj ki egy blokkhivatkozást [?]
++	Enter block name specification	Add meg a blokknév-specifikációt
++	Enter block names to extract	Add meg a kinyerendő blokkok nevét
++	Enter block(s) to list	Add meg a listázandó blokko(ka)t
++	Enter choice, 1 to 5	Add meg a választást, 1–5
++	Enter clipping option	Add meg a kivágási beállítást
++	Enter color name or number (1-255)	Add meg a szín nevét vagy számát (1–255)
++	Enter column type	Add meg az oszlop típusát
++	Enter decimal places of accuracy (0 to 16)	Add meg a pontossághoz a tizedesjegyek számát (0–16)
++	Enter distance between rows or specify unit cell (---)	Add meg a sorok közötti távolságot, vagy add meg az egységcellát (---)
++	Enter file name	Add meg a fájlnevet
++	Enter first angle constraint	Add meg az első szögkényszert
++	Enter first line of annotation text or	Add meg a feliratszöveg első sorát, vagy
++	Enter first tolerance value	Add meg az első tűrésértéket
++	Enter fit tolerance	Add meg az illesztési tűrést
++	Enter fuzz distance	Add meg az összevonási távolságot
++	Enter geometric characteristic	Add meg a geometriai jellemzőt
++	Enter group description	Add meg a csoport leírását
++	Enter group name	Add meg a csoport nevét
++	Enter group name(s) to list	Add meg a listázandó csoport(ok) nevét
++	Enter inspection rate	Add meg az ellenőrzési arányt
++	Enter inspection shape	Add meg az ellenőrzési alakzatot
++	Enter justification	Add meg az igazítást
++	Enter knot parameterization	Add meg a csomóponti paraméterezést
++	Enter label (press ENTER for none)	Add meg a címkét (ENTER: nincs)
++	Enter layer description	Add meg a fólia leírását
++	Enter layer name	Add meg a fólia nevét
++	Enter layer name to make current	Add meg az aktuálissá teendő fólia nevét
++	Enter layer name(s) to change default viewport visibility	Add meg azokat a fóliákat, amelyek alapértelmezett nézetablak-láthatóságát módosítod
++	Enter layer name(s) to list	Add meg a listázandó fóliá(ka)t
++	Enter layer option for offset objects	Add meg az eltolt objektumok fóliabeállítását
++	Enter layout name for copy	Add meg a másolat elrendezésnevét
++	Enter layout name(s) to list	Add meg a listázandó elrendezés(ek) nevét
++	Enter layout option	Add meg az elrendezési beállítást
++	Enter layout to make current	Add meg az aktuálissá teendő elrendezést
++	Enter layout to rename	Add meg az átnevezendő elrendezést
++	Enter layout to save to template	Add meg a sablonba mentendő elrendezést
++	Enter leader format option	Add meg a mutatóvonal-formátum beállítását
++	Enter line spacing factor or distance	Add meg a sortávolság-tényezőt vagy -távolságot
++	Enter line spacing type	Add meg a sortávolság típusát
++	Enter linetype(s) to load	Add meg a betöltendő vonaltípus(oka)t
++	Enter lineweight (0.0mm - 2.11mm)	Add meg a vonalvastagságot (0,0 mm – 2,11 mm)
++	Enter magnification or height	Add meg a nagyítást vagy a magasságot
++	Enter maximum part height	Add meg a legnagyobb részmagasságot
++	Enter mline editing option	Add meg az mline-szerkesztési beállítást
++	Enter mline style name or [?]	Add meg az mline-stílus nevét, vagy [?]
++	Enter name for new layer (becomes the current layer)	Add meg az új fólia nevét (ez lesz az aktuális fólia)
++	Enter name for new scale	Add meg az új lépték nevét
++	Enter name for new viewport configuration	Add meg az új nézetablak-konfiguráció nevét
++	Enter name list for new layer(s)	Add meg az új fóliá(k) névlistáját
++	Enter name of LISP file to load	Add meg a betöltendő LISP-fájl nevét
++	Enter name of block to manage	Add meg a kezelendő blokk nevét
++	Enter name of block to sync	Add meg a szinkronizálandó blokk nevét
++	Enter name of breakline symbol block (. for the built-in symbol)	Add meg a szakadásvonal-jel blokkjának nevét (. a beépített jelhez)
++	Enter name of drawing file to recover	Add meg a helyreállítandó rajzfájl nevét
++	Enter name of existing block	Add meg egy létező blokk nevét
++	Enter name of layout to copy	Add meg a másolandó elrendezés nevét
++	Enter name of layout to delete	Add meg a törlendő elrendezés nevét
++	Enter name of linetype file	Add meg a vonaltípusfájl nevét
++	Enter name of new layout	Add meg az új elrendezés nevét
++	Enter name of output file	Add meg a kimeneti fájl nevét
++	Enter name of scale to delete	Add meg a törlendő lépték nevét
++	Enter name of script file	Add meg a parancsfájl nevét
++	Enter name of viewport configuration to restore	Add meg a visszaállítandó nézetablak-konfiguráció nevét
++	Enter name(s) of new layers frozen in all viewports	Add meg az összes nézetablakban fagyasztott új fóliák nevét
++	Enter name(s) of viewport configurations to delete	Add meg a törlendő nézetablak-konfiguráció(k) nevét
++	Enter name(s) of viewport configurations to list	Add meg a listázandó nézetablak-konfiguráció(k) nevét
++	Enter name(s) to purge	Add meg a kitisztítandó elem(ek) nevét
++	Enter named scale to add	Add meg a hozzáadandó elnevezett léptéket
++	Enter named scale to delete	Add meg a törlendő elnevezett léptéket
++	Enter new attribute value	Add meg az új attribútumértéket
++	Enter new color	Add meg az új színt
++	Enter new default value	Add meg az új alapértelmezett értéket
++	Enter new dimension text	Add meg az új méretszöveget
++	Enter new group name	Add meg a csoport új nevét
++	Enter new layer name	Add meg az új fólianevet
++	Enter new layout name	Add meg az új elrendezésnevet
++	Enter new linetype name	Add meg az új vonaltípusnevet
++	Enter new linetype scale factor	Add meg az új vonaltípus-léptéktényezőt
++	Enter new lineweight	Add meg az új vonalvastagságot
++	Enter new order	Add meg az új sorrendet
++	Enter new prompt	Add meg az új kérdést
++	Enter new string	Add meg az új szöveget
++	Enter new tag	Add meg az új címkét
++	Enter new text style	Add meg az új szövegstílust
++	Enter new value for CONSTRAINTINFER	Add meg a CONSTRAINTINFER új értékét
++	Enter new value for PICKSTYLE	Add meg a PICKSTYLE új értékét
++	Enter new value for THICKNESS	Add meg a THICKNESS új értékét
++	Enter new value for XCLIPFRAME	Add meg az XCLIPFRAME új értékét
++	Enter next line of annotation text	Add meg a feliratszöveg következő sorát
++	Enter next line of text (empty line to finish)	Add meg a szöveg következő sorát (üres sor: befejezés)
++	Enter number of actions	Add meg a műveletek számát
++	Enter number of columns (|||)	Add meg az oszlopok számát (|||)
++	Enter number of digits to right of decimal point (0 to 8)	Add meg a tizedesvessző utáni jegyek számát (0–8)
++	Enter number of fractional places for display of angles (0 to 8)	Add meg a szögek megjelenítésének tizedesjegyeit (0–8)
++	Enter number of items in array	Add meg a tömb elemeinek számát
++	Enter number of rows (---)	Add meg a sorok számát (---)
++	Enter object ordering option	Add meg az objektumsorrend beállítását
++	Enter object type to rename	Add meg az átnevezendő objektumtípust
++	Enter obliquing angle (press ENTER for none)	Add meg a dőlésszöget (ENTER: nincs)
++	Enter old group name	Add meg a régi csoportnevet
++	Enter old layer name	Add meg a régi fólianevet
++	Enter option	Add meg a beállítást
++	Enter option [Save/Discard reference changes] <Save>	Add meg a beállítást [Hivatkozásmódosítások mentése/elvetése] <Mentés>
++	Enter properties to match (SELECTSIMILARMODE bit code)	Add meg az egyeztetendő tulajdonságokat (SELECTSIMILARMODE bitkód)
++	Enter property to change	Add meg a módosítandó tulajdonságot
++	Enter scale ratio (paper units:drawing units)	Add meg a léptékarányt (papíregység:rajzegység)
++	Enter second angle constraint	Add meg a második szögkényszert
++	Enter second tolerance value	Add meg a második tűrésértéket
++	Enter spline creation method	Add meg a spline létrehozási módszerét
++	Enter string to change	Add meg a módosítandó szöveget
++	Enter style name	Add meg a stílus nevét
++	Enter symbol type to bind	Add meg a kötendő szimbólumtípust
++	Enter target layer name	Add meg a célfólia nevét
++	Enter template file name	Add meg a sablonfájl nevét
++	Enter the distance between rows or specify unit cell (---)	Add meg a sorok közötti távolságot, vagy add meg az egységcellát (---)
++	Enter the drawing to compare with (an open drawing's name or a file path)	Add meg az összehasonlítandó rajzot (egy megnyitott rajz neve vagy fájlútvonal)
++	Enter the maximum points for leader line	Add meg a mutatóvonal legnagyobb pontszámát
++	Enter the name of the block to replace	Add meg a cserélendő blokk nevét
++	Enter the number of columns	Add meg az oszlopok számát
++	Enter the number of columns (|||)	Add meg az oszlopok számát (|||)
++	Enter the number of items in the array	Add meg a tömb elemeinek számát
++	Enter the number of levels	Add meg a szintek számát
++	Enter the number of operations to undo	Add meg a visszavonandó műveletek számát
++	Enter the number of rows	Add meg a sorok számát
++	Enter the number of rows (---)	Add meg a sorok számát (---)
++	Enter the output	Add meg a kimenetet
++	Enter the paper name	Add meg a papír nevét
++	Enter the paper width,height in mm	Add meg a papír szélességét,magasságát mm-ben
++	Enter the plotter to add a paper size to	Add meg a plottert, amelyhez papírméretet adsz
++	Enter the plotter to delete	Add meg a törlendő plottert
++	Enter the type of array	Add meg a tömb típusát
++	Enter tolerance location	Add meg a tűrés helyét
++	Enter transparency value	Add meg az átlátszóság értékét
++	Enter transparency value (0-90)	Add meg az átlátszóság értékét (0–90)
++	Enter trim method	Add meg a nyesési módszert
++	Enter type of dimension editing	Add meg a méretszerkesztés típusát
++	Enter type of unused objects to purge	Add meg a kitisztítandó, nem használt objektumok típusát
++	Enter type of value modification	Add meg az értékmódosítás típusát
++	Enter value	Add meg az értéket
++	Enter variable name	Add meg a változó nevét
++	Enter view name to restore	Add meg a visszaállítandó nézet nevét
++	Enter view name to save	Add meg a mentendő nézet nevét
++	Enter view name(s) to delete	Add meg a törlendő nézet(ek) nevét
++	Enter view name(s) to list	Add meg a listázandó nézet(ek) nevét
++	Enter viewport arrangement	Add meg a nézetablakok elrendezését
++	Enter viewport configuration name	Add meg a nézetablak-konfiguráció nevét
++	Enter what to pick	Add meg, mit választasz ki
++	Enter xref(s) to list	Add meg a listázandó külső hivatkozás(oka)t
++	Erase polyline?	Törlöd a vonalláncot?
++	Erase source object after offsetting?	Törlöd az eltolás után a forrásobjektumot?
++	Erase source objects?	Törlöd a forrásobjektumokat?
++	Exactly	Pontosan
++	Exit	Kilépés
++	Explode Attributes to Text	Attribútumok szöveggé bontása
++	Express Tools	Express Tools
++	Ext line 1 linetype	1. segédvonal vonaltípusa
++	Ext line 2 linetype	2. segédvonal vonaltípusa
++	Ext line color	Segédvonal színe
++	Ext line ext	Segédvonal túlnyúlása
++	Ext line fixed	Rögzített segédvonal
++	Ext line length	Segédvonal hossza
++	Ext line lineweight	Segédvonal vonalvastagsága
++	Ext line offset	Segédvonal eltolása
++	Extended Trim	Bővített nyesés
++	Face	Lap
++	Feet	Láb
++	Fill angle	Kitöltési szög
++	First corner	Első sarok
++	First point of mid	Felezőpont első pontja
++	First tracking point	Első követési pont
++	Fit	Igazítás
++	Fit to paper	Papírhoz igazítás
++	Fix any errors detected?	Kijavítod az észlelt hibákat?
++	Font	Betűtípus
++	Fraction format	Törtformátum
++	Fractional	Tört
++	Fractional stacked	Tört, egymás alatti
++	Front	Elölről
++	Generate Boundary	Határvonal létrehozása
++	Get from the drawing or [Point/Distance/Angle/Intersection]	Vétel a rajzból, vagy [Pont/Távolság/Szög/Metszéspont]
++	Gigameters	Gigaméter
++	Gradians	Újfok
++	Grads	Újfok
++	Grid	Rács
++	Guide crosshairs along cloud path	Szálkereszt vezetése a felhőútvonal mentén
++	Hectometers	Hektométer
++	Hidden	Rejtett
++	Hide	Elrejtés
++	Hide dim line 1	1. méretvonal elrejtése
++	Hide dim line 2	2. méretvonal elrejtése
++	Hide ext line 1	1. segédvonal elrejtése
++	Hide ext line 2	2. segédvonal elrejtése
++	Horizontal stacking	Vízszintes halmozás
++	Imperial (inches)	Angolszász (hüvelyk)
++	Implied Loops	Feltételezett hurkok
++	Import PDF	PDF importálása
++	Import PDF...	PDF importálása...
++	Import and replace	Importálás és csere
++	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Importálás: itt nincs fájlpárbeszéd; futtasd az ALIASEDIT parancsot a fájl tartalmával, a szövegparaméterét használva.
++	Importing a file replaces your {n} aliases, and any changes not applied yet.	Egy fájl importálása lecseréli a(z) {n} álnevedet és a még nem alkalmazott módosításokat.
++	Import…	Importálás…
++	Inches	Hüvelyk
++	Indicate dimension point to add	Jelöld meg a hozzáadandó méretpontot
++	Indicate dimension point to remove	Jelöld meg az eltávolítandó méretpontot
++	Insertion point	Beszúrási pont
++	Insertion scale	Beszúrási lépték
++	Integral	Integrál
++	Interface scale	Felület mérete
++	Internal error; press Enter to end the command	Belső hiba; nyomj Entert a parancs befejezéséhez
++	Invalid captured PAT definition	Érvénytelen rögzített PAT-definíció
++	Invisible?	Láthatatlan?
++	Island	Sziget
++	Island detection style	Szigetfelismerés stílusa
++	Isometric plane?	Izometrikus sík?
++	Items	Elemek
++	JIS	JIS
++	Jog angle	Törésszög
++	Justification	Sorkizárás
++	Keep associative objects	Asszociatív objektumok megtartása
++	Keep dim line with text	A méretvonal maradjon a szöveggel
++	Keep my aliases	Az álneveim megtartása
++	Keyboard Shortcuts	Billentyűparancsok
++	Keyboard Shortcuts...	Billentyűparancsok...
++	Kilometers	Kilométer
++	Landscape	Fekvő
++	Layouts	Elrendezések
++	Leader arrow	Mutatóvonal nyila
++	Leading	Sorköz
++	Level spacing	Szintköz
++	Levels	Szintek
++	Light Years	Fényév
++	Limits	Határok
++	Line space distance	Sorköz távolsága
++	Line space factor	Sorköz tényezője
++	Line space style	Sorköz stílusa
++	Lines	Vonalak
++	Lines & Arrows	Vonalak és nyilak
++	Linetype Manager	Vonaltípus-kezelő
++	Lock the view of viewports?	Zárolod a nézetablakok nézetét?
++	Longer click duration:	Hosszabb kattintás időtartama:
++	Lower tolerance	Alsó tűrés
++	LwPolyline	LwPolyline
++	Measure angles clockwise?	A szögeket az óramutató járásával egyezően méred?
++	Measurement	Mérés
++	Menu Bar	Menüsor
++	Meters	Méter
++	Metric (millimetres)	Metrikus (milliméter)
++	Microinches	Mikrohüvelyk
++	Microns	Mikron
++	Middle	Középen
++	Middle center	Középen középre
++	Middle left	Középen balra
++	Middle right	Középen jobbra
++	Miles	Mérföld
++	Millimeters	Milliméter
++	Mils	Mil
++	Misc	Egyéb
++	Missing captured PAT definition	Hiányzó rögzített PAT-definíció
++	Modify Dimension Style: {style}	Méretezési stílus módosítása: {style}
++	Modify...	Módosítás...
++	More than {n} aliases.	Több mint {n} álnév.
++	Move text, add leader	Szöveg mozgatása, mutatóvonallal
++	Move text, no leader	Szöveg mozgatása, mutatóvonal nélkül
++	Move/Copy/Rotate	Mozgatás/másolás/forgatás
++	Multiline: edit it with Edit Attributes	Többsoros: az Attribútumok szerkesztése paranccsal szerkesztheted
++	Multiple Insert	Többszörös beszúrás
++	Nanometers	Nanométer
++	Needs Ctrl, Alt or a function key	Ctrl, Alt vagy funkcióbillentyű kell hozzá
++	New Dimension Style: {style}	Új méretezési stílus: {style}
++	New Layout from Area...	Új elrendezés területből...
++	New UCS	Új FKR
++	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Az Új parancs és az indításkori első rajz ezeket az egységeket használja, hacsak nincs megadva alapértelmezett sablon (QNEWTEMPLATE).
++	New color	Új szín
++	New name	Új név
++	New style name	Új stílusnév
++	New...	Új...
++	Next Drawing	Következő rajz
++	Next point (Press ENTER to end tracking)	Következő pont (Enter: követés vége)
++	No alias file loaded. REINIT replaces these aliases with a file's.	Nincs betöltött álnévfájl. A REINIT egy fájl álneveire cseréli ezeket.
++	No complete line segments in the selected tile.	A kijelölt csempében nincs teljes vonalszakasz.
++	No mark: undo everything?	Nincs jelölés: mindent visszavonsz?
++	No objects selected and no command running:	Nincs kijelölt objektum és nem fut parancs:
++	Not stacked	Nincs halmozva
++	Number of objects to move	Mozgatandó objektumok száma
++	Object selected is not a polyline. Do you want to turn it into one?	A kijelölt objektum nem vonallánc. Átalakítod vonallánccá?
++	Objects	Objektumok
++	Objects selected and no command running:	Kijelölt objektumok, és nem fut parancs:
++	Obliquing	Döntés
++	Open 30	Nyitott 30
++	Open Provider File	Szolgáltatófájl megnyitása
++	Open arrow	Nyitott nyíl
++	Open folder	Mappa megnyitása
++	Opposite corner	Szemközti sarok
++	Optimize segments within polylines	Szakaszok optimalizálása vonalláncokon belül
++	Orange	Narancs
++	Orientation	Tájolás
++	Origin	Origó
++	Origin indicator	Origójelző
++	Origin indicator 2	2. origójelző
++	Ortho	Orto
++	Outside	Kívül
++	Over Ext Line 1	Az 1. segédvonal fölött
++	Over Ext Line 2	A 2. segédvonal fölött
++	Override Current Style: {style}	Aktuális stílus felülbírálása: {style}
++	Override...	Felülbírálás...
++	Overrides the dimension style. Right-click to use the style's value.	Felülbírálja a méretezési stílust. Jobb kattintással a stílus értéke lesz érvényes.
++	Overwrite	Felülírás
++	Page number	Oldalszám
++	Paper size	Papírméret
++	Parsecs	Parszek
++	Password	Jelszó
++	Paste Table	Táblázat beillesztése
++	Pattern name	Minta neve
++	Period	Periódus
++	Pick a table cell	Válassz egy táblázatcellát
++	Pick an internal point for the new boundary	Válassz egy belső pontot az új határvonalhoz
++	Pick center	Válaszd ki a középpontot
++	Pick internal point	Válassz belső pontot
++	Pick two opposite corners for the tile	Válaszd ki a csempe két szemközti sarkát
++	Pick two opposite corners to define the repeating tile	Válassz két szemközti sarkot az ismétlődő csempe megadásához
++	Plot area	Nyomtatási terület
++	Plot object lineweights	Objektumok vonalvastagságának nyomtatása
++	Plot offset	Nyomtatási eltolás
++	Plot transparency	Átlátszóság nyomtatása
++	Polar	Poláris
++	Portrait	Álló
++	Position	Pozíció
++	Precision	Pontosság
++	Preferences	Beállítások
++	Prefix and suffix	Előtag és utótag
++	Press the keys	Nyomd le a billentyűket
++	Preview of: {style}	Előnézet: {style}
++	Preview of: {style} (overrides)	Előnézet: {style} (felülbírálások)
++	Previous Drawing	Előző rajz
++	Primary Units	Elsődleges egységek
++	Printer/plotter	Nyomtató/plotter
++	Purple	Lila
++	Quick Leader	Gyors mutatóvonal
++	Radians	Radián
++	Raster Image Reference...	Raszterkép-hivatkozás...
++	Raster Images	Raszterképek
++	Realistic	Valósághű
++	Red, Green, Blue	Vörös, zöld, kék
++	Red,Green,Blue	Vörös,Zöld,Kék
++	Reference Nesting Levels	Hivatkozások beágyazási szintjei
++	Remove Style Overrides	Stílusfelülbírálások eltávolítása
++	Remove from Working Set	Eltávolítás a munkakészletből
++	Remove objects	Objektumok eltávolítása
++	Rename	Átnevezés
++	Repeat last command	Utolsó parancs ismétlése
++	Replaces the shortcut of {commands}	Felváltja ezek billentyűparancsát: {commands}
++	Reset	Visszaállítás
++	Reset the scale list to the defaults?	Visszaállítod a lépték-listát az alapértelmezésre?
++	Right angle	Derékszög
++	Right-Click Customization	Jobb kattintás testreszabása
++	Right-Click Customization...	Jobb kattintás testreszabása...
++	Rotate arrayed items?	Elforgatod a tömb elemeit?
++	Rotate arrayed objects?	Elforgatod a tömb objektumait?
++	Rotate items	Elemek elforgatása
++	Row elevation	Sormagasság
++	Row spacing	Sorköz
++	Rows	Sorok
++	Run ALIASEDIT with the file's contents using its text parameter.	Futtasd az ALIASEDIT parancsot a fájl tartalmával, a szövegparaméterét használva.
++	Sample output	Mintakimenet
++	Save Anyway	Mentés mégis
++	Save Changes	Módosítások mentése
++	Save Layout as Template	Elrendezés mentése sablonként
++	Save alias	Álnév mentése
++	Save as New Style...	Mentés új stílusként...
++	Save cancelled: {path} was not changed.	Mentés megszakítva: a(z) {path} nem változott.
++	Save changes to array?	Mented a tömb módosításait?
++	Save changes to block "{name}"?	Mented a(z) „{name}” blokk módosításait?
++	Save changes to {name}?	Mented a(z) {name} módosításait?
++	Save layer settings with views?	Mented a fóliabeállításokat a nézetekkel?
++	Save pattern	Minta mentése
++	Save to current style	Mentés az aktuális stílusba
++	Saving writes {file}	A mentés ezt írja: {file}
++	Saving {name} will remove content	A(z) {name} mentése tartalmat távolít el
++	Scale factor	Léptéktényező
++	Scale objects based on alignment points?	Méretezed az objektumokat az igazítási pontok alapján?
++	Scientific	Tudományos
++	Second point of mid	Felezőpont második pontja
++	Select a block	Válassz blokkot
++	Select a block reference	Válassz blokkhivatkozást
++	Select a content type	Válassz tartalomtípust
++	Select a leader type	Válassz mutatóvonal-típust
++	Select a multileader	Válassz többszörös mutatóvonalat
++	Select a table	Válassz táblázatot
++	Select a viewport	Válassz nézetablakot
++	Select an item in array to replace	Válaszd ki a tömb cserélendő elemét
++	Select an object to copy	Válaszd ki a másolandó objektumot
++	Select annotative objects	Válaszd ki az annotatív objektumokat
++	Select array	Válassz tömböt
++	Select attributes	Válaszd ki az attribútumokat
++	Select base dimension	Válaszd ki az alapméretet
++	Select base point of replacement objects	Válaszd ki a csereobjektumok bázispontját
++	Select block reference	Válassz blokkhivatkozást
++	Select boundaries to remove	Válaszd ki az eltávolítandó határvonalakat
++	Select boundary objects (Enter finds them)	Válaszd ki a határoló objektumokat (Enter: megkeresi őket)
++	Select clipping object	Válaszd ki a kivágó objektumot
++	Select closed boundary objects to add	Válaszd ki a hozzáadandó zárt határoló objektumokat
++	Select destination object(s)	Válaszd ki a célobjektumo(ka)t
++	Select dimension	Válassz méretet
++	Select dimension to add jog	Válaszd ki a méretet, amelyhez törést adsz
++	Select dimension to add/remove break	Válaszd ki a méretet, amelyhez megszakítást adsz vagy amelyről eltávolítod
++	Select dimensions to space	Válaszd ki a térközzel elosztandó méreteket
++	Select first mline	Válaszd ki az első mline-t
++	Select geometry to dimension	Válaszd ki a méretezendő geometriát
++	Select grip to edit array	Válassz fogantyút a tömb szerkesztéséhez
++	Select group	Válassz csoportot
++	Select hatch object	Válassz sraffozásobjektumot
++	Select item in array	Válassz elemet a tömbben
++	Select jog to remove	Válaszd ki az eltávolítandó törést
++	Select mline	Válassz mline-t
++	Select multileader to align to or [Options]	Válaszd ki a többszörös mutatóvonalat, amelyhez igazítasz, vagy [Beállítások]
++	Select new datum point	Válassz új bázispontot
++	Select object on target layer	Válassz objektumot a célfólián
++	Select object to break dimension	Válaszd ki a méretet megszakító objektumot
++	Select object to clip viewport	Válaszd ki a nézetablakot kivágó objektumot
++	Select object to count or [List/Spaces]	Válaszd ki a megszámolandó objektumot, vagy [Lista/Terek]
++	Select objects first	Előbb jelölj ki objektumokat
++	Select objects or	Jelölj ki objektumokat, vagy
++	Select objects to add to the group	Jelöld ki a csoporthoz adandó objektumokat
++	Select objects to erase or	Jelöld ki a törlendő objektumokat, vagy
++	Select objects to remove from the group	Jelöld ki a csoportból eltávolítandó objektumokat
++	Select reference objects	Jelöld ki a referenciaobjektumokat
++	Select replacement objects	Jelöld ki a csereobjektumokat
++	Select second mline	Válaszd ki a második mline-t
++	Select source object	Válaszd ki a forrásobjektumot
++	Select using two clicks only	Kijelölés csak két kattintással
++	Select viewport to clip	Válaszd ki a kivágandó nézetablakot
++	Select viewports	Válassz nézetablakokat
++	Selected Objects Effect	Kijelölt objektumok effektusa
++	Selection Preview Effect	Kijelölés-előnézet effektusa
++	Selection color	Kijelölés színe
++	Set by text style "{style}", which has a fixed height. Give the style a height of 0 to use the dimension text height.	A(z) „{style}” szövegstílus határozza meg, amelynek rögzített a magassága. Adj a stílusnak 0 magasságot, hogy a méretszöveg magassága érvényesüljön.
++	Settings	Beállítások
++	Shortcut Menu	Helyi menü
++	Shortcut Menu: always enabled	Helyi menü: mindig engedélyezve
++	Shortcut Menu: enabled when command options are present	Helyi menü: engedélyezve, ha vannak parancsbeállítások
++	Small	Kicsi
++	Some of these dimensions take their text height from a fixed-height text style.	Ezek közül néhány méret a szövegmagasságát rögzített magasságú szövegstílusból veszi.
++	Sort text top-down?	Fentről lefelé rendezed a szöveget?
++	Source	Forrás
++	Space	Szóköz
++	Spacing	Térköz
++	Specify X scale factor	Add meg az X léptéktényezőt
++	Specify Z scale factor or	Add meg a Z léptéktényezőt, vagy
++	Specify a fit tolerance	Add meg az illesztési tűrést
++	Specify a point on the spline <exit>	Adj meg egy pontot a spline-on <kilépés>
++	Specify a precision	Add meg a pontosságot
++	Specify angle for dimension text	Add meg a méretszöveg szögét
++	Specify base point of objects	Add meg az objektumok bázispontját
++	Specify block attachment	Add meg a blokk-csatolást
++	Specify center location override	Add meg a középpont helyének felülbírálását
++	Specify center of isocircle	Add meg az izokör középpontját
++	Specify center of view box	Add meg a nézetdoboz középpontját
++	Specify center point	Add meg a középpontot
++	Specify chamfer angle from the first line	Add meg a letörés szögét az első vonaltól
++	Specify chamfer length on the first line	Add meg a letörés hosszát az első vonalon
++	Specify change point	Add meg a módosítási pontot
++	Specify clipping boundary or select invert option	Add meg a kivágási határt, vagy válaszd a fordított beállítást
++	Specify collected multileader location or [Vertical/Horizontal/Wrap]	Add meg az összegyűjtött többszörös mutatóvonal helyét, vagy [Függőleges/Vízszintes/Tördelés]
++	Specify column height	Add meg az oszlopmagasságot
++	Specify column width	Add meg az oszlopszélességet
++	Specify control point	Add meg a vezérlőpontot
++	Specify control point <exit>	Add meg a vezérlőpontot <kilépés>
++	Specify diameter of isocircle	Add meg az izokör átmérőjét
++	Specify dimension line position	Add meg a méretvonal helyét
++	Specify direction	Add meg az irányt
++	Specify direction (first point)	Add meg az irányt (első pont)
++	Specify direction (second point)	Add meg az irányt (második pont)
++	Specify direction of chord for arc	Add meg az ív húrjának irányát
++	Specify direction of vertex tangent	Add meg a csúcspont érintőjének irányát
++	Specify displacement	Add meg az elmozdulást
++	Specify displacement base point	Add meg az elmozdulás bázispontját
++	Specify distance between columns (|||)	Add meg az oszlopok közötti távolságot (|||)
++	Specify end tangent	Add meg a végérintőt
++	Specify endpoint of the arc	Add meg az ív végpontját
++	Specify existing fit point <exit>	Add meg a meglévő illesztési pontot <kilépés>
++	Specify first break point	Add meg az első töréspontot
++	Specify first corner of the model area to show in the layout, or press ENTER for the whole drawing	Add meg a modelltér elrendezésben mutatandó területének első sarkát, vagy nyomj Entert a teljes rajzhoz
++	Specify first corner of the unit cell	Add meg az egységcella első sarkát
++	Specify first fence point	Add meg az első kerítéspontot
++	Specify first point for arc length dimension	Add meg az ívhosszméret első pontját
++	Specify first point for breakline	Add meg a szakadásvonal első pontját
++	Specify first point or [Options]	Add meg az első pontot, vagy [Beállítások]
++	Specify fit point	Add meg az illesztési pontot
++	Specify fourth point or	Add meg a negyedik pontot, vagy
++	Specify gutter width	Add meg a hasábköz szélességét
++	Specify included angle for arc	Add meg az ív középponti szögét
++	Specify insertion point of the table	Add meg a táblázat beszúrási pontját
++	Specify jog location	Add meg a törés helyét
++	Specify jog location (or press ENTER)	Add meg a törés helyét (vagy nyomj Entert)
++	Specify leader arrowhead location or [Remove leaders]	Add meg a mutatóvonal nyílhegyének helyét, vagy [Mutatóvonalak eltávolítása]
++	Specify leader start point	Add meg a mutatóvonal kezdőpontját
++	Specify leaders to remove	Add meg az eltávolítandó mutatóvonalakat
++	Specify leaders to remove or [Add leaders]	Add meg az eltávolítandó mutatóvonalakat, vagy [Mutatóvonalak hozzáadása]
++	Specify length of line	Add meg a vonal hosszát
++	Specify linetype name	Add meg a vonaltípus nevét
++	Specify location for break symbol	Add meg a szakadásjel helyét
++	Specify location of the text	Add meg a szöveg helyét
++	Specify new angle	Add meg az új szöget
++	Specify new block insertion point	Add meg a blokk új beszúrási pontját
++	Specify new block rotation angle	Add meg a blokk új elforgatási szögét
++	Specify new circle radius	Add meg a kör új sugarát
++	Specify new elevation	Add meg az új szintmagasságot
++	Specify new fit point <exit>	Add meg az új illesztési pontot <kilépés>
++	Specify new height	Add meg az új magasságot
++	Specify new length	Add meg az új hosszt
++	Specify new linetype scale	Add meg az új vonaltípus-léptéket
++	Specify new location	Add meg az új helyet
++	Specify new location for dimension text	Add meg a méretszöveg új helyét
++	Specify new point on spline <exit>	Add meg az új pontot a spline-on <kilépés>
++	Specify new rotation angle	Add meg az új elforgatási szöget
++	Specify new text insertion point	Add meg a szöveg új beszúrási pontját
++	Specify new thickness	Add meg az új vastagságot
++	Specify next fence point	Add meg a következő kerítéspontot
++	Specify number of columns	Add meg az oszlopok számát
++	Specify other corner	Add meg a másik sarkot
++	Specify quadrant	Add meg a negyedet
++	Specify radius	Add meg a sugarat
++	Specify radius of isocircle	Add meg az izokör sugarát
++	Specify reference angle	Add meg a referenciaszöget
++	Specify reference length	Add meg a referenciahosszt
++	Specify rotation around major axis	Add meg a nagytengely körüli forgatást
++	Specify scale factor for XYZ axes	Add meg az XYZ tengelyek léptéktényezőjét
++	Specify second point for arc length dimension	Add meg az ívhosszméret második pontját
++	Specify second point for breakline	Add meg a szakadásvonal második pontját
++	Specify second point on arc	Add meg az ív második pontját
++	Specify size of view box	Add meg a nézetdoboz méretét
++	Specify spacing	Add meg a térközt
++	Specify start tangent	Add meg a kezdőérintőt
++	Specify temporary OTRACK point	Add meg az ideiglenes OTRACK-pontot
++	Specify text height	Add meg a szövegmagasságot
++	Specify the angle between items	Add meg az elemek közötti szöget
++	Specify the angle to fill (+=ccw, -=cw)	Add meg a kitöltendő szöget (+ = óramutatóval ellentétes, − = óramutatóval egyező)
++	Specify the distance between columns (|||)	Add meg az oszlopok közötti távolságot (|||)
++	Specify the incrementing elevation between rows	Add meg a sorok közötti szintmagasság-növekményt
++	Specify the new angle	Add meg az új szöget
++	Specify the pattern origin	Add meg a minta origóját
++	Specify the reference angle	Add meg a referenciaszöget
++	Specify the tangent direction for the start point of arc	Add meg az ív kezdőpontjának érintőirányát
++	Specify third point	Add meg a harmadik pontot
++	Specify tolerance	Add meg a tűrést
++	Specify total width	Add meg a teljes szélességet
++	Specify view twist angle	Add meg a nézet csavarási szögét
++	Specify width	Add meg a szélességet
++	Specify zoom scale factor	Add meg a nagyítás léptéktényezőjét
++	Start with	Kezdés ezzel:
++	Style	Stílus
++	Styles	Stílusok
++	Styles in use	Használt stílusok
++	Suppress arrows	Nyilak elhagyása
++	Surveyor's Units	Földmérési egységek
++	Symbols and Arrows	Jelek és nyilak
++	Tag	Címke
++	Tag: {tag}	Címke: {tag}
++	Text Style	Szövegstílus
++	Text alignment X	Szövegigazítás X
++	Text alignment Y	Szövegigazítás Y
++	Text and arrows	Szöveg és nyilak
++	Text inside	Szöveg belül
++	Text inside align	Belső szöveg igazítása
++	Text movement	Szöveg mozgatása
++	Text offset	Szöveg eltolása
++	Text outside align	Külső szöveg igazítása
++	Text pos hor	Szöveg vízszintes helyzete
++	Text pos vert	Szöveg függőleges helyzete
++	Text position X	Szöveg X helyzete
++	Text position Y	Szöveg Y helyzete
++	Text rotation	Szöveg elforgatása
++	Text vertical position	Szöveg függőleges helyzete
++	The attributes changed: the value was not applied.	Az attribútumok megváltoztak: az érték nem lett alkalmazva.
++	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	A jelenlegi fájl nem tűnik épnek, ezért a(z) {name} változatlan marad, a jelenlegi fájl pedig felülíródik.
++	The current file is kept as {name} until the next save.	A jelenlegi fájl a következő mentésig {name} néven megmarad.
++	Thicken	Vastagítás
++	This format can't keep these objects yet: {objects}.	Ez a formátum még nem tudja megtartani ezeket az objektumokat: {objects}.
++	Tick size	Jelölésméret
++	Tolerance height	Tűrés magassága
++	Tolerance pos vert	Tűrés függőleges helyzete
++	Tolerance precision	Tűrés pontossága
++	Tolerance zero suppression	Tűrés nulláinak elhagyása
++	Tolerances	Tűrések
++	Top	Felül
++	Top center	Felül középen
++	Trailing	Záró
++	Turn on time-sensitive right-click	Időérzékeny jobb kattintás bekapcsolása
++	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Kikapcsolva a CADCraft magától soha nem kínál frissítést; a Súgó ▸ Frissítések keresése… továbbra is keres.
++	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Kikapcsolva a parancs futása közbeni jobb kattintás azt teszi, amit a Jobb kattintás testreszabása a Parancsmódhoz beállít.
++	Type an alias name.	Írj be egy álnevet.
++	Type of boundary object	Határoló objektum típusa
++	Type something to find	Írj be valamit a kereséshez
++	UCS	FKR
++	UCS Icon at Origin	FKR-ikon az origóban
++	US Survey Feet	USA földmérési láb
++	US Survey Inch	USA földmérési hüvelyk
++	US Survey Mile	USA földmérési mérföld
++	US Survey Yard	USA földmérési yard
++	Undo Group of commands	Parancscsoport visszavonása
++	Unitless	Egység nélküli
++	Units	Mértékegységek
++	Units of new drawings	Új rajzok egységei
++	Units to scale inserted content	A beszúrt tartalom léptékezésének egységei
++	Unlock	Zárolás feloldása
++	Unnamed	Névtelen
++	Upper tolerance	Felső tűrés
++	Upside down	Fejjel lefelé
++	Use landing	Kiállás használata
++	Use spaces between dashes: positive draws, negative skips, zero marks a dot.	Használj térközöket a szaggatások között: pozitív rajzol, negatív kihagy, nulla pontot jelöl.
++	Use the style's value	A stílus értékének használata
++	Values typed at the command line work too	A parancssorba írt értékek is működnek
++	Variable	Változó
++	Verify each name to be purged?	Egyenként megerősíted a kitisztítandó neveket?
++	Where should the data go?	Hová kerüljenek az adatok?
++	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	Parancs futása közben a rövid kattintás Enter, a hosszabb pedig megnyitja a helyi menüt.
++	While a command runs:	Parancs futása közben:
++	Who Has	Ki használja
++	Width	Szélesség
++	Window <	Ablak <
++	Windows desktop	Windows asztal
++	Wireframe	Drótváz
++	With	Erre
++	With no command running, a quick click repeats the last command or runs what was typed.	Ha nem fut parancs, a rövid kattintás megismétli az utolsó parancsot, vagy lefuttatja a beírtat.
++	Word-wrap text?	Tördeled a szöveget?
++	World	Világ
++	Write Block Pick	Blokkírás – kiválasztás
++	X offset (mm)	X eltolás (mm)
++	Xref	Külső hivatkozás
++	Xref Clip Frame	Külső hivatkozás kivágási kerete
++	Y offset (mm)	Y eltolás (mm)
++	Yards	Yard
++	Your changes will be lost if you don't save them.	Ha nem mented, a módosításaid elvesznek.
++	Zero suppression	Nullák elhagyása
++	overrides built-in	felülírja a beépítettet
++	{alias} is already defined; select it and use Edit.	A(z) {alias} már definiálva van; jelöld ki, és használd a Szerkesztés gombot.
++	{command} is an unknown command.	A(z) {command} ismeretlen parancs.
++	{count} differences	{count} eltérés
++	{count} more types	még {count} típus
++	{n} commit	{n} commit
++	{n} contributor	{n} közreműködő
++	{n} in the working set	{n} a munkakészletben
++	{n} more warnings; see the command line.	További {n} figyelmeztetés; lásd a parancssort.
++	{property}: that value can't be used here.	{property}: ez az érték itt nem használható.
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 4bb5530f..2e308efd 100644
+index 4bb5530f..5c61b432 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -1381,3 +1381,35 @@ menu	View	Vizualizare
+@@ -1381,3 +1381,886 @@ menu	View	Vizualizare
  	The plot made no PDF to print.	Plotarea nu a produs un PDF de imprimat.
  	Sending to the printer	Se trimite la imprimanta
  	CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
@@ -109,3 +961,854 @@ index 4bb5530f..2e308efd 100644
 +	Additional Tools	Instrumente suplimentare
 +	Use system title bar	Utilizare bară de titlu a sistemului
 +	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Afișează o bară de titlu simplă pentru butoanele ferestrei deasupra celei proprii a CADCraft. GNOME nu desenează bare de titlu pentru aplicații, deci aceasta nu urmează tema sa.
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	(1, 2, 4, 8, 16, 32, 64, 128, or 256)	(1, 2, 4, 8, 16, 32, 64, 128 sau 256)
++	3 Point	3 puncte
++	<Offset>	<Decalaj>
++	<style overrides>	<suprascrieri de stil>
++	>> Expression	>> Expresie
++	A dimension style with this name already exists.	Există deja un stil de cotare cu acest nume.
++	A segment is too small for the tile capture precision.	Un segment este prea mic pentru precizia de captare a plăcilor.
++	A shortcut you give wins over CADCraft's own. Changes apply at once and are kept for next time.	O comandă rapidă dată de dvs. are prioritate față de cea a CADCraft. Modificările se aplică imediat și se păstrează pentru data viitoare.
++	Above	Deasupra
++	Above text	Deasupra textului
++	Add line family	Adăugare familie de linii
++	Add…	Adăugare…
++	Alias	Alias
++	Alias file: {file}	Fișier de aliasuri: {file}
++	Alias files (PGP)	Fișiere de aliasuri (PGP)
++	Aliases are saved in your CADCraft profile and survive restarts.	Aliasurile sunt salvate în profilul dvs. CADCraft și se păstrează după reporniri.
++	Align block with object?	Aliniați blocul cu obiectul?
++	All properties of {style}	Toate proprietățile pentru {style}
++	All styles	Toate stilurile
++	Alt enabled	Unități alternative activate
++	Alt format	Format alternativ
++	Alt precision	Precizie alternativă
++	Alt prefix	Prefix alternativ
++	Alt prefix and suffix	Prefix și sufix alternative
++	Alt round	Rotunjire alternativă
++	Alt scale factor	Factor de scară alternativ
++	Alt suffix	Sufix alternativ
++	Alt zero suppression	Suprimare zerouri alternativă
++	Alternate Units	Unități alternative
++	Analyze Usage	Analiză utilizare
++	Angle between	Unghi între
++	Angle format	Format unghi
++	Angle precision	Precizie unghi
++	Angstroms	Angstromi
++	Angular zero suppression	Suprimare zerouri unghiulare
++	Annotation	Adnotare
++	Annotative	Adnotativ
++	Apply to Layout	Aplicare la aspect
++	Arc length symbol	Simbol lungime arc
++	Architectural	Arhitectural
++	Architectural stacked	Arhitectural suprapus
++	Architectural tick	Bifă arhitecturală
++	Arrow 1	Săgeata 1
++	Arrow 2	Săgeata 2
++	Arrow size	Dimensiune săgeată
++	Arrowheads	Vârfuri de săgeată
++	Arrows	Săgeți
++	Associate the hatch with the new boundary?	Asociați hașura cu noul contur?
++	Associative dimension priority	Prioritate cotare asociativă
++	Astronomical Units	Unități astronomice
++	At Ext Line 1	La linia de extensie 1
++	At Ext Line 2	La linia de extensie 2
++	At least	Cel puțin
++	Attributes	Atribute
++	AutoLISP (LSP)	AutoLISP (LSP)
++	Back	Înapoi
++	Back to CADCraft's shortcut	Înapoi la comanda rapidă CADCraft
++	Backup copies are off, so the current file will be replaced.	Copiile de rezervă sunt dezactivate, deci fișierul curent va fi înlocuit.
++	Backup copy	Copie de rezervă
++	Backwards	Invers
++	Base point	Punct de bază
++	Baseline spacing	Spațiere linie de bază
++	Before text	Înainte de text
++	Below	Dedesubt
++	Best fit	Potrivire optimă
++	Black	Negru
++	Block name:	Nume bloc:
++	Both	Ambele
++	Bottom	Jos
++	Bottom center	Jos la centru
++	Box blank	Pătrat gol
++	Box filled	Pătrat plin
++	Break-line Symbol	Simbol linie de rupere
++	Breakline extension distance	Distanță de extensie linie de rupere
++	Breakline symbol size	Dimensiune simbol linie de rupere
++	Bring to front	În prim-plan
++	CADCraft	CADCraft
++	Calculate rectangle dimensions based on	Calcul dimensiuni dreptunghi pe baza
++	Capture hatch tile	Captare placă de hașură
++	Capture square tile from drawing	Captare placă pătrată din desen
++	Center mark size	Dimensiune marcaj de centru
++	Center the plot	Centrare plotare
++	Centimeters	Centimetri
++	Change	Modificare
++	Change Properties	Modificare proprietăți
++	Check for updates when CADCraft starts	Căutare actualizări la pornirea CADCraft
++	Check the pattern name, spacing and dash values.	Verificați numele modelului, spațierea și valorile liniuțelor.
++	Choose mode for selected object conversion	Alegeți modul pentru conversia obiectului selectat
++	Choose the command the alias starts.	Alegeți comanda pe care o pornește aliasul.
++	Clip Xref	Decupare Xref
++	Closed blank	Închis gol
++	Closed filled	Închis plin
++	Column spacing	Spațiere între coloane
++	Columns	Coloane
++	Combine collinear objects that meet end to end	Combinare obiecte coliniare care se întâlnesc cap la cap
++	Combine collinear objects that partially overlap	Combinare obiecte coliniare care se suprapun parțial
++	Combine identical rows?	Combinați rândurile identice?
++	Combine layer property changes into one undo step?	Combinați modificările proprietăților straturilor într-un singur pas de anulare?
++	Combine text into a single MTEXT?	Combinați textul într-un singur MTEXT?
++	Combine zooms and pans into one undo step?	Combinați zoomurile și deplasările într-un singur pas de anulare?
++	Comma	Virgulă
++	Command	Comandă
++	Command Mode	Mod comandă
++	Compare	Comparare
++	Compare Dimension Styles	Comparare stiluri de cotare
++	Compare...	Comparare...
++	Constant	Constantă
++	Constant?	Constant?
++	Continuous	Continuu
++	Convert Lines and Arcs to polylines	Conversie linii și arce în polilinii
++	Convert Text to Mtext	Conversie text în Mtext
++	Create	Creare
++	Create New Dimension Style	Creare stil de cotare nou
++	Create a custom hatch pattern	Creare model de hașură personalizat
++	Create associative array	Creare matrice asociativă
++	Create backup copy with each save	Creare copie de rezervă la fiecare salvare
++	Current	Curent
++	Current dimension style: {style}	Stil de cotare curent: {style}
++	Customize	Personalizare
++	DView	DView
++	DXF 2010 and earlier keep them. Use Save As to keep them in the drawing.	DXF 2010 și versiunile anterioare le păstrează. Folosiți Salvare ca pentru a le păstra în desen.
++	DXF keeps them. Use Save As to keep them in the drawing.	DXF le păstrează. Folosiți Salvare ca pentru a le păstra în desen.
++	Dash	Linie
++	Dashed	Întrerupt
++	Dashes	Linii întrerupte
++	Datum triangle	Triunghi de referință
++	Datum triangle filled	Triunghi de referință plin
++	Decameters	Decametri
++	Decimal	Zecimal
++	Decimal Degrees	Grade zecimale
++	Decimal degrees	Grade zecimale
++	Decimal separator	Separator zecimal
++	Decimeters	Decimetri
++	Default Mode	Mod implicit
++	Define each corner of the selection window with a separate click.	Definiți fiecare colț al ferestrei de selecție cu un clic separat.
++	Deg/Min/Sec	Grd/Min/Sec
++	Degrees Minutes Seconds	Grade minute secunde
++	Delete old boundary(s)?	Ștergeți conturul (conturuile) vechi?
++	Destination	Destinație
++	Diagonal stacking	Suprapunere diagonală
++	Dim line color	Culoare linie de cotă
++	Dim line ext	Extensie linie de cotă
++	Dim line forced	Linie de cotă forțată
++	Dim line linetype	Tip de linie al liniei de cotă
++	Dim line lineweight	Grosime linie de cotă
++	Dim prefix	Prefix cotă
++	Dim roundoff	Rotunjire cotă
++	Dim scale linear	Scară liniară cotă
++	Dim scale overall	Scară generală cotă
++	Dim suffix	Sufix cotă
++	Dim units	Unități cotă
++	Dimension Style	Stil de cotare
++	Dimension Style Manager	Manager stiluri de cotare
++	Dimension Style Overrides	Suprascrieri stil de cotare
++	Dimensions	Dimensiuni
++	Discard	Renunțare
++	Discard Changes	Renunțare la modificări
++	Don't Save	Nu salvați
++	Dot	Punct
++	Dot blank	Punct gol
++	Dot small	Punct mic
++	Drafting mode?	Mod de desenare?
++	Drawing	Desen
++	Drawing Units	Unități desen
++	ENTER	ENTER
++	Edit Attributes	Editare atribute
++	Edit Command Aliases (PGP)...	Editare aliasuri de comenzi (PGP)...
++	Edit Mode	Mod editare
++	Edit Reference	Editare referință
++	Edit attributes one at a time?	Editați atributele pe rând?
++	Edit only attributes visible on screen?	Editați doar atributele vizibile pe ecran?
++	Edit path for which xref(s)	Editare cale pentru care xref-uri
++	Edit…	Editare…
++	End	Sfârșit
++	Engineering	Inginerie
++	Enter Trim mode option	Introduceți opțiunea pentru modul Decupare
++	Enter UNDO Auto mode	Introduceți modul UNDO Auto
++	Enter X scale factor, specify opposite corner	Introduceți factorul de scară X, specificați colțul opus
++	Enter Y scale factor	Introduceți factorul de scară Y
++	Enter a boundary loop number to remove (starting at 1)	Introduceți numărul buclei de contur de eliminat (începând de la 1)
++	Enter a configuration option	Introduceți o opțiune de configurare
++	Enter a default viewport visibility option	Introduceți o opțiune implicită de vizibilitate în fereastra de vizualizare
++	Enter a group description	Introduceți o descriere a grupului
++	Enter a group name	Introduceți un nume de grup
++	Enter a group option	Introduceți o opțiune de grup
++	Enter a hatch option	Introduceți o opțiune de hașură
++	Enter a loaded linetype name	Introduceți numele unui tip de linie încărcat
++	Enter a name for the new plotter	Introduceți un nume pentru noul plotter
++	Enter a new name for the group	Introduceți un nume nou pentru grup
++	Enter a plotter option	Introduceți o opțiune de plotter
++	Enter a plotting preference	Introduceți o preferință de plotare
++	Enter a projection option	Introduceți o opțiune de proiecție
++	Enter a property to turn on or off	Introduceți o proprietate de activat sau dezactivat
++	Enter a scale factor (nX or nXP)	Introduceți un factor de scară (nX sau nXP)
++	Enter a text edit mode option	Introduceți o opțiune pentru modul de editare a textului
++	Enter an UNDO control option	Introduceți o opțiune de control UNDO
++	Enter an annotation option	Introduceți o opțiune de adnotare
++	Enter an implied edge extension mode	Introduceți un mod de extensie a muchiei implicite
++	Enter an option [Add/Remove] <Add>	Introduceți o opțiune [Adăugare/Eliminare] <Adăugare>
++	Enter an option to change	Introduceți o opțiune de modificat
++	Enter array type	Introduceți tipul matricei
++	Enter attribute tag	Introduceți eticheta atributului
++	Enter attribute tag specification	Introduceți specificația etichetei atributului
++	Enter attribute value specification	Introduceți specificația valorii atributului
++	Enter attribute visibility setting	Introduceți setarea de vizibilitate a atributului
++	Enter block name or select a block reference	Introduceți numele blocului sau selectați o referință de bloc
++	Enter block name or select a block reference [?]	Introduceți numele blocului sau selectați o referință de bloc [?]
++	Enter block name specification	Introduceți specificația numelui blocului
++	Enter block names to extract	Introduceți numele blocurilor de extras
++	Enter block(s) to list	Introduceți blocul (blocurile) de listat
++	Enter choice, 1 to 5	Introduceți opțiunea, de la 1 la 5
++	Enter clipping option	Introduceți opțiunea de decupare
++	Enter color name or number (1-255)	Introduceți numele sau numărul culorii (1-255)
++	Enter column type	Introduceți tipul coloanei
++	Enter decimal places of accuracy (0 to 16)	Introduceți numărul de zecimale de precizie (0 - 16)
++	Enter distance between rows or specify unit cell (---)	Introduceți distanța dintre rânduri sau specificați celula unitate (---)
++	Enter file name	Introduceți numele fișierului
++	Enter first angle constraint	Introduceți prima constrângere de unghi
++	Enter first line of annotation text or	Introduceți primul rând al textului de adnotare sau
++	Enter first tolerance value	Introduceți prima valoare de toleranță
++	Enter fit tolerance	Introduceți toleranța de potrivire
++	Enter fuzz distance	Introduceți distanța de toleranță
++	Enter geometric characteristic	Introduceți caracteristica geometrică
++	Enter group description	Introduceți descrierea grupului
++	Enter group name	Introduceți numele grupului
++	Enter group name(s) to list	Introduceți numele grupului (grupurilor) de listat
++	Enter inspection rate	Introduceți rata de inspecție
++	Enter inspection shape	Introduceți forma de inspecție
++	Enter justification	Introduceți alinierea
++	Enter knot parameterization	Introduceți parametrizarea nodurilor
++	Enter label (press ENTER for none)	Introduceți eticheta (apăsați ENTER pentru niciuna)
++	Enter layer description	Introduceți descrierea stratului
++	Enter layer name	Introduceți numele stratului
++	Enter layer name to make current	Introduceți numele stratului de făcut curent
++	Enter layer name(s) to change default viewport visibility	Introduceți numele straturilor pentru care se schimbă vizibilitatea implicită în fereastra de vizualizare
++	Enter layer name(s) to list	Introduceți numele stratului (straturilor) de listat
++	Enter layer option for offset objects	Introduceți opțiunea de strat pentru obiectele decalate
++	Enter layout name for copy	Introduceți numele aspectului pentru copie
++	Enter layout name(s) to list	Introduceți numele aspectului (aspectelor) de listat
++	Enter layout option	Introduceți opțiunea de aspect
++	Enter layout to make current	Introduceți aspectul de făcut curent
++	Enter layout to rename	Introduceți aspectul de redenumit
++	Enter layout to save to template	Introduceți aspectul de salvat în șablon
++	Enter leader format option	Introduceți opțiunea de format al liniei de indicație
++	Enter line spacing factor or distance	Introduceți factorul sau distanța de spațiere între rânduri
++	Enter line spacing type	Introduceți tipul de spațiere între rânduri
++	Enter linetype(s) to load	Introduceți tipul (tipurile) de linie de încărcat
++	Enter lineweight (0.0mm - 2.11mm)	Introduceți grosimea liniei (0.0mm - 2.11mm)
++	Enter magnification or height	Introduceți mărirea sau înălțimea
++	Enter maximum part height	Introduceți înălțimea maximă a părții
++	Enter mline editing option	Introduceți opțiunea de editare mline
++	Enter mline style name or [?]	Introduceți numele stilului mline sau [?]
++	Enter name for new layer (becomes the current layer)	Introduceți numele noului strat (devine stratul curent)
++	Enter name for new scale	Introduceți numele noii scări
++	Enter name for new viewport configuration	Introduceți numele noii configurații de ferestre de vizualizare
++	Enter name list for new layer(s)	Introduceți lista de nume pentru noul (noile) strat(uri)
++	Enter name of LISP file to load	Introduceți numele fișierului LISP de încărcat
++	Enter name of block to manage	Introduceți numele blocului de gestionat
++	Enter name of block to sync	Introduceți numele blocului de sincronizat
++	Enter name of breakline symbol block (. for the built-in symbol)	Introduceți numele blocului simbolului de linie de rupere (. pentru simbolul încorporat)
++	Enter name of drawing file to recover	Introduceți numele fișierului de desen de recuperat
++	Enter name of existing block	Introduceți numele unui bloc existent
++	Enter name of layout to copy	Introduceți numele aspectului de copiat
++	Enter name of layout to delete	Introduceți numele aspectului de șters
++	Enter name of linetype file	Introduceți numele fișierului de tipuri de linie
++	Enter name of new layout	Introduceți numele noului aspect
++	Enter name of output file	Introduceți numele fișierului de ieșire
++	Enter name of scale to delete	Introduceți numele scării de șters
++	Enter name of script file	Introduceți numele fișierului script
++	Enter name of viewport configuration to restore	Introduceți numele configurației de ferestre de vizualizare de restaurat
++	Enter name(s) of new layers frozen in all viewports	Introduceți numele noilor straturi înghețate în toate ferestrele de vizualizare
++	Enter name(s) of viewport configurations to delete	Introduceți numele configurației (configurațiilor) de ferestre de vizualizare de șters
++	Enter name(s) of viewport configurations to list	Introduceți numele configurației (configurațiilor) de ferestre de vizualizare de listat
++	Enter name(s) to purge	Introduceți numele de curățat
++	Enter named scale to add	Introduceți scara denumită de adăugat
++	Enter named scale to delete	Introduceți scara denumită de șters
++	Enter new attribute value	Introduceți noua valoare a atributului
++	Enter new color	Introduceți noua culoare
++	Enter new default value	Introduceți noua valoare implicită
++	Enter new dimension text	Introduceți noul text al cotei
++	Enter new group name	Introduceți noul nume al grupului
++	Enter new layer name	Introduceți noul nume al stratului
++	Enter new layout name	Introduceți noul nume al aspectului
++	Enter new linetype name	Introduceți noul nume al tipului de linie
++	Enter new linetype scale factor	Introduceți noul factor de scară al tipului de linie
++	Enter new lineweight	Introduceți noua grosime a liniei
++	Enter new order	Introduceți noua ordine
++	Enter new prompt	Introduceți noul mesaj de solicitare
++	Enter new string	Introduceți noul șir
++	Enter new tag	Introduceți noua etichetă
++	Enter new text style	Introduceți noul stil de text
++	Enter new value for CONSTRAINTINFER	Introduceți noua valoare pentru CONSTRAINTINFER
++	Enter new value for PICKSTYLE	Introduceți noua valoare pentru PICKSTYLE
++	Enter new value for THICKNESS	Introduceți noua valoare pentru THICKNESS
++	Enter new value for XCLIPFRAME	Introduceți noua valoare pentru XCLIPFRAME
++	Enter next line of annotation text	Introduceți următorul rând al textului de adnotare
++	Enter next line of text (empty line to finish)	Introduceți următorul rând de text (rând gol pentru a termina)
++	Enter number of actions	Introduceți numărul de acțiuni
++	Enter number of columns (|||)	Introduceți numărul de coloane (|||)
++	Enter number of digits to right of decimal point (0 to 8)	Introduceți numărul de cifre după virgulă (0 - 8)
++	Enter number of fractional places for display of angles (0 to 8)	Introduceți numărul de zecimale pentru afișarea unghiurilor (0 - 8)
++	Enter number of items in array	Introduceți numărul de elemente din matrice
++	Enter number of rows (---)	Introduceți numărul de rânduri (---)
++	Enter object ordering option	Introduceți opțiunea de ordonare a obiectelor
++	Enter object type to rename	Introduceți tipul de obiect de redenumit
++	Enter obliquing angle (press ENTER for none)	Introduceți unghiul de înclinare (apăsați ENTER pentru niciunul)
++	Enter old group name	Introduceți vechiul nume al grupului
++	Enter old layer name	Introduceți vechiul nume al stratului
++	Enter option	Introduceți opțiunea
++	Enter option [Save/Discard reference changes] <Save>	Introduceți opțiunea [Salvare/Renunțare la modificările referinței] <Salvare>
++	Enter properties to match (SELECTSIMILARMODE bit code)	Introduceți proprietățile de potrivit (cod de biți SELECTSIMILARMODE)
++	Enter property to change	Introduceți proprietatea de modificat
++	Enter scale ratio (paper units:drawing units)	Introduceți raportul de scară (unități hârtie:unități desen)
++	Enter second angle constraint	Introduceți a doua constrângere de unghi
++	Enter second tolerance value	Introduceți a doua valoare de toleranță
++	Enter spline creation method	Introduceți metoda de creare a splinei
++	Enter string to change	Introduceți șirul de modificat
++	Enter style name	Introduceți numele stilului
++	Enter symbol type to bind	Introduceți tipul de simbol de legat
++	Enter target layer name	Introduceți numele stratului țintă
++	Enter template file name	Introduceți numele fișierului șablon
++	Enter the distance between rows or specify unit cell (---)	Introduceți distanța dintre rânduri sau specificați celula unitate (---)
++	Enter the drawing to compare with (an open drawing's name or a file path)	Introduceți desenul cu care se compară (numele unui desen deschis sau o cale de fișier)
++	Enter the maximum points for leader line	Introduceți numărul maxim de puncte pentru linia de indicație
++	Enter the name of the block to replace	Introduceți numele blocului de înlocuit
++	Enter the number of columns	Introduceți numărul de coloane
++	Enter the number of columns (|||)	Introduceți numărul de coloane (|||)
++	Enter the number of items in the array	Introduceți numărul de elemente din matrice
++	Enter the number of levels	Introduceți numărul de niveluri
++	Enter the number of operations to undo	Introduceți numărul de operații de anulat
++	Enter the number of rows	Introduceți numărul de rânduri
++	Enter the number of rows (---)	Introduceți numărul de rânduri (---)
++	Enter the output	Introduceți ieșirea
++	Enter the paper name	Introduceți numele hârtiei
++	Enter the paper width,height in mm	Introduceți lățimea,înălțimea hârtiei în mm
++	Enter the plotter to add a paper size to	Introduceți plotterul la care se adaugă o dimensiune de hârtie
++	Enter the plotter to delete	Introduceți plotterul de șters
++	Enter the type of array	Introduceți tipul matricei
++	Enter tolerance location	Introduceți poziția toleranței
++	Enter transparency value	Introduceți valoarea transparenței
++	Enter transparency value (0-90)	Introduceți valoarea transparenței (0-90)
++	Enter trim method	Introduceți metoda de decupare
++	Enter type of dimension editing	Introduceți tipul de editare a cotei
++	Enter type of unused objects to purge	Introduceți tipul obiectelor neutilizate de curățat
++	Enter type of value modification	Introduceți tipul de modificare a valorii
++	Enter value	Introduceți valoarea
++	Enter variable name	Introduceți numele variabilei
++	Enter view name to restore	Introduceți numele vederii de restaurat
++	Enter view name to save	Introduceți numele vederii de salvat
++	Enter view name(s) to delete	Introduceți numele vederii (vederilor) de șters
++	Enter view name(s) to list	Introduceți numele vederii (vederilor) de listat
++	Enter viewport arrangement	Introduceți aranjamentul ferestrelor de vizualizare
++	Enter viewport configuration name	Introduceți numele configurației ferestrelor de vizualizare
++	Enter what to pick	Introduceți ce se alege
++	Enter xref(s) to list	Introduceți xref-ul (xref-urile) de listat
++	Erase polyline?	Ștergeți polilinia?
++	Erase source object after offsetting?	Ștergeți obiectul sursă după decalare?
++	Erase source objects?	Ștergeți obiectele sursă?
++	Exactly	Exact
++	Exit	Ieșire
++	Explode Attributes to Text	Descompunere atribute în text
++	Express Tools	Express Tools
++	Ext line 1 linetype	Tip de linie linia de extensie 1
++	Ext line 2 linetype	Tip de linie linia de extensie 2
++	Ext line color	Culoare linie de extensie
++	Ext line ext	Extensie linie de extensie
++	Ext line fixed	Linie de extensie fixă
++	Ext line length	Lungime linie de extensie
++	Ext line lineweight	Grosime linie de extensie
++	Ext line offset	Decalaj linie de extensie
++	Extended Trim	Decupare extinsă
++	Face	Față
++	Feet	Picioare
++	Fill angle	Unghi de umplere
++	First corner	Primul colț
++	First point of mid	Primul punct pentru mijloc
++	First tracking point	Primul punct de urmărire
++	Fit	Potrivire
++	Fit to paper	Potrivire la hârtie
++	Fix any errors detected?	Corectați erorile detectate?
++	Font	Font
++	Fraction format	Format fracție
++	Fractional	Fracționar
++	Fractional stacked	Fracționar suprapus
++	Front	Față
++	Generate Boundary	Generare contur
++	Get from the drawing or [Point/Distance/Angle/Intersection]	Preluare din desen sau [Punct/Distanță/Unghi/Intersecție]
++	Gigameters	Gigametri
++	Gradians	Gradiani
++	Grads	Grade centezimale
++	Grid	Grilă
++	Guide crosshairs along cloud path	Ghidare cursor în cruce de-a lungul traseului norului
++	Hectometers	Hectometri
++	Hidden	Ascuns
++	Hide	Ascundere
++	Hide dim line 1	Ascundere linie de cotă 1
++	Hide dim line 2	Ascundere linie de cotă 2
++	Hide ext line 1	Ascundere linie de extensie 1
++	Hide ext line 2	Ascundere linie de extensie 2
++	Horizontal stacking	Suprapunere orizontală
++	Imperial (inches)	Imperial (inci)
++	Implied Loops	Bucle implicite
++	Import PDF...	Import PDF...
++	Import and replace	Import și înlocuire
++	Import: there is no file dialog here; run ALIASEDIT with the file's contents using its text parameter.	Import: aici nu există dialog de fișiere; rulați ALIASEDIT cu conținutul fișierului folosind parametrul său text.
++	Importing a file replaces your {n} aliases, and any changes not applied yet.	Importul unui fișier înlocuiește cele {n} aliasuri ale dvs. și orice modificări neaplicate încă.
++	Import…	Importare…
++	Inches	Inchi
++	Indicate dimension point to add	Indicați punctul de cotă de adăugat
++	Indicate dimension point to remove	Indicați punctul de cotă de eliminat
++	Insertion point	Punct de inserare
++	Insertion scale	Scară de inserare
++	Integral	Integrală
++	Interface scale	Scară interfață
++	Internal error; press Enter to end the command	Eroare internă; apăsați Enter pentru a încheia comanda
++	Invalid captured PAT definition	Definiție PAT capturată nevalidă
++	Invisible?	Invizibil?
++	Island	Insulă
++	Island detection style	Stil de detectare a insulelor
++	Isometric plane?	Plan izometric?
++	Items	Elemente
++	JIS	JIS
++	Jog angle	Unghi de frângere
++	Justification	Justificare
++	Keep associative objects	Păstrare obiecte asociative
++	Keep dim line with text	Păstrare linie de cotă cu textul
++	Keep my aliases	Păstrare aliasurile mele
++	Keyboard Shortcuts	Comenzi rapide de la tastatură
++	Keyboard Shortcuts...	Comenzi rapide de la tastatură...
++	Kilometers	Kilometri
++	Landscape	Peisaj
++	Layouts	Aspecte
++	Leader arrow	Săgeată linie de indicație
++	Leading	Interlinie
++	Level spacing	Spațiere niveluri
++	Levels	Niveluri
++	Light Years	Ani-lumină
++	Limits	Limite
++	Line space distance	Distanță spațiere rânduri
++	Line space factor	Factor spațiere rânduri
++	Line space style	Stil spațiere rânduri
++	Lines	Linii
++	Lines & Arrows	Linii și săgeți
++	Linetype Manager	Manager tipuri de linie
++	Lock the view of viewports?	Blocați vederea ferestrelor de vizualizare?
++	Longer click duration:	Durata clicului mai lung:
++	Lower tolerance	Toleranță inferioară
++	LwPolyline	LwPolyline
++	Measure angles clockwise?	Măsurați unghiurile în sens orar?
++	Measurement	Măsurare
++	Menu Bar	Bară de meniu
++	Meters	Metri
++	Metric (millimetres)	Metric (milimetri)
++	Microinches	Microinci
++	Microns	Microni
++	Middle	Centru
++	Middle center	Mijloc centru
++	Middle left	Mijloc stânga
++	Middle right	Mijloc dreapta
++	Miles	Mile
++	Millimeters	Milimetri
++	Mils	Mils
++	Misc	Diverse
++	Missing captured PAT definition	Definiție PAT capturată lipsă
++	Modify Dimension Style: {style}	Modificare stil de cotare: {style}
++	Modify...	Modificare...
++	More than {n} aliases.	Mai mult de {n} aliasuri.
++	Move text, add leader	Mutare text, adăugare linie de indicație
++	Move text, no leader	Mutare text, fără linie de indicație
++	Move/Copy/Rotate	Mutare/Copiere/Rotire
++	Multiline: edit it with Edit Attributes	Multilinie: editați-l cu Editare atribute
++	Multiple Insert	Inserare multiplă
++	Nanometers	Nanometri
++	Needs Ctrl, Alt or a function key	Necesită Ctrl, Alt sau o tastă funcțională
++	New Dimension Style: {style}	Stil de cotare nou: {style}
++	New Layout from Area...	Aspect nou din zonă...
++	New UCS	UCS nou
++	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Nou și primul desen la pornire folosesc aceste unități, dacă nu este setat un șablon implicit (QNEWTEMPLATE).
++	New color	Culoare nouă
++	New name	Nume nou
++	New style name	Nume stil nou
++	New...	Nou...
++	Next Drawing	Desenul următor
++	Next point (Press ENTER to end tracking)	Punctul următor (apăsați ENTER pentru a încheia urmărirea)
++	No alias file loaded. REINIT replaces these aliases with a file's.	Nu este încărcat niciun fișier de aliasuri. REINIT înlocuiește aceste aliasuri cu cele dintr-un fișier.
++	No complete line segments in the selected tile.	Nu există segmente de linie complete în placa selectată.
++	No mark: undo everything?	Niciun marcaj: anulați totul?
++	No objects selected and no command running:	Niciun obiect selectat și nicio comandă în execuție:
++	Not stacked	Nesuprapus
++	Number of objects to move	Număr de obiecte de mutat
++	Object selected is not a polyline. Do you want to turn it into one?	Obiectul selectat nu este o polilinie. Doriți să-l transformați într-una?
++	Objects	Obiecte
++	Objects selected and no command running:	Obiecte selectate și nicio comandă în execuție:
++	Obliquing	Înclinare
++	Open 30	Deschis 30
++	Open Provider File	Deschidere fișier furnizor
++	Open arrow	Săgeată deschisă
++	Open folder	Deschidere folder
++	Opposite corner	Colțul opus
++	Optimize segments within polylines	Optimizare segmente în polilinii
++	Orange	Portocaliu
++	Orientation	Orientare
++	Origin	Origine
++	Origin indicator	Indicator de origine
++	Origin indicator 2	Indicator de origine 2
++	Ortho	Orto
++	Outside	Exterior
++	Over Ext Line 1	Peste linia de extensie 1
++	Over Ext Line 2	Peste linia de extensie 2
++	Override Current Style: {style}	Suprascriere stil curent: {style}
++	Override...	Suprascriere...
++	Overrides the dimension style. Right-click to use the style's value.	Suprascrie stilul de cotare. Clic dreapta pentru a folosi valoarea stilului.
++	Overwrite	Suprascriere
++	Page number	Număr pagină
++	Paper size	Dimensiune hârtie
++	Parsecs	Parseci
++	Password	Parolă
++	Paste Table	Lipire tabel
++	Pattern name	Nume model
++	Period	Perioadă
++	Pick a table cell	Alegeți o celulă de tabel
++	Pick an internal point for the new boundary	Alegeți un punct interior pentru noul contur
++	Pick center	Alegeți centrul
++	Pick internal point	Alegeți un punct interior
++	Pick two opposite corners for the tile	Alegeți două colțuri opuse pentru placă
++	Pick two opposite corners to define the repeating tile	Alegeți două colțuri opuse pentru a defini placa repetitivă
++	Plot area	Zonă de plotare
++	Plot object lineweights	Plotare grosimi de linie ale obiectelor
++	Plot offset	Decalaj de plotare
++	Plot transparency	Plotare transparență
++	Polar	Polar
++	Portrait	Portret
++	Position	Poziție
++	Precision	Precizie
++	Preferences	Preferințe
++	Prefix and suffix	Prefix și sufix
++	Press the keys	Apăsați tastele
++	Preview of: {style}	Previzualizare pentru: {style}
++	Preview of: {style} (overrides)	Previzualizare pentru: {style} (suprascrieri)
++	Previous Drawing	Desenul anterior
++	Primary Units	Unități principale
++	Printer/plotter	Imprimantă/plotter
++	Purple	Mov
++	Quick Leader	Linie de indicație rapidă
++	Radians	Radiani
++	Raster Image Reference...	Referință imagine raster...
++	Raster Images	Imagini raster
++	Realistic	Realist
++	Red, Green, Blue	Roșu, verde, albastru
++	Red,Green,Blue	Roșu,Verde,Albastru
++	Reference Nesting Levels	Niveluri de imbricare a referințelor
++	Remove Style Overrides	Eliminare suprascrieri de stil
++	Remove from Working Set	Eliminare din setul de lucru
++	Remove objects	Eliminare obiecte
++	Rename	Redenumire
++	Repeat last command	Repetare ultima comandă
++	Replaces the shortcut of {commands}	Înlocuiește comanda rapidă pentru {commands}
++	Reset	Resetare
++	Reset the scale list to the defaults?	Resetați lista de scări la valorile implicite?
++	Right angle	Unghi drept
++	Right-Click Customization	Personalizare clic dreapta
++	Right-Click Customization...	Personalizare clic dreapta...
++	Rotate arrayed items?	Rotiți elementele matricei?
++	Rotate arrayed objects?	Rotiți obiectele matricei?
++	Rotate items	Rotire elemente
++	Row elevation	Elevație rând
++	Row spacing	Spațiere între rânduri
++	Rows	Rânduri
++	Run ALIASEDIT with the file's contents using its text parameter.	Rulați ALIASEDIT cu conținutul fișierului folosind parametrul său text.
++	Sample output	Exemplu de ieșire
++	Save Anyway	Salvare oricum
++	Save Changes	Salvare modificări
++	Save Layout as Template	Salvare aspect ca șablon
++	Save alias	Salvare alias
++	Save as New Style...	Salvare ca stil nou...
++	Save cancelled: {path} was not changed.	Salvare anulată: {path} nu a fost modificat.
++	Save changes to array?	Salvați modificările matricei?
++	Save changes to block "{name}"?	Salvați modificările blocului „{name}”?
++	Save changes to {name}?	Salvați modificările pentru {name}?
++	Save layer settings with views?	Salvați setările straturilor cu vederile?
++	Save pattern	Salvare model
++	Save to current style	Salvare în stilul curent
++	Saving writes {file}	Salvarea scrie {file}
++	Saving {name} will remove content	Salvarea {name} va elimina conținut
++	Scale factor	Factor de scară
++	Scale objects based on alignment points?	Scalați obiectele pe baza punctelor de aliniere?
++	Scientific	Științific
++	Second point of mid	Al doilea punct pentru mijloc
++	Select a block	Selectați un bloc
++	Select a block reference	Selectați o referință de bloc
++	Select a content type	Selectați un tip de conținut
++	Select a leader type	Selectați un tip de linie de indicație
++	Select a multileader	Selectați o linie de indicație multiplă
++	Select a table	Selectați un tabel
++	Select a viewport	Selectați o fereastră de vizualizare
++	Select an item in array to replace	Selectați un element din matrice de înlocuit
++	Select an object to copy	Selectați un obiect de copiat
++	Select annotative objects	Selectați obiectele adnotative
++	Select array	Selectați matricea
++	Select attributes	Selectați atributele
++	Select base dimension	Selectați cota de bază
++	Select base point of replacement objects	Selectați punctul de bază al obiectelor de înlocuire
++	Select block reference	Selectați referința de bloc
++	Select boundaries to remove	Selectați contururile de eliminat
++	Select boundary objects (Enter finds them)	Selectați obiectele de contur (Enter le găsește)
++	Select clipping object	Selectați obiectul de decupare
++	Select closed boundary objects to add	Selectați obiectele de contur închise de adăugat
++	Select destination object(s)	Selectați obiectul (obiectele) destinație
++	Select dimension	Selectați cota
++	Select dimension to add jog	Selectați cota la care se adaugă frângerea
++	Select dimension to add/remove break	Selectați cota pentru adăugarea/eliminarea întreruperii
++	Select dimensions to space	Selectați cotele de spațiat
++	Select first mline	Selectați primul mline
++	Select geometry to dimension	Selectați geometria de cotat
++	Select grip to edit array	Selectați un mâner pentru editarea matricei
++	Select group	Selectați grupul
++	Select hatch object	Selectați obiectul de hașură
++	Select item in array	Selectați un element din matrice
++	Select jog to remove	Selectați frângerea de eliminat
++	Select mline	Selectați mline
++	Select multileader to align to or [Options]	Selectați linia de indicație multiplă la care se aliniază sau [Opțiuni]
++	Select new datum point	Selectați noul punct de referință
++	Select object on target layer	Selectați un obiect de pe stratul țintă
++	Select object to break dimension	Selectați obiectul care întrerupe cota
++	Select object to clip viewport	Selectați obiectul pentru decuparea ferestrei de vizualizare
++	Select object to count or [List/Spaces]	Selectați obiectul de numărat sau [Listă/Spații]
++	Select objects first	Selectați mai întâi obiecte
++	Select objects or	Selectați obiecte sau
++	Select objects to add to the group	Selectați obiectele de adăugat în grup
++	Select objects to erase or	Selectați obiectele de șters sau
++	Select objects to remove from the group	Selectați obiectele de eliminat din grup
++	Select reference objects	Selectați obiectele de referință
++	Select replacement objects	Selectați obiectele de înlocuire
++	Select second mline	Selectați al doilea mline
++	Select source object	Selectați obiectul sursă
++	Select using two clicks only	Selectare doar cu două clicuri
++	Select viewport to clip	Selectați fereastra de vizualizare de decupat
++	Select viewports	Selectați ferestrele de vizualizare
++	Selected Objects Effect	Efect obiecte selectate
++	Selection Preview Effect	Efect previzualizare selecție
++	Selection color	Culoare selecție
++	Set by text style "{style}", which has a fixed height. Give the style a height of 0 to use the dimension text height.	Setat de stilul de text „{style}”, care are o înălțime fixă. Dați stilului înălțimea 0 pentru a folosi înălțimea textului cotei.
++	Settings	Setări
++	Shortcut Menu	Meniu contextual
++	Shortcut Menu: always enabled	Meniu contextual: întotdeauna activat
++	Shortcut Menu: enabled when command options are present	Meniu contextual: activat când există opțiuni de comandă
++	Small	Mic
++	Some of these dimensions take their text height from a fixed-height text style.	Unele dintre aceste cote își iau înălțimea textului dintr-un stil de text cu înălțime fixă.
++	Sort text top-down?	Sortați textul de sus în jos?
++	Source	Sursă
++	Space	Spațiu
++	Spacing	Spațiere
++	Specify X scale factor	Specificați factorul de scară X
++	Specify Z scale factor or	Specificați factorul de scară Z sau
++	Specify a fit tolerance	Specificați o toleranță de potrivire
++	Specify a point on the spline <exit>	Specificați un punct pe spline <ieșire>
++	Specify a precision	Specificați o precizie
++	Specify angle for dimension text	Specificați unghiul textului cotei
++	Specify base point of objects	Specificați punctul de bază al obiectelor
++	Specify block attachment	Specificați atașarea blocului
++	Specify center location override	Specificați suprascrierea poziției centrului
++	Specify center of isocircle	Specificați centrul izocercului
++	Specify center of view box	Specificați centrul casetei de vedere
++	Specify center point	Specificați punctul central
++	Specify chamfer angle from the first line	Specificați unghiul teșiturii față de prima linie
++	Specify chamfer length on the first line	Specificați lungimea teșiturii pe prima linie
++	Specify change point	Specificați punctul de modificare
++	Specify clipping boundary or select invert option	Specificați conturul de decupare sau selectați opțiunea de inversare
++	Specify collected multileader location or [Vertical/Horizontal/Wrap]	Specificați poziția liniei de indicație multiple colectate sau [Vertical/Orizontal/Încadrare]
++	Specify column height	Specificați înălțimea coloanei
++	Specify column width	Specificați lățimea coloanei
++	Specify control point	Specificați punctul de control
++	Specify control point <exit>	Specificați punctul de control <ieșire>
++	Specify diameter of isocircle	Specificați diametrul izocercului
++	Specify dimension line position	Specificați poziția liniei de cotă
++	Specify direction	Specificați direcția
++	Specify direction (first point)	Specificați direcția (primul punct)
++	Specify direction (second point)	Specificați direcția (al doilea punct)
++	Specify direction of chord for arc	Specificați direcția coardei arcului
++	Specify direction of vertex tangent	Specificați direcția tangentei la vârf
++	Specify displacement	Specificați deplasarea
++	Specify displacement base point	Specificați punctul de bază al deplasării
++	Specify distance between columns (|||)	Specificați distanța dintre coloane (|||)
++	Specify end tangent	Specificați tangenta de final
++	Specify endpoint of the arc	Specificați punctul final al arcului
++	Specify existing fit point <exit>	Specificați punctul de potrivire existent <ieșire>
++	Specify first break point	Specificați primul punct de întrerupere
++	Specify first corner of the model area to show in the layout, or press ENTER for the whole drawing	Specificați primul colț al zonei modelului de afișat în aspect sau apăsați ENTER pentru întregul desen
++	Specify first corner of the unit cell	Specificați primul colț al celulei unitate
++	Specify first fence point	Specificați primul punct al gardului
++	Specify first point for arc length dimension	Specificați primul punct pentru cota lungimii arcului
++	Specify first point for breakline	Specificați primul punct al liniei de rupere
++	Specify first point or [Options]	Specificați primul punct sau [Opțiuni]
++	Specify fit point	Specificați punctul de potrivire
++	Specify fourth point or	Specificați al patrulea punct sau
++	Specify gutter width	Specificați lățimea spațiului dintre coloane
++	Specify included angle for arc	Specificați unghiul inclus al arcului
++	Specify insertion point of the table	Specificați punctul de inserare al tabelului
++	Specify jog location	Specificați poziția frângerii
++	Specify jog location (or press ENTER)	Specificați poziția frângerii (sau apăsați ENTER)
++	Specify leader arrowhead location or [Remove leaders]	Specificați poziția vârfului de săgeată al liniei de indicație sau [Eliminare linii de indicație]
++	Specify leader start point	Specificați punctul de început al liniei de indicație
++	Specify leaders to remove	Specificați liniile de indicație de eliminat
++	Specify leaders to remove or [Add leaders]	Specificați liniile de indicație de eliminat sau [Adăugare linii de indicație]
++	Specify length of line	Specificați lungimea liniei
++	Specify linetype name	Specificați numele tipului de linie
++	Specify location for break symbol	Specificați poziția simbolului de rupere
++	Specify location of the text	Specificați poziția textului
++	Specify new angle	Specificați noul unghi
++	Specify new block insertion point	Specificați noul punct de inserare al blocului
++	Specify new block rotation angle	Specificați noul unghi de rotire al blocului
++	Specify new circle radius	Specificați noua rază a cercului
++	Specify new elevation	Specificați noua elevație
++	Specify new fit point <exit>	Specificați noul punct de potrivire <ieșire>
++	Specify new height	Specificați noua înălțime
++	Specify new length	Specificați noua lungime
++	Specify new linetype scale	Specificați noua scară a tipului de linie
++	Specify new location	Specificați noua poziție
++	Specify new location for dimension text	Specificați noua poziție a textului cotei
++	Specify new point on spline <exit>	Specificați noul punct pe spline <ieșire>
++	Specify new rotation angle	Specificați noul unghi de rotire
++	Specify new text insertion point	Specificați noul punct de inserare al textului
++	Specify new thickness	Specificați noua grosime
++	Specify next fence point	Specificați următorul punct al gardului
++	Specify number of columns	Specificați numărul de coloane
++	Specify other corner	Specificați celălalt colț
++	Specify quadrant	Specificați cadranul
++	Specify radius	Specificați raza
++	Specify radius of isocircle	Specificați raza izocercului
++	Specify reference angle	Specificați unghiul de referință
++	Specify reference length	Specificați lungimea de referință
++	Specify rotation around major axis	Specificați rotirea în jurul axei mari
++	Specify scale factor for XYZ axes	Specificați factorul de scară pentru axele XYZ
++	Specify second point for arc length dimension	Specificați al doilea punct pentru cota lungimii arcului
++	Specify second point for breakline	Specificați al doilea punct al liniei de rupere
++	Specify second point on arc	Specificați al doilea punct pe arc
++	Specify size of view box	Specificați dimensiunea casetei de vedere
++	Specify spacing	Specificați spațierea
++	Specify start tangent	Specificați tangenta de început
++	Specify temporary OTRACK point	Specificați punctul OTRACK temporar
++	Specify text height	Specificați înălțimea textului
++	Specify the angle between items	Specificați unghiul dintre elemente
++	Specify the angle to fill (+=ccw, -=cw)	Specificați unghiul de umplere (+=trigonometric, -=orar)
++	Specify the distance between columns (|||)	Specificați distanța dintre coloane (|||)
++	Specify the incrementing elevation between rows	Specificați incrementul de elevație dintre rânduri
++	Specify the new angle	Specificați noul unghi
++	Specify the pattern origin	Specificați originea modelului
++	Specify the reference angle	Specificați unghiul de referință
++	Specify the tangent direction for the start point of arc	Specificați direcția tangentei pentru punctul de început al arcului
++	Specify third point	Specificați al treilea punct
++	Specify tolerance	Specificați toleranța
++	Specify total width	Specificați lățimea totală
++	Specify view twist angle	Specificați unghiul de răsucire al vederii
++	Specify width	Specificați lățimea
++	Specify zoom scale factor	Specificați factorul de scară al zoomului
++	Start with	Începe cu
++	Style	Stil
++	Styles	Stiluri
++	Styles in use	Stiluri în uz
++	Suppress arrows	Suprimare săgeți
++	Surveyor's Units	Unități topografice
++	Symbols and Arrows	Simboluri și săgeți
++	Tag	Etichetă
++	Tag: {tag}	Etichetă: {tag}
++	Text Style	Stil de text
++	Text alignment X	Aliniere text X
++	Text alignment Y	Aliniere text Y
++	Text and arrows	Text și săgeți
++	Text inside	Text în interior
++	Text inside align	Aliniere text în interior
++	Text movement	Mutare text
++	Text offset	Decalaj text
++	Text outside align	Aliniere text în exterior
++	Text pos hor	Poziție orizontală text
++	Text pos vert	Poziție verticală text
++	Text position X	Poziție X text
++	Text position Y	Poziție Y text
++	Text rotation	Rotire text
++	Text vertical position	Poziție verticală a textului
++	The attributes changed: the value was not applied.	Atributele s-au schimbat: valoarea nu a fost aplicată.
++	The current file doesn't look whole, so {name} stays as it is and the current file will be replaced.	Fișierul curent nu pare întreg, deci {name} rămâne neschimbat, iar fișierul curent va fi înlocuit.
++	The current file is kept as {name} until the next save.	Fișierul curent se păstrează ca {name} până la următoarea salvare.
++	Thicken	Îngroșare
++	This format can't keep these objects yet: {objects}.	Acest format nu poate păstra încă aceste obiecte: {objects}.
++	Tick size	Dimensiune bifă
++	Tolerance height	Înălțime toleranță
++	Tolerance pos vert	Poziție verticală toleranță
++	Tolerance precision	Precizie toleranță
++	Tolerance zero suppression	Suprimare zerouri toleranță
++	Tolerances	Toleranțe
++	Top	Sus
++	Top center	Sus la centru
++	Trailing	Finale
++	Turn on time-sensitive right-click	Activare clic dreapta sensibil la timp
++	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Dezactivat, CADCraft nu oferă niciodată singur o actualizare; Ajutor ▸ Căutare actualizări… încă verifică.
++	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Dezactivat, un clic dreapta în timpul unei comenzi face ce setează Personalizare clic dreapta pentru modul Comandă.
++	Type an alias name.	Tastați un nume de alias.
++	Type of boundary object	Tip obiect de contur
++	Type something to find	Tastați ceva de căutat
++	UCS	UCS
++	UCS Icon at Origin	Pictogramă UCS în origine
++	US Survey Feet	Picioare topografice SUA
++	US Survey Inch	Inci topografici SUA
++	US Survey Mile	Mile topografice SUA
++	US Survey Yard	Yarzi topografici SUA
++	Undo Group of commands	Anulare grup de comenzi
++	Unitless	Fără unitate
++	Units	Unități
++	Units of new drawings	Unitățile desenelor noi
++	Units to scale inserted content	Unități pentru scalarea conținutului inserat
++	Unlock	Deblocare
++	Unnamed	Fără nume
++	Upper tolerance	Toleranță superioară
++	Upside down	Cu susul în jos
++	Use landing	Folosire palier
++	Use spaces between dashes: positive draws, negative skips, zero marks a dot.	Folosiți spații între liniuțe: pozitiv desenează, negativ omite, zero marchează un punct.
++	Use the style's value	Folosire valoarea stilului
++	Values typed at the command line work too	Funcționează și valorile tastate în linia de comandă
++	Variable	Variabilă
++	Verify each name to be purged?	Verificați fiecare nume de curățat?
++	Where should the data go?	Unde să ajungă datele?
++	While a command runs, a quick click is Enter and a longer click opens the shortcut menu.	În timpul unei comenzi, un clic scurt este Enter, iar un clic mai lung deschide meniul contextual.
++	While a command runs:	În timpul unei comenzi:
++	Who Has	Cine îl deține
++	Width	Lățime
++	Window <	Fereastră <
++	Windows desktop	Desktop Windows
++	Wireframe	Cadru de sârmă
++	With	Cu
++	With no command running, a quick click repeats the last command or runs what was typed.	Fără nicio comandă în execuție, un clic scurt repetă ultima comandă sau rulează ce s-a tastat.
++	Word-wrap text?	Încadrați textul?
++	World	Global
++	Write Block Pick	Selectare scriere bloc
++	X offset (mm)	Decalaj X (mm)
++	Xref	Xref
++	Xref Clip Frame	Cadru de decupare Xref
++	Y offset (mm)	Decalaj Y (mm)
++	Yards	Yarzi
++	Your changes will be lost if you don't save them.	Modificările se vor pierde dacă nu le salvați.
++	Zero suppression	Suprimare zerouri
++	overrides built-in	suprascrie pe cel încorporat
++	{alias} is already defined; select it and use Edit.	{alias} este deja definit; selectați-l și folosiți Editare.
++	{command} is an unknown command.	{command} este o comandă necunoscută.
++	{count} differences	{count} diferențe
++	{count} more types	încă {count} tipuri
++	{n} commit	{n} commit
++	{n} contributor	{n} contribuitor
++	{n} in the working set	{n} în setul de lucru
++	{n} more warnings; see the command line.	Încă {n} avertismente; vedeți linia de comandă.
++	{property}: that value can't be used here.	{property}: această valoare nu poate fi folosită aici.

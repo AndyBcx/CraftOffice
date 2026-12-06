@@ -1,8 +1,8 @@
 diff --git a/locales/hu/photocraft.tsv b/locales/hu/photocraft.tsv
-index 227504b..33a583b 100644
+index 227504b..eeb9c0f 100644
 --- a/locales/hu/photocraft.tsv
 +++ b/locales/hu/photocraft.tsv
-@@ -3613,3 +3613,716 @@ navigator	Zoom	Nagyítás mértéke
+@@ -3613,3 +3613,762 @@ navigator	Zoom	Nagyítás mértéke
  	…and {n} more	…és még {n}
  	↑↓ navigate   {key} run   esc close	↑↓ navigálás   {key} futtatás   esc bezárás
  	↑↓ navigate   ↵ run   esc close	↑↓ léptetés   ↵ futtatás   esc bezárás
@@ -719,11 +719,57 @@ index 227504b..33a583b 100644
 +layers	Fill	Kitöltés
 +layers	Fill:	Kitöltés:
 +shape	Appearance	Megjelenés
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Add image	Kép hozzáadása
++	Arabic	Arab
++	Audio Track	Hangsáv
++	Bulgarian	bolgár
++	Catalan	katalán
++	Chinese (Simplified)	Kínai (egyszerűsített)
++	Chinese (Traditional)	Kínai (hagyományos)
++	Clear Formats	Formátumok törlése
++	Croatian	Horvát
++	Czech	Cseh
++	Danish	Dán
++	Dashed Lines	Szaggatott vonalak
++	Estonian	Észt
++	File Extension	Fájlkiterjesztés
++	Filter for smart objects linked locally	Szűrés helyben csatolt intelligens objektumokra
++	Finnish	Finn
++	Georgian	grúz
++	Header	Élőfej
++	Hebrew	Héber
++	Hungarian	magyar
++	Indonesian	Indonéz
++	Latvian	lett
++	Lithuanian	litván
++	Mac	Mac
++	Marathi	Maráthi
++	Norwegian (Bokmål)	Norvég (bokmål)
++	Norwegian (Nynorsk)	norvég (nynorsk)
++	Persian	perzsa
++	Polish	Lengyel
++	Portuguese (Brazil)	Portugál (Brazília)
++	Portuguese (Portugal)	Portugál (Portugália)
++	Punjabi	Pandzsábi
++	Remove background	Háttér eltávolítása
++	Report a problem	Hiba bejelentése
++	Romanian	Román
++	Slovak	szlovák
++	Slovenian	szlovén
++	Swedish	Svéd
++	Text Orientation	Szöveg iránya
++	Thai	thai
++	Turkish	Török
++	Ukrainian	Ukrán
++	Vietnamese	vietnami
 diff --git a/locales/ro/photocraft.tsv b/locales/ro/photocraft.tsv
-index 16d633b..b2fb599 100644
+index 16d633b..f3567bd 100644
 --- a/locales/ro/photocraft.tsv
 +++ b/locales/ro/photocraft.tsv
-@@ -4572,3 +4572,695 @@ navigator	Zoom	Zoom
+@@ -4572,3 +4572,749 @@ navigator	Zoom	Zoom
  	↑↓ navigate   ↵ run   esc close	↑↓ navigare   ↵ executare   esc închidere
  	✓ Color Indicates Masked Areas	✓ Culoarea indică zone mascate
  	✓ Color Indicates Selected Areas	✓ Culoarea indică zone selectate
@@ -1419,3 +1465,57 @@ index 16d633b..b2fb599 100644
 +smartSvg	Save to the opened SVG file. Each saved change becomes one undo step in PhotoCraft.	Salvați în fișierul SVG deschis. Fiecare modificare salvată devine un pas de anulare în PhotoCraft.
 +smartSvg	Stop syncing this Smart Object	Oprire sincronizare obiect inteligent
 +smartSvg	Updates wait while another document or an editing dialog is active.	Actualizările așteaptă cât timp alt document sau un dialog de editare este activ.
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Add image	Adăugare imagine
++	Arabic	Arabă
++	Audio Track	Pistă audio
++	Bulgarian	bulgară
++	Catalan	catalană
++	Chinese (Simplified)	Chineză (simplificată)
++	Chinese (Traditional)	Chineză (tradițională)
++	Clear Formats	Golire formate
++	Croatian	Croată
++	Czech	Cehă
++	Danish	Daneză
++	Dashed Lines	Linii întrerupte
++	Dimensions	Dimensiuni
++	Dutch	Olandeză
++	Estonian	Estonă
++	File Extension	Extensie fișier
++	Finnish	Finlandeză
++	Flatten	Aplatizare
++	French	Franceză
++	Georgian	georgiană
++	German	Germană
++	Header	Antet
++	Hebrew	Ebraică
++	Hindi	Hindi
++	Hungarian	maghiară
++	Indonesian	Indoneziană
++	Italian	Italiană
++	Japanese	Japoneză
++	Korean	Coreeană
++	Latvian	letonă
++	Lithuanian	lituaniană
++	Mac	Mac
++	Norwegian (Bokmål)	Norvegiană (bokmål)
++	Norwegian (Nynorsk)	norvegiană (nynorsk)
++	Persian	persană
++	Polish	Poloneză
++	Portuguese (Brazil)	Portugheză (Brazilia)
++	Portuguese (Portugal)	Portugheză (Portugalia)
++	Remove background	Eliminare fundal
++	Report a problem	Raportare problemă
++	Romanian	Română
++	Russian	Rusă
++	Slovak	slovacă
++	Slovenian	slovenă
++	Spanish	Spaniolă
++	Swedish	Suedeză
++	Text Orientation	Orientare text
++	Thai	thailandeză
++	Turkish	Turcă
++	Ukrainian	Ucraineană
++	Vietnamese	vietnameză

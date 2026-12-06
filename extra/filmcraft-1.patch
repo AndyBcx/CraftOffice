@@ -488,10 +488,10 @@ index 00000000..a58dc5f7
 +    Ok(Status::Done { before, after })
 +}
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 486e3fba..aa6dc411 100644
+index 486e3fba..e1a578a1 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -3764,3 +3764,43 @@
+@@ -3764,3 +3764,69 @@
  	Toggle Color Grading Section	Színtónusozás szakasz be/ki
  	Color Grading Section	Színtónusozás szakasz
  	Read Video Scopes	Videómérők leolvasása
@@ -535,11 +535,37 @@ index 486e3fba..aa6dc411 100644
 +	AV1 2160p 4K Ultra HD	AV1 2160p 4K Ultra HD
 +	AV1 1920×1080, VBR 1 pass, 14 Mbps target, AAC 320 kbps	AV1 1920×1080, VBR 1 menet, 14 Mbps cél, AAC 320 kbps
 +	AV1 3840×2160, VBR 1 pass, 35 Mbps target, AAC 320 kbps	AV1 3840×2160, VBR 1 menet, 35 Mbps cél, AAC 320 kbps
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	 stops	 fényérték
++	As Shot	Felvételkori
++	As shot: {temperature} K, tint {tint}	Felvételkor: {temperature} K, árnyalat {tint}
++	Blank	Üres
++	Close {name}	{name} bezárása
++	Decode Quality	Dekódolási minőség
++	Delete preset	Előbeállítás törlése
++	Demosaic:	Demozaikolás:
++	Exposure:	Expozíció:
++	Fast (bilinear)	Gyors (bilineáris)
++	High (gradient-corrected)	Magas (gradiens-korrigált)
++	Highlights: clipped (highlight recovery is not available yet)	Csúcsfények: levágva (a csúcsfény-visszaállítás még nem érhető el)
++	Left margin	Bal margó
++	No matches	Nincs találat
++	Output color space: scene-linear Rec. 709	Kimeneti színtér: jelenet-lineáris Rec. 709
++	Page	Oldal
++	Reset to As Shot	Visszaállítás a felvételkorira
++	Row spacing	Sorköz
++	Temperature:	Színhőmérséklet:
++	Text size	Szövegméret
++	This preference is not available yet.	Ez a beállítás még nem érhető el.
++	Thumbnail size	Bélyegképek mérete
++	Tint:	Százalékos árnyalat:
++	White Balance	Fehéregyensúly
++	White balance:	Fehéregyensúly:
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 658ff42d..a0dccda5 100644
+index 658ff42d..43eef122 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -3765,3 +3765,43 @@
+@@ -3765,3 +3765,69 @@
  	Toggle Color Grading Section	Comutare secțiune gradare culoare
  	Color Grading Section	Secțiune gradare culoare
  	Read Video Scopes	Citire instrumente de măsură video
@@ -583,6 +609,32 @@ index 658ff42d..a0dccda5 100644
 +	AV1 2160p 4K Ultra HD	AV1 2160p 4K Ultra HD
 +	AV1 1920×1080, VBR 1 pass, 14 Mbps target, AAC 320 kbps	AV1 1920×1080, VBR 1 trecere, țintă 14 Mbps, AAC 320 kbps
 +	AV1 3840×2160, VBR 1 pass, 35 Mbps target, AAC 320 kbps	AV1 3840×2160, VBR 1 trecere, țintă 35 Mbps, AAC 320 kbps
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
++	 stops	 trepte
++	As Shot	Ca la fotografiere
++	As shot: {temperature} K, tint {tint}	La fotografiere: {temperature} K, nuanță {tint}
++	Blank	Gol
++	Close {name}	Închide {name}
++	Decode Quality	Calitate decodare
++	Delete preset	Ștergere presetare
++	Demosaic:	Demozaicare:
++	Exposure:	Expunere:
++	Fast (bilinear)	Rapid (biliniar)
++	High (gradient-corrected)	Înalt (cu corecție de gradient)
++	Highlights: clipped (highlight recovery is not available yet)	Lumini: tăiate (recuperarea luminilor nu este încă disponibilă)
++	Left margin	Margine stânga
++	No matches	Nicio potrivire
++	Output color space: scene-linear Rec. 709	Spațiu de culoare de ieșire: Rec. 709 liniar față de scenă
++	Page	Pagină
++	Reset to As Shot	Resetare la valorile de la fotografiere
++	Row spacing	Spațiere între rânduri
++	Temperature:	Temperatură:
++	Text size	Dimensiune text
++	This preference is not available yet.	Această preferință nu este încă disponibilă.
++	Thumbnail size	Dimensiune miniatură
++	Tint:	Nuanță:
++	White Balance	Balans de alb
++	White balance:	Balans de alb:
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
 index 1b12246d..f8a924c9 100644
 --- a/crates/ui-egui/src/lib.rs

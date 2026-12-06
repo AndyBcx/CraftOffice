@@ -14,7 +14,7 @@ index 420dfc574..62ca549c6 100644
                  if launch == Launch::Ask {
                      problem = Some(LibraryProblem::choose_later(&app.ui.settings));
 diff --git a/crates/ui-egui/locales/hu.json b/crates/ui-egui/locales/hu.json
-index fc3475214..365ac1a55 100644
+index fc3475214..75e96e983 100644
 --- a/crates/ui-egui/locales/hu.json
 +++ b/crates/ui-egui/locales/hu.json
 @@ -1,7 +1,9 @@
@@ -1205,8 +1205,65 @@ index fc3475214..365ac1a55 100644
    "a literal %": "egy literális %",
    "a removed photo": "egy eltávolított fotó",
    "again.": "újra.",
+@@ -2615,5 +2818,55 @@
+   "≥  at least": "≥  legalább",
+   "★ Favorites": "★ Kedvencek",
+   "日本語": "日本語",
+-  "繁體中文（台灣）": "繁體中文（台灣）"
++  "繁體中文（台灣）": "繁體中文（台灣）",
++  "A smart album's rules choose its photos: change them with Edit Smart Album…": "Az intelligens album szabályai választják ki a fotóit: módosításuk: Intelligens album szerkesztése…",
++  "An album folder holds albums, not photos: drop on an album inside it": "Az albummappa albumokat tartalmaz, nem fotókat: egy benne lévő albumra ejtsd",
++  "Automatic runs the model on the Mac's graphics card. Choose CPU if AI masks fail there; on the processor they take much longer.": "Az Automatikus a Mac grafikus kártyáján futtatja a modellt. Válaszd a CPU-t, ha ott nem működnek az MI-maszkok; a processzoron sokkal tovább tartanak.",
++  "Cell": "Cella",
++  "Check Again": "Újraellenőrzés",
++  "Check for updates at start": "Frissítések keresése indításkor",
++  "Checking for updates…": "Frissítések keresése…",
++  "Delete “{name}”?": "Törlöd ezt: „{name}”?",
++  "Demo photos have no file on disk, so they can't be moved": "A bemutatófotóknak nincs fájljuk a lemezen, ezért nem helyezhetők át",
++  "Drag a photo to its place: the first of a burst is its pick. Drag one into another burst, or a burst by its title onto another to merge them.": "Húzd a fotót a helyére: a sorozat első képe a választott. Húzz egyet egy másik sorozatba, vagy egy sorozatot a címénél fogva egy másikra az egyesítéshez.",
++  "Duration:": "Időtartam:",
++  "End:": "Vég:",
++  "Exported to {path}": "Exportálva ide: {path}",
++  "Give photos a keyword in the Keyword List (Window → Keywords, K): drop them on it there": "Adj kulcsszót a fotóknak a Kulcsszólistában (Ablak → Kulcsszavak, K): ott ejtsd rájuk",
++  "Hex": "Hex",
++  "Imported {name}": "{name} importálva",
++  "It tests itself: change its rules (Edit Smart Album…)": "Magát teszteli: módosítsd a szabályait (Intelligens album szerkesztése…)",
++  "Its templates move to User Templates.": "A sablonjai a Felhasználói sablonok közé kerülnek.",
++  "Keywords and presets apply to new files only, not to photos already in Local": "A kulcsszavak és beállításkészletek csak az új fájlokra vonatkoznak, a Helyi mappában már lévő fotókra nem",
++  "Lock Markers": "Jelölők zárolása",
++  "Main menu": "Főmenü",
++  "No setting matches what is typed.": "Egyetlen beállítás sem felel meg a beírtaknak.",
++  "Object and Describe masks analyze each photo once, on the graphics card unless CPU is chosen or “Use the GPU for rendering” is off. On the processor that takes much longer.": "Az Objektum- és Leírás-maszkok minden fotót egyszer elemeznek, a grafikus kártyán, hacsak nem a CPU van kiválasztva, vagy ki van kapcsolva „A GPU használata megjelenítéshez”. A processzoron ez sokkal tovább tart.",
++  "Only photos Assisted Culling scored can be in a burst: run Photo → Assisted Culling… on them first": "Csak az Asszisztált válogatás által pontozott fotók lehetnek sorozatban: előbb futtasd rájuk a Fotó → Asszisztált válogatás… parancsot",
++  "Photo → Assisted Culling… groups look-alike shots into bursts. They show here to put right by hand.": "A Fotó → Asszisztált válogatás… sorozatokba csoportosítja a hasonló felvételeket. Itt jelennek meg, hogy kézzel rendbe tehesd őket.",
++  "Photo → Edit In → Edit in PhotoCraft (⇧⌘E, or right-click a photo) renders a copy with your edits, stacks it with the original and opens it in PhotoCraft. Save there and the copy updates here. As PSD, PhotoCraft saves straight back to it. Leave the location empty unless you use a portable copy.": "A Fotó → Szerkesztés itt → Szerkesztés a PhotoCraftban (⇧⌘E, vagy jobb kattintás egy fotón) a szerkesztéseiddel együtt másolatot készít, az eredetivel egy kötegbe teszi, és megnyitja a PhotoCraftban. Ha ott mentesz, a másolat itt is frissül. PSD-ként a PhotoCraft közvetlenül bele ment. A helyet hagyd üresen, hacsak nem hordozható példányt használsz.",
++  "Profile: {}": "Profil: {}",
++  "Put bursts right by dragging in Window → Bursts: the first photo of a burst is its pick, and culling again keeps what you arranged.": "A sorozatokat az Ablak → Sorozatok panelen húzással teheted rendbe: a sorozat első fotója a választott, és az újabb válogatás megtartja, amit elrendeztél.",
++  "Redo {}": "Újra: {}",
++  "Rename “{name}”": "„{name}” átnevezése",
++  "Reset {name}": "Visszaállítás: {name}",
++  "Return applies the edit to the selected photos; Esc gives it up. An asterisk marks a keyword only some of them have.": "Az Enter a kijelölt fotókra alkalmazza a szerkesztést; az Esc elveti. A csillag olyan kulcsszót jelöl, amely csak némelyiküknek van.",
++  "Right-click a photo → Set as Reference Photo, then View → Reference View (Shift+R)": "Jobb kattintás egy fotón → Beállítás referenciafotóként, majd Nézet → Referencianézet (Shift+R)",
++  "Right-click ▸ Locate Missing File… to find it again.": "Jobb kattintás ▸ Hiányzó fájl megkeresése… az újbóli megtalálásához.",
++  "Right-click ▸ Reload from Disk to try again.": "Jobb kattintás ▸ Újratöltés lemezről az újrapróbáláshoz.",
++  "Smart albums update automatically: change their rules, or use Photo → Delete Photo": "Az intelligens albumok automatikusan frissülnek: módosítsd a szabályaikat, vagy használd a Fotó → Fotó törlése parancsot",
++  "Stars on hover: flags and colour labels always show; the stars and the edited mark appear while a photo is hovered or selected.": "Csillagok rámutatáskor: a zászlók és színcímkék mindig látszanak; a csillagok és a szerkesztettség jele akkor jelenik meg, ha egy fotó fölé mutatsz vagy kijelölöd.",
++  "Start:": "Kezdet:",
++  "Status": "Állapot",
++  "Try one word, or part of one: the names of tabs and sections, labels and explanations are all looked through.": "Próbálj egy szót vagy szórészletet: a lapok és szakaszok neveiben, a címkékben és a magyarázatokban is keres.",
++  "Turns off zoom and spinner animations. Fades stay.": "Kikapcsolja a nagyítási és pörgő animációkat. Az áttűnések maradnak.",
++  "Turns off zoom and spinner animations. Fades stay. Follows the system's Reduce Motion until you change it here.": "Kikapcsolja a nagyítási és pörgő animációkat. Az áttűnések maradnak. A rendszer Mozgás csökkentése beállítását követi, amíg itt meg nem változtatod.",
++  "Undo {}": "Visszavonás: {}",
++  "Updated {name}": "Frissítve: {name}",
++  "View → Loupe Overlay → View Options chooses the lines Info 1 and Info 2 show.": "A Nézet → Nagyító fedőréteg → Nézetbeállítások választja ki, mely sorokat mutatja az Info 1 és az Info 2.",
++  "none  ({album}, {date}, {hour})": "nincs  ({album}, {date}, {hour})",
++  "smart album value|No": "Nem",
++  "smart album value|Yes": "Igen",
++  "{done} of {total}": "{done} / {total}",
++  "{n} pages": "{n} oldal"
+ }
 diff --git a/crates/ui-egui/locales/ro.json b/crates/ui-egui/locales/ro.json
-index 42e621b81..c2f553b50 100644
+index 42e621b81..e29589198 100644
 --- a/crates/ui-egui/locales/ro.json
 +++ b/crates/ui-egui/locales/ro.json
 @@ -1,7 +1,9 @@
@@ -2397,6 +2454,64 @@ index 42e621b81..c2f553b50 100644
    "a literal %": "un % literal",
    "a removed photo": "o fotografie eliminată",
    "again.": "din nou.",
+@@ -2615,5 +2818,56 @@
+   "≥  at least": "≥  cel puțin",
+   "★ Favorites": "★ Favorite",
+   "日本語": "日本語",
+-  "繁體中文（台灣）": "繁體中文（台灣）"
++  "繁體中文（台灣）": "繁體中文（台灣）",
++  "A smart album's rules choose its photos: change them with Edit Smart Album…": "Regulile unui album inteligent îi aleg fotografiile: modificați-le cu Editare album inteligent…",
++  "An album folder holds albums, not photos: drop on an album inside it": "Un dosar de albume conține albume, nu fotografii: plasați pe un album din interiorul lui",
++  "Automatic runs the model on the Mac's graphics card. Choose CPU if AI masks fail there; on the processor they take much longer.": "Automat rulează modelul pe placa grafică a Mac-ului. Alegeți CPU dacă măștile AI eșuează acolo; pe procesor durează mult mai mult.",
++  "Cell": "Celulă",
++  "Check Again": "Căutare din nou",
++  "Check for updates at start": "Căutare actualizări la pornire",
++  "Checking for updates…": "Se caută actualizări…",
++  "Delete “{name}”?": "Ștergeți „{name}”?",
++  "Demo photos have no file on disk, so they can't be moved": "Fotografiile demonstrative nu au fișier pe disc, deci nu pot fi mutate",
++  "Drag a photo to its place: the first of a burst is its pick. Drag one into another burst, or a burst by its title onto another to merge them.": "Trageți o fotografie la locul ei: prima dintr-o rafală este alegerea ei. Trageți una într-o altă rafală sau o rafală de titlu pe alta pentru a le uni.",
++  "Duration:": "Durată:",
++  "End:": "Sfârșit:",
++  "Exported to {path}": "Exportat în {path}",
++  "Give photos a keyword in the Keyword List (Window → Keywords, K): drop them on it there": "Adăugați un cuvânt cheie fotografiilor în Lista de cuvinte cheie (Fereastră → Cuvinte cheie, K): plasați-le pe el acolo",
++  "Hex": "Hex",
++  "Imported {name}": "S-a importat {name}",
++  "It tests itself: change its rules (Edit Smart Album…)": "Se testează singur: modificați-i regulile (Editare album inteligent…)",
++  "Its templates move to User Templates.": "Șabloanele sale se mută în Șabloane utilizator.",
++  "Keywords and presets apply to new files only, not to photos already in Local": "Cuvintele cheie și presetările se aplică doar fișierelor noi, nu fotografiilor aflate deja în Local",
++  "Lock Markers": "Blocare marcaje",
++  "Main menu": "Meniu principal",
++  "No setting matches what is typed.": "Nicio setare nu corespunde textului introdus.",
++  "Object and Describe masks analyze each photo once, on the graphics card unless CPU is chosen or “Use the GPU for rendering” is off. On the processor that takes much longer.": "Măștile Obiect și Descriere analizează fiecare fotografie o dată, pe placa grafică, dacă nu este ales CPU sau dacă „Folosire GPU pentru randare” este dezactivat. Pe procesor durează mult mai mult.",
++  "Only photos Assisted Culling scored can be in a burst: run Photo → Assisted Culling… on them first": "Doar fotografiile punctate de Selecția asistată pot fi într-o rafală: rulați mai întâi Fotografie → Selecție asistată… pe ele",
++  "Panel layout could not be restored: {error}": "Aranjarea panourilor nu a putut fi restabilită: {error}",
++  "Panel move was not applied: {error}": "Mutarea panoului nu a fost aplicată: {error}",
++  "Photo → Assisted Culling… groups look-alike shots into bursts. They show here to put right by hand.": "Fotografie → Selecție asistată… grupează cadrele asemănătoare în rafale. Ele apar aici pentru a fi corectate manual.",
++  "Photo → Edit In → Edit in PhotoCraft (⇧⌘E, or right-click a photo) renders a copy with your edits, stacks it with the original and opens it in PhotoCraft. Save there and the copy updates here. As PSD, PhotoCraft saves straight back to it. Leave the location empty unless you use a portable copy.": "Fotografie → Editare în → Editare în PhotoCraft (⇧⌘E sau clic dreapta pe o fotografie) randează o copie cu editările dvs., o grupează cu originalul și o deschide în PhotoCraft. Salvați acolo și copia se actualizează aici. Ca PSD, PhotoCraft salvează direct în ea. Lăsați locația goală dacă nu folosiți o copie portabilă.",
++  "Profile: {}": "Profil: {}",
++  "Put bursts right by dragging in Window → Bursts: the first photo of a burst is its pick, and culling again keeps what you arranged.": "Corectați rafalele prin tragere în Fereastră → Rafale: prima fotografie dintr-o rafală este alegerea ei, iar o nouă selecție păstrează ce ați aranjat.",
++  "Redo {}": "Refacere {}",
++  "Rename “{name}”": "Redenumire „{name}”",
++  "Reset {name}": "Resetare {name}",
++  "Return applies the edit to the selected photos; Esc gives it up. An asterisk marks a keyword only some of them have.": "Enter aplică editarea fotografiilor selectate; Esc renunță la ea. Un asterisc marchează un cuvânt cheie pe care îl au doar unele dintre ele.",
++  "Right-click a photo → Set as Reference Photo, then View → Reference View (Shift+R)": "Clic dreapta pe o fotografie → Setare ca fotografie de referință, apoi Vizualizare → Vizualizare de referință (Shift+R)",
++  "Right-click ▸ Locate Missing File… to find it again.": "Clic dreapta ▸ Localizare fișier lipsă… pentru a-l găsi din nou.",
++  "Right-click ▸ Reload from Disk to try again.": "Clic dreapta ▸ Reîncărcare de pe disc pentru a încerca din nou.",
++  "Smart albums update automatically: change their rules, or use Photo → Delete Photo": "Albumele inteligente se actualizează automat: modificați-le regulile sau folosiți Fotografie → Ștergere fotografie",
++  "Stars on hover: flags and colour labels always show; the stars and the edited mark appear while a photo is hovered or selected.": "Stele la trecerea cursorului: steagurile și etichetele de culoare se afișează mereu; stelele și marcajul de editare apar când o fotografie este sub cursor sau selectată.",
++  "Start:": "Început:",
++  "Status": "Stare",
++  "Try one word, or part of one: the names of tabs and sections, labels and explanations are all looked through.": "Încercați un cuvânt sau o parte din el: se caută în numele filelor și secțiunilor, în etichete și explicații.",
++  "Turns off zoom and spinner animations. Fades stay.": "Dezactivează animațiile de zoom și de rotire. Estompările rămân.",
++  "Turns off zoom and spinner animations. Fades stay. Follows the system's Reduce Motion until you change it here.": "Dezactivează animațiile de zoom și de rotire. Estompările rămân. Urmează setarea Reducere mișcare a sistemului până o modificați aici.",
++  "Undo {}": "Anulare {}",
++  "Updated {name}": "S-a actualizat {name}",
++  "View → Loupe Overlay → View Options chooses the lines Info 1 and Info 2 show.": "Vizualizare → Suprapunere lupă → Opțiuni de vizualizare alege rândurile afișate de Info 1 și Info 2.",
++  "none  ({album}, {date}, {hour})": "niciunul  ({album}, {date}, {hour})",
++  "smart album value|No": "Nu",
++  "smart album value|Yes": "Da",
++  "{n} pages": "{n} pagini"
+ }
 diff --git a/crates/ui-egui/src/channel.rs b/crates/ui-egui/src/channel.rs
 index d82426d52..7d490c247 100644
 --- a/crates/ui-egui/src/channel.rs

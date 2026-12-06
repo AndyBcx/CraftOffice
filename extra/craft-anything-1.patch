@@ -97,10 +97,10 @@ index 7a2beb9d..4ca8c5f1 100644
 +	The AI chosen for this project ({saved}) is turned off or no longer set up. {used} builds instead.	A projekthez választott MI ({saved}) ki van kapcsolva vagy már nincs beállítva. Helyette a(z) {used} készíti.
 diff --git a/crates/ui-egui/src/i18n/hu/craftoffice.tsv b/crates/ui-egui/src/i18n/hu/craftoffice.tsv
 new file mode 100644
-index 00000000..ecdb36ae
+index 00000000..421015d9
 --- /dev/null
 +++ b/crates/ui-egui/src/i18n/hu/craftoffice.tsv
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,147 @@
 +# hu: CraftOffice additions for strings new in Craft Anything (AI-assisted draft by Claude).
 +# UTF-8: English source<TAB>translation.
 +Default (its own settings)	Alapértelmezett (saját beállításai)
@@ -165,6 +165,89 @@ index 00000000..ecdb36ae
 +Ghidra stays off for this project until your next request, which starts it again from the beginning. Until then, decompiling uses the built-in engine.	A Ghidra ennél a projektnél a következő kérésedig kikapcsolva marad, amely elölről indítja újra. Addig a visszafordítás a beépített motort használja.
 +Stop Ghidra's analysis	A Ghidra elemzésének leállítása
 +The AI chosen for this project ({saved}) is turned off or no longer set up. {used} builds instead.	A projekthez választott AI ({saved}) ki van kapcsolva vagy már nincs beállítva. Helyette a(z) {used} készíti.
++(1 picture and 1 video attached)	(1 kép és 1 videó csatolva)
++(1 video attached)	(1 videó csatolva)
++A newer version of Ghidra is available.	A Ghidra újabb verziója érhető el.
++After the study, this AI takes the game's own files out for the builder. For everything you make, like Extracts in Settings → AI.	A tanulmányozás után ez az MI kiveszi a játék saját fájljait az építő számára. Mindenhez, amit készítesz, mint a Kivonatok a Beállítások → MI alatt.
++An API key, billed per use, or a model server such as llama.cpp.	Használat szerint számlázott API-kulcs, vagy modellszerver, például llama.cpp.
++Attach pictures or videos	Képek vagy videók csatolása
++Attach pictures or videos (or drop them here; paste pictures)	Képek vagy videók csatolása (vagy ejtsd ide őket; képeket be is illeszthetsz)
++Auto: building tools only below a 64k window, every tool from there.	Automatikus: 64k-s ablak alatt csak építőeszközök, attól fölfelé minden eszköz.
++Auto: every tool, as this AI is a paid service.	Automatikus: minden eszköz, mivel ez az MI fizetős szolgáltatás.
++Builder's tools	Az építő eszközei
++Building needs a coding agent on this computer (Claude Code, Codex or Gemini CLI: install one and sign in to it once in its own window). Many sign in with your own subscription, so no API key is needed. Or add an AI with an API key. Craft Anything never sees your account.	Az építéshez kódoló ügynök kell ezen a gépen (Claude Code, Codex vagy Gemini CLI: telepíts egyet, és jelentkezz be egyszer a saját ablakában). Sokuk a saját előfizetéseddel jelentkezik be, így nem kell API-kulcs. Vagy adj hozzá egy MI-t API-kulccsal. A Craft Anything sosem látja a fiókodat.
++Builds aren't counted while this record can't be read.	Amíg ez a nyilvántartás nem olvasható, az építések nincsenek számolva.
++Change a builder's tools	Egy építő eszközeinek módosítása
++Chat AI	Csevegő MI
++Choose another AI	Másik MI választása
++Coding agents	Kódoló ügynökök
++Couldn't forget the sign-in.	Nem sikerült elfelejteni a bejelentkezést.
++Couldn't set the usage record aside.	Nem sikerült félretenni a használati nyilvántartást.
++Couldn't sign in to the site.	Nem sikerült bejelentkezni a webhelyre.
++Count the usage again	Használat újraszámolása
++Counted again since an unreadable usage record was set aside (usage.unreadable.json): earlier builds aren't included.	Újraszámolva, mióta egy olvashatatlan használati nyilvántartás félre lett téve (usage.unreadable.json): a korábbi építések nincsenek benne.
++CraftOffice Workshop	CraftOffice Műhely
++Each request is billed to the key's account.	Minden kérést a kulcs fiókjára számláznak.
++Enter a whole number, or 0 for no limit.	Adj meg egész számot, vagy 0-t korlát nélküli használathoz.
++Extracted by	Kivonatolta:
++Finish signing in to the site first.	Előbb fejezd be a bejelentkezést a webhelyre.
++Free models have their own daily request limits and can be busy.	Az ingyenes modelleknek saját napi kéréskorlátjuk van, és lehetnek leterheltek.
++From your request:	A kérésedből:
++Ghidra's install is incomplete.	A Ghidra telepítése hiányos.
++Install a coding agent such as Claude Code, Codex or Gemini CLI and sign in to it once, then press Look again. Many sign in with your own subscription, so no API key is needed. Or add any engine that speaks the OpenAI API, such as llama.cpp, or a hosted service with its key.	Telepíts egy kódoló ügynököt, például Claude Code-ot, Codexet vagy Gemini CLI-t, jelentkezz be egyszer, majd nyomd meg az Újrakeresés gombot. Sokuk a saját előfizetéseddel jelentkezik be, így nem kell API-kulcs. Vagy adj hozzá bármilyen OpenAI API-t ismerő motort, például llama.cpp-t, vagy egy szolgáltatást a kulcsával.
++It answered, with no tools.	Válaszolt, eszközök nélkül.
++Longer than shown here: Copy takes all of it.	Hosszabb, mint ami itt látszik: a Másolás az egészet viszi.
++Many sign in with your own subscription, so no key is needed.	Sokuk a saját előfizetéseddel jelentkezik be, így nem kell kulcs.
++Moves usage.json aside as usage.unreadable.json in the project folder and starts a new record. Builds from now on are counted; earlier ones aren't included.	A projektmappában félreteszi a usage.json-t usage.unreadable.json néven, és új nyilvántartást kezd. Mostantól az építések számolva lesznek; a korábbiak nincsenek benne.
++No builder available for a new run.	Nincs elérhető építő új futtatáshoz.
++No separate AI	Nincs külön MI
++Nothing can build yet: install a coding agent such as Claude Code, Codex or Gemini CLI and sign in to it once (many sign in with your own subscription, so no API key is needed), or add an API key below.	Még semmi sem tud építeni: telepíts egy kódoló ügynököt, például Claude Code-ot, Codexet vagy Gemini CLI-t, és jelentkezz be egyszer (sokuk a saját előfizetéseddel jelentkezik be, így nem kell API-kulcs), vagy adj meg lent egy API-kulcsot.
++Nothing found yet. We look for coding agents (Claude Code, Codex, Gemini CLI: many need no API key once you sign in), API keys and local model servers (llama.cpp, LM Studio). One on another port or computer can be added on the Custom endpoint tab.	Még nincs találat. Kódoló ügynököket (Claude Code, Codex, Gemini CLI: bejelentkezés után sokuknak nem kell API-kulcs), API-kulcsokat és helyi modellszervereket (llama.cpp, LM Studio) keresünk. Más porton vagy gépen futót az Egyéni végpont lapon adhatsz hozzá.
++Nothing here with these filters.	Ezekkel a szűrőkkel itt nincs semmi.
++Pictures and videos	Képek és videók
++Read the conversation	A beszélgetés elolvasása
++Requests per minute	Kérés percenként
++Retry these words while the question is still waiting. If it has ended, keep them for your next message.	Próbáld újra ezeket a szavakat, amíg a kérdés még vár. Ha már lezárult, tartsd meg őket a következő üzenetedhez.
++Runs on a server you control; no account is billed.	Általad felügyelt szerveren fut; egyetlen fiókot sem számláznak.
++Send the answer	Válasz küldése
++Sending your answer…	Válasz küldése…
++Set aside as usage.unreadable.json. Builds are counted again from now.	Félretéve usage.unreadable.json néven. Mostantól újra számolódnak az építések.
++Set it aside and count again	Félretétel és újraszámolás
++Set request rate	Kérések gyakoriságának beállítása
++Set to 0 for no limit.	Korlát nélküli használathoz állítsd 0-ra.
++Sign in in the browser window that opened, then close it.	Jelentkezz be a megnyílt böngészőablakban, majd zárd be.
++Starts it and reads its tools, without adding it.	Elindítja és beolvassa az eszközeit, de nem adja hozzá.
++Stopped the sign-in.	Bejelentkezés leállítva.
++Stopped waiting for the sign-in window. What it had saved is kept.	Leállt a bejelentkezési ablakra várakozás. Amit addig mentett, megmarad.
++Studies of this site start signed out again.	A webhely tanulmányozása ismét kijelentkezve indul.
++Subscription sign-in	Bejelentkezés előfizetéssel
++Test a plugin	Bővítmény tesztelése
++That folder's name has characters Craft Anything can't read. Pick another folder.	A mappa nevében olyan karakterek vannak, amelyeket a Craft Anything nem tud olvasni. Válassz másik mappát.
++The app's own sign-in	Az alkalmazás saját bejelentkezése
++The builder gets videos as files, not as pictures of their frames.	Az építő a videókat fájlként kapja, nem a képkockáik képeiként.
++The builder takes what it needs itself.	Az építő maga veszi el, amire szüksége van.
++The plugin's test failed.	A bővítmény tesztje sikertelen.
++The sign-in window was closed. Studies of this site will use what it saved.	A bejelentkezési ablak bezárult. A webhely tanulmányozása azt használja, amit mentett.
++The sign-in window was open too long, so it was closed. What it had saved is kept.	A bejelentkezési ablak túl sokáig volt nyitva, ezért bezárult. Amit addig mentett, megmarad.
++This model can't call tools, so builds ask it in plain text, which works less well.	Ez a modell nem tud eszközöket hívni, ezért az építések egyszerű szövegben kérdezik, ami kevésbé jól működik.
++This project's usage record couldn't be read, so what its builds spent isn't known.	A projekt használati nyilvántartása nem olvasható, így nem tudni, mennyit költöttek az építései.
++This run's builder didn't report how many tokens it used.	Ennek a futtatásnak az építője nem jelentette, hány tokent használt.
++Uses whatever the app is signed in with: a plan or a key. Check it to find out which.	Azt használja, amivel az alkalmazás be van jelentkezve: előfizetést vagy kulcsot. Ellenőrizd, melyiket.
++Uses your plan's limits; requests aren't billed to an API key.	Az előfizetésed korlátait használja; a kéréseket nem számlázzák API-kulcsra.
++Videos	Videók
++Wait until the new project is made.	Várd meg, amíg az új projekt elkészül.
++Wrap long lines	Hosszú sorok tördelése
++Your own server	Saját szerver
++Your sign-in was saved, but opening the site again to check it didn't work.	A bejelentkezésed mentve, de a webhely újbóli megnyitása az ellenőrzéshez nem sikerült.
++Your sign-in was saved, but the site still asks you to sign in. Sign in again and choose "remember me" if the site offers it.	A bejelentkezésed mentve, de a webhely továbbra is bejelentkezést kér. Jelentkezz be újra, és válaszd az „emlékezz rám” lehetőséget, ha a webhely felkínálja.
++a standard install folder	egy szabványos telepítési mappa
++an unpacked copy	egy kicsomagolt példány
++coding agents other than OpenCode	az OpenCode-on kívüli kódoló ügynökök
++cut to fit	méretre vágva
++no tools	nincsenek eszközök
++the engine store	a motortár
++the folder set in Settings → Engines	a Beállítások → Motorok alatt megadott mappa
++unknown version	ismeretlen verzió
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro/core.tsv
 similarity index 95%
 rename from crates/ui-egui/src/i18n/ro.tsv
@@ -239,10 +322,10 @@ index 2a5a82e3..e75e3d6a 100644
 +	The AI chosen for this project ({saved}) is turned off or no longer set up. {used} builds instead.	AI-ul ales pentru acest proiect ({saved}) este dezactivat sau nu mai este configurat. În schimb construiește {used}.
 diff --git a/crates/ui-egui/src/i18n/ro/craftoffice.tsv b/crates/ui-egui/src/i18n/ro/craftoffice.tsv
 new file mode 100644
-index 00000000..9e01bdad
+index 00000000..3716bdb1
 --- /dev/null
 +++ b/crates/ui-egui/src/i18n/ro/craftoffice.tsv
-@@ -0,0 +1,64 @@
+@@ -0,0 +1,147 @@
 +# ro: CraftOffice additions for strings new in Craft Anything (AI-assisted draft by Claude).
 +# UTF-8: English source<TAB>translation.
 +Default (its own settings)	Implicit (setările proprii)
@@ -307,3 +390,86 @@ index 00000000..9e01bdad
 +Ghidra stays off for this project until your next request, which starts it again from the beginning. Until then, decompiling uses the built-in engine.	Ghidra rămâne oprit pentru acest proiect până la următoarea cerere, care îl pornește din nou de la început. Până atunci, decompilarea folosește motorul integrat.
 +Stop Ghidra's analysis	Oprire analiză Ghidra
 +The AI chosen for this project ({saved}) is turned off or no longer set up. {used} builds instead.	AI-ul ales pentru acest proiect ({saved}) este oprit sau nu mai este configurat. În schimb construiește {used}.
++(1 picture and 1 video attached)	(1 imagine și 1 videoclip atașate)
++(1 video attached)	(1 videoclip atașat)
++A newer version of Ghidra is available.	Este disponibilă o versiune mai nouă de Ghidra.
++After the study, this AI takes the game's own files out for the builder. For everything you make, like Extracts in Settings → AI.	După studiu, această AI extrage fișierele proprii ale jocului pentru constructor. Pentru tot ce creați, ca Extrageri din Setări → AI.
++An API key, billed per use, or a model server such as llama.cpp.	O cheie API, facturată per utilizare, sau un server de modele precum llama.cpp.
++Attach pictures or videos	Atașare imagini sau videoclipuri
++Attach pictures or videos (or drop them here; paste pictures)	Atașare imagini sau videoclipuri (sau plasați-le aici; lipiți imagini)
++Auto: building tools only below a 64k window, every tool from there.	Automat: doar instrumente de construire sub o fereastră de 64k, toate instrumentele de acolo în sus.
++Auto: every tool, as this AI is a paid service.	Automat: toate instrumentele, deoarece această AI este un serviciu plătit.
++Builder's tools	Instrumentele constructorului
++Building needs a coding agent on this computer (Claude Code, Codex or Gemini CLI: install one and sign in to it once in its own window). Many sign in with your own subscription, so no API key is needed. Or add an AI with an API key. Craft Anything never sees your account.	Construirea necesită un agent de programare pe acest computer (Claude Code, Codex sau Gemini CLI: instalați unul și autentificați-vă o dată în fereastra sa). Mulți se autentifică cu abonamentul dvs., deci nu este nevoie de cheie API. Sau adăugați o AI cu cheie API. Craft Anything nu vede niciodată contul dvs.
++Builds aren't counted while this record can't be read.	Construirile nu sunt numărate cât timp această evidență nu poate fi citită.
++Change a builder's tools	Modificare instrumente constructor
++Chat AI	AI de chat
++Choose another AI	Alegeți altă AI
++Coding agents	Agenți de programare
++Couldn't forget the sign-in.	Autentificarea nu a putut fi uitată.
++Couldn't set the usage record aside.	Evidența de utilizare nu a putut fi pusă deoparte.
++Couldn't sign in to the site.	Autentificarea pe site nu a reușit.
++Count the usage again	Renumărare utilizare
++Counted again since an unreadable usage record was set aside (usage.unreadable.json): earlier builds aren't included.	Renumărat de când o evidență de utilizare ilizibilă a fost pusă deoparte (usage.unreadable.json): construirile anterioare nu sunt incluse.
++CraftOffice Workshop	Atelier CraftOffice
++Each request is billed to the key's account.	Fiecare cerere este facturată contului cheii.
++Enter a whole number, or 0 for no limit.	Introduceți un număr întreg sau 0 pentru fără limită.
++Extracted by	Extras de
++Finish signing in to the site first.	Finalizați mai întâi autentificarea pe site.
++Free models have their own daily request limits and can be busy.	Modelele gratuite au propriile limite zilnice de cereri și pot fi ocupate.
++From your request:	Din cererea dvs.:
++Ghidra's install is incomplete.	Instalarea Ghidra este incompletă.
++Install a coding agent such as Claude Code, Codex or Gemini CLI and sign in to it once, then press Look again. Many sign in with your own subscription, so no API key is needed. Or add any engine that speaks the OpenAI API, such as llama.cpp, or a hosted service with its key.	Instalați un agent de programare precum Claude Code, Codex sau Gemini CLI și autentificați-vă o dată, apoi apăsați Caută din nou. Mulți se autentifică cu abonamentul dvs., deci nu este nevoie de cheie API. Sau adăugați orice motor care vorbește API-ul OpenAI, precum llama.cpp, sau un serviciu găzduit cu cheia sa.
++It answered, with no tools.	A răspuns, fără instrumente.
++Longer than shown here: Copy takes all of it.	Mai lung decât se arată aici: Copiere preia tot.
++Many sign in with your own subscription, so no key is needed.	Mulți se autentifică cu abonamentul dvs., deci nu este nevoie de cheie.
++Moves usage.json aside as usage.unreadable.json in the project folder and starts a new record. Builds from now on are counted; earlier ones aren't included.	Mută usage.json deoparte ca usage.unreadable.json în dosarul proiectului și începe o evidență nouă. Construirile de acum înainte sunt numărate; cele anterioare nu sunt incluse.
++No builder available for a new run.	Niciun constructor disponibil pentru o rulare nouă.
++No separate AI	Fără AI separată
++Nothing can build yet: install a coding agent such as Claude Code, Codex or Gemini CLI and sign in to it once (many sign in with your own subscription, so no API key is needed), or add an API key below.	Nimic nu poate construi încă: instalați un agent de programare precum Claude Code, Codex sau Gemini CLI și autentificați-vă o dată (mulți se autentifică cu abonamentul dvs., deci nu este nevoie de cheie API) sau adăugați o cheie API mai jos.
++Nothing found yet. We look for coding agents (Claude Code, Codex, Gemini CLI: many need no API key once you sign in), API keys and local model servers (llama.cpp, LM Studio). One on another port or computer can be added on the Custom endpoint tab.	Nimic găsit încă. Căutăm agenți de programare (Claude Code, Codex, Gemini CLI: mulți nu necesită cheie API după autentificare), chei API și servere locale de modele (llama.cpp, LM Studio). Unul de pe alt port sau computer poate fi adăugat în fila Punct final particularizat.
++Nothing here with these filters.	Nimic aici cu aceste filtre.
++Pictures and videos	Imagini și videoclipuri
++Read the conversation	Citire conversație
++Requests per minute	Cereri pe minut
++Retry these words while the question is still waiting. If it has ended, keep them for your next message.	Reîncercați aceste cuvinte cât timp întrebarea încă așteaptă. Dacă s-a încheiat, păstrați-le pentru următorul mesaj.
++Runs on a server you control; no account is billed.	Rulează pe un server pe care îl controlați; niciun cont nu este facturat.
++Send the answer	Trimitere răspuns
++Sending your answer…	Se trimite răspunsul…
++Set aside as usage.unreadable.json. Builds are counted again from now.	Pus deoparte ca usage.unreadable.json. Construirile sunt numărate din nou de acum.
++Set it aside and count again	Punere deoparte și renumărare
++Set request rate	Setare rată cereri
++Set to 0 for no limit.	Setați 0 pentru fără limită.
++Sign in in the browser window that opened, then close it.	Autentificați-vă în fereastra de browser deschisă, apoi închideți-o.
++Starts it and reads its tools, without adding it.	Îl pornește și îi citește instrumentele, fără a-l adăuga.
++Stopped the sign-in.	Autentificarea a fost oprită.
++Stopped waiting for the sign-in window. What it had saved is kept.	S-a oprit așteptarea ferestrei de autentificare. Ce salvase este păstrat.
++Studies of this site start signed out again.	Studiile acestui site încep din nou neautentificate.
++Subscription sign-in	Autentificare cu abonament
++Test a plugin	Testare plugin
++That folder's name has characters Craft Anything can't read. Pick another folder.	Numele acelui dosar are caractere pe care Craft Anything nu le poate citi. Alegeți alt dosar.
++The app's own sign-in	Autentificarea proprie a aplicației
++The builder gets videos as files, not as pictures of their frames.	Constructorul primește videoclipurile ca fișiere, nu ca imagini ale cadrelor lor.
++The builder takes what it needs itself.	Constructorul își ia singur ce îi trebuie.
++The plugin's test failed.	Testul pluginului a eșuat.
++The sign-in window was closed. Studies of this site will use what it saved.	Fereastra de autentificare a fost închisă. Studiile acestui site vor folosi ce a salvat.
++The sign-in window was open too long, so it was closed. What it had saved is kept.	Fereastra de autentificare a fost deschisă prea mult, așa că a fost închisă. Ce salvase este păstrat.
++This model can't call tools, so builds ask it in plain text, which works less well.	Acest model nu poate apela instrumente, așa că construirile îl întreabă în text simplu, ceea ce funcționează mai puțin bine.
++This project's usage record couldn't be read, so what its builds spent isn't known.	Evidența de utilizare a acestui proiect nu a putut fi citită, așa că nu se știe cât au cheltuit construirile sale.
++This run's builder didn't report how many tokens it used.	Constructorul acestei rulări nu a raportat câți tokeni a folosit.
++Uses whatever the app is signed in with: a plan or a key. Check it to find out which.	Folosește ce are aplicația la autentificare: un plan sau o cheie. Verificați pentru a afla care.
++Uses your plan's limits; requests aren't billed to an API key.	Folosește limitele planului dvs.; cererile nu sunt facturate unei chei API.
++Videos	Videoclipuri
++Wait until the new project is made.	Așteptați până se creează proiectul nou.
++Wrap long lines	Încadrare rânduri lungi
++Your own server	Serverul dvs.
++Your sign-in was saved, but opening the site again to check it didn't work.	Autentificarea a fost salvată, dar redeschiderea site-ului pentru verificare nu a funcționat.
++Your sign-in was saved, but the site still asks you to sign in. Sign in again and choose "remember me" if the site offers it.	Autentificarea a fost salvată, dar site-ul încă cere autentificare. Autentificați-vă din nou și alegeți „ține-mă minte” dacă site-ul oferă această opțiune.
++a standard install folder	un dosar de instalare standard
++an unpacked copy	o copie dezarhivată
++coding agents other than OpenCode	agenți de programare în afară de OpenCode
++cut to fit	tăiat pentru potrivire
++no tools	fără instrumente
++the engine store	depozitul de motoare
++the folder set in Settings → Engines	dosarul setat în Setări → Motoare
++unknown version	versiune necunoscută

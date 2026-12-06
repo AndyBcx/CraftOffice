@@ -14,12 +14,137 @@ index a40a846..60cb78f 100644
 +comma-below ș ț). An AI-assisted draft written with Claude (Anthropic) from the plain meaning of
 +the English strings, clean room, pending review by a native speaker. Hungarian rows that
 +`hu/common.tsv` already translates the same way are left to the shared catalog.
+diff --git a/locales/hu/anicraft.tsv b/locales/hu/anicraft.tsv
+index c4ee283..27272b7 100644
+--- a/locales/hu/anicraft.tsv
++++ b/locales/hu/anicraft.tsv
+@@ -1583,3 +1583,120 @@ button state	Hit	Találat
+ button state	Over	Fölötte
+ left channel	L	B
+ right channel	R	J
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	(missing)	(hiányzik)
++	Apply to Stroke	Alkalmazás a körvonalra
++	Attach	Csatolás
++	Between	Köztes
++	Bind	Beépítés
++	Black and White	Fekete-fehér
++	Box	Keret
++	Brush Library	Ecsetkönyvtár
++	Brush name	Ecsetnév
++	Built-in	Beépített
++	Close Document	Dokumentum bezárása
++	Close Others	Többi bezárása
++	Close Tab Group	Lapcsoport bezárása
++	Close Window	Ablak bezárása
++	Close {name}	{name} bezárása
++	Closed	Zárt
++	Column	Oszlop
++	Constrain	Korlátozás
++	Convert Audio to Keyframes	Hang átalakítása kulcskockákká
++	Damping	Csillapítás
++	Delete Swatch	Színminta törlése
++	Designer	Tervező
++	Duplicate Swatch	Színminta kettőzése
++	Edit Path	Útvonal szerkesztése
++	End angle	Végszög
++	Envelope	Burkoló
++	Export Presets…	Előbeállítások exportálása…
++	Export Swatches…	Színminták exportálása…
++	Extend	Kiterjesztés
++	From {file}	Ebből: {file}
++	Gradient swatches	Színátmenet-színminták
++	Horizontal ruler	Vízszintes vonalzó
++	Horizontal spacing	Vízszintes térköz
++	Import Presets…	Előbeállítások importálása…
++	Import Swatches…	Színminták importálása…
++	Imported	Importált
++	In	Kezdőpont
++	Indent	Behúzás
++	Inset	Besüllyesztett
++	Key	Kulcs
++	Keyframes	Kulcskockák
++	Keys	Billentyűk
++	Layer Properties	Rétegtulajdonságok
++	Left margin	Bal margó
++	Loop forever	Ismétlés végtelenül
++	Magic Wand	Varázspálca
++	Manage Workspaces	Munkaterületek kezelése
++	Manage Workspaces…	Munkaterületek kezelése…
++	Metal	Fém
++	Mixer	Keverő
++	Mouse	Egér
++	Move Guide	Segédvonal áthelyezése
++	Multiline	Multivonal
++	My Templates	Saját sablonok
++	New Symbol	Új szimbólum
++	New Symbol…	Új szimbólum…
++	Next Document	Következő dokumentum
++	No colour	Nincs szín
++	No fill	Nincs kitöltés
++	Not Now	Most nem
++	Not saved yet	Még nincs mentve
++	Out	Végpont
++	Overflow	Túlcsordulás
++	Parent	Szülő
++	Pictures	Képek
++	Pins	Tűk
++	Playback	Lejátszás
++	Point size	Pontméret
++	Pressure curve	Nyomásgörbe
++	Previous Document	Előző dokumentum
++	Properties Panel	Tulajdonságok panel
++	Properties…	Tulajdonságok…
++	Reflect	Tükrözés
++	Relink…	Újracsatolás…
++	Remove All	Összes eltávolítása
++	Remove Effects	Effektusok eltávolítása
++	Remove Warp	Torzítás eltávolítása
++	Rename Preset	Előbeállítás átnevezése
++	Rename “{name}”	„{name}” átnevezése
++	Resize	Átméretezés
++	Right margin	Jobb margó
++	Save All	Összes mentése
++	Save as	Mentés másként
++	Scatter	Szóró
++	Short	Rövid
++	Show guides	Segédvonalak megjelenítése
++	Side	Oldalról
++	Sides	Oldalak
++	Snap to grid	Illesztés a rácshoz
++	Social	Közösségi média
++	Spring	Rugó
++	Start angle	Kezdőszög
++	Start at	Kezdés:
++	Step	Lépcső
++	Steps	Lépések
++	Swap	Csere
++	Template name	Sablon neve
++	The file dialog could not be shown	Nem sikerült megjeleníteni a fájlpárbeszédet
++	Tight	Szoros
++	Tiny	Apró
++	Tip	Tipp
++	Turn Off	Kikapcsolás
++	Use	Használat
++	Variable	Változó
++	Vertical ruler	Függőleges vonalzó
++	Vertical spacing	Függőleges térköz
++	Very Tight	Nagyon szoros
++	Wide	Széles
++	Write	Írás
++	built in	beépített
++	in use	használatban
++	the window launch identity was already selected	az ablak indítási identitása már ki lett választva
++button state	Down	Le
++button state	Up	Fel
 diff --git a/locales/hu/texturecraft.tsv b/locales/hu/texturecraft.tsv
 new file mode 100644
-index 0000000..bba7562
+index 0000000..7b77f21
 --- /dev/null
 +++ b/locales/hu/texturecraft.tsv
-@@ -0,0 +1,937 @@
+@@ -0,0 +1,1027 @@
 +# Magyar (hu) interface catalog for TextureCraft (CraftOffice).
 +# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
 +#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
@@ -957,11 +1082,101 @@ index 0000000..bba7562
 +	{layer} / mask / {name}	{layer} / maszk / {name}
 +	About TextureCraft	A TextureCraft névjegye
 +	Paste layer as instance	Réteg beillesztése példányként
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Aligned	Igazított
++	Alpha channel	Alfa-csatorna
++	Anchor	Horgony
++	Angle Jitter	Szög ingadozása
++	Anisotropy	Anizotrópia
++	Attributes	Attribútumok
++	Author URL	Szerző URL-je
++	Bake	Kibontás
++	Base	Bázispont
++	Bit depth	Bitmélység
++	Blue channel	Kék csatorna
++	Blur Mode	Elmosási mód
++	CPU	CPU
++	Cancel Export	Exportálás megszakítása
++	Chroma	Króma
++	Clear all	Összes törlése
++	Clear search	Keresés törlése
++	Coat	Bevonat
++	Console	Konzol
++	Contents	Tartalom
++	Create:	Létrehozás:
++	Displacement	Elmozdítás
++	Emission	Kibocsátás
++	Empty	Üres
++	Environment	Környezet
++	Environment Map	Környezeti térkép
++	Favorite	Kedvenc
++	File not found	A fájl nem található
++	Fine	Finom
++	Flat	Lapos
++	Flow Jitter	Áramlás ingadozása
++	Follow Path	Útvonal követése
++	Generators	Generátorok
++	Green channel	Zöld csatorna
++	Hex color	Hexadecimális szín
++	Huge	Óriási
++	Input	Bemenet
++	Instance name	Példánynév
++	Inverted	Fordított
++	Jitter	Remegés
++	Legacy	Régi
++	Light 1	1. fény
++	Light 2	2. fény
++	Linear Dodge (Add)	Lineáris derítés (összeadás)
++	Loaded	Betöltve
++	Lum	Lum.
++	Metal	Fém
++	Missing layer	Hiányzó réteg
++	Nearest	Legközelebbi
++	New Project	Új projekt
++	Not available yet	Még nem érhető el
++	Not loaded	Nincs betöltve
++	Output Settings	Kimeneti beállítások
++	Output size	Kimeneti méret
++	Parameters	Paraméterek
++	Patterns	Mintázatok
++	Position X	Pozíció X
++	Position Y	Pozíció Y
++	Precise	Pontos
++	Preset name	Előbeállítás neve
++	Project name	Projekt neve
++	Red channel	Vörös csatorna
++	References	Hivatkozások
++	Reorder	Átrendezés
++	Reset to default	Alapérték visszaállítása
++	Resources	Erőforrások
++	Right to Left	Jobbról balra
++	Save Preset	Előbeállítás mentése
++	Save settings	Beállítások mentése
++	Sharp	Éles
++	Show in folder	Megjelenítés mappában
++	Size Jitter	Méret ingadozása
++	Sky	Égbolt
++	Smoothing	Simítás
++	Source Mode	Forrás módja
++	Subsurface	Felszín alatti szóródás
++	Sun	Nap
++	Tags	Címkék
++	Target Color	Célszín
++	Tessellation	Tesszelláció
++	Text file	Szövegfájl
++	Tiling	Csempézés
++	Tiling mode	Csempézési mód
++	Unsaved Changes	Nem mentett módosítások
++	User	Felhasználói
++	Vignette	Vignetta
++	Waiting	Várakozik
 diff --git a/locales/hu/wordcraft.tsv b/locales/hu/wordcraft.tsv
-index e0406a2..9536cca 100644
+index e0406a2..8f3dd7d 100644
 --- a/locales/hu/wordcraft.tsv
 +++ b/locales/hu/wordcraft.tsv
-@@ -2591,3 +2591,309 @@
+@@ -2591,3 +2591,313 @@
  @msg	a diagram holds at most {MAX_ITEMS} items	egy diagram legfeljebb {MAX_ITEMS} elemet tartalmazhat
  @msg	unknown decorative text style `{id}`	ismeretlen díszítő szövegstílus: `{id}`
  	select a shape or decorative text first	először jelöljön ki egy alakzatot vagy díszítő szöveget
@@ -1271,12 +1486,206 @@ index e0406a2..9536cca 100644
 +preview	Title	Cím
 +spacing	Open	Megnyitás
 +template	Letter	Levél
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Inserted	Beszúrva
+diff --git a/locales/ro/anicraft.tsv b/locales/ro/anicraft.tsv
+index 4643730..5ff04e6 100644
+--- a/locales/ro/anicraft.tsv
++++ b/locales/ro/anicraft.tsv
+@@ -1805,3 +1805,185 @@ button state	Over	Deasupra
+ button state	Up	Sus
+ left channel	L	S
+ right channel	R	D
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	(missing)	(lipsă)
++	About	Despre
++	Apply to Stroke	Aplicare la contur
++	Attach	Atașare
++	Automatic	Automat
++	Between	Între
++	Bind	Legare
++	Black and White	Alb-negru
++	Box	Casetă
++	Browse…	Răsfoire…
++	Brush Library	Bibliotecă de pensule
++	Brush name	Nume pensulă
++	Built-in	Încorporat
++	Category	Categorie
++	Channel	Canal
++	Character	Caracter
++	Characters	Caractere
++	Close All	Închidere tot
++	Close Document	Închidere document
++	Close Others	Închidere celelalte
++	Close Tab Group	Închidere grup de file
++	Close Window	Închidere fereastră
++	Close {name}	Închide {name}
++	Closed	Închis
++	Column	Coloană
++	Constrain	Constrângere
++	Convert	Conversie
++	Convert Audio to Keyframes	Conversie audio în cadre-cheie
++	Curve	Curbă
++	Damping	Amortizare
++	Data	Date
++	Delete Swatch	Ștergere mostră
++	Delete…	Ștergere…
++	Direction	Direcție
++	Distort	Distorsionare
++	Duplicate Swatch	Duplicare mostră
++	Edit Path	Editare traseu
++	Embed	Încorporare
++	Enable	Activare
++	End angle	Unghi final
++	Envelope	Plic
++	Expand	Extindere
++	Export Presets…	Export presetări…
++	Export Swatches…	Export mostre…
++	Export to	Export către
++	Export…	Exportare…
++	Extend	Extindere
++	Flip	Răsturnare
++	From {file}	Din {file}
++	Gradient swatches	Mostre de degrade
++	Grid	Grilă
++	Group	Grup
++	Guides	Ghidaje
++	Height	Înălțime
++	Horizontal	Orizontal
++	Horizontal ruler	Riglă orizontală
++	Horizontal spacing	Spațiere orizontală
++	Import Presets…	Import presetări…
++	Import Swatches…	Import mostre…
++	Imported	Importat
++	Import…	Importare…
++	In	Intrare
++	Indent	Indentare
++	Inset	Încastrat
++	Key	Cheie
++	Keyframes	Cadre-cheie
++	Keys	Taste
++	Large	Mare
++	Lasso	Lasou
++	Layer Properties	Proprietăți strat
++	Left margin	Margine stânga
++	Length	Lungime
++	Light	Luminos
++	Link	Conectare
++	List	Listă
++	Lock	Blocare
++	Loop forever	Repetare la nesfârșit
++	Luminance	Luminanță
++	Magic Wand	Baghetă magică
++	Manage Workspaces	Gestionare spații de lucru
++	Manage Workspaces…	Gestionare spații de lucru…
++	Margins	Margini
++	Mesh	Plasă
++	Move Down	Mutare în jos
++	Move Guide	Mutare ghidaj
++	Move Up	Mutare în sus
++	Multiline	Multilinie
++	My Templates	Șabloanele mele
++	New Symbol	Simbol nou
++	New Symbol…	Simbol nou…
++	Next Document	Documentul următor
++	No colour	Fără culoare
++	No fill	Fără umplere
++	Not Now	Nu acum
++	Not saved yet	Încă nesalvat
++	Object	Obiect
++	Off	Dezactivat
++	On	Activat
++	Opacity	Opacitate
++	Out	Ieșire
++	Overflow	Depășire
++	Parent	Părinte
++	Password	Parolă
++	Pictures	Imagini
++	Pins	Pini
++	Pixels	Pixeli
++	Playback	Redare
++	Point	Punct
++	Point size	Dimensiune puncte
++	Polygon	Poligon
++	Pressure	Presiune
++	Pressure curve	Curbă de presiune
++	Previous Document	Documentul anterior
++	Properties Panel	Panoul Proprietăți
++	Properties…	Proprietăți…
++	Reflect	Reflectare
++	Relink…	Relegare…
++	Remove All	Eliminare tot
++	Remove Effects	Eliminare efecte
++	Remove Warp	Eliminare deformare
++	Rename Preset	Redenumire presetare
++	Rename “{name}”	Redenumire „{name}”
++	Rename…	Redenumire…
++	Resize	Redimensionare
++	Reveal in Finder	Afișare în Finder
++	Right margin	Margine dreapta
++	Rows	Rânduri
++	Save All	Salvare toate
++	Save as	Salvare ca
++	Save as Template	Salvare ca șablon
++	Save…	Salvare…
++	Scatter	Dispersie
++	Short	Scurt
++	Show guides	Afișare ghidaje
++	Show in Folder	Afișare în folder
++	Side	Lateral
++	Sides	Laturi
++	Small	Mic
++	Snap to grid	Aliniere la grilă
++	Social	Social media
++	Spring	Arc spiral
++	Star	Stea
++	Start angle	Unghi de start
++	Start at	Începere la
++	Step	Treaptă
++	Steps	Pași
++	Subscript	Indice
++	Superscript	Exponent
++	Swap	Interschimbare
++	Swatches	Mostre
++	Table	Tabel
++	Taper	Îngustare
++	Template name	Nume șablon
++	Templates	Șabloane
++	Texture	Textură
++	The file dialog could not be shown	Dialogul de fișiere nu a putut fi afișat
++	Threshold	Prag
++	Tight	Strâns
++	Tilt	Înclinare
++	Time	Oră
++	Tiny	Minuscul
++	Tip	Sfat
++	Turn Off	Dezactivare
++	Underline	Subliniere
++	Use	Utilizare
++	Value	Valoare
++	Variable	Variabilă
++	Version	Versiune
++	Version {version}	Versiune {version}
++	Vertical ruler	Riglă verticală
++	Vertical spacing	Spațiere verticală
++	Very Tight	Foarte strâns
++	Weight	Grosime
++	Wide	Lat
++	Workspace	Spațiu de lucru
++	Write	Scriere
++	built in	integrat
++	in use	în uz
++	the window launch identity was already selected	identitatea de lansare a ferestrei a fost deja selectată
 diff --git a/locales/ro/texturecraft.tsv b/locales/ro/texturecraft.tsv
 new file mode 100644
-index 0000000..555b1c2
+index 0000000..20fa74c
 --- /dev/null
 +++ b/locales/ro/texturecraft.tsv
-@@ -0,0 +1,1072 @@
+@@ -0,0 +1,1231 @@
 +# Română (ro) interface catalog for TextureCraft (CraftOffice).
 +# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
 +#   context  usually empty. `@plural`, `@id` and `@msg` mean something to the apps; any other
@@ -2349,11 +2758,170 @@ index 0000000..555b1c2
 +	{layer} / mask / {name}	{layer} / mască / {name}
 +	About TextureCraft	Despre TextureCraft
 +	Paste layer as instance	Lipire strat ca instanță
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Actions	Acțiuni
++	Add	Adăugare
++	Add to favorites	Adăugare la favorite
++	Aligned	Aliniat
++	Alpha channel	Canal alfa
++	Anchor	Ancoră
++	Angle Jitter	Variație unghi
++	Anisotropy	Anizotropie
++	Attributes	Atribute
++	Author	Autor
++	Author URL	URL autor
++	Background	Fundal
++	Background Color	Culoare de fundal
++	Bake	Fixare
++	Balance	Balans
++	Base	Punct de bază
++	Bit depth	Profunzime biți
++	Blending Mode	Mod de amestecare
++	Blue channel	Canal albastru
++	Blur Mode	Mod neclaritate
++	Bottom	Jos
++	CPU	CPU
++	Cancel Export	Anulare export
++	Category	Categorie
++	Center	Centru
++	Chroma	Crominanță
++	Clear all	Golire totală
++	Clear search	Golește căutarea
++	Coat	Strat de acoperire
++	Color Space	Spațiu de culoare
++	Console	Consolă
++	Contents	Cuprins
++	Copy to clipboard	Copiere în clipboard
++	Create:	Creare:
++	Cyan	Cian
++	Description	Descriere
++	Deselect All	Deselectare tot
++	Destination	Destinație
++	Direction	Direcție
++	Displacement	Deplasare
++	Duplicate	Duplicare
++	Emission	Emisie
++	Empty	Gol
++	Enable	Activare
++	Environment	Mediu
++	Environment Map	Hartă de mediu
++	Favorite	Favorit
++	Favorites	Favorite
++	File not found	Fișierul nu a fost găsit
++	Fine	Fin
++	Fixed	Fix
++	Flat	Plat
++	Flow Jitter	Variație flux
++	Follow Path	Urmărire cale
++	Fonts	Fonturi
++	General	General
++	Generators	Generatoare
++	Geometry	Geometrie
++	Green channel	Canal verde
++	Hex color	Culoare hex
++	Horizontal	Orizontal
++	Hue	Nuanță
++	Huge	Enorm
++	Image	Imagine
++	Input	Intrare
++	Instance name	Nume instanță
++	Intensity	Intensitate
++	Inverted	Inversat
++	Jitter	Tremurare
++	Keyboard Shortcuts	Comenzi rapide de la tastatură
++	Layout	Aspect
++	Legacy	Veche
++	Libraries	Biblioteci
++	Light 1	Lumina 1
++	Light 2	Lumina 2
++	Linear Dodge (Add)	Sobreexpunere liniară (adunare)
++	Link	Conectare
++	Loaded	Încărcat
++	Lum	Lum
++	Luma	Luminanță
++	Magenta	Magenta
++	Mesh	Plasă
++	Missing layer	Strat lipsă
++	More	Mai mult
++	Nearest	Cel mai apropiat
++	New Project	Proiect nou
++	Not available yet	Încă indisponibil
++	Not loaded	Neîncărcat
++	OK	OK
++	Object	Obiect
++	Orientation	Orientare
++	Other	Altul
++	Output	Ieșire
++	Output Settings	Setări de ieșire
++	Output size	Dimensiune de ieșire
++	Parameters	Parametri
++	Pattern	Model
++	Patterns	Modele
++	Position X	Poziție X
++	Position Y	Poziție Y
++	Precise	Precis
++	Preset name	Nume presetare
++	Presets	Presetări
++	Preview	Previzualizare
++	Project name	Nume proiect
++	Quality	Calitate
++	Red	Roșu
++	Red channel	Canal roșu
++	References	Referințe
++	Regular	Normal
++	Relative	Relativ
++	Reload	Reîncărcare
++	Remove from favorites	Eliminare din favorite
++	Rename	Redenumire
++	Reorder	Reordonare
++	Repeat	Repetare
++	Reset to default	Resetare la valoarea implicită
++	Resolution	Rezoluție
++	Resources	Resurse
++	Right to Left	De la dreapta la stânga
++	Roundness	Rotunjime
++	Save Preset	Salvare presetare
++	Save settings	Salvare setări
++	Scaling	Scalare
++	Select All	Selectare totală
++	Shapes	Forme
++	Sharp	Clar
++	Sharpness	Claritate
++	Shortcuts	Comenzi rapide
++	Show in folder	Afișare în dosar
++	Size Jitter	Variație dimensiune
++	Sky	Cer
++	Smoothing	Netezire
++	Smoothness	Netezime
++	Soft	Moale
++	Source Channel	Canal sursă
++	Source Mode	Mod sursă
++	Subsurface	Subsuprafață
++	Sun	Soare
++	Swatches	Mostre
++	Tags	Etichete
++	Target Color	Culoare țintă
++	Tessellation	Teselare
++	Text file	Fișier text
++	Texture	Textură
++	Tiling	Repetare
++	Tiling mode	Mod de repetare
++	Top	Sus
++	Unsaved Changes	Modificări nesalvate
++	Update	Actualizare
++	User	Utilizator
++	Vignette	Vignetă
++	Visibility	Vizibilitate
++	Waiting	În așteptare
++	Warnings	Avertismente
++	Yellow	Galben
 diff --git a/locales/ro/wordcraft.tsv b/locales/ro/wordcraft.tsv
-index 3e4e8b6..dcd1102 100644
+index 3e4e8b6..05e35b3 100644
 --- a/locales/ro/wordcraft.tsv
 +++ b/locales/ro/wordcraft.tsv
-@@ -3020,3 +3020,323 @@ preview	Title	Titlu
+@@ -3020,3 +3020,327 @@ preview	Title	Titlu
  @msg	a diagram holds at most {MAX_ITEMS} items	o diagramă poate conține cel mult {MAX_ITEMS} elemente
  @msg	unknown decorative text style `{id}`	stil de text decorativ necunoscut `{id}`
  	select a shape or decorative text first	selectați mai întâi o formă sau un text decorativ
@@ -2677,3 +3245,7 @@ index 3e4e8b6..dcd1102 100644
 +numerals	Hindi	Hindi
 +numerals	System	Sistem
 +spacing	Open	Deschidere
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Inserted	Inserat

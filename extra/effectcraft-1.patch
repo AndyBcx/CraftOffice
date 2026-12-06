@@ -12,10 +12,10 @@ index c19941cc7..52bf6ad5b 100644
  /// The active interface language: the stored preference when it names a catalog, otherwise `en`
  /// (English is the source of every label and needs no lookup).
 diff --git a/crates/ui-egui/src/i18n/ui.rs b/crates/ui-egui/src/i18n/ui.rs
-index 119bb739e..f38018bb7 100644
+index 24aeabb30..476139c34 100644
 --- a/crates/ui-egui/src/i18n/ui.rs
 +++ b/crates/ui-egui/src/i18n/ui.rs
-@@ -11721,6 +11721,91 @@ const HUNGARIAN: &[(&str, &str)] = &[
+@@ -11721,6 +11721,93 @@ const HUNGARIAN: &[(&str, &str)] = &[
      ("Available", "Elérhető"),
      ("Missing", "Hiányzó"),
      ("Filter by footage status", "Szűrés felvételállapot szerint"),
@@ -104,10 +104,12 @@ index 119bb739e..f38018bb7 100644
 +    ("{} ({}) at default settings, on a sample frame", "{} ({}) alapbeállításokkal, egy mintaképkockán"),
 +    ("{} {}, item {}", "{} {}, {}. elem"),
 +    ("{}, {}, uses {}", "{}, {}, használja: {}"),
++    ("Collapse", "Összecsukás"),
++    ("Expand", "Kibontás"),
  ];
  
  /// Romanian (`ro`) panel, dialog, button and tooltip rows: every English source the other catalogs list.
-@@ -13023,6 +13108,91 @@ const ROMANIAN: &[(&str, &str)] = &[
+@@ -13023,6 +13110,93 @@ const ROMANIAN: &[(&str, &str)] = &[
      ("Available", "Disponibile"),
      ("Missing", "Lipsă"),
      ("Filter by footage status", "Filtrare după starea materialului"),
@@ -196,6 +198,8 @@ index 119bb739e..f38018bb7 100644
 +    ("{} ({}) at default settings, on a sample frame", "{} ({}) la setările implicite, pe un cadru eșantion"),
 +    ("{} {}, item {}", "{} {}, elementul {}"),
 +    ("{}, {}, uses {}", "{}, {}, folosește {}"),
++    ("Collapse", "Restrângere"),
++    ("Expand", "Extindere"),
  ];
  
  #[cfg(test)]

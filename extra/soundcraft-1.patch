@@ -1,8 +1,8 @@
 diff --git a/apps/soundcraft/src/craftoffice_i18n/hu.tsv b/apps/soundcraft/src/craftoffice_i18n/hu.tsv
-index 221b4632..3d42e35a 100644
+index 221b4632..f8ece8d3 100644
 --- a/apps/soundcraft/src/craftoffice_i18n/hu.tsv
 +++ b/apps/soundcraft/src/craftoffice_i18n/hu.tsv
-@@ -1397,3 +1397,427 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
+@@ -1397,3 +1397,456 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
  Divergence (0 = point source)	Divergencia (0 = pontforrás)
  Elevation (height speakers)	Magasság (magassági hangsugárzók)
  CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	CraftOffice-kiadás – AndyBcx: magyar és román felület.
@@ -430,11 +430,40 @@ index 221b4632..3d42e35a 100644
 +volume	hangerő
 +waveform	hullámforma
 +write	írás
+++Bin	+bin
+++LOC	+sor
++1 frame	1 képkocka
++1 subframe	1 alképkocka
++1/2 frame	1/2 képkocka
++1/4 frame	1/4 képkocka
++5 frames	5 képkocka
++Alt	Alt
++Cmd	Cmd
++DeEss	Sziszegésszűrés
++Drive	Meghajtás
++File path	Fájl elérési útja
++Flatten	Egyesítés
++Folder path	Mappa elérési útja
++French	Francia
++Gate	Zajkapu
++Manual	Kézi
++Max	Max
++Notes	Jegyzetek
++Report a problem	Hiba bejelentése
++Simplified Chinese	Egyszerűsített kínai
++Spanish	Spanyol
++The audio settings were changed outside this window; your unapplied changes were replaced.	A hangbeállítások ezen az ablakon kívül megváltoztak; a nem alkalmazott módosításaid felülíródtak.
++Updated by ArtCraft Launcher.	Frissítette az ArtCraft Launcher.
++new mono bus	új mono busz
++new stereo bus	új sztereó busz
++ΔLOC	Δsor
++−Bin	−bin
++−LOC	−sor
 diff --git a/apps/soundcraft/src/craftoffice_i18n/ro.tsv b/apps/soundcraft/src/craftoffice_i18n/ro.tsv
-index 4d8c68e7..69069a21 100644
+index 4d8c68e7..24e86f39 100644
 --- a/apps/soundcraft/src/craftoffice_i18n/ro.tsv
 +++ b/apps/soundcraft/src/craftoffice_i18n/ro.tsv
-@@ -1397,3 +1397,427 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
+@@ -1397,3 +1397,455 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
  Divergence (0 = point source)	Divergență (0 = sursă punctiformă)
  Elevation (height speakers)	Elevație (difuzoare de înălțime)
  CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
@@ -862,6 +891,34 @@ index 4d8c68e7..69069a21 100644
 +volume	volum
 +waveform	formă de undă
 +write	scriere
+++Bin	+bin
+++LOC	+linii
++1 frame	1 cadru
++1 subframe	1 subcadru
++1/2 frame	1/2 cadru
++1/4 frame	1/4 cadru
++5 frames	5 cadre
++Alt	Alt
++Cmd	Cmd
++DeEss	Eliminare sibilanțe
++File path	Cale fișier
++Flatten	Aplatizare
++Folder path	Cale dosar
++French	Franceză
++Gate	Poartă de zgomot
++Manual	Manual
++Max	Max
++Notes	Note
++Report a problem	Raportare problemă
++Simplified Chinese	Chineză simplificată
++Spanish	Spaniolă
++The audio settings were changed outside this window; your unapplied changes were replaced.	Setările audio au fost modificate în afara acestei ferestre; modificările dvs. neaplicate au fost înlocuite.
++Updated by ArtCraft Launcher.	Actualizat de ArtCraft Launcher.
++new mono bus	magistrală mono nouă
++new stereo bus	magistrală stereo nouă
++ΔLOC	Δlinii
++−Bin	−bin
++−LOC	−linii
 diff --git a/apps/soundcraft/src/main.rs b/apps/soundcraft/src/main.rs
 index 063a088e..44b16870 100644
 --- a/apps/soundcraft/src/main.rs

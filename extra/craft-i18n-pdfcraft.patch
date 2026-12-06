@@ -1,8 +1,8 @@
 diff --git a/locales/hu/pdfcraft.tsv b/locales/hu/pdfcraft.tsv
-index 618df5f..058ba2a 100644
+index 618df5f..e2d0365 100644
 --- a/locales/hu/pdfcraft.tsv
 +++ b/locales/hu/pdfcraft.tsv
-@@ -3681,3 +3681,512 @@ document scrollbar width	Wide	Széles
+@@ -3681,3 +3681,517 @@ document scrollbar width	Wide	Széles
  	This document's script is asking	A dokumentum szkriptje kérdez
  	Document: {name}	Dokumentum: {name}
  	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Ez a kérés a dokumentumtól származik, nem a PdfCrafttól. Csak akkor adjon meg jelszót, ha megbízik ebben a dokumentumban.
@@ -515,11 +515,16 @@ index 618df5f..058ba2a 100644
 +@plural	{n} page is not a scan.|{n} pages are not scans.	{n} oldal nem beolvasás.|{n} oldal nem beolvasás.
 +@plural	{n} pixel|{n} pixels	{n} képpont|{n} képpont
 +animation effects	Use system setting	A rendszerbeállítás követése
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Start number	Kezdőszám
++	Suffix	Utótag
 diff --git a/locales/ro/pdfcraft.tsv b/locales/ro/pdfcraft.tsv
-index 0342973..3b10c9f 100644
+index 0342973..1352bb7 100644
 --- a/locales/ro/pdfcraft.tsv
 +++ b/locales/ro/pdfcraft.tsv
-@@ -4047,3 +4047,405 @@ calendar weekday	We	Mi
+@@ -4047,3 +4047,415 @@ calendar weekday	We	Mi
  	−LOC	−LOC
  	This document's script is asking	Scriptul acestui document întreabă
  	This request comes from the document, not PdfCraft. Only enter a password if you trust this document.	Această solicitare vine de la document, nu de la PdfCraft. Introduceți o parolă doar dacă aveți încredere în acest document.
@@ -925,3 +930,13 @@ index 0342973..3b10c9f 100644
 +@plural	{n} image was left as it was (page {p}: {why}).|{n} images were left as they were (page {p}: {why}, …).	{n} imagine a rămas neschimbată (pagina {p}: {why}).|{n} imagini au rămas neschimbate (pagina {p}: {why}, …).|{n} de imagini au rămas neschimbate (pagina {p}: {why}, …).
 +@plural	{n} page is not a scan.|{n} pages are not scans.	{n} pagină nu este o scanare.|{n} pagini nu sunt scanări.|{n} de pagini nu sunt scanări.
 +animation effects	Use system setting	Folosire setarea sistemului
++
++# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room,
++# pending review by a native speaker).
++	Digits	Cifre
++	Paste field	Lipire câmp
++	Paste fields	Lipire câmpuri
++	Show art, trim and bleed boxes	Afișare casete de artă, de tăiere și de margine
++	Show/Hide	Afișare/ascundere
++	Start number	Număr de start
++	Suffix	Sufix
