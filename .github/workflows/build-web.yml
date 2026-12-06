@@ -15,7 +15,7 @@ on:
 env:
   CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
   EGUI_REF: 6d518fc799681571963842f95b55a6b68431b15a
-  I18N_REF: e56d26244bbac099bfd42e23fb12f78a4be418a7
+  I18N_REF: 877271a438d80e4904a8e95106c24899a925a64f
   TRUNK_VERSION: v0.21.14
   LO_DICT_REF: c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb
   # omwn/omw-data (the Romanian WordNet for the thesaurus)
@@ -69,7 +69,7 @@ jobs:
           python3 extra/egui_brand.py egui-hook/crates/egui/src/widget_text.rs egui-hook-036/src/widget_text.rs
           # one "About" for all apps: the CraftOffice version beside each app's own
           python3 extra/egui_about.py VERSION egui-hook/crates/egui/src/widget_text.rs egui-hook-036/src/widget_text.rs
-          if [ -z "$I18" ]; then fetch craft-i18n craft-i18n "$I18N_REF"; git -C craft-i18n apply --whitespace=nowarn "$W/patches/craft-i18n.patch"
+          if [ -z "$I18" ]; then fetch craft-i18n craft-i18n "$I18N_REF"  # patches/craft-i18n.patch: folded into extra/craft-i18n.patch
             if [ -f extra/craft-i18n.patch ]; then git -C craft-i18n apply --whitespace=nowarn "$W/extra/craft-i18n.patch"; fi
           else fetch craft-i18n craft-i18n "$I18"
             if [ -f "extra/craft-i18n-$A.patch" ]; then git -C craft-i18n apply --whitespace=nowarn "$W/extra/craft-i18n-$A.patch"; fi
