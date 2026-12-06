@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 0b063f117..1b1bdc2a2 100644
+index 21b651964..3734089d1 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -3932,9 +3932,12 @@ name = "craft-proof"
+@@ -3961,9 +3961,12 @@ name = "craft-proof"
  version = "0.1.0"
  dependencies = [
   "craft-testkit",
@@ -15,7 +15,7 @@ index 0b063f117..1b1bdc2a2 100644
   "toml",
   "unicode-normalization",
  ]
-@@ -5039,6 +5042,13 @@ dependencies = [
+@@ -5081,6 +5084,13 @@ dependencies = [
   "zip",
  ]
  
