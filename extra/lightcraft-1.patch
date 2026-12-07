@@ -1,8 +1,161 @@
+diff --git a/apps/lightcraft/src/editors.rs b/apps/lightcraft/src/editors.rs
+index 87f2cb614..c07821c78 100644
+--- a/apps/lightcraft/src/editors.rs
++++ b/apps/lightcraft/src/editors.rs
+@@ -10,7 +10,7 @@ const PHOTOCRAFT: &str = lightcraft_ui_egui::state::PHOTOCRAFT;
+ const PHOTOCRAFT_ID: &str = "ai.storyteller.photocraft";
+ 
+ /// How an editor is started.
+-#[derive(Debug, PartialEq)]
++#[derive(Debug, PartialEq, Clone)]
+ enum Launcher {
+     /// The system's default application for the file.
+     Default,
+@@ -20,6 +20,8 @@ enum Launcher {
+     MacApp(String),
+     /// The PhotoCraft Flatpak, with the file forwarded into its sandbox.
+     Flatpak,
++    /// Optional separately installed RapidRAW application.
++    RapidRawFlatpak,
+ }
+ 
+ /// Whether `app` can be started (Settings ▸ External Editing names it; "" = the system default):
+@@ -49,6 +51,7 @@ pub fn open_with(path: &str, app: &str) -> Result<(), String> {
+             c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@", path, "@@"]);
+             c
+         }
++        Launcher::RapidRawFlatpak => rapidraw_flatpak_command(&[path.to_owned()]),
+     };
+     c.spawn().map(|_| ()).map_err(|e| e.to_string())
+ }
+@@ -99,6 +102,7 @@ fn all_command(launcher: Launcher, paths: &[String]) -> Option<Command> {
+             c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@"]).args(paths).arg("@@");
+             Some(c)
+         }
++        Launcher::RapidRawFlatpak => Some(rapidraw_flatpak_command(paths)),
+     }
+ }
+ 
+@@ -116,6 +120,11 @@ fn launcher(app: &str) -> Result<Launcher, String> {
+     if app.is_empty() {
+         return Ok(Launcher::Default);
+     }
++    if app.eq_ignore_ascii_case(RAPIDRAW) {
++        return cached_rapidraw().ok_or_else(|| {
++            "RapidRAW is not installed or was not found. Install it separately (Flatpak io.github.CyberTimon.RapidRAW, an AppImage in ~/Applications, or the Windows/macOS installer) or set CRAFTOFFICE_RAPIDRAW_PATH to its program file.".to_owned()
++        });
++    }
+     if !app.eq_ignore_ascii_case(PHOTOCRAFT) {
+         return Ok(if cfg!(target_os = "macos") { Launcher::MacApp(app.to_string()) } else { Launcher::Program(PathBuf::from(app)) });
+     }
+@@ -124,6 +133,86 @@ fn launcher(app: &str) -> Result<Launcher, String> {
+     })
+ }
+ 
++/// The name the UI asks for when it means RapidRAW (CraftOffice: an optional, separately
++/// installed raw developer, started as its own program; no RapidRAW code is linked in).
++const RAPIDRAW: &str = lightcraft_ui_egui::state::RAPIDRAW;
++const RAPIDRAW_ID: &str = "io.github.CyberTimon.RapidRAW";
++
++/// RapidRAW's launcher, looked up at most every 30 seconds: the Edit In menu asks while it is
++/// drawn, and the lookup can start `flatpak info`, which must not run on every frame.
++fn cached_rapidraw() -> Option<Launcher> {
++    use std::sync::Mutex;
++    use std::time::{Duration, Instant};
++    static CACHE: Mutex<Option<(Instant, Option<Launcher>)>> = Mutex::new(None);
++    let mut cache = CACHE.lock().unwrap_or_else(|e| e.into_inner());
++    if let Some((at, found)) = cache.as_ref()
++        && at.elapsed() < Duration::from_secs(30)
++    {
++        return found.clone();
++    }
++    let found = find_rapidraw();
++    *cache = Some((Instant::now(), found.clone()));
++    found
++}
++
++fn rapidraw_flatpak_command(paths: &[String]) -> Command {
++    let mut command = Command::new("flatpak");
++    command.args(["run", "--file-forwarding", RAPIDRAW_ID, "@@"]).args(paths).arg("@@");
++    command
++}
++
++fn find_rapidraw() -> Option<Launcher> {
++    // An explicit executable path handles portable and non-standard installations.
++    if let Some(path) = std::env::var_os("CRAFTOFFICE_RAPIDRAW_PATH") {
++        let path = PathBuf::from(path);
++        return (path.is_absolute() && path.is_file()).then_some(Launcher::Program(path));
++    }
++    let dirs: Vec<PathBuf> = std::env::var_os("PATH").iter().flat_map(std::env::split_paths).collect();
++    let name = if cfg!(target_os = "windows") { "RapidRAW.exe" } else { "RapidRAW" };
++    if let Some(path) = resolve_program(Path::new(name), &dirs) {
++        return Some(Launcher::Program(path));
++    }
++    if cfg!(target_os = "windows") {
++        let mut candidates = Vec::new();
++        for var in ["ProgramW6432", "ProgramFiles"] {
++            if let Some(root) = std::env::var_os(var) {
++                candidates.push(PathBuf::from(root).join("RapidRAW").join(name));
++            }
++        }
++        if let Some(root) = std::env::var_os("LOCALAPPDATA") {
++            let root = PathBuf::from(root);
++            candidates.push(root.join("RapidRAW").join(name));
++            candidates.push(root.join("Programs").join("RapidRAW").join(name));
++        }
++        return candidates.into_iter().find(|p| p.is_file()).map(Launcher::Program);
++    }
++    if cfg!(target_os = "macos") {
++        let mut candidates = vec![PathBuf::from("/Applications/RapidRAW.app/Contents/MacOS/RapidRAW")];
++        if let Some(home) = std::env::var_os("HOME") {
++            candidates.push(PathBuf::from(home).join("Applications/RapidRAW.app/Contents/MacOS/RapidRAW"));
++        }
++        return candidates.into_iter().find(|p| p.is_file()).map(Launcher::Program);
++    }
++    if cfg!(target_os = "linux") {
++        if let Some(home) = std::env::var_os("HOME") {
++            let home = PathBuf::from(home);
++            let mut images: Vec<PathBuf> = [home.join("Applications"), home.join(".local/bin")]
++                .iter().filter_map(|dir| std::fs::read_dir(dir).ok()).flatten().flatten()
++                .map(|entry| entry.path())
++                .filter(|p| p.is_file() && p.file_name().is_some_and(|n| {
++                    let n = n.to_string_lossy().to_ascii_lowercase();
++                    n.starts_with("rapidraw") && n.ends_with(".appimage")
++                })).collect();
++            images.sort_by_key(|p| version_key(&p.file_name().unwrap_or_default().to_string_lossy()));
++            if let Some(path) = images.pop() { return Some(Launcher::Program(path)); }
++        }
++        if Command::new("flatpak").args(["info", RAPIDRAW_ID]).output().is_ok_and(|o| o.status.success()) {
++            return Some(Launcher::RapidRawFlatpak);
++        }
++    }
++    None
++}
++
+ fn find_photocraft() -> Option<Launcher> {
+     let env = |k: &str| std::env::var_os(k).map(|v| v.to_string_lossy().to_string());
+     if cfg!(target_os = "macos") {
+@@ -310,6 +399,15 @@ mod tests {
+         assert!(all_command(Launcher::Default, &paths).is_none(), "the system default opens them one by one");
+     }
+ 
++    #[test]
++    fn rapidraw_flatpak_opens_all_selected_photos_in_one_process() {
++        let paths = vec!["/photos/a b.dng".to_owned(), "/photos/x&y.raw".to_owned()];
++        let command = all_command(Launcher::RapidRawFlatpak, &paths).unwrap();
++        assert_eq!(command.get_program(), "flatpak");
++        let args: Vec<_> = command.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
++        assert_eq!(args, ["run", "--file-forwarding", RAPIDRAW_ID, "@@", &paths[0], &paths[1], "@@"]);
++    }
++
+     #[test]
+     fn windows_lookup_prefers_the_recorded_install_folder() {
+         let env = |k: &str| match k {
 diff --git a/apps/lightcraft/src/main.rs b/apps/lightcraft/src/main.rs
-index 420dfc574..62ca549c6 100644
+index a1b4eb457..5a8f865ec 100644
 --- a/apps/lightcraft/src/main.rs
 +++ b/apps/lightcraft/src/main.rs
-@@ -625,7 +625,9 @@ fn main() -> eframe::Result {
+@@ -646,7 +646,9 @@ fn main() -> eframe::Result {
                      app.ui = ui;
                  }
                  // Nightly uses the Launcher for updates. On Stable the flag overrides the loaded preference for this run.
@@ -14,7 +167,7 @@ index 420dfc574..62ca549c6 100644
                  if launch == Launch::Ask {
                      problem = Some(LibraryProblem::choose_later(&app.ui.settings));
 diff --git a/crates/ui-egui/locales/hu-formats.json b/crates/ui-egui/locales/hu-formats.json
-index b421a0aa2..e91df9373 100644
+index b421a0aa2..fa5bb0580 100644
 --- a/crates/ui-egui/locales/hu-formats.json
 +++ b/crates/ui-egui/locales/hu-formats.json
 @@ -8,18 +8,21 @@
@@ -187,7 +340,7 @@ index b421a0aa2..e91df9373 100644
    "{count} more warnings.": "További {count} figyelmeztetés.",
    "{count} smart preview{} · {:.1} MB": "{count} intelligens előnézet{0:.0} · {1:.1} MB",
    "{done} of {total}": "{done} / {total}",
-@@ -249,6 +286,9 @@
+@@ -249,26 +286,34 @@
    "{month}": "{month:02}.",
    "{month} {year}": "{year}. {month:02}.",
    "{msg} ({failed} failed)": "{msg} ({failed} sikertelen)",
@@ -197,7 +350,11 @@ index b421a0aa2..e91df9373 100644
    "{name} Label": "{name} címke",
    "{name} Off": "{name} ki",
    "{name} On": "{name} be",
-@@ -259,16 +299,19 @@
+   "{name} is installed": "{name} telepítve",
+   "{name} is installed and in use: face recognition is on": "{name} telepítve és használatban: az arcfelismerés be van kapcsolva",
+   "{name} opened for editing; it is stacked with the original": "{name} megnyitva szerkesztésre; kötegben van az eredetivel",
++  "{name} opened in RapidRAW": "{name} megnyitva a RapidRAW-ban",
+   "{name} opened in the other editor": "{name} megnyitva a másik szerkesztőben",
    "{name} value": "{name} értéke",
    "{name} · {terms}": "{name} · {terms}",
    "{name} — double-click to reset it": "{name} – dupla kattintással visszaállítható",
@@ -214,10 +371,11 @@ index b421a0aa2..e91df9373 100644
    "{n} folder{} could not be read": "{n} mappa nem olvasható{:.0}",
    "{n} found · {sel} selected": "{n} találat · {sel} kijelölve",
 +  "{n} more tracks": "még {n} nyomvonal",
++  "{n} originals opened in RapidRAW": "{n} eredeti megnyitva a RapidRAW-ban",
    "{n} originals opened in the other editor": "{n} eredeti megnyitva a másik szerkesztőben",
    "{n} pages": "{n} oldal",
    "{n} photos": "{n} fotó",
-@@ -276,6 +319,7 @@
+@@ -276,6 +321,7 @@
    "{n} photos in view · {slides} slides · {time}": "{n} fotó a nézetben · {slides} dia · {time}",
    "{n} photos in {} are hidden by the filters above": "{} {n} fotóját elrejtik a fenti szűrők",
    "{n} photos opened for editing; each is stacked with its original": "{n} fotó megnyitva szerkesztésre; mindegyik kötegben van az eredetijével",
@@ -225,7 +383,7 @@ index b421a0aa2..e91df9373 100644
    "{n} photo{}": "{n} fotó{:.0}",
    "{n} photo{} in view · {slides} slide{} · {time}": "{n} fotó a nézetben · {slides} dia · {time}{:.0}{:.0}",
    "{n} photo{} match · updates automatically as photos change": "{n} fotó egyezik{:.0} · automatikusan frissül, ahogy a fotók változnak",
-@@ -284,6 +328,7 @@
+@@ -284,6 +330,7 @@
    "{n} raws can now be developed from their raw data": "{n} RAW most már a nyers adataiból hívható elő",
    "{n} selected photos · {pages} pages": "{n} kijelölt fotó · {pages} oldal",
    "{n} selected photo{} · {pages} page{}": "{n} kijelölt fotó · {pages} oldal{:.0}{:.0}",
@@ -233,7 +391,7 @@ index b421a0aa2..e91df9373 100644
    "{n} similar photo{} · View ▸ Clear Filters to see all": "{n} hasonló fotó{:.0} · Nézet › Szűrők törlése az összeshez",
    "{n} tasks are still running: {names}. Quitting stops them.": "{n} feladat még fut: {names}. A kilépés leállítja őket.",
    "{n} {noun}": "{n} {noun}",
-@@ -292,10 +337,12 @@
+@@ -292,10 +339,12 @@
    "{pid} (missing)": "{pid} (hiányzik)",
    "{sel_n} selected · {counted}": "{sel_n} kijelölve · {counted}",
    "{size} GB": "{size} GB",
@@ -246,7 +404,7 @@ index b421a0aa2..e91df9373 100644
    "{verb} {n} Photo{}": "{verb}: {n} fotó{:.0}",
    "{weekday}, {day}": "{day}., {weekday}",
    "{weekday}, {day} {month} {year}": "{year}. {month:02}. {day:02}., {weekday}",
-@@ -317,6 +364,7 @@
+@@ -317,6 +366,7 @@
    "{} label (click more labels to show any of them)": "{} címke (több címkére kattintva bármelyiket mutatja)",
    "{} of 4 guides — drag along lines that should be vertical or horizontal.": "{} / 4 segédvonal – húzd végig olyan vonalakon, amelyeknek függőlegesnek vagy vízszintesnek kell lenniük.",
    "{} of {} from {host}": "{} / {} innen: {host}",
@@ -255,7 +413,7 @@ index b421a0aa2..e91df9373 100644
    "{} photos · exposures {} EV": "{} fotó · expozíciók: {} EV",
    "{} photos · {} · {:.0}° × {:.0}°": "{} fotó · {} · {:.0}° × {:.0}°",
 diff --git a/crates/ui-egui/locales/hu.json b/crates/ui-egui/locales/hu.json
-index fc3475214..4ab1c99a7 100644
+index fc3475214..db26fbf66 100644
 --- a/crates/ui-egui/locales/hu.json
 +++ b/crates/ui-egui/locales/hu.json
 @@ -1,7 +1,9 @@
@@ -1025,7 +1183,7 @@ index fc3475214..4ab1c99a7 100644
    "One page per slide (the long side in pixels = points), with the slide duration and fade for the viewer's presentation mode.": "Diánként egy oldal (a hosszabb oldal pixelben = pontban), a dia időtartamával és áttűnésével a megjelenítő bemutató módjához.",
    "One photo fills each page inside the margins.": "Minden oldalt egy fotó tölt ki a margókon belül.",
    "Only": "Csak",
-@@ -1470,6 +1604,7 @@
+@@ -1470,9 +1604,11 @@
    "Open": "Megnyitás",
    "Open Another…": "Másik megnyitása…",
    "Open Library": "Könyvtár megnyitása",
@@ -1033,7 +1191,11 @@ index fc3475214..4ab1c99a7 100644
    "Open Library…": "Könyvtár megnyitása…",
    "Open Log Folder": "Naplómappa megnyitása",
    "Open Original in Other Editor (RAW, no copy)": "Eredeti megnyitása másik szerkesztőben (RAW, másolat nélkül)",
-@@ -1487,6 +1622,7 @@
++  "Open Originals in RapidRAW": "Eredetik megnyitása a RapidRAW-ban",
+   "Open Recent Library": "Legutóbbi könyvtár megnyitása",
+   "Open Settings": "Beállítások megnyitása",
+   "Open a Library": "Könyvtár megnyitása",
+@@ -1487,6 +1623,7 @@
    "Open the model's page": "A modell oldalának megnyitása",
    "Open the place in OpenStreetMap": "A hely megnyitása az OpenStreetMapen",
    "Opens the model's own page in your browser, to read about it or get the file yourself.": "A modell saját oldalát nyitja meg a böngésződben, hogy olvass róla, vagy magad töltsd le a fájlt.",
@@ -1041,7 +1203,7 @@ index fc3475214..4ab1c99a7 100644
    "Operator": "Operátor",
    "Optics": "Optika",
    "Optimize Library": "Könyvtár optimalizálása",
-@@ -1524,6 +1660,7 @@
+@@ -1524,6 +1661,7 @@
    "Paint": "Festés",
    "Paint only areas like the one under the brush": "Csak az ecset alattihoz hasonló területek festése",
    "Paint over a distraction on the photo to remove it.": "Fesd át a fotón a zavaró elemet az eltávolításához.",
@@ -1049,7 +1211,7 @@ index fc3475214..4ab1c99a7 100644
    "Paint what should be blurred": "Fesd át, aminek elmosódottnak kell lennie",
    "Paint what should stay sharp": "Fesd át, aminek élesnek kell maradnia",
    "Panels": "Panelek",
-@@ -1544,9 +1681,11 @@
+@@ -1544,9 +1682,11 @@
    "Paste Settings": "Beállítások beillesztése",
    "Paste Settings from Previous": "Beállítások beillesztése az előzőből",
    "Paste from Previous": "Beillesztés az előzőből",
@@ -1061,7 +1223,7 @@ index fc3475214..4ab1c99a7 100644
    "People": "Emberek",
    "People Count": "Személyek száma",
    "Percent": "Százalék",
-@@ -1555,6 +1694,8 @@
+@@ -1555,6 +1695,8 @@
    "Performance": "Teljesítmény",
    "Person": "Személy",
    "Perspective": "Perspektíva",
@@ -1070,7 +1232,7 @@ index fc3475214..4ab1c99a7 100644
    "Pet Eye": "Kisállatszem",
    "Pet Eye Catchlight": "Kisállatszem fénypötty",
    "Photo": "Fotó",
-@@ -1600,6 +1741,7 @@
+@@ -1600,6 +1742,7 @@
    "Portrait (tall)": "Álló (magas)",
    "Position": "Pozíció",
    "Preferences": "Beállítások",
@@ -1078,7 +1240,7 @@ index fc3475214..4ab1c99a7 100644
    "Prepare AI Masks": "MI-maszkok előkészítése",
    "Prepare photos in the background": "Fotók előkészítése a háttérben",
    "Preset": "Előbeállítás",
-@@ -1607,6 +1749,8 @@
+@@ -1607,6 +1750,8 @@
    "Presets": "Előbeállítások",
    "Presets & Profiles": "Előbeállítások és profilok",
    "Presets (Shift+P)": "Előbeállítások (Shift+P)",
@@ -1087,7 +1249,7 @@ index fc3475214..4ab1c99a7 100644
    "Press keys…": "Nyomd le a billentyűket…",
    "Prevent G-SYNC/FreeSync flicker (applies at next launch)": "G-SYNC/FreeSync villogás megelőzése (a következő indításkor)",
    "Preview": "Előnézet",
-@@ -1617,6 +1761,7 @@
+@@ -1617,6 +1762,7 @@
    "Preview size": "Előnézet mérete",
    "Preview unavailable": "Előnézet nem érhető el",
    "Previews": "Előnézetek",
@@ -1095,7 +1257,7 @@ index fc3475214..4ab1c99a7 100644
    "Previous History Step": "Előző előzménylépés",
    "Previous Keyword Set": "Előző kulcsszókészlet",
    "Previous Photo": "Előző fotó",
-@@ -1649,6 +1794,7 @@
+@@ -1649,6 +1795,7 @@
    "Proof copy created": "Próbamásolat létrehozva",
    "Properties": "Tulajdonságok",
    "Public Domain": "Közkincs",
@@ -1103,7 +1265,7 @@ index fc3475214..4ab1c99a7 100644
    "Pupil Size": "Pupillaméret",
    "Purge Unused Keywords": "Nem használt kulcsszavak törlése",
    "Purple": "Lila",
-@@ -1661,6 +1807,7 @@
+@@ -1661,6 +1808,7 @@
    "Put New Keywords Inside": "Új kulcsszavak elhelyezése ebben",
    "Put New Keywords Inside This Keyword": "Új kulcsszavak elhelyezése ebben a kulcsszóban",
    "Put agents to work": "Ügynökök munkára fogása",
@@ -1111,7 +1273,15 @@ index fc3475214..4ab1c99a7 100644
    "Put the locations you removed from Local back (no files change)": "A Helyiből eltávolított helyek visszaállítása (a fájlok nem változnak)",
    "Quality": "Minőség",
    "Query Photos": "Fotók lekérdezése",
-@@ -1702,6 +1849,7 @@
+@@ -1678,6 +1826,7 @@
+   "Radius": "Sugár",
+   "Random": "Véletlenszerű",
+   "Range": "Terjedelem",
++  "RapidRAW isn't installed: install it separately (Flatpak, AppImage or its installer), then try again": "A RapidRAW nincs telepítve: telepítsd külön (Flatpak, AppImage vagy a telepítője), majd próbáld újra",
+   "Rate ★": "Értékelés: ★",
+   "Rate ★ and advance": "Értékelés: ★ és továbblépés",
+   "Rate ★★": "Értékelés: ★★",
+@@ -1702,6 +1851,7 @@
    "Read Focus Points in the Background": "Fókuszpontok beolvasása a háttérben",
    "Read Metadata from File": "Metaadatok beolvasása fájlból",
    "Read metadata updates from XMP sidecars": "Metaadat-frissítések beolvasása XMP kísérőfájlokból",
@@ -1119,7 +1289,7 @@ index fc3475214..4ab1c99a7 100644
    "Read the SAM License": "A SAM-licenc elolvasása",
    "Reading": "Beolvasás",
    "Reading Lightroom catalog": "Lightroom-katalógus beolvasása",
-@@ -1709,8 +1857,10 @@
+@@ -1709,8 +1859,10 @@
    "Reading a sidecar replaces the photo's rating, labels, metadata and edits with what it says.": "Egy kísérőfájl beolvasása a fotó értékelését, címkéit, metaadatait és szerkesztéseit a benne lévőkre cseréli.",
    "Reading focus points": "Fókuszpontok beolvasása",
    "Reading folder": "Mappa beolvasása",
@@ -1130,7 +1300,7 @@ index fc3475214..4ab1c99a7 100644
    "Recent": "Legutóbbiak",
    "Recent Keywords": "Legutóbbi kulcsszavak",
    "Recent Keywords is built in: choose another name": "A Legutóbbi kulcsszavak beépített: válassz másik nevet",
-@@ -1732,6 +1882,8 @@
+@@ -1732,6 +1884,8 @@
    "Red label": "Vörös címke",
    "Red/Cyan Fringe": "Vörös/cián színszegély",
    "Redo": "Újra",
@@ -1139,7 +1309,7 @@ index fc3475214..4ab1c99a7 100644
    "Reference": "Referencia",
    "Reference View": "Referencianézet",
    "Reference the files where they are": "Hivatkozás a fájlokra a helyükön",
-@@ -1746,16 +1898,19 @@
+@@ -1746,16 +1900,19 @@
    "Refresh Source (/)": "Forrás frissítése (/)",
    "Refresh View": "Nézet frissítése",
    "Refresh the printer list": "Nyomtatólista frissítése",
@@ -1159,7 +1329,7 @@ index fc3475214..4ab1c99a7 100644
    "Remove": "Eltávolítás",
    "Remove (H)": "Eltávolítás (H)",
    "Remove CA": "KA eltávolítása",
-@@ -1771,10 +1926,12 @@
+@@ -1771,10 +1928,12 @@
    "Remove Hot Pixels (Detail) leaves a raw unchanged when more than this share of its photosites would be replaced: such a photo doesn't look like hot pixels on a sensor.": "A Forró pixelek eltávolítása (Részletesség) változatlanul hagyja a RAW-t, ha a fotóhelyeinek ennél nagyobb hányadát cserélné: egy ilyen fotó nem a szenzor forró pixeleinek tűnik.",
    "Remove a filter above, or choose Clear all": "Távolíts el fent egy szűrőt, vagy válaszd az Összes törlését",
    "Remove from Album": "Eltávolítás az albumból",
@@ -1172,7 +1342,7 @@ index fc3475214..4ab1c99a7 100644
    "Remove from Selected Photos": "Eltávolítás a kijelölt fotókról",
    "Remove from Stack": "Eltávolítás a kötegből",
    "Remove from Target Album": "Eltávolítás a célalbumból",
-@@ -1785,6 +1942,7 @@
+@@ -1785,6 +1944,7 @@
    "Remove region": "Terület eltávolítása",
    "Remove shortcut": "Gyorsbillentyű eltávolítása",
    "Remove the strokes of both brushes": "Mindkét ecset vonásainak eltávolítása",
@@ -1180,7 +1350,7 @@ index fc3475214..4ab1c99a7 100644
    "Remove this face box (undo with Edit ▸ Undo)": "Az arckeret eltávolítása (visszavonás: Szerkesztés › Visszavonás)",
    "Remove this filter": "Szűrő eltávolítása",
    "Remove this group": "Csoport eltávolítása",
-@@ -1833,7 +1991,9 @@
+@@ -1833,7 +1993,9 @@
    "Reset Tone Curve": "Tónusgörbe visszaállítása",
    "Reset all curves: point curves (all channels) and parametric (double-click a channel to reset only that one)": "Összes görbe visszaállítása: pontgörbék (minden csatorna) és paraméteres (dupla kattintás egy csatornán csak azt állítja vissza)",
    "Reset all edits": "Összes szerkesztés visszaállítása",
@@ -1190,7 +1360,7 @@ index fc3475214..4ab1c99a7 100644
    "Reshuffle": "Újrakeverés",
    "Resize": "Átméretezés",
    "Resize Face Box": "Arckeret átméretezése",
-@@ -1854,6 +2014,7 @@
+@@ -1854,6 +2016,7 @@
    "Retouch": "Retusálás",
    "Return creates this keyword and gives it to the selected photos": "A Return létrehozza ezt a kulcsszót, és a kijelölt fotókhoz adja",
    "Reverse the order": "Sorrend megfordítása",
@@ -1198,7 +1368,7 @@ index fc3475214..4ab1c99a7 100644
    "Review": "Véleményezés",
    "Review Import": "Importálás áttekintése",
    "Right": "Jobbra",
-@@ -1869,7 +2030,10 @@
+@@ -1869,7 +2032,10 @@
    "Round": "Lekerekített",
    "Roundness": "Kerekség",
    "Rules": "Szabályok",
@@ -1209,7 +1379,7 @@ index fc3475214..4ab1c99a7 100644
    "SAM 3 download stopped: it resumes where it left off next time.": "A SAM 3 letöltése leállt: legközelebb onnan folytatódik, ahol abbamaradt.",
    "SDR": "SDR",
    "SDR Brightness": "SDR-fényerő",
-@@ -1879,6 +2043,7 @@
+@@ -1879,6 +2045,7 @@
    "SDR Shadows": "SDR-árnyékok",
    "SDR Whites": "SDR-fehérek",
    "Sa": "Szo",
@@ -1217,7 +1387,7 @@ index fc3475214..4ab1c99a7 100644
    "Same as raw default": "Ugyanaz, mint a RAW-alapértelmezés",
    "Same folder as original photo": "Ugyanaz a mappa, mint az eredeti fotóé",
    "Sample Mask Color": "Maszkszín mintavétele",
-@@ -1887,6 +2052,7 @@
+@@ -1887,6 +2054,7 @@
    "Saturation Range": "Telítettség-tartomány",
    "Saturday": "Szombat",
    "Save": "Mentés",
@@ -1225,7 +1395,7 @@ index fc3475214..4ab1c99a7 100644
    "Save Color Label Set": "Színcímkekészlet mentése",
    "Save Current Filter as Preset…": "Jelenlegi szűrő mentése előbeállításként…",
    "Save Current Keywords as Set…": "Jelenlegi kulcsszavak mentése készletként…",
-@@ -1909,6 +2075,7 @@
+@@ -1909,6 +2077,7 @@
    "Save as Template": "Mentés sablonként",
    "Save as a new set": "Mentés új készletként",
    "Save as set": "Mentés készletként",
@@ -1233,7 +1403,7 @@ index fc3475214..4ab1c99a7 100644
    "Save preset": "Előbeállítás mentése",
    "Saved as a preset": "Előbeállításként mentve",
    "Saving Lightroom import index…": "Lightroom-importálási index mentése…",
-@@ -1927,6 +2094,7 @@
+@@ -1927,6 +2096,7 @@
    "Search albums": "Albumok keresése",
    "Search commands or keys": "Parancsok vagy billentyűk keresése",
    "Search effects": "Effektusok keresése",
@@ -1241,7 +1411,7 @@ index fc3475214..4ab1c99a7 100644
    "Seasons": "Évszakok",
    "Second Window": "Második ablak",
    "Select": "Kijelölés",
-@@ -1998,6 +2166,7 @@
+@@ -1998,6 +2168,7 @@
    "Settings file problem": "Hiba a beállításfájllal",
    "Settings new raw photos start from. Changing them doesn't touch photos already in the library.": "Az új RAW-fotók kiinduló beállításai. A módosításuk nem érinti a könyvtárban már meglévő fotókat.",
    "Settings pasted": "Beállítások beillesztve",
@@ -1249,7 +1419,7 @@ index fc3475214..4ab1c99a7 100644
    "Settings to include": "Belefoglalandó beállítások",
    "Settings → Confirm before moving photos to another folder on disk turns it back on": "A Beállítások → Megerősítés a fotók lemezen másik mappába helyezése előtt visszakapcsolja",
    "Settings.": "Beállítások.",
-@@ -2025,6 +2194,7 @@
+@@ -2025,6 +2196,7 @@
    "Show Deghost Overlay": "Szellemképmentesítési rátét megjelenítése",
    "Show Hidden Local Locations": "Rejtett helyi helyek megjelenítése",
    "Show Info Overlay": "Információs rátét megjelenítése",
@@ -1257,7 +1427,7 @@ index fc3475214..4ab1c99a7 100644
    "Show Luminance Map": "Fénysűrűségtérkép megjelenítése",
    "Show Mask": "Maszk megjelenítése",
    "Show Metadata For": "Metaadatok megjelenítése ehhez:",
-@@ -2066,7 +2236,9 @@
+@@ -2066,7 +2238,9 @@
    "Shows": "Megjelenít",
    "Shutter Speed": "Záridő",
    "Shutter speed": "Záridő",
@@ -1267,7 +1437,7 @@ index fc3475214..4ab1c99a7 100644
    "Sidecar names": "Kísérőfájlok nevei",
    "Silver": "Ezüst",
    "Simulate Paper & Ink": "Papír és tinta szimulálása",
-@@ -2079,6 +2251,8 @@
+@@ -2079,6 +2253,8 @@
    "Sky": "Égbolt",
    "Slide": "Dia",
    "Slide duration": "Dia időtartama",
@@ -1276,7 +1446,7 @@ index fc3475214..4ab1c99a7 100644
    "Slides use the slideshow's layout, overlays and intro and ending screens, in view order.": "A diák a diavetítés elrendezését, rátéteit, nyitó- és záróképernyőjét használják, nézetsorrendben.",
    "Slideshow": "Diavetítés",
    "Slideshow Export Status": "Diavetítés exportálásának állapota",
-@@ -2089,18 +2263,22 @@
+@@ -2089,18 +2265,22 @@
    "Slideshow Slide Preview": "Diavetítés diájának előnézete",
    "Slideshow Templates": "Diavetítés-sablonok",
    "Slideshow Title Settings": "Diavetítés címbeállításai",
@@ -1299,7 +1469,7 @@ index fc3475214..4ab1c99a7 100644
    "Smart albums update automatically: change their rules, or use Photo ▸ Delete Photo": "Az intelligens albumok automatikusan frissülnek: módosítsd a szabályaikat, vagy használd a Fotó › Fotó törlése menüpontot",
    "Smart preview available": "Intelligens előnézet elérhető",
    "Smart previews": "Intelligens előnézetek",
-@@ -2131,10 +2309,14 @@
+@@ -2131,10 +2311,14 @@
    "Square Grid (G toggles)": "Négyzetes rács (G vált)",
    "Square Grid: show file names and formats": "Négyzetes rács: fájlnevek és formátumok megjelenítése",
    "Stack": "Köteg",
@@ -1314,7 +1484,7 @@ index fc3475214..4ab1c99a7 100644
    "Start at": "Kezdés:",
    "Start number": "Kezdőszám",
    "Start the app with --control 7980 (or LIGHTCRAFT_CONTROL_PORT), then lightcraft-cli mcp --connect attaches one to it.": "Indítsd az alkalmazást a --control 7980 kapcsolóval (vagy LIGHTCRAFT_CONTROL_PORT), majd a lightcraft-cli mcp --connect csatlakoztat egyet hozzá.",
-@@ -2151,6 +2333,7 @@
+@@ -2151,6 +2335,7 @@
    "Stopped at the scan limit: there may be more photos": "Leállt az átvizsgálási korlátnál: lehetnek még fotók",
    "Stopped by an error (see the log)": "Hiba miatt leállt (lásd a naplót)",
    "Stopping…": "Leállítás…",
@@ -1322,7 +1492,7 @@ index fc3475214..4ab1c99a7 100644
    "Straighten": "Kiegyenesítés",
    "Straighten Tool": "Kiegyenesítő eszköz",
    "Stroke border": "Körvonal szegélye",
-@@ -2158,6 +2341,7 @@
+@@ -2158,6 +2343,7 @@
    "Style": "Stílus",
    "Su": "V",
    "Subfolder": "Almappa",
@@ -1330,7 +1500,7 @@ index fc3475214..4ab1c99a7 100644
    "Subject": "Fő téma",
    "Subtract": "Kivonás",
    "Subtract from this mask": "Kivonás ebből a maszkból",
-@@ -2173,13 +2357,16 @@
+@@ -2173,13 +2359,16 @@
    "Swap Before and After": "Előtte és utána felcserélése",
    "Swap Before and After Settings": "Előtte és utána beállításainak felcserélése",
    "Swap Compare Photos": "Összehasonlított fotók felcserélése",
@@ -1347,7 +1517,7 @@ index fc3475214..4ab1c99a7 100644
    "Synonyms": "Szinonimák",
    "System": "Rendszer",
    "System Info": "Rendszerinformáció",
-@@ -2187,6 +2374,8 @@
+@@ -2187,6 +2376,8 @@
    "System default": "Rendszer alapértelmezése",
    "Table": "Táblázat",
    "Tags": "Címkék",
@@ -1356,7 +1526,7 @@ index fc3475214..4ab1c99a7 100644
    "Targeted Adjustment": "Célzott korrekció",
    "Targeted adjustment on: drag up or down on the photo · Esc to stop": "Célzott korrekció bekapcsolva: húzd fel vagy le a fotón · Esc: leállítás",
    "Targeted adjustment: drag up/down on the photo to adjust the colours there": "Célzott korrekció: húzd fel/le a fotón az ottani színek módosításához",
-@@ -2204,6 +2393,7 @@
+@@ -2204,6 +2395,7 @@
    "Tested and works on this computer": "Tesztelve, működik ezen a számítógépen",
    "Text": "Szöveg",
    "Text direction": "Szövegirány",
@@ -1364,7 +1534,7 @@ index fc3475214..4ab1c99a7 100644
    "Text overlays": "Szövegrátétek",
    "Texture": "Textúra",
    "Th": "Cs",
-@@ -2248,6 +2438,7 @@
+@@ -2248,6 +2440,7 @@
    "The processor does the work.": "A munkát a processzor végzi.",
    "The selected photo as a slide. Playback fills the screen; the aspect preview only changes this preview.": "A kijelölt fotó diaként. A lejátszás kitölti a képernyőt; a képarány-előnézet csak ezt az előnézetet változtatja.",
    "The subject wasn't selected. Try Find Subject again, or click it in Masking (M).": "A téma nem lett kijelölve. Próbáld újra a Téma keresését, vagy kattints rá a Maszkolásban (M).",
@@ -1372,7 +1542,7 @@ index fc3475214..4ab1c99a7 100644
    "Their files and XMP sidecars move on disk. Edit → Undo moves them back.": "A fájljaik és XMP kísérőfájljaik a lemezen áthelyeződnek. A Szerkesztés → Visszavonás visszateszi őket.",
    "Their photos and the keywords below them come together under one keyword.": "A fotóik és az alattuk lévő kulcsszavak egy kulcsszó alá kerülnek.",
    "Their photos in the grid": "A fotóik a rácsban",
-@@ -2260,6 +2451,7 @@
+@@ -2260,6 +2453,7 @@
    "They move to Recently Deleted and can be restored; no file on disk is touched.": "A Nemrég törölt közé kerülnek, és visszaállíthatók; a lemezen egyetlen fájl sem változik.",
    "Thirds": "Harmadolás",
    "This Computer": "Ez a számítógép",
@@ -1380,7 +1550,7 @@ index fc3475214..4ab1c99a7 100644
    "This build can't download the model yet. To install it by hand, put model.safetensors, vocab.json and merges.txt from Meta's facebook/sam3 in the folder above: Object and Describe work as soon as they are there.": "Ez a kiadás még nem tudja letölteni a modellt. Kézi telepítéshez tedd a Meta facebook/sam3 csomagjából a model.safetensors, vocab.json és merges.txt fájlt a fenti mappába: az Objektum és a Leírás azonnal működik, amint ott vannak.",
    "This build cannot run recognition models: they can be added and chosen, not used.": "Ez a kiadás nem tud felismerő modelleket futtatni: hozzáadhatók és kiválaszthatók, de nem használhatók.",
    "This build has nowhere to keep face models, so the model list is not available. (The desktop app has.)": "Ez a kiadás nem tud arcmodelleket tárolni, így a modellista nem érhető el. (Az asztali alkalmazás igen.)",
-@@ -2282,7 +2474,9 @@
+@@ -2282,7 +2476,9 @@
    "This screen is off: turn it on under Titles to play it.": "Ez a képernyő ki van kapcsolva: a lejátszásához kapcsold be a Címek alatt.",
    "Threshold": "Küszöb",
    "Thumbnail cache": "Bélyegkép-gyorsítótár",
@@ -1390,7 +1560,7 @@ index fc3475214..4ab1c99a7 100644
    "Thursday": "Csütörtök",
    "Tick the box to accept the model's terms first": "Előbb jelöld be a négyzetet a modell feltételeinek elfogadásához",
    "Tidying the thumbnail cache": "A bélyegkép-gyorsítótár rendbetétele",
-@@ -2300,6 +2494,7 @@
+@@ -2300,6 +2496,7 @@
    "Toggle Section": "Szakasz be/ki",
    "Toggle Zoom": "Nagyítás be/ki",
    "Tokens: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Other text shows as typed.": "Tokenek: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Más szöveg beírt formában jelenik meg.",
@@ -1398,7 +1568,7 @@ index fc3475214..4ab1c99a7 100644
    "Tone Curve": "Tónusgörbe",
    "Tool Overlay": "Eszközrátét",
    "Tool Overlay: Always": "Eszközrátét: mindig",
-@@ -2324,6 +2519,7 @@
+@@ -2324,6 +2521,7 @@
    "Tuesday": "Kedd",
    "Tungsten": "Volfrám",
    "Turn Off": "Kikapcsolás",
@@ -1406,7 +1576,7 @@ index fc3475214..4ab1c99a7 100644
    "Turn on": "Bekapcsolás",
    "Turn on Include subfolders, or pick another folder under Local": "Kapcsold be az Almappákkal együtt beállítást, vagy válassz másik mappát a Helyi alatt",
    "Turn on name suggestions": "Névjavaslatok bekapcsolása",
-@@ -2371,7 +2567,9 @@
+@@ -2371,7 +2569,9 @@
    "Use sRGB": "sRGB használata",
    "Use selected photo": "Kijelölt fotó használata",
    "Use the GPU for rendering": "A GPU használata a megjelenítéshez",
@@ -1416,7 +1586,7 @@ index fc3475214..4ab1c99a7 100644
    "Username": "Felhasználónév",
    "Value": "Érték",
    "Variance": "Variancia",
-@@ -2394,10 +2592,12 @@
+@@ -2394,10 +2594,12 @@
    "View › Photo Grid.": "Nézet › Fotórács.",
    "View → View Options chooses the lines Info 1 and Info 2 show.": "A Nézet → Nézetbeállítások választja ki, mely sorokat mutatja az Adatok 1 és az Adatok 2.",
    "Viewers that don't read the PNG cICP chunk show PQ values as sRGB: flat and washed out. For a picture that looks right everywhere, use JPEG (gain map).": "A PNG cICP blokkját nem olvasó megjelenítők a PQ-értékeket sRGB-ként mutatják: laposan és fakón. Hogy mindenhol jól nézzen ki, használj JPEG-et (erősítéstérkép).",
@@ -1429,7 +1599,7 @@ index fc3475214..4ab1c99a7 100644
    "Visible": "Látható",
    "Visualize HDR": "HDR megjelenítése",
    "Visualize Spots": "Foltok megjelenítése",
-@@ -2426,6 +2626,7 @@
+@@ -2426,6 +2628,7 @@
    "Where the camera focused": "Ahol a fényképezőgép fókuszált",
    "Which photos": "Mely fotók",
    "While you go through photos in the loupe, the next ones are made ready before you reach them, and when the computer is otherwise idle the previews of every photo in view are built. The photo on screen always comes first; the work shows in the activity list, where it can be stopped.": "Amíg a nagyítóban lapozol a fotók között, a következők már azelőtt elkészülnek, hogy odaérnél, és amikor a számítógép egyébként tétlen, a nézet összes fotójának előnézete elkészül. A képernyőn lévő fotó mindig elsőbbséget élvez; a munka a tevékenységlistában látszik, ahol leállítható.",
@@ -1437,7 +1607,7 @@ index fc3475214..4ab1c99a7 100644
    "White Balance": "Fehéregyensúly",
    "White Balance Selector": "Fehéregyensúly-választó",
    "White Balance Selector (W)": "Fehéregyensúly-választó (W)",
-@@ -2469,6 +2670,8 @@
+@@ -2469,6 +2672,8 @@
    "Zoom to Fit": "Nagyítás a kitöltéshez",
    "Zoom to Focus Point": "Nagyítás a fókuszpontra",
    "Zoom to fill frame": "Nagyítás a keret kitöltéséhez",
@@ -1446,7 +1616,7 @@ index fc3475214..4ab1c99a7 100644
    "a literal %": "egy literális %",
    "a removed photo": "egy eltávolított fotó",
    "again.": "újra.",
-@@ -2615,5 +2818,141 @@
+@@ -2615,5 +2820,141 @@
    "≥  at least": "≥  legalább",
    "★ Favorites": "★ Kedvencek",
    "日本語": "日本語",
@@ -1590,7 +1760,7 @@ index fc3475214..4ab1c99a7 100644
 +  "© the provider": "© a szolgáltató"
  }
 diff --git a/crates/ui-egui/locales/ro-formats.json b/crates/ui-egui/locales/ro-formats.json
-index 05e7e53ed..f136fbc9c 100644
+index 05e7e53ed..8e84c31f0 100644
 --- a/crates/ui-egui/locales/ro-formats.json
 +++ b/crates/ui-egui/locales/ro-formats.json
 @@ -8,18 +8,21 @@
@@ -1763,7 +1933,7 @@ index 05e7e53ed..f136fbc9c 100644
    "{count} more warnings.": "Încă {count} avertismente.",
    "{count} smart preview{} · {:.1} MB": "Previzualizări inteligente: {count}{0:.0} · {1:.1} MB",
    "{done} of {total}": "{done} din {total}",
-@@ -249,6 +286,9 @@
+@@ -249,26 +286,34 @@
    "{month}": "{month:02}",
    "{month} {year}": "{month:02}.{year}",
    "{msg} ({failed} failed)": "{msg} ({failed} eșuate)",
@@ -1773,7 +1943,11 @@ index 05e7e53ed..f136fbc9c 100644
    "{name} Label": "Eticheta {name}",
    "{name} Off": "{name} dezactivat",
    "{name} On": "{name} activat",
-@@ -259,16 +299,19 @@
+   "{name} is installed": "{name} este instalat",
+   "{name} is installed and in use: face recognition is on": "{name} este instalat și în uz: recunoașterea facială este activată",
+   "{name} opened for editing; it is stacked with the original": "{name} a fost deschis pentru editare; este stivuit cu originalul",
++  "{name} opened in RapidRAW": "{name} a fost deschis în RapidRAW",
+   "{name} opened in the other editor": "{name} a fost deschis în celălalt editor",
    "{name} value": "Valoare {name}",
    "{name} · {terms}": "{name} · {terms}",
    "{name} — double-click to reset it": "{name} — dublu clic pentru resetare",
@@ -1790,10 +1964,11 @@ index 05e7e53ed..f136fbc9c 100644
    "{n} folder{} could not be read": "Foldere care nu au putut fi citite: {n}{:.0}",
    "{n} found · {sel} selected": "{n} găsite · {sel} selectate",
 +  "{n} more tracks": "încă {n} trasee",
++  "{n} originals opened in RapidRAW": "{n} originale deschise în RapidRAW",
    "{n} originals opened in the other editor": "{n} originale deschise în celălalt editor",
    "{n} pages": "{n} pagini",
    "{n} photos": "{n} fotografii",
-@@ -276,6 +319,7 @@
+@@ -276,6 +321,7 @@
    "{n} photos in view · {slides} slides · {time}": "{n} fotografii în vizualizare · {slides} diapozitive · {time}",
    "{n} photos in {} are hidden by the filters above": "{n} fotografii din {} sunt ascunse de filtrele de mai sus",
    "{n} photos opened for editing; each is stacked with its original": "{n} fotografii deschise pentru editare; fiecare este stivuită cu originalul",
@@ -1801,7 +1976,7 @@ index 05e7e53ed..f136fbc9c 100644
    "{n} photo{}": "Fotografii: {n}{:.0}",
    "{n} photo{} in view · {slides} slide{} · {time}": "Fotografii în vizualizare: {n} · diapozitive: {slides} · {time}{:.0}{:.0}",
    "{n} photo{} match · updates automatically as photos change": "Fotografii corespunzătoare: {n}{:.0} · se actualizează automat când fotografiile se schimbă",
-@@ -284,6 +328,7 @@
+@@ -284,6 +330,7 @@
    "{n} raws can now be developed from their raw data": "{n} fișiere raw pot fi acum developate din datele raw",
    "{n} selected photos · {pages} pages": "{n} fotografii selectate · {pages} pagini",
    "{n} selected photo{} · {pages} page{}": "Fotografii selectate: {n} · pagini: {pages}{:.0}{:.0}",
@@ -1809,7 +1984,7 @@ index 05e7e53ed..f136fbc9c 100644
    "{n} similar photo{} · View ▸ Clear Filters to see all": "Fotografii similare: {n}{:.0} · Vizualizare › Eliminare filtre pentru a le vedea pe toate",
    "{n} tasks are still running: {names}. Quitting stops them.": "{n} sarcini încă rulează: {names}. Ieșirea le oprește.",
    "{n} {noun}": "{n} {noun}",
-@@ -292,10 +337,12 @@
+@@ -292,10 +339,12 @@
    "{pid} (missing)": "{pid} (lipsă)",
    "{sel_n} selected · {counted}": "{sel_n} selectate · {counted}",
    "{size} GB": "{size} GB",
@@ -1822,7 +1997,7 @@ index 05e7e53ed..f136fbc9c 100644
    "{verb} {n} Photo{}": "{verb}: fotografii: {n}{:.0}",
    "{weekday}, {day}": "{weekday}, {day}",
    "{weekday}, {day} {month} {year}": "{weekday}, {day}.{month:02}.{year}",
-@@ -317,6 +364,7 @@
+@@ -317,6 +366,7 @@
    "{} label (click more labels to show any of them)": "Eticheta {} (faceți clic pe mai multe etichete pentru a afișa oricare dintre ele)",
    "{} of 4 guides — drag along lines that should be vertical or horizontal.": "{} din 4 ghidaje — glisați de-a lungul liniilor care ar trebui să fie verticale sau orizontale.",
    "{} of {} from {host}": "{} din {} de pe {host}",
@@ -1831,7 +2006,7 @@ index 05e7e53ed..f136fbc9c 100644
    "{} photos · exposures {} EV": "{} fotografii · expuneri {} EV",
    "{} photos · {} · {:.0}° × {:.0}°": "{} fotografii · {} · {:.0}° × {:.0}°",
 diff --git a/crates/ui-egui/locales/ro.json b/crates/ui-egui/locales/ro.json
-index 42e621b81..a41db2fe4 100644
+index 42e621b81..616c37d53 100644
 --- a/crates/ui-egui/locales/ro.json
 +++ b/crates/ui-egui/locales/ro.json
 @@ -1,7 +1,9 @@
@@ -2601,7 +2776,7 @@ index 42e621b81..a41db2fe4 100644
    "One page per slide (the long side in pixels = points), with the slide duration and fade for the viewer's presentation mode.": "O pagină per diapozitiv (latura lungă în pixeli = puncte), cu durata și tranziția diapozitivului pentru modul de prezentare al vizualizatorului.",
    "One photo fills each page inside the margins.": "O fotografie umple fiecare pagină în interiorul marginilor.",
    "Only": "Doar",
-@@ -1470,6 +1604,7 @@
+@@ -1470,9 +1604,11 @@
    "Open": "Deschidere",
    "Open Another…": "Deschidere alta…",
    "Open Library": "Deschidere bibliotecă",
@@ -2609,7 +2784,11 @@ index 42e621b81..a41db2fe4 100644
    "Open Library…": "Deschidere bibliotecă…",
    "Open Log Folder": "Deschidere folder jurnale",
    "Open Original in Other Editor (RAW, no copy)": "Deschidere original în alt editor (RAW, fără copie)",
-@@ -1487,6 +1622,7 @@
++  "Open Originals in RapidRAW": "Deschidere originale în RapidRAW",
+   "Open Recent Library": "Deschidere bibliotecă recentă",
+   "Open Settings": "Deschidere setări",
+   "Open a Library": "Deschidere bibliotecă",
+@@ -1487,6 +1623,7 @@
    "Open the model's page": "Deschidere pagina modelului",
    "Open the place in OpenStreetMap": "Deschidere loc în OpenStreetMap",
    "Opens the model's own page in your browser, to read about it or get the file yourself.": "Deschide pagina proprie a modelului în browser, pentru a citi despre el sau a obține fișierul manual.",
@@ -2617,7 +2796,7 @@ index 42e621b81..a41db2fe4 100644
    "Operator": "Operator",
    "Optics": "Optică",
    "Optimize Library": "Optimizare bibliotecă",
-@@ -1524,6 +1660,7 @@
+@@ -1524,6 +1661,7 @@
    "Paint": "Pictare",
    "Paint only areas like the one under the brush": "Pictare doar a zonelor asemănătoare celei de sub pensulă",
    "Paint over a distraction on the photo to remove it.": "Pictați peste un element care distrage atenția pentru a-l elimina.",
@@ -2625,7 +2804,7 @@ index 42e621b81..a41db2fe4 100644
    "Paint what should be blurred": "Pictați ce trebuie estompat",
    "Paint what should stay sharp": "Pictați ce trebuie să rămână clar",
    "Panels": "Panouri",
-@@ -1544,9 +1681,11 @@
+@@ -1544,9 +1682,11 @@
    "Paste Settings": "Lipire setări",
    "Paste Settings from Previous": "Lipire setări de la anterioara",
    "Paste from Previous": "Lipire de la anterioara",
@@ -2637,7 +2816,7 @@ index 42e621b81..a41db2fe4 100644
    "People": "Persoane",
    "People Count": "Număr de persoane",
    "Percent": "Procent",
-@@ -1555,6 +1694,8 @@
+@@ -1555,6 +1695,8 @@
    "Performance": "Performanță",
    "Person": "Persoană",
    "Perspective": "Perspectivă",
@@ -2646,7 +2825,7 @@ index 42e621b81..a41db2fe4 100644
    "Pet Eye": "Ochi animal",
    "Pet Eye Catchlight": "Reflex ochi animal",
    "Photo": "Fotografie",
-@@ -1600,6 +1741,7 @@
+@@ -1600,6 +1742,7 @@
    "Portrait (tall)": "Portret (înalt)",
    "Position": "Poziție",
    "Preferences": "Preferințe",
@@ -2654,7 +2833,7 @@ index 42e621b81..a41db2fe4 100644
    "Prepare AI Masks": "Pregătire măști AI",
    "Prepare photos in the background": "Pregătire fotografii în fundal",
    "Preset": "Presetare",
-@@ -1607,6 +1749,8 @@
+@@ -1607,6 +1750,8 @@
    "Presets": "Presetări",
    "Presets & Profiles": "Presetări și profiluri",
    "Presets (Shift+P)": "Presetări (Shift+P)",
@@ -2663,7 +2842,7 @@ index 42e621b81..a41db2fe4 100644
    "Press keys…": "Apăsați tastele…",
    "Prevent G-SYNC/FreeSync flicker (applies at next launch)": "Previne pâlpâirea G-SYNC/FreeSync (la următoarea pornire)",
    "Preview": "Previzualizare",
-@@ -1617,6 +1761,7 @@
+@@ -1617,6 +1762,7 @@
    "Preview size": "Dimensiune previzualizare",
    "Preview unavailable": "Previzualizare indisponibilă",
    "Previews": "Previzualizări",
@@ -2671,7 +2850,7 @@ index 42e621b81..a41db2fe4 100644
    "Previous History Step": "Pasul anterior din istoric",
    "Previous Keyword Set": "Setul anterior de cuvinte cheie",
    "Previous Photo": "Fotografia anterioară",
-@@ -1649,6 +1794,7 @@
+@@ -1649,6 +1795,7 @@
    "Proof copy created": "Copie de probă creată",
    "Properties": "Proprietăți",
    "Public Domain": "Domeniu public",
@@ -2679,7 +2858,7 @@ index 42e621b81..a41db2fe4 100644
    "Pupil Size": "Dimensiune pupilă",
    "Purge Unused Keywords": "Eliminare cuvinte cheie nefolosite",
    "Purple": "Mov",
-@@ -1661,6 +1807,7 @@
+@@ -1661,6 +1808,7 @@
    "Put New Keywords Inside": "Plasare cuvinte cheie noi în interior",
    "Put New Keywords Inside This Keyword": "Plasare cuvinte cheie noi în acest cuvânt cheie",
    "Put agents to work": "Puneți agenții la lucru",
@@ -2687,7 +2866,15 @@ index 42e621b81..a41db2fe4 100644
    "Put the locations you removed from Local back (no files change)": "Readucerea locațiilor eliminate din Local (fișierele nu se modifică)",
    "Quality": "Calitate",
    "Query Photos": "Interogare fotografii",
-@@ -1702,6 +1849,7 @@
+@@ -1678,6 +1826,7 @@
+   "Radius": "Rază",
+   "Random": "Aleatoriu",
+   "Range": "Interval",
++  "RapidRAW isn't installed: install it separately (Flatpak, AppImage or its installer), then try again": "RapidRAW nu este instalat: instalați-l separat (Flatpak, AppImage sau programul său de instalare), apoi încercați din nou",
+   "Rate ★": "Evaluare ★",
+   "Rate ★ and advance": "Evaluare ★ și avans",
+   "Rate ★★": "Evaluare ★★",
+@@ -1702,6 +1851,7 @@
    "Read Focus Points in the Background": "Citire puncte de focalizare în fundal",
    "Read Metadata from File": "Citire metadate din fișier",
    "Read metadata updates from XMP sidecars": "Citire actualizări de metadate din fișierele XMP asociate",
@@ -2695,7 +2882,7 @@ index 42e621b81..a41db2fe4 100644
    "Read the SAM License": "Citire licență SAM",
    "Reading": "Se citește",
    "Reading Lightroom catalog": "Se citește catalogul Lightroom",
-@@ -1709,8 +1857,10 @@
+@@ -1709,8 +1859,10 @@
    "Reading a sidecar replaces the photo's rating, labels, metadata and edits with what it says.": "Citirea unui fișier asociat înlocuiește evaluarea, etichetele, metadatele și editările fotografiei cu cele din el.",
    "Reading focus points": "Se citesc punctele de focalizare",
    "Reading folder": "Se citește folderul",
@@ -2706,7 +2893,7 @@ index 42e621b81..a41db2fe4 100644
    "Recent": "Recente",
    "Recent Keywords": "Cuvinte cheie recente",
    "Recent Keywords is built in: choose another name": "Cuvinte cheie recente este încorporat: alegeți alt nume",
-@@ -1732,6 +1882,8 @@
+@@ -1732,6 +1884,8 @@
    "Red label": "Etichetă roșie",
    "Red/Cyan Fringe": "Franjuri roșu/cyan",
    "Redo": "Refacere",
@@ -2715,7 +2902,7 @@ index 42e621b81..a41db2fe4 100644
    "Reference": "Referință",
    "Reference View": "Vizualizare referință",
    "Reference the files where they are": "Referire la fișiere acolo unde sunt",
-@@ -1746,16 +1898,19 @@
+@@ -1746,16 +1900,19 @@
    "Refresh Source (/)": "Reîmprospătare sursă (/)",
    "Refresh View": "Reîmprospătare vizualizare",
    "Refresh the printer list": "Reîmprospătare listă imprimante",
@@ -2735,7 +2922,7 @@ index 42e621b81..a41db2fe4 100644
    "Remove": "Eliminare",
    "Remove (H)": "Eliminare (H)",
    "Remove CA": "Eliminare AC",
-@@ -1771,10 +1926,12 @@
+@@ -1771,10 +1928,12 @@
    "Remove Hot Pixels (Detail) leaves a raw unchanged when more than this share of its photosites would be replaced: such a photo doesn't look like hot pixels on a sensor.": "Eliminare pixeli fierbinți (Detaliu) lasă un fișier raw neschimbat când ar trebui înlocuită o proporție mai mare decât aceasta din fotosite: o astfel de fotografie nu arată ca pixeli fierbinți pe un senzor.",
    "Remove a filter above, or choose Clear all": "Eliminați un filtru de mai sus sau alegeți Ștergere toate",
    "Remove from Album": "Eliminare din album",
@@ -2748,7 +2935,7 @@ index 42e621b81..a41db2fe4 100644
    "Remove from Selected Photos": "Eliminare din fotografiile selectate",
    "Remove from Stack": "Eliminare din stivă",
    "Remove from Target Album": "Eliminare din albumul țintă",
-@@ -1785,6 +1942,7 @@
+@@ -1785,6 +1944,7 @@
    "Remove region": "Eliminare regiune",
    "Remove shortcut": "Eliminare scurtătură",
    "Remove the strokes of both brushes": "Eliminare tușe ale ambelor pensule",
@@ -2756,7 +2943,7 @@ index 42e621b81..a41db2fe4 100644
    "Remove this face box (undo with Edit ▸ Undo)": "Eliminarea acestei casete de față (anulare cu Editare › Anulare)",
    "Remove this filter": "Eliminare filtru",
    "Remove this group": "Eliminare grup",
-@@ -1833,7 +1991,9 @@
+@@ -1833,7 +1993,9 @@
    "Reset Tone Curve": "Resetare curbă de tonuri",
    "Reset all curves: point curves (all channels) and parametric (double-click a channel to reset only that one)": "Resetare toate curbele: curbe de puncte (toate canalele) și parametrică (dublu clic pe un canal pentru a reseta doar canalul respectiv)",
    "Reset all edits": "Resetare toate editările",
@@ -2766,7 +2953,7 @@ index 42e621b81..a41db2fe4 100644
    "Reshuffle": "Reamestecare",
    "Resize": "Redimensionare",
    "Resize Face Box": "Redimensionare casetă față",
-@@ -1854,6 +2014,7 @@
+@@ -1854,6 +2016,7 @@
    "Retouch": "Retușare",
    "Return creates this keyword and gives it to the selected photos": "Return creează acest cuvânt cheie și îl atribuie fotografiilor selectate",
    "Reverse the order": "Inversare ordine",
@@ -2774,7 +2961,7 @@ index 42e621b81..a41db2fe4 100644
    "Review": "Revizuire",
    "Review Import": "Verificare import",
    "Right": "Dreapta",
-@@ -1869,7 +2030,10 @@
+@@ -1869,7 +2032,10 @@
    "Round": "Rotund",
    "Roundness": "Rotunjime",
    "Rules": "Reguli",
@@ -2785,7 +2972,7 @@ index 42e621b81..a41db2fe4 100644
    "SAM 3 download stopped: it resumes where it left off next time.": "Descărcarea SAM 3 s-a oprit: se reia de unde a rămas data viitoare.",
    "SDR": "SDR",
    "SDR Brightness": "Luminozitate SDR",
-@@ -1879,6 +2043,7 @@
+@@ -1879,6 +2045,7 @@
    "SDR Shadows": "Umbre SDR",
    "SDR Whites": "Albe SDR",
    "Sa": "Sâ",
@@ -2793,7 +2980,7 @@ index 42e621b81..a41db2fe4 100644
    "Same as raw default": "La fel ca implicit raw",
    "Same folder as original photo": "Același folder ca fotografia originală",
    "Sample Mask Color": "Eșantionare culoare mască",
-@@ -1887,6 +2052,7 @@
+@@ -1887,6 +2054,7 @@
    "Saturation Range": "Interval de saturație",
    "Saturday": "Sâmbătă",
    "Save": "Salvare",
@@ -2801,7 +2988,7 @@ index 42e621b81..a41db2fe4 100644
    "Save Color Label Set": "Salvare set de etichete de culoare",
    "Save Current Filter as Preset…": "Salvare filtru curent ca presetare…",
    "Save Current Keywords as Set…": "Salvare cuvinte cheie curente ca set…",
-@@ -1909,6 +2075,7 @@
+@@ -1909,6 +2077,7 @@
    "Save as Template": "Salvare ca șablon",
    "Save as a new set": "Salvare ca set nou",
    "Save as set": "Salvare ca set",
@@ -2809,7 +2996,7 @@ index 42e621b81..a41db2fe4 100644
    "Save preset": "Salvare presetare",
    "Saved as a preset": "Salvat ca presetare",
    "Saving Lightroom import index…": "Se salvează indexul de import Lightroom…",
-@@ -1927,6 +2094,7 @@
+@@ -1927,6 +2096,7 @@
    "Search albums": "Căutare albume",
    "Search commands or keys": "Căutare comenzi sau taste",
    "Search effects": "Căutare efecte",
@@ -2817,7 +3004,7 @@ index 42e621b81..a41db2fe4 100644
    "Seasons": "Anotimpuri",
    "Second Window": "A doua fereastră",
    "Select": "Selectare",
-@@ -1998,6 +2166,7 @@
+@@ -1998,6 +2168,7 @@
    "Settings file problem": "Problemă cu fișierul de setări",
    "Settings new raw photos start from. Changing them doesn't touch photos already in the library.": "Setările de la care pornesc fotografiile raw noi. Modificarea lor nu afectează fotografiile deja din bibliotecă.",
    "Settings pasted": "Setări lipite",
@@ -2825,7 +3012,7 @@ index 42e621b81..a41db2fe4 100644
    "Settings to include": "Setări de inclus",
    "Settings → Confirm before moving photos to another folder on disk turns it back on": "Setări → Confirmare înainte de mutarea fotografiilor în alt folder pe disc o reactivează",
    "Settings.": "Setări.",
-@@ -2025,6 +2194,7 @@
+@@ -2025,6 +2196,7 @@
    "Show Deghost Overlay": "Afișare suprapunere eliminare fantome",
    "Show Hidden Local Locations": "Afișare locații locale ascunse",
    "Show Info Overlay": "Afișare suprapunere informații",
@@ -2833,7 +3020,7 @@ index 42e621b81..a41db2fe4 100644
    "Show Luminance Map": "Afișare hartă de luminanță",
    "Show Mask": "Afișare mască",
    "Show Metadata For": "Afișare metadate pentru",
-@@ -2066,7 +2236,9 @@
+@@ -2066,7 +2238,9 @@
    "Shows": "Afișează",
    "Shutter Speed": "Viteză obturator",
    "Shutter speed": "Timp de expunere",
@@ -2843,7 +3030,7 @@ index 42e621b81..a41db2fe4 100644
    "Sidecar names": "Nume fișiere asociate",
    "Silver": "Argintiu",
    "Simulate Paper & Ink": "Simulare hârtie și cerneală",
-@@ -2079,6 +2251,8 @@
+@@ -2079,6 +2253,8 @@
    "Sky": "Cer",
    "Slide": "Diapozitiv",
    "Slide duration": "Durată diapozitiv",
@@ -2852,7 +3039,7 @@ index 42e621b81..a41db2fe4 100644
    "Slides use the slideshow's layout, overlays and intro and ending screens, in view order.": "Diapozitivele folosesc aspectul, suprapunerile și ecranele de început și final ale prezentării, în ordinea vizualizării.",
    "Slideshow": "Prezentare",
    "Slideshow Export Status": "Stare export prezentare",
-@@ -2089,18 +2263,22 @@
+@@ -2089,18 +2265,22 @@
    "Slideshow Slide Preview": "Previzualizare diapozitiv prezentare",
    "Slideshow Templates": "Șabloane de prezentare",
    "Slideshow Title Settings": "Setări titlu prezentare",
@@ -2875,7 +3062,7 @@ index 42e621b81..a41db2fe4 100644
    "Smart albums update automatically: change their rules, or use Photo ▸ Delete Photo": "Albumele inteligente se actualizează automat: modificați regulile sau folosiți Fotografie › Ștergere fotografie",
    "Smart preview available": "Previzualizare inteligentă disponibilă",
    "Smart previews": "Previzualizări inteligente",
-@@ -2131,10 +2309,14 @@
+@@ -2131,10 +2311,14 @@
    "Square Grid (G toggles)": "Grilă pătrată (G comută)",
    "Square Grid: show file names and formats": "Grilă pătrată: afișare nume de fișiere și formate",
    "Stack": "Stivă",
@@ -2890,7 +3077,7 @@ index 42e621b81..a41db2fe4 100644
    "Start at": "Începere la",
    "Start number": "Număr de start",
    "Start the app with --control 7980 (or LIGHTCRAFT_CONTROL_PORT), then lightcraft-cli mcp --connect attaches one to it.": "Porniți aplicația cu --control 7980 (sau LIGHTCRAFT_CONTROL_PORT), apoi lightcraft-cli mcp --connect atașează unul la ea.",
-@@ -2151,6 +2333,7 @@
+@@ -2151,6 +2335,7 @@
    "Stopped at the scan limit: there may be more photos": "Oprit la limita de scanare: pot exista mai multe fotografii",
    "Stopped by an error (see the log)": "Oprit de o eroare (vedeți jurnalul)",
    "Stopping…": "Se oprește…",
@@ -2898,7 +3085,7 @@ index 42e621b81..a41db2fe4 100644
    "Straighten": "Îndreptare",
    "Straighten Tool": "Instrument de îndreptare",
    "Stroke border": "Contur",
-@@ -2158,6 +2341,7 @@
+@@ -2158,6 +2343,7 @@
    "Style": "Stil",
    "Su": "Du",
    "Subfolder": "Subfolder",
@@ -2906,7 +3093,7 @@ index 42e621b81..a41db2fe4 100644
    "Subject": "Subiect",
    "Subtract": "Scădere",
    "Subtract from this mask": "Scădere din această mască",
-@@ -2173,13 +2357,16 @@
+@@ -2173,13 +2359,16 @@
    "Swap Before and After": "Inversare înainte și după",
    "Swap Before and After Settings": "Inversare setări înainte și după",
    "Swap Compare Photos": "Inversare fotografii comparate",
@@ -2923,7 +3110,7 @@ index 42e621b81..a41db2fe4 100644
    "Synonyms": "Sinonime",
    "System": "Sistem",
    "System Info": "Informații sistem",
-@@ -2187,6 +2374,8 @@
+@@ -2187,6 +2376,8 @@
    "System default": "Implicit sistem",
    "Table": "Tabel",
    "Tags": "Etichete",
@@ -2932,7 +3119,7 @@ index 42e621b81..a41db2fe4 100644
    "Targeted Adjustment": "Ajustare țintită",
    "Targeted adjustment on: drag up or down on the photo · Esc to stop": "Ajustare țintită activă: glisați în sus sau în jos pe fotografie · Esc pentru oprire",
    "Targeted adjustment: drag up/down on the photo to adjust the colours there": "Ajustare țintită: glisați în sus/jos pe fotografie pentru a ajusta culorile din acel loc",
-@@ -2204,6 +2393,7 @@
+@@ -2204,6 +2395,7 @@
    "Tested and works on this computer": "Testat și funcțional pe acest computer",
    "Text": "Text",
    "Text direction": "Direcție text",
@@ -2940,7 +3127,7 @@ index 42e621b81..a41db2fe4 100644
    "Text overlays": "Suprapuneri de text",
    "Texture": "Textură",
    "Th": "Jo",
-@@ -2248,6 +2438,7 @@
+@@ -2248,6 +2440,7 @@
    "The processor does the work.": "Procesorul face munca.",
    "The selected photo as a slide. Playback fills the screen; the aspect preview only changes this preview.": "Fotografia selectată ca diapozitiv. Redarea umple ecranul; previzualizarea aspectului schimbă doar această previzualizare.",
    "The subject wasn't selected. Try Find Subject again, or click it in Masking (M).": "Subiectul nu a fost selectat. Încercați din nou Găsire subiect sau faceți clic pe el în Mascare (M).",
@@ -2948,7 +3135,7 @@ index 42e621b81..a41db2fe4 100644
    "Their files and XMP sidecars move on disk. Edit → Undo moves them back.": "Fișierele și fișierele XMP asociate se mută pe disc. Editare → Anulare le mută înapoi.",
    "Their photos and the keywords below them come together under one keyword.": "Fotografiile lor și cuvintele cheie de sub ele se reunesc sub un singur cuvânt cheie.",
    "Their photos in the grid": "Fotografiile lor în grilă",
-@@ -2260,6 +2451,7 @@
+@@ -2260,6 +2453,7 @@
    "They move to Recently Deleted and can be restored; no file on disk is touched.": "Se mută în Șterse recent și pot fi restaurate; niciun fișier de pe disc nu este atins.",
    "Thirds": "Treimi",
    "This Computer": "Acest computer",
@@ -2956,7 +3143,7 @@ index 42e621b81..a41db2fe4 100644
    "This build can't download the model yet. To install it by hand, put model.safetensors, vocab.json and merges.txt from Meta's facebook/sam3 in the folder above: Object and Describe work as soon as they are there.": "Această versiune nu poate descărca încă modelul. Pentru instalare manuală, puneți model.safetensors, vocab.json și merges.txt din facebook/sam3 al Meta în folderul de mai sus: Obiect și Descriere funcționează imediat ce sunt acolo.",
    "This build cannot run recognition models: they can be added and chosen, not used.": "Această versiune nu poate rula modele de recunoaștere: pot fi adăugate și alese, dar nu folosite.",
    "This build has nowhere to keep face models, so the model list is not available. (The desktop app has.)": "Această versiune nu are unde păstra modelele faciale, deci lista de modele nu este disponibilă. (Aplicația desktop are.)",
-@@ -2282,7 +2474,9 @@
+@@ -2282,7 +2476,9 @@
    "This screen is off: turn it on under Titles to play it.": "Acest ecran este dezactivat: activați-l la Titluri pentru a-l reda.",
    "Threshold": "Prag",
    "Thumbnail cache": "Cache de miniaturi",
@@ -2966,7 +3153,7 @@ index 42e621b81..a41db2fe4 100644
    "Thursday": "Joi",
    "Tick the box to accept the model's terms first": "Bifați mai întâi caseta pentru a accepta termenii modelului",
    "Tidying the thumbnail cache": "Se curăță cache-ul de miniaturi",
-@@ -2300,6 +2494,7 @@
+@@ -2300,6 +2496,7 @@
    "Toggle Section": "Comutare secțiune",
    "Toggle Zoom": "Comutare zoom",
    "Tokens: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Other text shows as typed.": "Simboluri: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Alt text apare așa cum este tastat.",
@@ -2974,7 +3161,7 @@ index 42e621b81..a41db2fe4 100644
    "Tone Curve": "Curbă de tonuri",
    "Tool Overlay": "Suprapunere instrument",
    "Tool Overlay: Always": "Suprapunere instrument: întotdeauna",
-@@ -2324,6 +2519,7 @@
+@@ -2324,6 +2521,7 @@
    "Tuesday": "Marți",
    "Tungsten": "Tungsten",
    "Turn Off": "Dezactivare",
@@ -2982,7 +3169,7 @@ index 42e621b81..a41db2fe4 100644
    "Turn on": "Activare",
    "Turn on Include subfolders, or pick another folder under Local": "Activați Includere subfoldere sau alegeți alt folder din Local",
    "Turn on name suggestions": "Activare sugestii de nume",
-@@ -2371,7 +2567,9 @@
+@@ -2371,7 +2569,9 @@
    "Use sRGB": "Utilizare sRGB",
    "Use selected photo": "Utilizare fotografie selectată",
    "Use the GPU for rendering": "Utilizare GPU pentru randare",
@@ -2992,7 +3179,7 @@ index 42e621b81..a41db2fe4 100644
    "Username": "Nume de utilizator",
    "Value": "Valoare",
    "Variance": "Varianță",
-@@ -2394,10 +2592,12 @@
+@@ -2394,10 +2594,12 @@
    "View › Photo Grid.": "Vizualizare › Grilă foto.",
    "View → View Options chooses the lines Info 1 and Info 2 show.": "Vizualizare → Opțiuni vizualizare alege rândurile afișate de Informații 1 și Informații 2.",
    "Viewers that don't read the PNG cICP chunk show PQ values as sRGB: flat and washed out. For a picture that looks right everywhere, use JPEG (gain map).": "Vizualizatoarele care nu citesc blocul PNG cICP afișează valorile PQ ca sRGB: plate și decolorate. Pentru o imagine care arată corect peste tot, folosiți JPEG (hartă de câștig).",
@@ -3005,7 +3192,7 @@ index 42e621b81..a41db2fe4 100644
    "Visible": "Vizibil",
    "Visualize HDR": "Vizualizare HDR",
    "Visualize Spots": "Vizualizare pete",
-@@ -2426,6 +2626,7 @@
+@@ -2426,6 +2628,7 @@
    "Where the camera focused": "Unde a focalizat aparatul",
    "Which photos": "Ce fotografii",
    "While you go through photos in the loupe, the next ones are made ready before you reach them, and when the computer is otherwise idle the previews of every photo in view are built. The photo on screen always comes first; the work shows in the activity list, where it can be stopped.": "În timp ce parcurgeți fotografiile în lupă, următoarele sunt pregătite înainte să ajungeți la ele, iar când computerul este altfel inactiv, se generează previzualizările tuturor fotografiilor din vizualizare. Fotografia de pe ecran are întotdeauna prioritate; lucrul apare în lista de activități, de unde poate fi oprit.",
@@ -3013,7 +3200,7 @@ index 42e621b81..a41db2fe4 100644
    "White Balance": "Balans de alb",
    "White Balance Selector": "Selector balans de alb",
    "White Balance Selector (W)": "Selector balans de alb (W)",
-@@ -2469,6 +2670,8 @@
+@@ -2469,6 +2672,8 @@
    "Zoom to Fit": "Zoom la încadrare",
    "Zoom to Focus Point": "Zoom la punctul de focalizare",
    "Zoom to fill frame": "Zoom pentru umplerea cadrului",
@@ -3022,7 +3209,7 @@ index 42e621b81..a41db2fe4 100644
    "a literal %": "un % literal",
    "a removed photo": "o fotografie eliminată",
    "again.": "din nou.",
-@@ -2615,5 +2818,142 @@
+@@ -2615,5 +2820,142 @@
    "≥  at least": "≥  cel puțin",
    "★ Favorites": "★ Favorite",
    "日本語": "日本語",
@@ -3203,10 +3390,10 @@ index 751079a31..542d6d0ea 100644
      }
      if let Some(url) = out.link {
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index be54f07b8..57697a12b 100644
+index aa7820780..84d0810a0 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -104,6 +104,8 @@ use clock::AppClock;
+@@ -106,6 +106,8 @@ use clock::AppClock;
  pub use clock::{monotonic_ms, now_ms};
  #[cfg(target_os = "linux")]
  pub use services::OpenModelFolderFn;
@@ -3215,3 +3402,305 @@ index be54f07b8..57697a12b 100644
  pub use services::{
      CheckEditorFn, HostAction, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, SaveFile, ScreenProfileFn, Services,
      SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
+diff --git a/crates/ui-egui/src/menus/files.rs b/crates/ui-egui/src/menus/files.rs
+index 42abcddb7..38a04912f 100644
+--- a/crates/ui-egui/src/menus/files.rs
++++ b/crates/ui-egui/src/menus/files.rs
+@@ -190,12 +190,19 @@ pub(super) fn open_original_in(app: &mut LightcraftApp, ctx: &egui::Context, p:
+     }
+     let r = r?;
+     let opened = r["opened"].as_array().map_or(0, Vec::len);
++    // CraftOffice: the toast names RapidRAW when that is where the originals went
++    let rapidraw = r["app"].as_str().is_some_and(|a| a.eq_ignore_ascii_case(crate::state::RAPIDRAW));
+     match (r["failed"].as_str(), r["opened"][0]["path"].as_str()) {
+         (Some(e), _) => app.toast(ctx, crate::i18n::tr_format!("Couldn't open the editor: {e}", e = e)),
+         (None, Some(path)) if opened == 1 => {
+             let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+-            app.toast(ctx, crate::i18n::tr_format!("{name} opened in the other editor", name = name));
++            if rapidraw {
++                app.toast(ctx, crate::i18n::tr_format!("{name} opened in RapidRAW", name = name));
++            } else {
++                app.toast(ctx, crate::i18n::tr_format!("{name} opened in the other editor", name = name));
++            }
+         }
++        _ if rapidraw => app.toast(ctx, crate::i18n::tr_format!("{n} originals opened in RapidRAW", n = opened)),
+         _ => app.toast(ctx, crate::i18n::tr_format!("{n} originals opened in the other editor", n = opened)),
+     }
+     Ok(r)
+diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
+index 3d33edc55..1f7901938 100644
+--- a/crates/ui-egui/src/panels/detail/filmstrip.rs
++++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
+@@ -59,6 +59,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+     let t = Tokens::get(ui.ctx());
+     ui.painter().rect_filled(r, 0.0, t.canvas);
+     ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 4.0)), 0.0, Color32::from_gray(0x20));
++    crate::shortcuts::set_film_focus(ui.ctx(), false);
+     let ids = app.session.visible_cloned();
+     let active = app.session.selection.active;
+     let cell_w = 120.0;
+@@ -71,12 +72,18 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+         empty.add(egui::Label::new(egui::RichText::new(why).font(t.font(12.5)).color(t.text_dim)).selectable(false));
+         return;
+     }
++    let selected_count = ids.iter().filter(|id| app.session.selection.contains(**id)).count();
++    ui.painter().text(pos2(r.left() + 10.0, r.top() + 12.0), Align2::LEFT_CENTER,
++        format!("{}: {} / {}", crate::i18n::tr("Selected"), selected_count, ids.len()), t.font(11.0), t.text_dim);
++    let r = Rect::from_min_max(pos2(r.left(), (r.top() + 18.0).min(r.bottom())), r.max);
+     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r.shrink2(vec2(0.0, 4.0))));
+     crate::widgets::announce_region(&child, egui::accesskit::Role::Region, crate::i18n::tr("Filmstrip"));
+     // a vertical mouse wheel scrolls the strip sideways (horizontal trackpad scrolls still work)
+     child.style_mut().always_scroll_the_only_direction = true;
+     // only a new active photo (or the strip appearing) scrolls it; see `grid::follow_active`
+-    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), active, app.session.source);
++    let scroll_target = crate::shortcuts::filmstrip_range_edge(app, child.ctx()).or(active);
++    let mut film_focus = false;
++    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), scroll_target, app.session.source);
+     // a wheel notch scrolls a third of its width; see `grid::wheel_step`
+     register(ui, "filmstrip", child.max_rect());
+     let wheel = crate::panels::grid::wheel_step(&child, egui::Id::unique("film-wheel"), child.max_rect(), child.max_rect().width(), true);
+@@ -92,13 +99,14 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+                 let cr = Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
+                 let local = Rect::from_min_size(pos2(i as f32 * cell_w, 0.0), cr.size());
+                 // centred when it is (partly) off screen; a click on a visible thumbnail leaves the strip alone
+-                if follow && Some(*id) == active && !(local.left() >= vp.left() && local.right() <= vp.right()) {
++                if follow && Some(*id) == scroll_target && !(local.left() >= vp.left() && local.right() <= vp.right()) {
+                     ui.scroll_to_rect(cr, Some(egui::Align::Center));
+                 }
+                 if !local.intersects(vp.expand2(vec2(cell_w * 4.0, 0.0))) {
+                     continue;
+                 }
+                 let resp = ui.interact(cr, egui::Id::unique(("film", id.0)), Sense::click_and_drag());
++                film_focus |= resp.has_focus();
+                 let failure = app.renderer.thumb(*id).is_none().then(|| app.renderer.thumb_failure(*id)).flatten();
+                 let name = app.session.catalog.photo(*id).map_or("", |p| p.file_name.as_str());
+                 let spoken = match failure {
+@@ -158,6 +166,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+                     badge = crate::thumb::overlay(app, ui, &overlay);
+                 }
+                 if resp.clicked() {
++                    crate::shortcuts::clear_filmstrip_range(ui.ctx());
+                     let m = ui.input(|i| i.modifiers);
+                     let compare = app.ui.view == crate::state::ViewMode::Compare;
+                     let r = if compare && !m.command && !m.shift {
+@@ -197,6 +206,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+             }
+         },
+     );
++    crate::shortcuts::set_film_focus(ui.ctx(), film_focus);
+ }
+ 
+ /// What a screen reader says for a filmstrip thumbnail whose original is online only (the cloud mark).
+diff --git a/crates/ui-egui/src/panels/grid.rs b/crates/ui-egui/src/panels/grid.rs
+index 1e220fc8b..46b2dd1d4 100644
+--- a/crates/ui-egui/src/panels/grid.rs
++++ b/crates/ui-egui/src/panels/grid.rs
+@@ -1440,6 +1440,14 @@ fn context_menu_open_and_edit(app: &mut LightcraftApp, ui: &mut egui::Ui, id: Ph
+         if Row::new(crate::i18n::tr("Open Original in Other Editor (RAW, no copy)")).enabled(original).show(ui) {
+             let _ = app.run("photo.openOriginalInExternal", json!({}));
+         }
++        // CraftOffice: RapidRAW runs as a separate, optional application (no code of it is linked
++        // in); the row says how to get it when it isn't installed
++        let rapidraw = app.services.check_editor.as_ref().map_or(Ok(()), |check| check(crate::state::RAPIDRAW));
++        let row = Row::new(crate::i18n::tr("Open Originals in RapidRAW")).enabled(original && rapidraw.is_ok());
++        let row = if rapidraw.is_err() { row.tooltip(crate::i18n::tr("RapidRAW isn't installed: install it separately (Flatpak, AppImage or its installer), then try again")) } else { row };
++        if row.show(ui) {
++            let _ = app.run("photo.openOriginalInExternal", json!({"app": crate::state::RAPIDRAW}));
++        }
+     });
+     let can_search = lightcraft_engine::cmd::similar::no_search_running(&app.session).is_ok();
+     if Row::new(crate::i18n::tr("Find Similar Photos")).enabled(can_search).show(ui)
+diff --git a/crates/ui-egui/src/shortcuts.rs b/crates/ui-egui/src/shortcuts.rs
+index daa9886bd..033d5504b 100644
+--- a/crates/ui-egui/src/shortcuts.rs
++++ b/crates/ui-egui/src/shortcuts.rs
+@@ -509,6 +509,10 @@ fn keyboard_owned(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+             [Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::Enter, Key::Space].iter().any(|key| input.key_pressed(*key))
+         });
+     }
++    // A clicked filmstrip thumbnail is a photo-navigation target, not a text editor.
++    if detail_filmstrip(app) && film_has_focus(ctx) {
++        return false;
++    }
+     // (dock tabs and dividers are framework stops now, handled above)
+     true
+ }
+@@ -638,6 +642,11 @@ fn pressed_commands(
+                 craft::behavior::EditCommand::Copy => window_edits.push(egui::Event::Copy),
+                 craft::behavior::EditCommand::Cut => window_edits.push(egui::Event::Cut),
+                 craft::behavior::EditCommand::Paste => window_edits.push(egui::Event::Paste(String::new())),
++                // The runtime routes Ctrl/Cmd+A as an edit intent. A text editor has already
++                // kept its own intent; the remaining window intent is the app's Select All.
++                craft::behavior::EditCommand::SelectAll => window_edits.push(egui::Event::Key {
++                    key: Key::A, physical_key: Some(Key::A), pressed: true, repeat: false, modifiers: Modifiers::COMMAND,
++                }),
+                 _ => {}
+             }
+         }
+@@ -708,6 +717,13 @@ fn pressed_commands(
+             }
+         }
+         fixed_photo_keys(i, &native, &taken, grid_navigation, &mut fire);
++        if detail_filmstrip(app) && !popup_open && app.ui.slideshow.is_none() {
++            for (key, step) in [(Key::ArrowLeft, -1i64), (Key::ArrowRight, 1)] {
++                if matches(i, Modifiers::SHIFT, key) && !taken.contains(&(Modifiers::SHIFT, key)) {
++                    fire.push(format!("film:extend:{step}"));
++                }
++            }
++        }
+         h_press = matches(i, Modifiers::NONE, Key::H) && !native("H") && !taken.contains(&(Modifiers::NONE, Key::H));
+     });
+     (fire, aliased, h_press)
+@@ -761,6 +777,13 @@ fn cull(app: &mut LightcraftApp, id: &str, mut params: serde_json::Value, advanc
+ 
+ /// Run a fixed alias (a second key for a command).
+ fn fire_alias(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, params: serde_json::Value) {
++    // Ctrl/Cmd+D clears the filmstrip selection but keeps the developed photo open.
++    if id == "library.selectNone" && detail_filmstrip(app) {
++        let active = app.session.active().map(|id| id.0);
++        let _ = app.run("library.select", json!({"ids": [], "active": active}));
++        clear_filmstrip_range(ctx);
++        return;
++    }
+     // a slideshow: Space pauses / resumes
+     if id == "view.zoomToggle" && app.ui.slideshow.is_some() {
+         if let Ok(v) = app.run("slideshow.togglePause", json!({})) {
+@@ -889,6 +912,8 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+         if let Some(id) = edge {
+             let _ = app.run("library.select", json!({"ids": [id.0], "active": id.0}));
+         }
++    } else if let Some(step) = f.strip_prefix("film:extend:") {
++        extend_filmstrip_selection(app, ctx, step.parse::<i64>().unwrap_or(0));
+     } else if let Some(step) = f.strip_prefix("grid:extend:") {
+         extend_selection(app, step.parse::<i64>().unwrap_or(0));
+     } else if compare::culling(app)
+@@ -904,6 +929,56 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+     true
+ }
+ 
++fn detail_filmstrip(app: &LightcraftApp) -> bool {
++    app.ui.view == crate::state::ViewMode::Detail && app.ui.filmstrip && !app.ui.fullscreen
++}
++
++// Temporary UI state, keyed by the selection that created it, so a mouse click,
++// filter change, or a different selection cannot reuse an obsolete range endpoint.
++type FilmRange = (u64, u64, Vec<u64>);
++fn film_range_id() -> egui::Id { egui::Id::unique("craftoffice-filmstrip-range") }
++
++fn film_focus_id() -> egui::Id { egui::Id::unique("craftoffice-filmstrip-focus") }
++
++/// Whether a filmstrip thumbnail had the keyboard focus when the strip was last drawn.
++fn film_has_focus(ctx: &egui::Context) -> bool {
++    ctx.data(|d| d.get_temp::<bool>(film_focus_id())).unwrap_or(false)
++}
++
++/// The filmstrip records whether one of its thumbnails has the keyboard focus (see `keyboard_owned`).
++pub(crate) fn set_film_focus(ctx: &egui::Context, focused: bool) {
++    ctx.data_mut(|d| d.insert_temp(film_focus_id(), focused));
++}
++
++pub(crate) fn clear_filmstrip_range(ctx: &egui::Context) {
++    ctx.data_mut(|d| { d.remove_temp::<FilmRange>(film_range_id()); });
++}
++
++pub(crate) fn filmstrip_range_edge(app: &LightcraftApp, ctx: &egui::Context) -> Option<lightcraft_catalog::PhotoId> {
++    if !detail_filmstrip(app) { return None; }
++    let (anchor, edge, expected) = ctx.data_mut(|d| d.get_temp::<FilmRange>(film_range_id()))?;
++    if app.session.active().map(|id| id.0) != Some(anchor)
++        || !app.session.selection.ids.iter().map(|id| id.0).eq(expected.iter().copied())
++        || app.session.catalog.photo(lightcraft_catalog::PhotoId(edge)).is_none()
++    {
++        return None;
++    }
++    Some(lightcraft_catalog::PhotoId(edge))
++}
++
++fn extend_filmstrip_selection(app: &mut LightcraftApp, ctx: &egui::Context, step: i64) {
++    let vis = app.session.visible_cloned();
++    let Some(active) = app.session.active() else { return };
++    let Some(anchor) = vis.iter().position(|id| *id == active) else { return };
++    let edge = filmstrip_range_edge(app, ctx).and_then(|id| vis.iter().position(|p| *p == id)).unwrap_or(anchor);
++    let next = (edge as i64 + step).clamp(0, vis.len() as i64 - 1) as usize;
++    if next == edge { return; }
++    let ids: Vec<u64> = vis[anchor.min(next)..=anchor.max(next)].iter().map(|id| id.0).collect();
++    if app.run("library.select", json!({"ids": ids, "active": active.0})).is_ok() {
++        ctx.data_mut(|d| d.insert_temp(film_range_id(), (active.0, vis[next].0, ids)));
++    }
++}
++
+ /// Shift+← / Shift+→ in a grid: the neighbour of the active photo joins the selection and
+ /// becomes the active one. At either end of the view the key does nothing.
+ fn extend_selection(app: &mut LightcraftApp, step: i64) {
+diff --git a/crates/ui-egui/src/shortcuts/tests.rs b/crates/ui-egui/src/shortcuts/tests.rs
+index 5d77bbad3..8fcd5fee2 100644
+--- a/crates/ui-egui/src/shortcuts/tests.rs
++++ b/crates/ui-egui/src/shortcuts/tests.rs
+@@ -29,6 +29,42 @@ fn key(h: &mut crate::headless::Headless, key: &str, shift: bool) {
+     assert_eq!(r["ok"], true, "{r}");
+ }
+ 
++#[test]
++fn craftoffice_detail_filmstrip_selection_shortcuts() {
++    use crate::state::ViewMode;
++    use lightcraft_catalog::PhotoId;
++    let mut h = library();
++    h.app.ui.view = ViewMode::Detail;
++    h.app.ui.filmstrip = true;
++    h.app.session.execute("library.select", &json!({"ids": [2]})).unwrap();
++    for _ in 0..3 { h.step(); }
++    let r = h.request("ui.clickWidget", json!({"id": "film:2"}), std::time::Duration::from_secs(20));
++    assert_eq!(r["ok"], true, "{r}");
++    key(&mut h, "right", true);
++    assert_eq!(h.app.session.selection.ids, vec![PhotoId(2), PhotoId(3)]);
++    assert_eq!(h.app.session.active(), Some(PhotoId(2)));
++    key(&mut h, "right", true);
++    assert_eq!(h.app.session.selection.ids, vec![PhotoId(2), PhotoId(3), PhotoId(4)]);
++    key(&mut h, "left", true);
++    assert_eq!(h.app.session.selection.ids, vec![PhotoId(2), PhotoId(3)]);
++    for (letter, shift, count) in [("A", false, 4), ("D", true, 1), ("D", false, 0)] {
++        let r = h.request("ui.key", json!({"key": letter, "cmd": true, "shift": shift}), std::time::Duration::from_secs(20));
++        assert_eq!(r["ok"], true, "{r}");
++        assert_eq!(h.app.session.selection.ids.len(), count, "{letter} shift={shift}");
++        assert_eq!(h.app.session.active(), Some(PhotoId(2)));
++    }
++}
++
++#[test]
++fn craftoffice_hidden_filmstrip_does_not_extend_selection() {
++    let mut h = library();
++    h.app.ui.view = crate::state::ViewMode::Detail;
++    h.app.ui.filmstrip = false;
++    for _ in 0..3 { h.step(); }
++    key(&mut h, "right", true);
++    assert_eq!(h.app.session.selection.ids, vec![lightcraft_catalog::PhotoId(1)]);
++}
++
+ /// Press the default Select Only Active Photo chord (the command key on every platform).
+ fn select_only_active_chord(h: &mut crate::headless::Headless) {
+     let r = h.request("ui.key", json!({"key": "D", "cmd": true, "shift": true}), std::time::Duration::from_secs(20));
+diff --git a/crates/ui-egui/src/state.rs b/crates/ui-egui/src/state.rs
+index d9cc80042..db1fda3c7 100644
+--- a/crates/ui-egui/src/state.rs
++++ b/crates/ui-egui/src/state.rs
+@@ -11,7 +11,7 @@ pub use dialog::{Dialog, NameEdit, SyncCounts, default_preset_groups};
+ pub use map::MapUi;
+ pub use settings::{
+     AppSettings, AppearanceMode, DarkTheme, EditFile, EditFormat, EditSpace, GridBadges, HOT_PIXEL_LIMIT_DEFAULT, HOT_PIXEL_LIMITS, KeywordChips,
+-    LOUPE_EDGE_CEILING, LOUPE_EDGE_STEP, LaunchLibrary, LightTheme, LightroomImport, MIN_TEXTURE_SIDE, PHOTOCRAFT, PREVIEW_LIMITS, RECENT_LIBRARIES,
++    LOUPE_EDGE_CEILING, LOUPE_EDGE_STEP, LaunchLibrary, LightTheme, LightroomImport, MIN_TEXTURE_SIDE, PHOTOCRAFT, PREVIEW_LIMITS, RAPIDRAW, RECENT_LIBRARIES,
+     STANDARD_PREVIEW_EDGE, StartupView, WINDOW_FRAME_CEILING,
+ };
+ pub use view::{
+diff --git a/crates/ui-egui/src/state/settings.rs b/crates/ui-egui/src/state/settings.rs
+index eed3e2fcb..0345cf763 100644
+--- a/crates/ui-egui/src/state/settings.rs
++++ b/crates/ui-egui/src/state/settings.rs
+@@ -276,6 +276,8 @@ impl Default for AppSettings {
+ /// The editor name that means PhotoCraft (Photo ▸ Edit In ▸ Edit in PhotoCraft): the host finds
+ /// where it is installed.
+ pub const PHOTOCRAFT: &str = "PhotoCraft";
++/// CraftOffice: the name Photo ▸ Edit In uses for RapidRAW, an optional raw developer installed separately.
++pub const RAPIDRAW: &str = "RapidRAW";
+ 
+ /// The file format Edit In renders the copy as.
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
