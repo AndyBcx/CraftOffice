@@ -1,603 +1,3422 @@
+diff --git a/crates/ui-egui/locales/hu/materialcraft.tsv b/crates/ui-egui/locales/hu/materialcraft.tsv
+new file mode 100644
+index 0000000..c0ec3e0
+--- /dev/null
++++ b/crates/ui-egui/locales/hu/materialcraft.tsv
+@@ -0,0 +1,957 @@
++# Magyar (hu) interface catalog for MaterialCraft (CraftOffice), kept in this repository until craft-i18n has a MaterialCraft catalog.
++# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
++# Clean room: AI-assisted draft written with Claude (Anthropic) from the plain meaning of the English text, pending review by a native speaker.
++	$pos	$pos
++	$size	$size
++	(checker)	(sakktábla)
++	.mcmat export isn't available yet (#190)	A .mcmat exportálás még nem érhető el (#190)
++	1024 px	1024 px
++	16 bits	16 bit
++	16 bits per channel	16 bit csatornánként
++	16 bits per channel float (HDR)	16 bites lebegőpontos csatornánként (HDR)
++	2048 px	2048 px
++	256 px	256 px
++	2D View	2D nézet
++	32 bits float	32 bites lebegőpontos
++	32 bits per channel float (HDR)	32 bites lebegőpontos csatornánként (HDR)
++	3D pan limit (mesh radii)	3D mozgatási korlát (hálósugárban)
++	3D pan speed	3D mozgatási sebesség
++	3D View	3D nézet
++	512 px	512 px
++	8 bits	8 bit
++	8 bits per channel	8 bit csatornánként
++	A folder: material.mtlx, material.json, resources/ and the optional preview.png	Egy mappa: material.mtlx, material.json, resources/ és az opcionális preview.png
++	About MaterialCraft	A MaterialCraft névjegye
++	About MaterialCraft...	A MaterialCraft névjegye...
++	Absolute	Abszolút
++	Accent color	Kiemelőszín
++	Actual pixels	Tényleges pixelek
++	Add	Összeadás
++	Add Comment	Megjegyzés hozzáadása
++	Add comment	Megjegyzés hozzáadása
++	Add Dot node	Pont csomópont hozzáadása
++	Add Frame	Keret hozzáadása
++	Add frame around selection	Keret a kijelölés köré
++	Add frame around the selection	Keret a kijelölés köré
++	Add Navigation pin	Navigációs tű hozzáadása
++	Add navigation pin	Navigációs tű hozzáadása
++	Add node	Csomópont hozzáadása
++	Add Output nodes with usages (base color, normal, ...) to see the material	Adj hozzá felhasználással (alapszín, normál, ...) ellátott Kimenet csomópontokat az anyag megjelenítéséhez
++	Align centers horizontally	Középpontok vízszintes igazítása
++	Align centers vertically	Középpontok függőleges igazítása
++	Align left	Igazítás balra
++	Align top	Igazítás felülre
++	All	Mind
++	All nodes	Összes csomópont
++	Amber	Borostyán
++	An open-source Crafting App by the ArtCraft team and community.	Nyílt forráskódú Crafting alkalmazás az ArtCraft csapatától és közösségétől.
++	And	És
++	Apply	Alkalmaz
++	Arc tangent 2	Arkusz tangens 2
++	ArtCraft website...	Az ArtCraft webhelye...
++	As JSON	JSON-ként
++	Atomic nodes	Atomi csomópontok
++	Attributes	Attribútumok
++	Automatic (16 bits for normal and height)	Automatikus (16 bit a normálhoz és a magassághoz)
++	Automatic export when outputs change	Automatikus exportálás a kimenetek változásakor
++	Autosave every (minutes, 0 = off)	Automatikus mentés (perc, 0 = ki)
++	Bad function	Hibás függvény
++	Bake every control	Minden vezérlő kisütése
++	Base parameters	Alapparaméterek
++	Batch	Kötegelt
++	Bind to input	Bemenethez kötés
++	Bit depth	Bitmélység
++	Blends	Keverések
++	Blue	Kék
++	Boolean	Logikai
++	Brick wall	Téglafal
++	Brightness	Fényesség
++	Build tileable materials from noises, patterns and filters, see them live in 2D and 3D, and export the maps for any engine.	Építs csempézhető anyagokat zajokból, mintázatokból és szűrőkből, nézd őket élőben 2D-ben és 3D-ben, és exportáld a térképeket bármely motorhoz.
++	Cache	Gyorsítótár
++	Camera	Kamera
++	Cancel	Mégse
++	Cast	Típuskonverzió
++	Ceil	Felfelé kerekítés
++	Check at least one output to export	Jelölj be legalább egy kimenetet az exportáláshoz
++	Check for updates...	Frissítések keresése...
++	Choose a folder to export to	Válaszd ki az exportálás célmappáját
++	Choose...	Kiválasztás...
++	Clamp	Korlátozás
++	Clear cache	Gyorsítótár ürítése
++	Clear recent packages	Legutóbbi csomagok listájának törlése
++	Close	Bezárás
++	Close all	Összes bezárása
++	color space	színtér
++	Community (Discord)	Közösség (Discord)
++	Comparison	Összehasonlítás
++	Compute graph	Gráf kiszámítása
++	Computing...	Számítás...
++	Console	Konzol
++	Constant	Konstans
++	Control	Vezérlés
++	Copper	Réz
++	Copy	Másolás
++	Copy selection	Kijelölés másolása
++	Coral	Korall
++	Cosine	Koszinusz
++	Couldn't export	Nem sikerült exportálni
++	Couldn't import	Nem sikerült importálni
++	Couldn't load	Nem sikerült betölteni
++	Couldn't open	Nem sikerült megnyitni
++	Couldn't save	Nem sikerült menteni
++	Create	Létrehozás
++	Create graph from selection	Gráf létrehozása a kijelölésből
++	Create graph in	Gráf létrehozása itt:
++	Cube	Kocka
++	Cut	Kivágás
++	Cyan	Cián
++	Cylinder	Henger
++	Dark	Sötét
++	Default	Alapértelmezett
++	Delete	Törlés
++	Delete and relink	Törlés és újrakötés
++	Delete input	Bemenet törlése
++	Delete preset	Előbeállítás törlése
++	Delete selection	Kijelölés törlése
++	Destination	Cél
++	DirectX (Y-)	DirectX (Y-)
++	Disable selection	Kijelölés letiltása
++	Displacement scale	Elmozdítás mértéke
++	Display	Megjelenítés
++	Distribute horizontally	Vízszintes elosztás
++	Distribute vertically	Függőleges elosztás
++	Division	Osztás
++	Documentation	Dokumentáció
++	Documentation...	Dokumentáció...
++	Dot Product	Skaláris szorzat
++	Double-click a node to show it here	Kattints duplán egy csomópontra, hogy itt megjelenjen
++	Downloaded	Letöltve
++	Duplicate	Kettőzés
++	Duplicate selection	Kijelölés kettőzése
++	Duplicate selection without link	Kijelölés kettőzése kapcsolatok nélkül
++	Edit	Szerkesztés
++	Edit function graph...	Függvénygráf szerkesztése...
++	Empty	Üres
++	Empty package	Üres csomag
++	Engine	Motor
++	Environment	Környezet
++	Environment background	Környezeti háttér
++	Equal	Egyenlő
++	Exit	Kilépés
++	Explorer	Intéző
++	Exponential	Exponenciális
++	Export	Exportálás
++	Export material...	Anyag exportálása...
++	Export outputs	Kimenetek exportálása
++	Export outputs...	Kimenetek exportálása...
++	Export outputs... (Ctrl+Shift+E)	Kimenetek exportálása... (Ctrl+Shift+E)
++	Export settings saved	Exportálási beállítások mentve
++	Exported	Exportálva
++	Exported color space	Exportált színtér
++	Expose as graph input	Kivezetés gráfbemenetként
++	Exposed parameters	Kivezetett paraméterek
++	Exposure	Expozíció
++	File	Fájl
++	File names	Fájlnevek
++	files	fájl
++	Filters	Szűrők
++	Fit	Illesztés
++	Float	Float
++	Float2	Float2
++	Float3	Float3
++	Float4	Float4
++	Flood fill	Elárasztásos kitöltés
++	Floor	Lefelé kerekítés
++	Folder	Mappa
++	Format	Formátum
++	Fractional part	Törtrész
++	Frame all	Összes befoglalása
++	Frame all (F)	Összes befoglalása (F)
++	Frame all / the selection	Összes / a kijelölés befoglalása
++	From graph	Gráfból
++	Front	Elöl
++	Full size	Teljes méret
++	full size	teljes méret
++	Function	Függvény
++	function	függvény
++	Function graph	Függvénygráf
++	function nodes	függvénycsomópont
++	Function of	Függvénye ennek:
++	Get variable	Változó lekérése
++	Go to pin	Ugrás a tűhöz
++	Graph	Gráf
++	Graph instance	Gráfpéldány
++	Graph items	Gráfelemek
++	Graph name	Gráf neve
++	Graph's size	Gráf mérete
++	Graph...	Gráf...
++	Graphs in this package	A csomag gráfjai
++	Greater	Nagyobb
++	Greater or equal	Nagyobb vagy egyenlő
++	Green	Zöld
++	Height (parallax) depth	Magasság (parallaxis) mélysége
++	Help	Súgó
++	Histogram	Hisztogram
++	History	Előzmények
++	Home	Kezdőlap
++	Home screen...	Kezdőképernyő...
++	Icons	Ikonok
++	If...Else	Ha...Különben
++	Import bitmap...	Bitkép importálása...
++	Imported	Importálva
++	Include preview.png	preview.png hozzáadása
++	Input parameters	Bemeneti paraméterek
++	Input previews	Bemeneti előnézetek
++	Instance parameters	Példányparaméterek
++	Integer	Egész
++	Interface scale	Felület mérete
++	Join the community (Discord)...	Csatlakozz a közösséghez (Discord)...
++	Keep supported controls	Támogatott vezérlők megtartása
++	Key at	Kulcs helye
++	Language	Nyelv
++	Last compute	Utolsó számítás
++	Lava rock	Lávakő
++	Length	Hossz
++	Library	Könyvtár
++	Light	Világos
++	Linear interpolation	Lineáris interpoláció
++	Link width and height	Szélesség és magasság összekapcsolása
++	List	Lista
++	Load mesh...	Háló betöltése...
++	Logarithm	Logaritmus
++	Logical	Logikai
++	Lower	Kisebb
++	Lower or equal	Kisebb vagy egyenlő
++	Mat ball	Anyaggömb
++	Material filters	Anyagszűrők
++	MaterialX export isn't available yet (#190)	A MaterialX exportálás még nem érhető el (#190)
++	Maximum	Maximum
++	Medium dark	Közepesen sötét
++	Medium light	Közepesen világos
++	Minimum	Minimum
++	Modulo	Maradék (modulo)
++	Mossy ground	Mohás talaj
++	Multiplication	Szorzás
++	Name	Név
++	Negation	Negálás
++	New	Új
++	New graph	Új gráf
++	New graph...	Új gráf...
++	New graph... (Ctrl+N)	Új gráf... (Ctrl+N)
++	New random seed	Új véletlen kezdőérték
++	Night	Éjszaka
++	No font on this system can show this language	A rendszeren egyetlen betűtípus sem tudja megjeleníteni ezt a nyelvet
++	No graph is open	Nincs megnyitott gráf
++	No graph with outputs	Nincs kimenetekkel rendelkező gráf
++	No matching node	Nincs egyező csomópont
++	No presets yet	Még nincsenek előbeállítások
++	No recent packages	Nincsenek legutóbbi csomagok
++	Node search (over the graph)	Csomópontkeresés (a gráf felett)
++	Node-based procedural materials, built in pure Rust.	Csomópontalapú procedurális anyagok, tisztán Rustban.
++	Noises	Zajok
++	None	Nincs
++	Normal	Normál
++	Normal orientation	Normál iránya
++	Normalize	Normalizálás
++	Not	Nem
++	not available yet	még nem érhető el
++	Not equal	Nem egyenlő
++	Nothing matches	Nincs találat
++	One .mcmat archive: material.mtlx, material.json, resources/ and the optional preview.png	Egyetlen .mcmat archívum: material.mtlx, material.json, resources/ és az opcionális preview.png
++	Open	Megnyitás
++	Open graph	Gráf megnyitása
++	Open package...	Csomag megnyitása...
++	Open package... (Ctrl+O)	Csomag megnyitása... (Ctrl+O)
++	Open...	Megnyitás...
++	Opened	Megnyitva
++	OpenGL (Y+)	OpenGL (Y+)
++	Operator	Operátor
++	Ops	Műveletek
++	Or	Vagy
++	Output format	Kimeneti formátum
++	Output size	Kimeneti méret
++	Output's format	Kimenet formátuma
++	Outputs	Kimenetek
++	Overcast	Borult ég
++	Painted metal plates	Festett fémlemezek
++	Pan the camera	Kamera mozgatása
++	Pan the graph	Gráf mozgatása
++	Parent size:	Szülő mérete:
++	Paste	Beillesztés
++	Pattern	Mintázat
++	Patterns	Mintázatok
++	PBR material (outputs only)	PBR-anyag (csak kimenetek)
++	Perlin noise	Perlin-zaj
++	Pick an image file (a mesh map baked in TextureCraft)	Válassz egy képfájlt (TextureCraftban kisütött hálótérképet)
++	Pink	Rózsaszín
++	Plane	Sík
++	Polished marble	Csiszolt márvány
++	Power	Hatvány
++	Preferences	Beállítások
++	Preferences...	Beállítások...
++	Preset name	Előbeállítás neve
++	Presets	Előbeállítások
++	Preview	Előnézet
++	Preview size	Előnézet mérete
++	Preview size while editing	Előnézet mérete szerkesztés közben
++	Properties	Tulajdonságok
++	Publishing arrives with the new .mcmat format (#190); these options are kept for it	A közzététel az új .mcmat formátummal érkezik (#190); ezeket a beállításokat megőrizzük hozzá
++	Random	Véletlen
++	Random seed	Véletlen kezdőérték
++	Recent	Legutóbbiak
++	Recent packages	Legutóbbi csomagok
++	Redo	Újra
++	Redo (Ctrl+Y)	Újra (Ctrl+Y)
++	Relative to input	Bemenethez viszonyítva
++	Relative to parent	Szülőhöz viszonyítva
++	Reload resources	Erőforrások újratöltése
++	Remove function	Függvény eltávolítása
++	Render time	Renderelési idő
++	Renderer	Renderelő
++	Report a bug...	Hiba bejelentése...
++	Reset layout	Elrendezés visszaállítása
++	Reset parameters	Paraméterek visszaállítása
++	Reset scene	Jelenet visszaállítása
++	Reset to default	Alapértelmezés visszaállítása
++	Resolution	Felbontás
++	Resources	Erőforrások
++	Revert	Visszaállítás
++	Right-click a node parameter > Expose as graph input	Kattints jobb gombbal egy csomópont-paraméterre > Kivezetés gráfbemenetként
++	Right-click or Space to add operations; drag from an output dot to an input; the starred node is the result.	Jobb kattintással vagy Szóközzel adhatsz hozzá műveleteket; húzz egy kimeneti pontból egy bemenetre; a csillagos csomópont az eredmény.
++	Rotation	Elforgatás
++	Rounded cube	Lekerekített kocka
++	Rusty metal	Rozsdás fém
++	Sample Color	Színmintavétel
++	Sample Gray	Szürke mintavétel
++	Samplers	Mintavételezők
++	Samples	Példák
++	Save	Mentés
++	Save (Ctrl+S)	Mentés (Ctrl+S)
++	Save as...	Mentés másként...
++	Save image...	Kép mentése...
++	Save package	Csomag mentése
++	Save preset	Előbeállítás mentése
++	Save settings	Beállítások mentése
++	Saved	Mentve
++	Scene	Jelenet
++	Search	Keresés
++	Search nodes...	Csomópontok keresése...
++	Select all	Az összes kijelölése
++	Select downstream nodes	Lefelé kapcsolódó csomópontok kijelölése
++	Select upstream nodes	Felfelé kapcsolódó csomópontok kijelölése
++	Send to TextureCraft	Küldés a TextureCraftba
++	Sent to TextureCraft: find it on the shelf under My smart materials	Elküldve a TextureCraftba: a polcon, a Saját intelligens anyagok alatt találod
++	Set function...	Függvény beállítása...
++	Shortcuts	Billentyűparancsok
++	Shortcuts list...	Billentyűparancsok listája...
++	Show at startup	Megjelenítés indításkor
++	Show in the 2D view	Megjelenítés a 2D nézetben
++	Show node thumbnails	Csomópont-bélyegképek megjelenítése
++	Showing	Megjelenítve
++	Side	Oldalt
++	Sine	Szinusz
++	Size	Méret
++	Specific parameters	Egyedi paraméterek
++	Sphere	Gömb
++	Square root	Négyzetgyök
++	Start export	Exportálás indítása
++	Stone tiles	Kőlapok
++	Studio	Stúdió
++	Subtraction	Kivonás
++	Sunset	Naplemente
++	SVG	SVG
++	Swizzle	Swizzle
++	Tangent	Tangens
++	Templates	Sablonok
++	Text	Szöveg
++	Texture generators	Textúragenerátorok
++	Textures	Textúrák
++	The instanced graph is missing	A példányosított gráf hiányzik
++	This graph exposes no inputs	Ez a gráf nem vezet ki bemeneteket
++	This graph has no outputs	Ennek a gráfnak nincsenek kimenetei
++	This package	Ez a csomag
++	threads	szál
++	Tile 3x3	Csempézés 3x3
++	Tiling	Csempézés
++	Tiling (H and V)	Csempézés (V és F)
++	To Float	Float típusra
++	To Integer	Egész típusra
++	Tools	Eszközök
++	Top	Felül
++	Torus	Tórusz
++	Transforms	Transzformációk
++	Turn the environment	Környezet forgatása
++	Unbind	Kötés bontása
++	Undo	Visszavonás
++	Undo (Ctrl+Z)	Visszavonás (Ctrl+Z)
++	Use as result	Használat eredményként
++	Variables	Változók
++	Vector	Vektor
++	Vector Float2	Float2 vektor
++	Vector Float3	Float3 vektor
++	Vector Float4	Float4 vektor
++	Version	Verzió
++	View in 2D view	Megtekintés a 2D nézetben
++	Violet	Ibolya
++	Weathering	Időjárás okozta kopás
++	Welcome to MaterialCraft	Üdv a MaterialCraftban
++	Wicker weave	Vesszőfonat
++	Windows	Ablakok
++	Wood planks	Fadeszkák
++	Woven fabric	Szőtt anyag
++	Zoom the graph and the views	Gráf és nézetek nagyítása
++	{format} export isn't available yet	A(z) {format} exportálás még nem érhető el
++	Add to Favorites	Hozzáadás a Kedvencekhez
++	Add to graph	Hozzáadás a gráfhoz
++	Alpha channel	Alfa-csatorna
++	Assign an image with View in 3D view, or connect Output nodes with material usages	Rendelj hozzá egy képet a Megtekintés a 3D nézetben paranccsal, vagy köss be anyagfelhasználással ellátott Kimenet csomópontokat
++	Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.	Az Előnézet mérete szerkesztés közben a Szerkesztés > Beállítások alatt módosítható. Az exportálás minden csomópont beállított kimeneti méretét használja.
++	Changes take effect when the graph input is created.	A módosítások a gráfbemenet létrehozásakor lépnek életbe.
++	Choose an output of the expected type and connect it to a value source, such as a constant or variable input	Válassz egy elvárt típusú kimenetet, és kösd be egy értékforráshoz, például konstanshoz vagy változóbemenethez
++	Choose variable	Változó kiválasztása
++	Clear material assignments	Anyaghozzárendelések törlése
++	Click a node to show it here	Kattints egy csomópontra, hogy itt megjelenjen
++	Close expose parameter	Paraméterkivezetés bezárása
++	Comment	Megjegyzés
++	Computed {count} graph(s) in {ms} ms	{count} gráf kiszámítva {ms} ms alatt
++	Connect an input to see its histogram	Köss be egy bemenetet a hisztogram megjelenítéséhez
++	Copy info to clipboard	Adatok másolása a vágólapra
++	Could not show the package file	Nem sikerült megjeleníteni a csomagfájlt
++	Default value	Alapértelmezett érték
++	Delete link	Kapcsolat törlése
++	Delete selected links	Kijelölt kapcsolatok törlése
++	Description	Leírás
++	Discard	Elvetés
++	Download	Letöltés
++	Downloads the SBS and resources together in a ZIP.	Az SBS-t és az erőforrásokat együtt tölti le egy ZIP-ben.
++	Drag to connect; Alt-click to disconnect	Húzd a bekötéshez; Alt+kattintás a leválasztáshoz
++	Drop to apply graph outputs	Engedd el a gráfkimenetek alkalmazásához
++	Edit exposed input	Kivezetett bemenet szerkesztése
++	Edit function	Függvény szerkesztése
++	Expected output	Elvárt kimenet
++	Expose Parameter	Paraméter kivezetése
++	Expose as new graph input	Kivezetés új gráfbemenetként
++	FX-Map	FX-Map
++	Favorites	Kedvencek
++	Filter	Szűrő
++	Flip normal map Y (DirectX)	Normáltérkép Y tükrözése (DirectX)
++	Frame	Keret
++	Frame Color	Keret színe
++	Function Graph	Függvénygráf
++	Group	Csoport
++	Height depth (% of the mesh size)	Magasság mélysége (a háló méretének %-a)
++	Height level (0 = rises out of the surface)	Magassági szint (0 = kiemelkedik a felületből)
++	Identifier	Azonosító
++	Insert reroute dot	Átirányító pont beszúrása
++	Label	Címke
++	Limit values to Min and Max	Értékek korlátozása Min és Max közé
++	MISSING	HIÁNYZIK
++	Manage parameters	Paraméterek kezelése
++	Material	Anyag
++	MaterialCraft Project (*.mcraft)	MaterialCraft-projekt (*.mcraft)
++	Missing function operation	Hiányzó függvényművelet
++	Navigation Pin	Navigációs tű
++	New {node} node	Új {node} csomópont
++	No suggested variables	Nincsenek javasolt változók
++	Not applied: the active graph or package changed while the file dialog was open	Nincs alkalmazva: az aktív gráf vagy csomag megváltozott, amíg a fájlpárbeszéd nyitva volt
++	Not available yet	Még nem érhető el
++	Nothing in this category yet	Ebben a kategóriában még nincs semmi
++	OK	OK
++	Open a function graph or a processor's function to add this	Nyiss meg egy függvénygráfot vagy egy processzor függvényét a hozzáadáshoz
++	Open a graph to add this	Nyiss meg egy gráfot a hozzáadáshoz
++	Open an FX-Map to add this	Nyiss meg egy FX-Mapet a hozzáadáshoz
++	Open reference	Hivatkozás megnyitása
++	Opened with	Megnyitva
++	Output node	Kimeneti csomópont
++	Package	Csomag
++	Parameters	Paraméterek
++	Parent size	Szülő mérete
++	Preview limit	Előnézeti korlát
++	Reload library	Könyvtár újratöltése
++	Remove from Favorites	Eltávolítás a Kedvencek közül
++	Rename	Átnevezés
++	Reset	Visszaállítás
++	Return to parent graph	Vissza a szülőgráfhoz
++	Root node	Gyökércsomópont
++	SBS XML Package (*.sbs)	SBS XML-csomag (*.sbs)
++	Save changes to	Menteni szeretnéd a módosításokat:
++	Search FX-Map nodes	FX-Map csomópontok keresése
++	Search functions	Függvények keresése
++	Search functions...	Függvények keresése...
++	Select a node	Válassz ki egy csomópontot
++	Select a node to edit its parameters	Válassz ki egy csomópontot a paraméterei szerkesztéséhez
++	Select an entry and click the star to add it to Favorites	Válassz ki egy elemet, és kattints a csillagra a Kedvencekhez adáshoz
++	Set a node as the root	Állíts be egy csomópontot gyökérként
++	Set as output node	Beállítás kimeneti csomópontként
++	Set as root	Beállítás gyökérként
++	Show alpha channel	Alfa-csatorna megjelenítése
++	Show nodes for other graph types	Más gráftípusok csomópontjainak megjelenítése
++	Show nodes not in MaterialCraft yet	A MaterialCraftban még nem elérhető csomópontok megjelenítése
++	Snap to grid	Illesztés a rácshoz
++	Step	Lépésköz
++	Swap links	Kapcsolatok felcserélése
++	Template	Sablon
++	The file dialog could not be shown	Nem sikerült megjeleníteni a fájlpárbeszédet
++	This function can't use this node	Ez a függvény nem használhatja ezt a csomópontot
++	Title	Cím
++	Title Visible	Cím látható
++	Transparency (alpha)	Átlátszóság (alfa)
++	Type / Editor	Típus / Szerkesztő
++	Unassigned	Nincs hozzárendelve
++	Undo history (steps)	Visszavonási előzmények (lépés)
++	Unsaved changes	Nem mentett módosítások
++	Value	Érték
++	Variable name	Változó neve
++	View output in 2D view	Kimenet megtekintése a 2D nézetben
++	Your changes will be lost if you don't save them.	Ha nem mented őket, a módosításaid elvesznek.
++	placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)	helyettesítő csomópont áll olyan csomópontok helyén, amelyek még nincsenek a MaterialCraftban (lásd a fenti figyelmeztetéseket)
++	warnings: see the Console	figyelmeztetéssel – lásd a Konzolt
++	{count} node(s) failed: see the graph	{count} csomópont hibát jelzett: lásd a gráfot
++	{name}: {count} entries	{name}: {count} elem
++	1-click	1 kattintásos
++	2Pow	2 hatványa
++	3D view	3D nézet
++	Adjustments	Korrekciók
++	Ambient occlusion	Környezeti takarás
++	An input already uses this identifier.	Ezt az azonosítót már egy bemenet használja.
++	Author	Szerző
++	Author URL	Szerző URL-je
++	Base color	Alapszín
++	Bitmap	Bitkép
++	Blending	Keverés
++	Blurs	Elmosások
++	Bricks	Téglák
++	Cartesian	Descartes-koordináták
++	Category	Kategória
++	Channels	Csatornák
++	Clear nodes thumbnails	Csomópont-bélyegképek törlése
++	Close package	Csomag bezárása
++	Color	Szín
++	Compute nodes thumbnails	Csomópont-bélyegképek kiszámítása
++	Compute outputs	Kimenetek kiszámítása
++	Concrete	Beton
++	Constant value	Konstans érték
++	Conversion	Átalakítás
++	Cut selection	Kijelölés kivágása
++	Dependency manager...	Függőségkezelő...
++	Dot	Pont
++	Dot product	Skaláris szorzat
++	Drop down list	Legördülő lista
++	Easings	Gyorsítási görbék
++	Edit node graph	Csomópont gráfjának szerkesztése
++	Effects	Effektusok
++	Emissive	Kibocsátás
++	Empty function	Üres függvény
++	Export with dependencies...	Exportálás függőségekkel...
++	Fabric	Szövet
++	Function Graph...	Függvénygráf...
++	Function nodes	Függvénycsomópontok
++	Functions	Függvények
++	FxMap nodes	FX-Map csomópontok
++	Get Boolean	Logikai lekérése
++	Get Float	Float lekérése
++	Get Float2	Float2 lekérése
++	Get Float3	Float3 lekérése
++	Get Float4	Float4 lekérése
++	Get Integer	Egész lekérése
++	Get Integer2	Integer2 lekérése
++	Get Integer3	Integer3 lekérése
++	Get Integer4	Integer4 lekérése
++	Get String	Karakterlánc lekérése
++	Ground	Talaj
++	HDRI environments	HDRI-környezetek
++	HDRI tools	HDRI-eszközök
++	Height	Magasság
++	Import	Importálás
++	Import vector graphics...	Vektorgrafika importálása...
++	Input field	Beviteli mező
++	Integer2	Integer2
++	Integer3	Integer3
++	Integer4	Integer4
++	Is defined	Definiálva van
++	Iterate	Iterálás
++	Linear	Lineáris
++	Link	Csatolás
++	Logarithm base 2	Kettes alapú logaritmus
++	MCF functions	MCF-függvények
++	Mask generators	Maszkgenerátorok
++	Maths	Matematika
++	Max	Max
++	Maximize	Teljes méret
++	Mesh-based generators	Hálóalapú generátorok
++	Metal	Fém
++	Metallic	Fémesség
++	Min	Min
++	Min must not exceed Max.	A Min nem lehet nagyobb a Maxnál.
++	Minimize	Kis méret
++	Next pin	Következő tű
++	Normal map	Normáltérkép
++	Opacity	Átlátszatlanság
++	Open dependencies	Függőségek megnyitása
++	Operators	Operátorok
++	PBR materials	PBR-anyagok
++	PBR utilities	PBR-segédeszközök
++	Paper	Papír
++	Parent graph	Szülőgráf
++	Parity	Paritás
++	Paste without link	Beillesztés kapcsolatok nélkül
++	Path tools	Útvonaleszközök
++	Pavement	Burkolat
++	Pixel ratio	Képpontarány
++	Pixel size	Képpontméret
++	Pow	Hatvány
++	Previous pin	Előző tű
++	Primitives	Primitívek
++	Quadrant	Negyed
++	Raw	Nyers
++	Reload	Újratöltés
++	Remove	Eltávolítás
++	Reset and view in 3D view	Visszaállítás és megtekintés a 3D nézetben
++	Reset and view outputs in 3D view	Visszaállítás és kimenetek megtekintése a 3D nézetben
++	Roughness	Érdesség
++	SDF functions	SDF-függvények
++	Sample color	Színmintavétel
++	Sample gray	Szürke mintavétel
++	Save a copy as...	Másolat mentése másként...
++	Scalar multiplication	Skalárral szorzás
++	Scan processing	Szkennelt anyagok feldolgozása
++	Send to	Küldés ide
++	Sequence	Sorozat
++	Set	Beállítás
++	Show in folder...	Megjelenítés a mappában...
++	Slider	Csúszka
++	Spline & Path tools	Spline- és útvonaleszközök
++	Spline tools	Spline-eszközök
++	Step must be greater than zero.	A lépésköznek nagyobbnak kell lennie nullánál.
++	Stone	Kő
++	String	Karakterlánc
++	Switch	Kapcsoló
++	Swizzle Float1	Swizzle Float1
++	Swizzle Float2	Swizzle Float2
++	Swizzle Float3	Swizzle Float3
++	Swizzle Float4	Swizzle Float4
++	Swizzle Integer1	Swizzle Integer1
++	Swizzle Integer2	Swizzle Integer2
++	Swizzle Integer3	Swizzle Integer3
++	Swizzle Integer4	Swizzle Integer4
++	Tags	Címkék
++	Tiles	Csempék
++	Tiling mode	Csempézési mód
++	To Float2	Float2 típusra
++	To Float3	Float3 típusra
++	To Float4	Float4 típusra
++	To Integer2	Integer2 típusra
++	To Integer3	Integer3 típusra
++	To Integer4	Integer4 típusra
++	Toggle	Kapcsoló
++	Transformation	Transzformáció
++	Use letters, digits and underscores for the identifier.	Az azonosítóban betűket, számjegyeket és aláhúzásjelet használj.
++	User Data	Felhasználói adatok
++	Utilities	Segédeszközök
++	Values	Értékek
++	Various	Egyéb
++	Vector Integer2	Integer2 vektor
++	Vector Integer3	Integer3 vektor
++	Vector Integer4	Integer4 vektor
++	Vector graphics	Vektorgrafika
++	View in 3D view	Megtekintés a 3D nézetben
++	View outputs in 3D view	Kimenetek megtekintése a 3D nézetben
++	While loop	While ciklus
++	Width	Szélesség
++	Wood	Fa
++	sRGB	sRGB
++	3D view state	3D nézet állapota
++	9 spp	9 spp
++	A graph's name is unique in its package; a taken name gets a number	A gráf neve egyedi a csomagjában; a foglalt név számot kap
++	A material export is running	Anyagexportálás fut
++	A saved default is in use	Mentett alapértelmezés van használatban
++	A small graph of atomic nodes working together	Együttműködő atomi csomópontok kis gráfja
++	ACES sRGB (default)	ACES sRGB (alapértelmezett)
++	Abbe number	Abbe-szám
++	All Craft apps	Minden Craft alkalmazás
++	All Craft apps...	Minden Craft alkalmazás...
++	All templates	Minden sablon
++	Alpha	Alfa
++	Ambient Light	Környezeti fény
++	Ambient occlusion rays	Környezeti takarás sugarai
++	An empty function graph: a value computed from function nodes	Üres függvénygráf: függvénycsomópontokból számított érték
++	An empty material graph	Üres anyaggráf
++	Angle above the horizon	Horizont feletti szög
++	Angle around the scene	Jelenet körüli szög
++	Anisotropy	Anizotrópia
++	Appearance	Megjelenés
++	Auto backup	Automatikus biztonsági mentés
++	Automatic	Automatikus
++	Automatic (16-bit data, 8-bit color)	Automatikus (16 bites adat, 8 bites szín)
++	Automatic Clip Planes	Automatikus vágósíkok
++	Automation documentation...	Automatizálási dokumentáció...
++	Axis	Tengely
++	Back	Vissza
++	Back to the selection's properties	Vissza a kijelölés tulajdonságaihoz
++	Backface culling	Hátlapeltávolítás
++	Background Color	Háttérszín
++	Background Type	Háttér típusa
++	Background image...	Háttérkép...
++	Base	Bázispont
++	Base color, normal, roughness, metallic, height and ambient occlusion outputs with inputs already connected	Alapszín, normál, érdesség, fémesség, magasság és környezeti takarás kimenetek, a bemenetek már bekötve
++	Binormal	Binormális
++	Bottom	Alul
++	Bounding box	Befoglaló doboz
++	Browse...	Tallózás...
++	CPU ray tracer	CPU-s sugárkövető
++	Camera: drag to orbit, pan and zoom (C)	Kamera: húzással forgatás, mozgatás és nagyítás (C)
++	Cancel rendering	Renderelés megszakítása
++	Channels shown	Megjelenített csatornák
++	Choose a package	Válassz csomagot
++	Choose a root graph	Válassz gyökérgráfot
++	Choose an export destination	Válassz exportálási célt
++	Clip planes	Vágósíkok
++	Close or confirm	Bezárás vagy megerősítés
++	Close the Histogram panel	A Hisztogram panel bezárása
++	Close the Information panel	Az Információ panel bezárása
++	Cloth	Szövet
++	Coat	Bevonat
++	Color sampler: click the image to place it	Színmintavevő: kattints a képre az elhelyezéséhez
++	Common	Gyakori
++	Community	Közösség
++	Community (Discord)...	Közösség (Discord)...
++	Cooker	Feldolgozó
++	Copy Render to Clipboard	Renderelt kép másolása a vágólapra
++	Copy image to the clipboard	Kép másolása a vágólapra
++	Create nodes by dropping a wire on empty canvas	Csomópontok létrehozása egy vezeték üres vászonra ejtésével
++	Darkening	Sötétítés
++	Default 3D view	Alapértelmezett 3D nézet
++	Default environment	Alapértelmezett környezet
++	Default lighting state	Alapértelmezett megvilágítási állapot
++	Depth	Mélység
++	Diffuse roughness	Diffúz érdesség
++	Disk limit (MiB, 0 = off)	Lemezkorlát (MiB, 0 = ki)
++	Dispersion scale	Diszperzió mértéke
++	Displacement	Elmozdítás
++	Display UVs in 2D View	UV-k megjelenítése a 2D nézetben
++	Display settings	Megjelenítési beállítások
++	Distance	Távolság
++	Draw the UV layout of the 3D view's mesh over the image	A 3D nézet hálójának UV-elrendezése a kép fölé rajzolva
++	Edit properties	Tulajdonságok szerkesztése
++	Edit settings	Beállítások szerkesztése
++	Emission	Kibocsátás
++	Enable physical size from graph	Fizikai méret engedélyezése a gráfból
++	Enabled	Bekapcsolva
++	Engine suspended: choose Suspend engine in the Tools menu again (Shift+Escape) to resume	A motor felfüggesztve: a folytatáshoz válaszd újra az Eszközök menü Motor felfüggesztése parancsát (Shift+Escape)
++	Environment image	Környezeti kép
++	Environment shown behind the mesh by default	Alapértelmezésként a háló mögött látható környezet
++	Export Tessellated Geometry...	Tesszellált geometria exportálása...
++	Export log...	Exportálási napló...
++	Exported without shader connections	Árnyalókapcsolatok nélkül exportálva
++	Exporting material	Anyag exportálása
++	Far Clip Plane	Távoli vágósík
++	Focal Length (mm)	Gyújtótávolság (mm)
++	For the material graph: press the keys over the graph to add the node under the pointer	Az anyaggráfhoz: a gráf fölött nyomd le a billentyűket a mutató alatti csomópont hozzáadásához
++	Frame graph	Gráf keretezése
++	Frames per second	Képkocka másodpercenként
++	Fuzz	Bolyhosság
++	General	Általános
++	Geometry	Geometria
++	Give feedback...	Visszajelzés küldése...
++	Glossiness	Fényesség
++	Graph output	Gráf kimenete
++	Grayscale	Szürkeárnyalatos
++	Grid	Rács
++	Height level	Magassági szint
++	Height scale	Magasság léptéke
++	Height technique	Magassági technika
++	High (16 spp)	Magas (16 spp)
++	Hollow box	Üreges doboz
++	Image copied to the clipboard	Kép a vágólapra másolva
++	Image information	Képinformáció
++	Information	Információ
++	Inner box	Belső doboz
++	Install...	Telepítés...
++	Intensity	Intenzitás
++	Invert zoom in views	Nagyítás irányának megfordítása a nézetekben
++	Keep the width and height the same	A szélesség és a magasság maradjon egyenlő
++	Keep the zoom when the image size changes; off keeps the image's size on screen	A nagyítás megmarad, ha a képméret változik; kikapcsolva a kép képernyőn látható mérete marad meg
++	Keep up to	Legfeljebb ennyi megtartása:
++	Layout	Elrendezés
++	Learn	Tanulás
++	Left	Bal
++	Library preview cache	Könyvtár-előnézeti gyorsítótár
++	Light: drag to move the first point light, which switches it on (L)	Fény: húzással az első pontfény mozgatása, ami be is kapcsolja (L)
++	Lights	Világos tónusok
++	Load State File With Mesh...	Állapotfájl betöltése hálóval...
++	Load State File...	Állapotfájl betöltése...
++	Loaded	Betöltve
++	Low (1 spp)	Alacsony (1 spp)
++	Luminance	Luminancia
++	Main toolbar	Fő eszköztár
++	Material exported	Anyag exportálva
++	Material graph	Anyaggráf
++	Materials	Anyagok
++	Maximum stored previews	Tárolt előnézetek legnagyobb száma
++	Medium (4 spp)	Közepes (4 spp)
++	Mesh Info	Háló adatai
++	Meshes	Meshek
++	Metallic Roughness	Fémesség–érdesség
++	Metallic Roughness - Coated	Fémesség–érdesség – bevonatos
++	Metallic Roughness - SSS	Fémesség–érdesség – SSS
++	Metalness	Fémesség
++	Meters per scene unit	Méter jelenetegységenként
++	Misc	Egyéb
++	Move the pointer over the image to read its pixels	Vidd a mutatót a kép fölé a pixelek leolvasásához
++	Near Clip Plane	Közeli vágósík
++	New function graph	Új függvénygráf
++	New package	Új csomag
++	No plugins are installed. MaterialCraft does not load plugins yet.	Nincs telepített bővítmény. A MaterialCraft még nem tölt be bővítményeket.
++	Node creation shortcuts	Csomópont-létrehozó billentyűparancsok
++	Not saved:	Nincs mentve:
++	Open node search	Csomópontkeresés megnyitása
++	Orthographic	Ortografikus
++	Override Render Resolution	Renderelési felbontás felülbírálása
++	Parallax Occlusion	Parallaxis-takarás
++	Perspective	Perspektíva
++	Phong tessellation	Phong-tesszelláció
++	Phong tessellation factor	Phong-tesszelláció tényezője
++	Pixels	Pixel
++	Plane (hi-res)	Sík (nagy felbontású)
++	Plot the square root of the counts, so small counts stay visible	A darabszámok négyzetgyökének ábrázolása, hogy a kis értékek is látszódjanak
++	Plugin Manager	Bővítménykezelő
++	Plugin Manager...	Bővítménykezelő...
++	Plugins	Bővítmények
++	Plugins are not supported yet	A bővítmények még nem támogatottak
++	Point Light 1	1. pontfény
++	Point Light 2	2. pontfény
++	Position	Pozíció
++	Press keys, Backspace to clear, Esc to cancel	Nyomd le a billentyűket; Backspace: törlés, Esc: mégse
++	Preview resolution	Előnézet felbontása
++	Previews rebuild as they come into view.	Az előnézetek akkor készülnek újra, amikor láthatóvá válnak.
++	Projection	Vetítés
++	Projects	Projektek
++	Radius	Sugár
++	Radius scale	Sugár léptéke
++	Raise the mesh by the height output	A háló megemelése a magasság-kimenettel
++	Range	Tartomány
++	Rebuild thumbnails	Bélyegképek újraépítése
++	Recent documents	Legutóbbi dokumentumok
++	Recent packages list contains	A legutóbbi csomagok listájának hossza
++	Red	Piros
++	Refresh	Frissítés
++	Release notes...	Kiadási megjegyzések...
++	Remove every node creation shortcut	Minden csomópont-létrehozó billentyűparancs eltávolítása
++	Remove the background image	Háttérkép eltávolítása
++	Remove the color sampler	Színmintavevő eltávolítása
++	Render copied to the clipboard	Renderelt kép a vágólapra másolva
++	Render height	Renderelés magassága
++	Render resolution	Renderelés felbontása
++	Render resolution scale	Renderelési felbontás léptéke
++	Render width	Renderelés szélessége
++	Renderer settings	Renderelő beállításai
++	Repeat the image to check its tiling	A kép ismétlése a csempézhetőség ellenőrzéséhez
++	Report a bug	Hiba bejelentése
++	Report a problem	Hiba bejelentése
++	Reset Common Parameters	Közös paraméterek visszaállítása
++	Reset Environment	Környezet visszaállítása
++	Reset Lights	Fények visszaállítása
++	Reset Material	Anyag visszaállítása
++	Reset Position	Pozíció visszaállítása
++	Reset Scene	Jelenet visszaállítása
++	Reset Selected	Kijelöltek visszaállítása
++	Right	Jobbra
++	Root graph	Gyökérgráf
++	Rotation Angle	Elforgatás szöge
++	Rounded cylinder	Lekerekített henger
++	Sample count	Mintaszám
++	Samples per pixel side	Minták pixeloldalanként
++	Save Current State As Default	Jelenlegi állapot mentése alapértelmezésként
++	Save Current State As Default, in the 3D view's Scene menu, saves the whole view here	A 3D nézet Jelenet menüjének „Jelenlegi állapot mentése alapértelmezésként” parancsa ide menti a teljes nézetet
++	Save Current State...	Jelenlegi állapot mentése...
++	Save Render...	Renderelt kép mentése...
++	Save all	Összes mentése
++	Saved as the default 3D view	Mentve alapértelmezett 3D nézetként
++	Saving a render needs the desktop app; copy it to the clipboard instead	A renderelt kép mentéséhez az asztali alkalmazás kell; helyette másold a vágólapra
++	Scene browser	Jelenetböngésző
++	Scene stats	Jelenet statisztikái
++	Search by shortcut	Keresés billentyűparancs szerint
++	Select output	Kimenet kiválasztása
++	Select: click the mesh (Shift+click with any tool)	Kijelölés: kattints a hálóra (bármely eszközzel Shift+kattintás)
++	Selected	Kijelölt
++	Selected max	Kijelölt maximum
++	Selected pixels	Kijelölt pixelek
++	Selected range	Kijelölt tartomány
++	Shader	Árnyaló
++	Shadows	Árnyékok
++	Show a checkerboard behind transparent pixels	Sakktábla megjelenítése az átlátszó pixelek mögött
++	Show all assigned	Minden hozzárendelt megjelenítése
++	Show the environment behind the mesh	A környezet megjelenítése a háló mögött
++	Show the image in the proportions of the graph's physical size	A kép megjelenítése a gráf fizikai méretének arányaiban
++	Show the library as a list	A könyvtár megjelenítése listaként
++	Shown on the mesh	A hálón megjelenítve
++	Source normals	Forrásnormálok
++	Specular	Tükröző
++	Specular Glossiness	Tükrözés–fényesség
++	Sphere 2 tiles	Gömb, 2 csempe
++	Sqrt	Gyök
++	Start from a template	Kezdés sablonból
++	Stored with the state; this renderer does not show it	Az állapottal együtt tárolva; ez a renderelő nem jeleníti meg
++	Studio Backdrop	Stúdióháttér
++	Subsurface	Felszín alatti szóródás
++	Suspend engine	Motor felfüggesztése
++	Tab key shows the node search	A Tab billentyű megnyitja a csomópontkeresést
++	Technical requirements...	Technikai követelmények...
++	Tessellation	Tesszelláció
++	Tessellation + Displacement	Tesszelláció + eltolás
++	The background image could not be shown	A háttérkép nem jeleníthető meg
++	The built-in default is in use	A beépített alapértelmezés van használatban
++	The colors are already multiplied by their alpha	A színek már meg vannak szorozva az alfájukkal
++	The copies are numbered files in	A másolatok számozott fájlok itt:
++	The log could not be saved	A naplót nem sikerült menteni
++	The pixel under the color sampler	A színmintavevő alatti pixel
++	The pixel under the pointer	A mutató alatti pixel
++	The point lights cast shadows	A pontfények árnyékot vetnek
++	The values are sRGB encoded; off shows them as linear light	Az értékek sRGB-kódolásúak; kikapcsolva lineáris fényként jelennek meg
++	Thickness	Vastagság
++	Thin walled	Vékony falú
++	Thin-film	Vékonyréteg
++	This shader has no parameters	Ennek az árnyalónak nincsenek paraméterei
++	Transmission	Áteresztés
++	Triangles	Háromszögek
++	Troubleshooting...	Hibaelhárítás...
++	Tutorials	Oktatóanyagok
++	Tutorials...	Oktatóanyagok...
++	UV Tile	UV-csempe
++	UV scale U	UV-lépték U
++	UV scale V	UV-lépték V
++	UVs	UV-k
++	Uniform Color	Egyszínű
++	Unlit	Megvilágítatlan
++	Use Save as for:	Mentés másként ehhez:
++	Use the built-in default	A beépített alapértelmezés használata
++	Use this parameter; off reads as if the material had none	A paraméter használata; kikapcsolva úgy olvasódik, mintha az anyagnak nem lenne ilyen
++	Use viewport resolution	A nézetablak felbontásának használata
++	Used range	Használt tartomány
++	Vertex Color	Csúcspontszín
++	Vertex tangent space	Csúcsponti érintőtér
++	Vertices	Csúcspontok
++	View outputs in 3D view when opening a graph	Kimenetek megjelenítése a 3D nézetben gráf megnyitásakor
++	Viewpoint	Nézőpont
++	Views	Nézetek
++	Weight	Vastagság
++	What's new	Újdonságok
++	What's new...	Újdonságok...
++	Wireframe	Drótváz
++	Zoom in	Nagyítás
++	Zoom out	Kicsinyítés
++	is already the shortcut of	már a billentyűparancsa ennek:
++	packages saved	csomag mentve
++	An AI agent can't do this	Ezt egy MI-ügynök nem teheti meg
++	An AI agent can't export from this window: it writes outside the agent folders	MI-ügynök nem exportálhat ebből az ablakból: az ügynökmappákon kívülre írna
++	An AI agent opened	Egy MI-ügynök megnyitotta
++	An AI agent saved	Egy MI-ügynök mentette
++	The 3D view has not drawn a mesh yet	A 3D nézet még nem rajzolt hálót
++	The AI agent settings were not saved	Az MI-ügynök beállításai nem lettek mentve
++	The export package changed. Reopen the Export window	Az exportcsomag megváltozott. Nyisd meg újra az Exportálás ablakot
++	Updates are managed by ArtCraft Launcher	A frissítéseket az ArtCraft Launcher kezeli
++	an AI agent is using the window; press the button again once it has finished	egy MI-ügynök használja az ablakot; nyomd meg újra a gombot, ha végzett
++	bits	bit
++	packages	csomag
++	versions	változat
++	The render could not be encoded	A renderelt kép nem kódolható
+diff --git a/crates/ui-egui/locales/ro/materialcraft.tsv b/crates/ui-egui/locales/ro/materialcraft.tsv
+new file mode 100644
+index 0000000..d700b15
+--- /dev/null
++++ b/crates/ui-egui/locales/ro/materialcraft.tsv
+@@ -0,0 +1,957 @@
++# Română (ro) interface catalog for MaterialCraft (CraftOffice), kept in this repository until craft-i18n has a MaterialCraft catalog.
++# Columns, separated by a TAB:  context <TAB> English source text <TAB> translation
++# Clean room: AI-assisted draft written with Claude (Anthropic) from the plain meaning of the English text, pending review by a native speaker.
++	$pos	$pos
++	$size	$size
++	(checker)	(tablă de șah)
++	.mcmat export isn't available yet (#190)	Exportul .mcmat nu este încă disponibil (#190)
++	1024 px	1024 px
++	16 bits	16 biți
++	16 bits per channel	16 biți pe canal
++	16 bits per channel float (HDR)	16 biți pe canal, virgulă mobilă (HDR)
++	2048 px	2048 px
++	256 px	256 px
++	2D View	Vizualizare 2D
++	32 bits float	32 biți, virgulă mobilă
++	32 bits per channel float (HDR)	32 biți pe canal, virgulă mobilă (HDR)
++	3D pan limit (mesh radii)	Limită de panoramare 3D (raze ale plasei)
++	3D pan speed	Viteză de panoramare 3D
++	3D View	Vizualizare 3D
++	512 px	512 px
++	8 bits	8 biți
++	8 bits per channel	8 biți pe canal
++	A folder: material.mtlx, material.json, resources/ and the optional preview.png	Un folder: material.mtlx, material.json, resources/ și preview.png opțional
++	About MaterialCraft	Despre MaterialCraft
++	About MaterialCraft...	Despre MaterialCraft...
++	Absolute	Absolut
++	Accent color	Culoare de accent
++	Actual pixels	Pixeli reali
++	Add	Adunare
++	Add Comment	Adăugare comentariu
++	Add comment	Adăugare comentariu
++	Add Dot node	Adăugare nod punct
++	Add Frame	Adăugare cadru
++	Add frame around selection	Adăugare cadru în jurul selecției
++	Add frame around the selection	Adăugare cadru în jurul selecției
++	Add Navigation pin	Adăugare pin de navigare
++	Add navigation pin	Adăugare pin de navigare
++	Add node	Adăugare nod
++	Add Output nodes with usages (base color, normal, ...) to see the material	Adăugați noduri Ieșire cu utilizări (culoare de bază, normală, ...) pentru a vedea materialul
++	Align centers horizontally	Aliniere centre pe orizontală
++	Align centers vertically	Aliniere centre pe verticală
++	Align left	Aliniere la stânga
++	Align top	Aliniere sus
++	All	Toate
++	All nodes	Toate nodurile
++	Amber	Chihlimbar
++	An open-source Crafting App by the ArtCraft team and community.	O aplicație Crafting open-source creată de echipa și comunitatea ArtCraft.
++	And	Și
++	Apply	Aplicare
++	Arc tangent 2	Arctangentă 2
++	ArtCraft website...	Site-ul ArtCraft...
++	As JSON	Ca JSON
++	Atomic nodes	Noduri atomice
++	Attributes	Atribute
++	Automatic (16 bits for normal and height)	Automat (16 biți pentru normală și înălțime)
++	Automatic export when outputs change	Export automat la modificarea ieșirilor
++	Autosave every (minutes, 0 = off)	Salvare automată la fiecare (minute, 0 = dezactivată)
++	Bad function	Funcție nevalidă
++	Bake every control	Coacerea tuturor controalelor
++	Base parameters	Parametri de bază
++	Batch	Lot
++	Bind to input	Legare la intrare
++	Bit depth	Adâncime de biți
++	Blends	Amestecări
++	Blue	Albastru
++	Boolean	Boolean
++	Brick wall	Zid de cărămidă
++	Brightness	Luminozitate
++	Build tileable materials from noises, patterns and filters, see them live in 2D and 3D, and export the maps for any engine.	Construiți materiale repetabile din zgomote, modele și filtre, vizualizați-le în timp real în 2D și 3D și exportați hărțile pentru orice motor.
++	Cache	Cache
++	Camera	Cameră
++	Cancel	Anulare
++	Cast	Conversie de tip
++	Ceil	Rotunjire în sus
++	Check at least one output to export	Bifați cel puțin o ieșire pentru export
++	Check for updates...	Căutare actualizări...
++	Choose a folder to export to	Alegeți un folder pentru export
++	Choose...	Alegere...
++	Clamp	Limitare
++	Clear cache	Golire cache
++	Clear recent packages	Golire listă pachete recente
++	Close	Închidere
++	Close all	Închidere toate
++	color space	spațiu de culoare
++	Community (Discord)	Comunitate (Discord)
++	Comparison	Comparație
++	Compute graph	Calculare graf
++	Computing...	Se calculează...
++	Console	Consolă
++	Constant	Constantă
++	Control	Control
++	Copper	Cupru
++	Copy	Copiere
++	Copy selection	Copiere selecție
++	Coral	Coral
++	Cosine	Cosinus
++	Couldn't export	Exportul a eșuat
++	Couldn't import	Importul a eșuat
++	Couldn't load	Încărcarea a eșuat
++	Couldn't open	Deschiderea a eșuat
++	Couldn't save	Salvarea a eșuat
++	Create	Creare
++	Create graph from selection	Creare graf din selecție
++	Create graph in	Creare graf în
++	Cube	Cub
++	Cut	Decupare
++	Cyan	Cyan
++	Cylinder	Cilindru
++	Dark	Întunecat
++	Default	Implicit
++	Delete	Ștergere
++	Delete and relink	Ștergere și reconectare
++	Delete input	Ștergere intrare
++	Delete preset	Ștergere presetare
++	Delete selection	Ștergere selecție
++	Destination	Destinație
++	DirectX (Y-)	DirectX (Y-)
++	Disable selection	Dezactivare selecție
++	Displacement scale	Scară de deplasare
++	Display	Afișare
++	Distribute horizontally	Distribuire pe orizontală
++	Distribute vertically	Distribuire pe verticală
++	Division	Împărțire
++	Documentation	Documentație
++	Documentation...	Documentație...
++	Dot Product	Produs scalar
++	Double-click a node to show it here	Faceți dublu clic pe un nod pentru a-l afișa aici
++	Downloaded	Descărcat
++	Duplicate	Duplicare
++	Duplicate selection	Duplicare selecție
++	Duplicate selection without link	Duplicare selecție fără legături
++	Edit	Editare
++	Edit function graph...	Editare graf de funcții...
++	Empty	Gol
++	Empty package	Pachet gol
++	Engine	Motor
++	Environment	Mediu
++	Environment background	Fundal de mediu
++	Equal	Egal
++	Exit	Ieșire
++	Explorer	Explorator
++	Exponential	Exponențială
++	Export	Export
++	Export material...	Export material...
++	Export outputs	Export ieșiri
++	Export outputs...	Export ieșiri...
++	Export outputs... (Ctrl+Shift+E)	Export ieșiri... (Ctrl+Shift+E)
++	Export settings saved	Setările de export au fost salvate
++	Exported	Exportat
++	Exported color space	Spațiu de culoare exportat
++	Expose as graph input	Expunere ca intrare a grafului
++	Exposed parameters	Parametri expuși
++	Exposure	Expunere
++	File	Fișier
++	File names	Nume de fișiere
++	files	fișiere
++	Filters	Filtre
++	Fit	Potrivire
++	Float	Float
++	Float2	Float2
++	Float3	Float3
++	Float4	Float4
++	Flood fill	Umplere prin inundare
++	Floor	Rotunjire în jos
++	Folder	Folder
++	Format	Format
++	Fractional part	Parte fracționară
++	Frame all	Încadrare totală
++	Frame all (F)	Încadrare totală (F)
++	Frame all / the selection	Încadrare totală / a selecției
++	From graph	Din graf
++	Front	Față
++	Full size	Dimensiune completă
++	full size	dimensiune completă
++	Function	Funcție
++	function	funcție
++	Function graph	Graf de funcții
++	function nodes	noduri de funcții
++	Function of	Funcție de
++	Get variable	Citire variabilă
++	Go to pin	Salt la pin
++	Graph	Graf
++	Graph instance	Instanță de graf
++	Graph items	Elemente de graf
++	Graph name	Nume graf
++	Graph's size	Dimensiunea grafului
++	Graph...	Graf...
++	Graphs in this package	Grafurile din acest pachet
++	Greater	Mai mare
++	Greater or equal	Mai mare sau egal
++	Green	Verde
++	Height (parallax) depth	Adâncime înălțime (parallax)
++	Help	Ajutor
++	Histogram	Histogramă
++	History	Istoric
++	Home	Acasă
++	Home screen...	Ecran de pornire...
++	Icons	Pictograme
++	If...Else	Dacă...Altfel
++	Import bitmap...	Import bitmap...
++	Imported	Importat
++	Include preview.png	Includere preview.png
++	Input parameters	Parametri de intrare
++	Input previews	Previzualizări intrări
++	Instance parameters	Parametri de instanță
++	Integer	Întreg
++	Interface scale	Scalare interfață
++	Join the community (Discord)...	Alăturați-vă comunității (Discord)...
++	Keep supported controls	Păstrare controale acceptate
++	Key at	Cheie la
++	Language	Limbă
++	Last compute	Ultimul calcul
++	Lava rock	Rocă vulcanică
++	Length	Lungime
++	Library	Bibliotecă
++	Light	Luminos
++	Linear interpolation	Interpolare liniară
++	Link width and height	Legare lățime și înălțime
++	List	Listă
++	Load mesh...	Încărcare plasă...
++	Logarithm	Logaritm
++	Logical	Logic
++	Lower	Mai mic
++	Lower or equal	Mai mic sau egal
++	Mat ball	Sferă de material
++	Material filters	Filtre de material
++	MaterialX export isn't available yet (#190)	Exportul MaterialX nu este încă disponibil (#190)
++	Maximum	Maxim
++	Medium dark	Întunecat mediu
++	Medium light	Luminos mediu
++	Minimum	Minim
++	Modulo	Modulo
++	Mossy ground	Sol cu mușchi
++	Multiplication	Înmulțire
++	Name	Nume
++	Negation	Negare
++	New	Nou
++	New graph	Graf nou
++	New graph...	Graf nou...
++	New graph... (Ctrl+N)	Graf nou... (Ctrl+N)
++	New random seed	Sămânță aleatorie nouă
++	Night	Noapte
++	No font on this system can show this language	Niciun font din acest sistem nu poate afișa această limbă
++	No graph is open	Niciun graf deschis
++	No graph with outputs	Niciun graf cu ieșiri
++	No matching node	Niciun nod potrivit
++	No presets yet	Încă nu există presetări
++	No recent packages	Niciun pachet recent
++	Node search (over the graph)	Căutare noduri (peste graf)
++	Node-based procedural materials, built in pure Rust.	Materiale procedurale bazate pe noduri, realizate integral în Rust.
++	Noises	Zgomote
++	None	Niciunul
++	Normal	Normală
++	Normal orientation	Orientarea normalelor
++	Normalize	Normalizare
++	Not	Nu
++	not available yet	încă indisponibil
++	Not equal	Diferit
++	Nothing matches	Nicio potrivire
++	One .mcmat archive: material.mtlx, material.json, resources/ and the optional preview.png	O singură arhivă .mcmat: material.mtlx, material.json, resources/ și preview.png opțional
++	Open	Deschidere
++	Open graph	Deschidere graf
++	Open package...	Deschidere pachet...
++	Open package... (Ctrl+O)	Deschidere pachet... (Ctrl+O)
++	Open...	Deschidere...
++	Opened	Deschis
++	OpenGL (Y+)	OpenGL (Y+)
++	Operator	Operator
++	Ops	Operații
++	Or	Sau
++	Output format	Format de ieșire
++	Output size	Dimensiune de ieșire
++	Output's format	Formatul ieșirii
++	Outputs	Ieșiri
++	Overcast	Cer înnorat
++	Painted metal plates	Plăci metalice vopsite
++	Pan the camera	Panoramare cameră
++	Pan the graph	Panoramare graf
++	Parent size:	Dimensiune părinte:
++	Paste	Lipire
++	Pattern	Model
++	Patterns	Modele
++	PBR material (outputs only)	Material PBR (doar ieșiri)
++	Perlin noise	Zgomot Perlin
++	Pick an image file (a mesh map baked in TextureCraft)	Alegeți un fișier imagine (o hartă de plasă coaptă în TextureCraft)
++	Pink	Roz
++	Plane	Plan
++	Polished marble	Marmură lustruită
++	Power	Putere
++	Preferences	Preferințe
++	Preferences...	Preferințe...
++	Preset name	Nume presetare
++	Presets	Presetări
++	Preview	Previzualizare
++	Preview size	Dimensiune previzualizare
++	Preview size while editing	Dimensiune previzualizare în timpul editării
++	Properties	Proprietăți
++	Publishing arrives with the new .mcmat format (#190); these options are kept for it	Publicarea va sosi odată cu noul format .mcmat (#190); aceste opțiuni sunt păstrate pentru el
++	Random	Aleatoriu
++	Random seed	Sămânță aleatorie
++	Recent	Recente
++	Recent packages	Pachete recente
++	Redo	Refacere
++	Redo (Ctrl+Y)	Refacere (Ctrl+Y)
++	Relative to input	Relativ la intrare
++	Relative to parent	Relativ la părinte
++	Reload resources	Reîncărcare resurse
++	Remove function	Eliminare funcție
++	Render time	Timp de randare
++	Renderer	Motor de randare
++	Report a bug...	Raportare eroare...
++	Reset layout	Resetare aspect
++	Reset parameters	Resetare parametri
++	Reset scene	Resetare scenă
++	Reset to default	Resetare la implicit
++	Resolution	Rezoluție
++	Resources	Resurse
++	Revert	Revenire
++	Right-click a node parameter > Expose as graph input	Faceți clic dreapta pe un parametru de nod > Expunere ca intrare a grafului
++	Right-click or Space to add operations; drag from an output dot to an input; the starred node is the result.	Clic dreapta sau Spațiu pentru a adăuga operații; trageți de la un punct de ieșire la o intrare; nodul marcat cu stea este rezultatul.
++	Rotation	Rotație
++	Rounded cube	Cub rotunjit
++	Rusty metal	Metal ruginit
++	Sample Color	Eșantionare culoare
++	Sample Gray	Eșantionare gri
++	Samplers	Eșantionatoare
++	Samples	Exemple
++	Save	Salvare
++	Save (Ctrl+S)	Salvare (Ctrl+S)
++	Save as...	Salvare ca...
++	Save image...	Salvare imagine...
++	Save package	Salvare pachet
++	Save preset	Salvare presetare
++	Save settings	Salvare setări
++	Saved	Salvat
++	Scene	Scenă
++	Search	Căutare
++	Search nodes...	Căutare noduri...
++	Select all	Selectare totală
++	Select downstream nodes	Selectare noduri din aval
++	Select upstream nodes	Selectare noduri din amonte
++	Send to TextureCraft	Trimitere la TextureCraft
++	Sent to TextureCraft: find it on the shelf under My smart materials	Trimis la TextureCraft: îl găsiți pe raft, la Materialele mele inteligente
++	Set function...	Setare funcție...
++	Shortcuts	Comenzi rapide
++	Shortcuts list...	Listă comenzi rapide...
++	Show at startup	Afișare la pornire
++	Show in the 2D view	Afișare în vizualizarea 2D
++	Show node thumbnails	Afișare miniaturi noduri
++	Showing	Se afișează
++	Side	Lateral
++	Sine	Sinus
++	Size	Dimensiune
++	Specific parameters	Parametri specifici
++	Sphere	Sferă
++	Square root	Rădăcină pătrată
++	Start export	Pornire export
++	Stone tiles	Dale de piatră
++	Studio	Studio
++	Subtraction	Scădere
++	Sunset	Apus
++	SVG	SVG
++	Swizzle	Swizzle
++	Tangent	Tangentă
++	Templates	Șabloane
++	Text	Text
++	Texture generators	Generatoare de texturi
++	Textures	Texturi
++	The instanced graph is missing	Graful instanțiat lipsește
++	This graph exposes no inputs	Acest graf nu expune nicio intrare
++	This graph has no outputs	Acest graf nu are ieșiri
++	This package	Acest pachet
++	threads	fire de execuție
++	Tile 3x3	Repetare 3x3
++	Tiling	Repetare
++	Tiling (H and V)	Repetare (O și V)
++	To Float	În Float
++	To Integer	În Întreg
++	Tools	Instrumente
++	Top	Sus
++	Torus	Tor
++	Transforms	Transformări
++	Turn the environment	Rotire mediu
++	Unbind	Dezlegare
++	Undo	Anulare
++	Undo (Ctrl+Z)	Anulare (Ctrl+Z)
++	Use as result	Utilizare ca rezultat
++	Variables	Variabile
++	Vector	Vector
++	Vector Float2	Vector Float2
++	Vector Float3	Vector Float3
++	Vector Float4	Vector Float4
++	Version	Versiune
++	View in 2D view	Vizualizare în 2D
++	Violet	Violet
++	Weathering	Degradare
++	Welcome to MaterialCraft	Bun venit în MaterialCraft
++	Wicker weave	Împletitură de răchită
++	Windows	Ferestre
++	Wood planks	Scânduri de lemn
++	Woven fabric	Țesătură
++	Zoom the graph and the views	Zoom pe graf și vizualizări
++	{format} export isn't available yet	Exportul {format} nu este încă disponibil
++	Add to Favorites	Adăugare la Favorite
++	Add to graph	Adăugare la graf
++	Alpha channel	Canal alfa
++	Assign an image with View in 3D view, or connect Output nodes with material usages	Atribuiți o imagine cu Vizualizare în 3D sau conectați noduri Ieșire cu utilizări de material
++	Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.	Modificați Dimensiune previzualizare în timpul editării din Editare > Preferințe. Exporturile folosesc dimensiunea de ieșire configurată a fiecărui nod.
++	Changes take effect when the graph input is created.	Modificările se aplică la crearea intrării grafului.
++	Choose an output of the expected type and connect it to a value source, such as a constant or variable input	Alegeți o ieșire de tipul așteptat și conectați-o la o sursă de valori, cum ar fi o constantă sau o intrare variabilă
++	Choose variable	Alegere variabilă
++	Clear material assignments	Golire atribuiri de materiale
++	Click a node to show it here	Faceți clic pe un nod pentru a-l afișa aici
++	Close expose parameter	Închidere expunere parametru
++	Comment	Comentariu
++	Computed {count} graph(s) in {ms} ms	{count} graf(uri) calculat(e) în {ms} ms
++	Connect an input to see its histogram	Conectați o intrare pentru a vedea histograma
++	Copy info to clipboard	Copiere informații în clipboard
++	Could not show the package file	Fișierul pachetului nu a putut fi afișat
++	Default value	Valoare implicită
++	Delete link	Ștergere legătură
++	Delete selected links	Ștergere legături selectate
++	Description	Descriere
++	Discard	Renunțare
++	Download	Descărcare
++	Downloads the SBS and resources together in a ZIP.	Descarcă SBS-ul și resursele împreună într-o arhivă ZIP.
++	Drag to connect; Alt-click to disconnect	Trageți pentru conectare; Alt+clic pentru deconectare
++	Drop to apply graph outputs	Plasați pentru a aplica ieșirile grafului
++	Edit exposed input	Editare intrare expusă
++	Edit function	Editare funcție
++	Expected output	Ieșire așteptată
++	Expose Parameter	Expunere parametru
++	Expose as new graph input	Expunere ca intrare nouă a grafului
++	FX-Map	FX-Map
++	Favorites	Favorite
++	Filter	Filtru
++	Flip normal map Y (DirectX)	Inversare Y hartă de normale (DirectX)
++	Frame	Cadru
++	Frame Color	Culoare cadru
++	Function Graph	Graf de funcții
++	Group	Grup
++	Height depth (% of the mesh size)	Adâncime înălțime (% din dimensiunea plasei)
++	Height level (0 = rises out of the surface)	Nivel înălțime (0 = iese din suprafață)
++	Identifier	Identificator
++	Insert reroute dot	Inserare punct de redirecționare
++	Label	Etichetă
++	Limit values to Min and Max	Limitare valori la Min și Max
++	MISSING	LIPSEȘTE
++	Manage parameters	Gestionare parametri
++	Material	Material
++	MaterialCraft Project (*.mcraft)	Proiect MaterialCraft (*.mcraft)
++	Missing function operation	Operație de funcție lipsă
++	Navigation Pin	Pin de navigare
++	New {node} node	Nod {node} nou
++	No suggested variables	Nicio variabilă sugerată
++	Not applied: the active graph or package changed while the file dialog was open	Neaplicat: graful sau pachetul activ s-a schimbat cât timp dialogul de fișiere era deschis
++	Not available yet	Încă indisponibil
++	Nothing in this category yet	Încă nimic în această categorie
++	OK	OK
++	Open a function graph or a processor's function to add this	Deschideți un graf de funcții sau funcția unui procesor pentru a adăuga acest element
++	Open a graph to add this	Deschideți un graf pentru a adăuga acest element
++	Open an FX-Map to add this	Deschideți un FX-Map pentru a adăuga acest element
++	Open reference	Deschidere referință
++	Opened with	Deschis cu
++	Output node	Nod de ieșire
++	Package	Pachet
++	Parameters	Parametri
++	Parent size	Dimensiune părinte
++	Preview limit	Limită previzualizare
++	Reload library	Reîncărcare bibliotecă
++	Remove from Favorites	Eliminare din Favorite
++	Rename	Redenumire
++	Reset	Resetare
++	Return to parent graph	Revenire la graful părinte
++	Root node	Nod rădăcină
++	SBS XML Package (*.sbs)	Pachet SBS XML (*.sbs)
++	Save changes to	Salvați modificările în
++	Search FX-Map nodes	Căutare noduri FX-Map
++	Search functions	Căutare funcții
++	Search functions...	Căutare funcții...
++	Select a node	Selectați un nod
++	Select a node to edit its parameters	Selectați un nod pentru a-i edita parametrii
++	Select an entry and click the star to add it to Favorites	Selectați o intrare și faceți clic pe stea pentru a o adăuga la Favorite
++	Set a node as the root	Setați un nod ca rădăcină
++	Set as output node	Setare ca nod de ieșire
++	Set as root	Setare ca rădăcină
++	Show alpha channel	Afișare canal alfa
++	Show nodes for other graph types	Afișare noduri pentru alte tipuri de graf
++	Show nodes not in MaterialCraft yet	Afișare noduri care nu există încă în MaterialCraft
++	Snap to grid	Fixare la grilă
++	Step	Pas
++	Swap links	Inversare legături
++	Template	Șablon
++	The file dialog could not be shown	Dialogul de fișiere nu a putut fi afișat
++	This function can't use this node	Această funcție nu poate folosi acest nod
++	Title	Titlu
++	Title Visible	Titlu vizibil
++	Transparency (alpha)	Transparență (alfa)
++	Type / Editor	Tip / Editor
++	Unassigned	Neatribuit
++	Undo history (steps)	Istoric anulare (pași)
++	Unsaved changes	Modificări nesalvate
++	Value	Valoare
++	Variable name	Nume variabilă
++	View output in 2D view	Vizualizare ieșire în 2D
++	Your changes will be lost if you don't save them.	Modificările se vor pierde dacă nu le salvați.
++	placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)	nod(uri) substituent țin locul unor noduri pe care MaterialCraft nu le are încă (vedeți avertismentele de mai sus)
++	warnings: see the Console	avertismente: consultați Consola
++	{count} node(s) failed: see the graph	{count} nod(uri) au eșuat: consultați graful
++	{name}: {count} entries	{name}: {count} element(e)
++	1-click	Un clic
++	2Pow	2 la putere
++	3D view	Vizualizare 3D
++	Adjustments	Ajustări
++	Ambient occlusion	Ocluzie ambientală
++	An input already uses this identifier.	O intrare folosește deja acest identificator.
++	Author	Autor
++	Author URL	URL autor
++	Base color	Culoare de bază
++	Bitmap	Bitmap
++	Blending	Amestecare
++	Blurs	Estompări
++	Bricks	Cărămizi
++	Cartesian	Carteziene
++	Category	Categorie
++	Channels	Canale
++	Clear nodes thumbnails	Golire miniaturi noduri
++	Close package	Închidere pachet
++	Color	Culoare
++	Compute nodes thumbnails	Calculare miniaturi noduri
++	Compute outputs	Calculare ieșiri
++	Concrete	Beton
++	Constant value	Valoare constantă
++	Conversion	Conversie
++	Cut selection	Decupare selecție
++	Dependency manager...	Manager de dependențe...
++	Dot	Punct
++	Dot product	Produs scalar
++	Drop down list	Listă derulantă
++	Easings	Curbe de easing
++	Edit node graph	Editare graf nod
++	Effects	Efecte
++	Emissive	Emisie
++	Empty function	Funcție goală
++	Export with dependencies...	Export cu dependențe...
++	Fabric	Țesătură
++	Function Graph...	Graf de funcții...
++	Function nodes	Noduri de funcții
++	Functions	Funcții
++	FxMap nodes	Noduri FX-Map
++	Get Boolean	Citire Boolean
++	Get Float	Citire Float
++	Get Float2	Citire Float2
++	Get Float3	Citire Float3
++	Get Float4	Citire Float4
++	Get Integer	Citire Întreg
++	Get Integer2	Citire Integer2
++	Get Integer3	Citire Integer3
++	Get Integer4	Citire Integer4
++	Get String	Citire șir
++	Ground	Sol
++	HDRI environments	Medii HDRI
++	HDRI tools	Instrumente HDRI
++	Height	Înălțime
++	Import	Import
++	Import vector graphics...	Import grafică vectorială...
++	Input field	Câmp de introducere
++	Integer2	Integer2
++	Integer3	Integer3
++	Integer4	Integer4
++	Is defined	Este definit
++	Iterate	Iterare
++	Linear	Liniar
++	Link	Legare
++	Logarithm base 2	Logaritm în baza 2
++	MCF functions	Funcții MCF
++	Mask generators	Generatoare de măști
++	Maths	Matematică
++	Max	Max
++	Maximize	Maximizare
++	Mesh-based generators	Generatoare bazate pe plasă
++	Metal	Metal
++	Metallic	Metalicitate
++	Min	Min
++	Min must not exceed Max.	Min nu poate depăși Max.
++	Minimize	Minimizare
++	Next pin	Pinul următor
++	Normal map	Hartă de normale
++	Opacity	Opacitate
++	Open dependencies	Deschidere dependențe
++	Operators	Operatori
++	PBR materials	Materiale PBR
++	PBR utilities	Utilitare PBR
++	Paper	Hârtie
++	Parent graph	Graf părinte
++	Parity	Paritate
++	Paste without link	Lipire fără legături
++	Path tools	Instrumente de traseu
++	Pavement	Pavaj
++	Pixel ratio	Raport pixeli
++	Pixel size	Dimensiune pixel
++	Pow	Putere
++	Previous pin	Pinul anterior
++	Primitives	Primitive
++	Quadrant	Cadran
++	Raw	Brut
++	Reload	Reîncărcare
++	Remove	Eliminare
++	Reset and view in 3D view	Resetare și vizualizare în 3D
++	Reset and view outputs in 3D view	Resetare și vizualizare ieșiri în 3D
++	Roughness	Rugozitate
++	SDF functions	Funcții SDF
++	Sample color	Eșantionare culoare
++	Sample gray	Eșantionare gri
++	Save a copy as...	Salvare copie ca...
++	Scalar multiplication	Înmulțire cu scalar
++	Scan processing	Procesare scanări
++	Send to	Trimitere la
++	Sequence	Secvență
++	Set	Setare
++	Show in folder...	Afișare în folder...
++	Slider	Glisor
++	Spline & Path tools	Instrumente spline și traseu
++	Spline tools	Instrumente spline
++	Step must be greater than zero.	Pasul trebuie să fie mai mare decât zero.
++	Stone	Piatră
++	String	Șir
++	Switch	Comutator
++	Swizzle Float1	Swizzle Float1
++	Swizzle Float2	Swizzle Float2
++	Swizzle Float3	Swizzle Float3
++	Swizzle Float4	Swizzle Float4
++	Swizzle Integer1	Swizzle Integer1
++	Swizzle Integer2	Swizzle Integer2
++	Swizzle Integer3	Swizzle Integer3
++	Swizzle Integer4	Swizzle Integer4
++	Tags	Etichete
++	Tiles	Plăci
++	Tiling mode	Mod de repetare
++	To Float2	În Float2
++	To Float3	În Float3
++	To Float4	În Float4
++	To Integer2	În Integer2
++	To Integer3	În Integer3
++	To Integer4	În Integer4
++	Toggle	Comutator
++	Transformation	Transformare
++	Use letters, digits and underscores for the identifier.	Folosiți litere, cifre și caractere de subliniere pentru identificator.
++	User Data	Date utilizator
++	Utilities	Utilitare
++	Values	Valori
++	Various	Diverse
++	Vector Integer2	Vector Integer2
++	Vector Integer3	Vector Integer3
++	Vector Integer4	Vector Integer4
++	Vector graphics	Grafică vectorială
++	View in 3D view	Vizualizare în 3D
++	View outputs in 3D view	Vizualizare ieșiri în 3D
++	While loop	Buclă while
++	Width	Lățime
++	Wood	Lemn
++	sRGB	sRGB
++	3D view state	Starea vizualizării 3D
++	9 spp	9 spp
++	A graph's name is unique in its package; a taken name gets a number	Numele unui graf este unic în pachetul său; un nume ocupat primește un număr
++	A material export is running	Se exportă un material
++	A saved default is in use	Se folosește o valoare implicită salvată
++	A small graph of atomic nodes working together	Un graf mic de noduri atomice care lucrează împreună
++	ACES sRGB (default)	ACES sRGB (implicit)
++	Abbe number	Număr Abbe
++	All Craft apps	Toate aplicațiile Craft
++	All Craft apps...	Toate aplicațiile Craft...
++	All templates	Toate șabloanele
++	Alpha	Alfa
++	Ambient Light	Lumină ambientală
++	Ambient occlusion rays	Raze de ocluzie ambientală
++	An empty function graph: a value computed from function nodes	Un graf de funcții gol: o valoare calculată din noduri de funcții
++	An empty material graph	Un graf de material gol
++	Angle above the horizon	Unghi deasupra orizontului
++	Angle around the scene	Unghi în jurul scenei
++	Anisotropy	Anizotropie
++	Appearance	Aspect
++	Auto backup	Copie de rezervă automată
++	Automatic	Automat
++	Automatic (16-bit data, 8-bit color)	Automat (date pe 16 biți, culoare pe 8 biți)
++	Automatic Clip Planes	Planuri de tăiere automate
++	Automation documentation...	Documentație de automatizare...
++	Axis	Axă
++	Back	Înapoi
++	Back to the selection's properties	Înapoi la proprietățile selecției
++	Backface culling	Eliminare fețe din spate
++	Background Color	Culoare de fundal
++	Background Type	Tip de fundal
++	Background image...	Imagine de fundal...
++	Base	Punct de bază
++	Base color, normal, roughness, metallic, height and ambient occlusion outputs with inputs already connected	Ieșiri de culoare de bază, normală, rugozitate, metalicitate, înălțime și ocluzie ambientală, cu intrările deja conectate
++	Binormal	Binormală
++	Bottom	Jos
++	Bounding box	Casetă de încadrare
++	Browse...	Răsfoire...
++	CPU ray tracer	Trasor de raze pe CPU
++	Camera: drag to orbit, pan and zoom (C)	Cameră: trageți pentru orbitare, deplasare și zoom (C)
++	Cancel rendering	Anulare randare
++	Channels shown	Canale afișate
++	Choose a package	Alegeți un pachet
++	Choose a root graph	Alegeți un graf rădăcină
++	Choose an export destination	Alegeți o destinație de export
++	Clip planes	Planuri de tăiere
++	Close or confirm	Închidere sau confirmare
++	Close the Histogram panel	Închidere panou Histogramă
++	Close the Information panel	Închidere panou Informații
++	Cloth	Țesătură
++	Coat	Strat de acoperire
++	Color sampler: click the image to place it	Eșantionator de culoare: faceți clic pe imagine pentru a-l plasa
++	Common	Comune
++	Community	Comunitate
++	Community (Discord)...	Comunitate (Discord)...
++	Cooker	Procesor
++	Copy Render to Clipboard	Copiere randare în clipboard
++	Copy image to the clipboard	Copiere imagine în clipboard
++	Create nodes by dropping a wire on empty canvas	Creare noduri prin plasarea unui fir pe pânza goală
++	Darkening	Întunecare
++	Default 3D view	Vizualizare 3D implicită
++	Default environment	Mediu implicit
++	Default lighting state	Stare de iluminare implicită
++	Depth	Profunzime
++	Diffuse roughness	Rugozitate difuză
++	Disk limit (MiB, 0 = off)	Limită de disc (MiB, 0 = dezactivat)
++	Dispersion scale	Scară de dispersie
++	Displacement	Deplasare
++	Display UVs in 2D View	Afișare UV în vizualizarea 2D
++	Display settings	Setări de afișare
++	Distance	Distanță
++	Draw the UV layout of the 3D view's mesh over the image	Desenare aspect UV al rețelei din vizualizarea 3D peste imagine
++	Edit properties	Editare proprietăți
++	Edit settings	Editare setări
++	Emission	Emisie
++	Enable physical size from graph	Activare dimensiune fizică din graf
++	Enabled	Activat
++	Engine suspended: choose Suspend engine in the Tools menu again (Shift+Escape) to resume	Motor suspendat: alegeți din nou Suspendare motor din meniul Instrumente (Shift+Escape) pentru a relua
++	Environment image	Imagine de mediu
++	Environment shown behind the mesh by default	Mediul afișat implicit în spatele rețelei
++	Export Tessellated Geometry...	Export geometrie teselată...
++	Export log...	Jurnal de export...
++	Exported without shader connections	Exportat fără conexiunile shaderului
++	Exporting material	Se exportă materialul
++	Far Clip Plane	Plan de tăiere îndepărtat
++	Focal Length (mm)	Distanță focală (mm)
++	For the material graph: press the keys over the graph to add the node under the pointer	Pentru graful de material: apăsați tastele deasupra grafului pentru a adăuga nodul de sub cursor
++	Frame graph	Încadrare graf
++	Frames per second	Cadre pe secundă
++	Fuzz	Puf
++	General	General
++	Geometry	Geometrie
++	Give feedback...	Trimitere feedback...
++	Glossiness	Luciu
++	Graph output	Ieșire graf
++	Grayscale	Tonuri de gri
++	Grid	Grilă
++	Height level	Nivel de înălțime
++	Height scale	Scară de înălțime
++	Height technique	Tehnică de înălțime
++	High (16 spp)	Înalt (16 spp)
++	Hollow box	Cutie goală
++	Image copied to the clipboard	Imagine copiată în clipboard
++	Image information	Informații imagine
++	Information	Informații
++	Inner box	Cutie interioară
++	Install...	Instalare...
++	Intensity	Intensitate
++	Invert zoom in views	Inversare zoom în vizualizări
++	Keep the width and height the same	Păstrare lățime și înălțime egale
++	Keep the zoom when the image size changes; off keeps the image's size on screen	Păstrează zoomul când se schimbă dimensiunea imaginii; dezactivat păstrează dimensiunea imaginii pe ecran
++	Keep up to	Se păstrează până la
++	Layout	Aspect
++	Learn	Învățare
++	Left	Stânga
++	Library preview cache	Cache de previzualizări ale bibliotecii
++	Light: drag to move the first point light, which switches it on (L)	Lumină: trageți pentru a muta prima lumină punctiformă, ceea ce o și aprinde (L)
++	Lights	Lumini
++	Load State File With Mesh...	Încărcare fișier de stare cu rețea...
++	Load State File...	Încărcare fișier de stare...
++	Loaded	Încărcat
++	Low (1 spp)	Scăzut (1 spp)
++	Luminance	Luminanță
++	Main toolbar	Bară de instrumente principală
++	Material exported	Material exportat
++	Material graph	Graf de material
++	Materials	Materiale
++	Maximum stored previews	Număr maxim de previzualizări stocate
++	Medium (4 spp)	Mediu (4 spp)
++	Mesh Info	Informații rețea
++	Meshes	Mesh-uri
++	Metallic Roughness	Metalic–rugozitate
++	Metallic Roughness - Coated	Metalic–rugozitate – acoperit
++	Metallic Roughness - SSS	Metalic–rugozitate – SSS
++	Metalness	Metalicitate
++	Meters per scene unit	Metri pe unitate de scenă
++	Misc	Diverse
++	Move the pointer over the image to read its pixels	Mutați cursorul peste imagine pentru a-i citi pixelii
++	Near Clip Plane	Plan de tăiere apropiat
++	New function graph	Graf de funcții nou
++	New package	Pachet nou
++	No plugins are installed. MaterialCraft does not load plugins yet.	Nu este instalat niciun plugin. MaterialCraft nu încarcă încă pluginuri.
++	Node creation shortcuts	Comenzi rapide pentru crearea nodurilor
++	Not saved:	Nesalvat:
++	Open node search	Deschidere căutare noduri
++	Orthographic	Ortografic
++	Override Render Resolution	Suprascriere rezoluție de randare
++	Parallax Occlusion	Ocluzie de paralaxă
++	Perspective	Perspectivă
++	Phong tessellation	Teselare Phong
++	Phong tessellation factor	Factor de teselare Phong
++	Pixels	Pixeli
++	Plane (hi-res)	Plan (rezoluție înaltă)
++	Plot the square root of the counts, so small counts stay visible	Reprezentare a rădăcinii pătrate a numărătorilor, ca valorile mici să rămână vizibile
++	Plugin Manager	Manager de pluginuri
++	Plugin Manager...	Manager de pluginuri...
++	Plugins	Pluginuri
++	Plugins are not supported yet	Pluginurile nu sunt încă acceptate
++	Point Light 1	Lumină punctiformă 1
++	Point Light 2	Lumină punctiformă 2
++	Position	Poziție
++	Press keys, Backspace to clear, Esc to cancel	Apăsați tastele; Backspace pentru golire, Esc pentru anulare
++	Preview resolution	Rezoluție previzualizare
++	Previews rebuild as they come into view.	Previzualizările se refac pe măsură ce devin vizibile.
++	Projection	Proiecție
++	Projects	Proiecte
++	Radius	Rază
++	Radius scale	Scară rază
++	Raise the mesh by the height output	Ridicare rețea după ieșirea de înălțime
++	Range	Interval
++	Rebuild thumbnails	Refacere miniaturi
++	Recent documents	Documente recente
++	Recent packages list contains	Lista pachetelor recente conține
++	Red	Roșu
++	Refresh	Reîmprospătare
++	Release notes...	Note de lansare...
++	Remove every node creation shortcut	Eliminare toate comenzile rapide pentru crearea nodurilor
++	Remove the background image	Eliminare imagine de fundal
++	Remove the color sampler	Eliminare eșantionator de culoare
++	Render copied to the clipboard	Randare copiată în clipboard
++	Render height	Înălțime randare
++	Render resolution	Rezoluție randare
++	Render resolution scale	Scară rezoluție randare
++	Render width	Lățime randare
++	Renderer settings	Setări randor
++	Repeat the image to check its tiling	Repetare imagine pentru verificarea placării
++	Report a bug	Raportare eroare
++	Report a problem	Raportare problemă
++	Reset Common Parameters	Resetare parametri comuni
++	Reset Environment	Resetare mediu
++	Reset Lights	Resetare lumini
++	Reset Material	Resetare material 3D
++	Reset Position	Resetare poziție
++	Reset Scene	Resetare scenă
++	Reset Selected	Resetare selecție
++	Right	Dreapta
++	Root graph	Graf rădăcină
++	Rotation Angle	Unghi de rotație
++	Rounded cylinder	Cilindru rotunjit
++	Sample count	Număr de eșantioane
++	Samples per pixel side	Eșantioane pe latură de pixel
++	Save Current State As Default	Salvare stare curentă ca implicită
++	Save Current State As Default, in the 3D view's Scene menu, saves the whole view here	Salvare stare curentă ca implicită, din meniul Scenă al vizualizării 3D, salvează aici întreaga vizualizare
++	Save Current State...	Salvare stare curentă...
++	Save Render...	Salvare randare...
++	Save all	Salvare tot
++	Saved as the default 3D view	Salvată ca vizualizare 3D implicită
++	Saving a render needs the desktop app; copy it to the clipboard instead	Salvarea unei randări necesită aplicația desktop; copiați-o în schimb în clipboard
++	Scene browser	Browser de scenă
++	Scene stats	Statistici scenă
++	Search by shortcut	Căutare după comandă rapidă
++	Select output	Selectare ieșire
++	Select: click the mesh (Shift+click with any tool)	Selectare: faceți clic pe rețea (Shift+clic cu orice instrument)
++	Selected	Selectate
++	Selected max	Maxim selectat
++	Selected pixels	Pixeli selectați
++	Selected range	Interval selectat
++	Shader	Shader
++	Shadows	Umbre
++	Show a checkerboard behind transparent pixels	Afișare tablă de șah în spatele pixelilor transparenți
++	Show all assigned	Afișare toate cele atribuite
++	Show the environment behind the mesh	Afișare mediu în spatele rețelei
++	Show the image in the proportions of the graph's physical size	Afișare imagine în proporțiile dimensiunii fizice a grafului
++	Show the library as a list	Afișare bibliotecă sub formă de listă
++	Shown on the mesh	Afișat pe rețea
++	Source normals	Normale sursă
++	Specular	Specular
++	Specular Glossiness	Specular–lucire
++	Sphere 2 tiles	Sferă 2 plăci
++	Sqrt	Rad
++	Start from a template	Începeți dintr-un șablon
++	Stored with the state; this renderer does not show it	Stocat cu starea; acest randor nu îl afișează
++	Studio Backdrop	Fundal de studio
++	Subsurface	Subsuprafață
++	Suspend engine	Suspendare motor
++	Tab key shows the node search	Tasta Tab afișează căutarea de noduri
++	Technical requirements...	Cerințe tehnice...
++	Tessellation	Teselare
++	Tessellation + Displacement	Teselare + deplasare
++	The background image could not be shown	Imaginea de fundal nu a putut fi afișată
++	The built-in default is in use	Se folosește valoarea implicită încorporată
++	The colors are already multiplied by their alpha	Culorile sunt deja înmulțite cu alfa lor
++	The copies are numbered files in	Copiile sunt fișiere numerotate în
++	The log could not be saved	Jurnalul nu a putut fi salvat
++	The pixel under the color sampler	Pixelul de sub eșantionatorul de culoare
++	The pixel under the pointer	Pixelul de sub cursor
++	The point lights cast shadows	Luminile punctiforme proiectează umbre
++	The values are sRGB encoded; off shows them as linear light	Valorile sunt codificate sRGB; dezactivat le afișează ca lumină liniară
++	Thickness	Grosime
++	Thin walled	Cu pereți subțiri
++	Thin-film	Peliculă subțire
++	This shader has no parameters	Acest shader nu are parametri
++	Transmission	Transmisie
++	Triangles	Triunghiuri
++	Troubleshooting...	Depanare...
++	Tutorials	Tutoriale
++	Tutorials...	Tutoriale...
++	UV Tile	Placă UV
++	UV scale U	Scară UV U
++	UV scale V	Scară UV V
++	UVs	UV-uri
++	Uniform Color	Culoare uniformă
++	Unlit	Neiluminat
++	Use Save as for:	Folosiți Salvare ca pentru:
++	Use the built-in default	Folosire valoare implicită încorporată
++	Use this parameter; off reads as if the material had none	Folosește acest parametru; dezactivat se citește ca și cum materialul nu l-ar avea
++	Use viewport resolution	Folosire rezoluție a ferestrei de vizualizare
++	Used range	Interval utilizat
++	Vertex Color	Culoare vertex
++	Vertex tangent space	Spațiu tangent al vârfurilor
++	Vertices	Vârfuri
++	View outputs in 3D view when opening a graph	Afișare ieșiri în vizualizarea 3D la deschiderea unui graf
++	Viewpoint	Punct de vedere
++	Views	Vizualizări
++	Weight	Grosime
++	What's new	Noutăți
++	What's new...	Noutăți...
++	Wireframe	Cadru de sârmă
++	Zoom in	Mărire
++	Zoom out	Micșorare
++	is already the shortcut of	este deja comanda rapidă pentru
++	packages saved	pachete salvate
++	An AI agent can't do this	Un agent AI nu poate face acest lucru
++	An AI agent can't export from this window: it writes outside the agent folders	Un agent AI nu poate exporta din această fereastră: scrie în afara dosarelor agenților
++	An AI agent opened	Un agent AI a deschis
++	An AI agent saved	Un agent AI a salvat
++	The 3D view has not drawn a mesh yet	Vizualizarea 3D nu a desenat încă o plasă
++	The AI agent settings were not saved	Setările agentului AI nu au fost salvate
++	The export package changed. Reopen the Export window	Pachetul de export s-a schimbat. Redeschideți fereastra Exportare
++	Updates are managed by ArtCraft Launcher	Actualizările sunt gestionate de ArtCraft Launcher
++	an AI agent is using the window; press the button again once it has finished	un agent AI folosește fereastra; apăsați din nou butonul după ce termină
++	bits	biți
++	packages	pachete
++	versions	versiuni
++	The render could not be encoded	Randarea nu a putut fi codificată
+diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
+index 9791bb6..1f31ca2 100644
+--- a/crates/ui-egui/src/i18n.rs
++++ b/crates/ui-egui/src/i18n.rs
+@@ -7,8 +7,6 @@ use std::fmt::Display;
+ use std::sync::{Arc, LazyLock, PoisonError, RwLock};
+ 
+ use craft_i18n::{I18n, Lang};
+-mod hu;
+-mod ro;
+ 
+ include!(concat!(env!("OUT_DIR"), "/craft_i18n.rs"));
+ 
+@@ -21,7 +19,13 @@ pub struct Language {
+ }
+ 
+ /// The languages the interface offers; the first is the fallback.
+-pub static LANGUAGES: [Language; 2] = [Language { code: "en", name: "English" }, Language { code: "ar", name: "العربية" }];
++pub static LANGUAGES: [Language; 4] = [
++    Language { code: "en", name: "English" },
++    Language { code: "ar", name: "العربية" },
++    // CraftOffice: Hungarian and Romanian (locales/hu|ro/materialcraft.tsv)
++    Language { code: "hu", name: "Magyar" },
++    Language { code: "ro", name: "Română" },
++];
+ 
+ /// The embedded catalogs, offering only [`LANGUAGES`].
+ static I18N: LazyLock<Arc<I18n>> = LazyLock::new(|| {
+@@ -83,8 +87,6 @@ pub fn trf(template: &str, args: &[(&str, &dyn Display)]) -> String {
+ 
+ /// The operating system's (or browser's) UI language among the offered ones, for the first run; English when none
+ /// fits.
+-        "hu" => "hu",
+-        "ro" | "mo" => "ro",
+ pub fn os_language() -> &'static str {
+     I18N.code(I18N.system_lang())
+ }
+@@ -96,49 +98,5 @@ mod tests {
+     fn arabic_is_embedded_without_a_checkout() {
+         let arabic = super::I18N.from_code("ar").filter(|lang| super::I18N.code(*lang) == "ar");
+         assert!(arabic.is_some_and(|lang| super::I18N.t(lang, "2D View") == "عرض ثنائي الأبعاد"));
+-        assert_eq!(language_for_locale("hu"), "hu");
+-        assert_eq!(language_for_locale("hu-HU"), "hu");
+-        assert_eq!(language_for_locale("hu_HU.UTF-8"), "hu");
+-        assert_eq!(language_for_locale("ro"), "ro");
+-        assert_eq!(language_for_locale("ro-RO"), "ro");
+-        assert_eq!(language_for_locale("ro_MD.UTF-8"), "ro");
+-    }
+-
+-    #[test]
+-    fn hungarian_and_romanian_are_left_to_right() {
+-        assert!(!is_rtl_code("hu"));
+-        assert!(!is_rtl_code("ro"));
+-    }
+-
+-    #[test]
+-    fn tables_have_no_duplicate_keys() {
+-        for (code, table) in [("hu", hu::TABLE), ("ro", ro::TABLE)] {
+-            let mut seen = std::collections::HashSet::new();
+-            for (k, _) in table {
+-                assert!(seen.insert(*k), "duplicate key in {code}::TABLE: {k:?}");
+-            }
+-        }
+-    }
+-
+-    #[test]
+-    fn placeholders_match_between_key_and_translation() {
+-        for table in [hu::TABLE, ro::TABLE] {
+-            for (k, v) in table {
+-                let mut kp: Vec<&str> = k.split('{').skip(1).filter_map(|s| s.split_once('}').map(|(p, _)| p)).collect();
+-                let mut vp: Vec<&str> = v.split('{').skip(1).filter_map(|s| s.split_once('}').map(|(p, _)| p)).collect();
+-                kp.sort();
+-                vp.sort();
+-                assert_eq!(kp, vp, "mismatched placeholders in {k:?} vs {v:?}");
+-            }
+-        }
+-    }
+-
+-    #[test]
+-    fn hungarian_and_romanian_cover_every_arabic_key() {
+-        for (code, table) in [("hu", hu::TABLE), ("ro", ro::TABLE)] {
+-            for (k, _) in ar::TABLE {
+-                assert!(table.iter().any(|(key, _)| key == k), "{code} misses {k:?}");
+-            }
+-        }
+     }
+ }
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 9b30147..710bf71 100644
+deleted file mode 100644
+index 9b30147..0000000
 --- a/crates/ui-egui/src/i18n/hu.rs
-+++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -694,4 +694,295 @@ pub const TABLE: &[(&str, &str)] = &[
-     ("Width", "Szélesség"),
-     ("Wood", "Fa"),
-     ("sRGB", "sRGB"),
-+    ("3D view state", "3D nézet állapota"),
-+    ("9 spp", "9 spp"),
-+    ("A graph's name is unique in its package; a taken name gets a number", "A gráf neve egyedi a csomagjában; a foglalt név számot kap"),
-+    ("A material export is running", "Anyagexportálás fut"),
-+    ("A saved default is in use", "Mentett alapértelmezés van használatban"),
-+    ("A small graph of atomic nodes working together", "Együttműködő atomi csomópontok kis gráfja"),
-+    ("ACES sRGB (default)", "ACES sRGB (alapértelmezett)"),
-+    ("Abbe number", "Abbe-szám"),
-+    ("All Craft apps", "Minden Craft alkalmazás"),
-+    ("All Craft apps...", "Minden Craft alkalmazás..."),
-+    ("All templates", "Minden sablon"),
-+    ("Alpha", "Alfa"),
-+    ("Ambient Light", "Környezeti fény"),
-+    ("Ambient occlusion rays", "Környezeti takarás sugarai"),
-+    ("An empty function graph: a value computed from function nodes", "Üres függvénygráf: függvénycsomópontokból számított érték"),
-+    ("An empty material graph", "Üres anyaggráf"),
-+    ("Angle above the horizon", "Horizont feletti szög"),
-+    ("Angle around the scene", "Jelenet körüli szög"),
-+    ("Anisotropy", "Anizotrópia"),
-+    ("Appearance", "Megjelenés"),
-+    ("Auto backup", "Automatikus biztonsági mentés"),
-+    ("Automatic", "Automatikus"),
-+    ("Automatic (16-bit data, 8-bit color)", "Automatikus (16 bites adat, 8 bites szín)"),
-+    ("Automatic Clip Planes", "Automatikus vágósíkok"),
-+    ("Automation documentation...", "Automatizálási dokumentáció..."),
-+    ("Axis", "Tengely"),
-+    ("Back", "Vissza"),
-+    ("Back to the selection's properties", "Vissza a kijelölés tulajdonságaihoz"),
-+    ("Backface culling", "Hátlapeltávolítás"),
-+    ("Background Color", "Háttérszín"),
-+    ("Background Type", "Háttér típusa"),
-+    ("Background image...", "Háttérkép..."),
-+    ("Base", "Bázispont"),
-+    ("Base color, normal, roughness, metallic, height and ambient occlusion outputs with inputs already connected", "Alapszín, normál, érdesség, fémesség, magasság és környezeti takarás kimenetek, a bemenetek már bekötve"),
-+    ("Binormal", "Binormális"),
-+    ("Bottom", "Alul"),
-+    ("Bounding box", "Befoglaló doboz"),
-+    ("Browse...", "Tallózás..."),
-+    ("CPU ray tracer", "CPU-s sugárkövető"),
-+    ("Camera: drag to orbit, pan and zoom (C)", "Kamera: húzással forgatás, mozgatás és nagyítás (C)"),
-+    ("Cancel rendering", "Renderelés megszakítása"),
-+    ("Channels shown", "Megjelenített csatornák"),
-+    ("Choose a package", "Válassz csomagot"),
-+    ("Choose a root graph", "Válassz gyökérgráfot"),
-+    ("Choose an export destination", "Válassz exportálási célt"),
-+    ("Clip planes", "Vágósíkok"),
-+    ("Close or confirm", "Bezárás vagy megerősítés"),
-+    ("Close the Histogram panel", "A Hisztogram panel bezárása"),
-+    ("Close the Information panel", "Az Információ panel bezárása"),
-+    ("Cloth", "Szövet"),
-+    ("Coat", "Bevonat"),
-+    ("Color sampler: click the image to place it", "Színmintavevő: kattints a képre az elhelyezéséhez"),
-+    ("Common", "Gyakori"),
-+    ("Community", "Közösség"),
-+    ("Community (Discord)...", "Közösség (Discord)..."),
-+    ("Cooker", "Feldolgozó"),
-+    ("Copy Render to Clipboard", "Renderelt kép másolása a vágólapra"),
-+    ("Copy image to the clipboard", "Kép másolása a vágólapra"),
-+    ("Create nodes by dropping a wire on empty canvas", "Csomópontok létrehozása egy vezeték üres vászonra ejtésével"),
-+    ("Darkening", "Sötétítés"),
-+    ("Default 3D view", "Alapértelmezett 3D nézet"),
-+    ("Default environment", "Alapértelmezett környezet"),
-+    ("Default lighting state", "Alapértelmezett megvilágítási állapot"),
-+    ("Depth", "Mélység"),
-+    ("Diffuse roughness", "Diffúz érdesség"),
-+    ("Disk limit (MiB, 0 = off)", "Lemezkorlát (MiB, 0 = ki)"),
-+    ("Dispersion scale", "Diszperzió mértéke"),
-+    ("Displacement", "Elmozdítás"),
-+    ("Display UVs in 2D View", "UV-k megjelenítése a 2D nézetben"),
-+    ("Display settings", "Megjelenítési beállítások"),
-+    ("Distance", "Távolság"),
-+    ("Draw the UV layout of the 3D view's mesh over the image", "A 3D nézet hálójának UV-elrendezése a kép fölé rajzolva"),
-+    ("Edit properties", "Tulajdonságok szerkesztése"),
-+    ("Edit settings", "Beállítások szerkesztése"),
-+    ("Emission", "Kibocsátás"),
-+    ("Enable physical size from graph", "Fizikai méret engedélyezése a gráfból"),
-+    ("Enabled", "Bekapcsolva"),
-+    ("Engine suspended: choose Suspend engine in the Tools menu again (Shift+Escape) to resume", "A motor felfüggesztve: a folytatáshoz válaszd újra az Eszközök menü Motor felfüggesztése parancsát (Shift+Escape)"),
-+    ("Environment image", "Környezeti kép"),
-+    ("Environment shown behind the mesh by default", "Alapértelmezésként a háló mögött látható környezet"),
-+    ("Export Tessellated Geometry...", "Tesszellált geometria exportálása..."),
-+    ("Export log...", "Exportálási napló..."),
-+    ("Exported without shader connections", "Árnyalókapcsolatok nélkül exportálva"),
-+    ("Exporting material", "Anyag exportálása"),
-+    ("Far Clip Plane", "Távoli vágósík"),
-+    ("Focal Length (mm)", "Gyújtótávolság (mm)"),
-+    ("For the material graph: press the keys over the graph to add the node under the pointer", "Az anyaggráfhoz: a gráf fölött nyomd le a billentyűket a mutató alatti csomópont hozzáadásához"),
-+    ("Frame graph", "Gráf keretezése"),
-+    ("Frames per second", "Képkocka másodpercenként"),
-+    ("Fuzz", "Bolyhosság"),
-+    ("General", "Általános"),
-+    ("Geometry", "Geometria"),
-+    ("Give feedback...", "Visszajelzés küldése..."),
-+    ("Glossiness", "Fényesség"),
-+    ("Graph output", "Gráf kimenete"),
-+    ("Grayscale", "Szürkeárnyalatos"),
-+    ("Grid", "Rács"),
-+    ("Height level", "Magassági szint"),
-+    ("Height scale", "Magasság léptéke"),
-+    ("Height technique", "Magassági technika"),
-+    ("High (16 spp)", "Magas (16 spp)"),
-+    ("Hollow box", "Üreges doboz"),
-+    ("Image copied to the clipboard", "Kép a vágólapra másolva"),
-+    ("Image information", "Képinformáció"),
-+    ("Information", "Információ"),
-+    ("Inner box", "Belső doboz"),
-+    ("Install...", "Telepítés..."),
-+    ("Intensity", "Intenzitás"),
-+    ("Invert zoom in views", "Nagyítás irányának megfordítása a nézetekben"),
-+    ("Keep the width and height the same", "A szélesség és a magasság maradjon egyenlő"),
-+    ("Keep the zoom when the image size changes; off keeps the image's size on screen", "A nagyítás megmarad, ha a képméret változik; kikapcsolva a kép képernyőn látható mérete marad meg"),
-+    ("Keep up to", "Legfeljebb ennyi megtartása:"),
-+    ("Layout", "Elrendezés"),
-+    ("Learn", "Tanulás"),
-+    ("Left", "Bal"),
-+    ("Library preview cache", "Könyvtár-előnézeti gyorsítótár"),
-+    ("Light: drag to move the first point light, which switches it on (L)", "Fény: húzással az első pontfény mozgatása, ami be is kapcsolja (L)"),
-+    ("Lights", "Világos tónusok"),
-+    ("Load State File With Mesh...", "Állapotfájl betöltése hálóval..."),
-+    ("Load State File...", "Állapotfájl betöltése..."),
-+    ("Loaded", "Betöltve"),
-+    ("Low (1 spp)", "Alacsony (1 spp)"),
-+    ("Luminance", "Luminancia"),
-+    ("Main toolbar", "Fő eszköztár"),
-+    ("Material exported", "Anyag exportálva"),
-+    ("Material graph", "Anyaggráf"),
-+    ("Materials", "Anyagok"),
-+    ("Maximum stored previews", "Tárolt előnézetek legnagyobb száma"),
-+    ("Medium (4 spp)", "Közepes (4 spp)"),
-+    ("Mesh Info", "Háló adatai"),
-+    ("Meshes", "Meshek"),
-+    ("Metallic Roughness", "Fémesség–érdesség"),
-+    ("Metallic Roughness - Coated", "Fémesség–érdesség – bevonatos"),
-+    ("Metallic Roughness - SSS", "Fémesség–érdesség – SSS"),
-+    ("Metalness", "Fémesség"),
-+    ("Meters per scene unit", "Méter jelenetegységenként"),
-+    ("Misc", "Egyéb"),
-+    ("Move the pointer over the image to read its pixels", "Vidd a mutatót a kép fölé a pixelek leolvasásához"),
-+    ("Near Clip Plane", "Közeli vágósík"),
-+    ("New function graph", "Új függvénygráf"),
-+    ("New package", "Új csomag"),
-+    ("No plugins are installed. MaterialCraft does not load plugins yet.", "Nincs telepített bővítmény. A MaterialCraft még nem tölt be bővítményeket."),
-+    ("Node creation shortcuts", "Csomópont-létrehozó billentyűparancsok"),
-+    ("Not saved:", "Nincs mentve:"),
-+    ("Open node search", "Csomópontkeresés megnyitása"),
-+    ("Orthographic", "Ortografikus"),
-+    ("Override Render Resolution", "Renderelési felbontás felülbírálása"),
-+    ("Parallax Occlusion", "Parallaxis-takarás"),
-+    ("Perspective", "Perspektíva"),
-+    ("Phong tessellation", "Phong-tesszelláció"),
-+    ("Phong tessellation factor", "Phong-tesszelláció tényezője"),
-+    ("Pixels", "Pixel"),
-+    ("Plane (hi-res)", "Sík (nagy felbontású)"),
-+    ("Plot the square root of the counts, so small counts stay visible", "A darabszámok négyzetgyökének ábrázolása, hogy a kis értékek is látszódjanak"),
-+    ("Plugin Manager", "Bővítménykezelő"),
-+    ("Plugin Manager...", "Bővítménykezelő..."),
-+    ("Plugins", "Bővítmények"),
-+    ("Plugins are not supported yet", "A bővítmények még nem támogatottak"),
-+    ("Point Light 1", "1. pontfény"),
-+    ("Point Light 2", "2. pontfény"),
-+    ("Position", "Pozíció"),
-+    ("Press keys, Backspace to clear, Esc to cancel", "Nyomd le a billentyűket; Backspace: törlés, Esc: mégse"),
-+    ("Preview resolution", "Előnézet felbontása"),
-+    ("Previews rebuild as they come into view.", "Az előnézetek akkor készülnek újra, amikor láthatóvá válnak."),
-+    ("Projection", "Vetítés"),
-+    ("Projects", "Projektek"),
-+    ("Radius", "Sugár"),
-+    ("Radius scale", "Sugár léptéke"),
-+    ("Raise the mesh by the height output", "A háló megemelése a magasság-kimenettel"),
-+    ("Range", "Tartomány"),
-+    ("Rebuild thumbnails", "Bélyegképek újraépítése"),
-+    ("Recent documents", "Legutóbbi dokumentumok"),
-+    ("Recent packages list contains", "A legutóbbi csomagok listájának hossza"),
-+    ("Red", "Piros"),
-+    ("Refresh", "Frissítés"),
-+    ("Release notes...", "Kiadási megjegyzések..."),
-+    ("Remove every node creation shortcut", "Minden csomópont-létrehozó billentyűparancs eltávolítása"),
-+    ("Remove the background image", "Háttérkép eltávolítása"),
-+    ("Remove the color sampler", "Színmintavevő eltávolítása"),
-+    ("Render copied to the clipboard", "Renderelt kép a vágólapra másolva"),
-+    ("Render height", "Renderelés magassága"),
-+    ("Render resolution", "Renderelés felbontása"),
-+    ("Render resolution scale", "Renderelési felbontás léptéke"),
-+    ("Render width", "Renderelés szélessége"),
-+    ("Renderer settings", "Renderelő beállításai"),
-+    ("Repeat the image to check its tiling", "A kép ismétlése a csempézhetőség ellenőrzéséhez"),
-+    ("Report a bug", "Hiba bejelentése"),
-+    ("Report a problem", "Hiba bejelentése"),
-+    ("Reset Common Parameters", "Közös paraméterek visszaállítása"),
-+    ("Reset Environment", "Környezet visszaállítása"),
-+    ("Reset Lights", "Fények visszaállítása"),
-+    ("Reset Material", "Anyag visszaállítása"),
-+    ("Reset Position", "Pozíció visszaállítása"),
-+    ("Reset Scene", "Jelenet visszaállítása"),
-+    ("Reset Selected", "Kijelöltek visszaállítása"),
-+    ("Right", "Jobbra"),
-+    ("Root graph", "Gyökérgráf"),
-+    ("Rotation Angle", "Elforgatás szöge"),
-+    ("Rounded cylinder", "Lekerekített henger"),
-+    ("Sample count", "Mintaszám"),
-+    ("Samples per pixel side", "Minták pixeloldalanként"),
-+    ("Save Current State As Default", "Jelenlegi állapot mentése alapértelmezésként"),
-+    ("Save Current State As Default, in the 3D view's Scene menu, saves the whole view here", "A 3D nézet Jelenet menüjének „Jelenlegi állapot mentése alapértelmezésként” parancsa ide menti a teljes nézetet"),
-+    ("Save Current State...", "Jelenlegi állapot mentése..."),
-+    ("Save Render...", "Renderelt kép mentése..."),
-+    ("Save all", "Összes mentése"),
-+    ("Saved as the default 3D view", "Mentve alapértelmezett 3D nézetként"),
-+    ("Saving a render needs the desktop app; copy it to the clipboard instead", "A renderelt kép mentéséhez az asztali alkalmazás kell; helyette másold a vágólapra"),
-+    ("Scene browser", "Jelenetböngésző"),
-+    ("Scene stats", "Jelenet statisztikái"),
-+    ("Search by shortcut", "Keresés billentyűparancs szerint"),
-+    ("Select output", "Kimenet kiválasztása"),
-+    ("Select: click the mesh (Shift+click with any tool)", "Kijelölés: kattints a hálóra (bármely eszközzel Shift+kattintás)"),
-+    ("Selected", "Kijelölt"),
-+    ("Selected max", "Kijelölt maximum"),
-+    ("Selected pixels", "Kijelölt pixelek"),
-+    ("Selected range", "Kijelölt tartomány"),
-+    ("Shader", "Árnyaló"),
-+    ("Shadows", "Árnyékok"),
-+    ("Show a checkerboard behind transparent pixels", "Sakktábla megjelenítése az átlátszó pixelek mögött"),
-+    ("Show all assigned", "Minden hozzárendelt megjelenítése"),
-+    ("Show the environment behind the mesh", "A környezet megjelenítése a háló mögött"),
-+    ("Show the image in the proportions of the graph's physical size", "A kép megjelenítése a gráf fizikai méretének arányaiban"),
-+    ("Show the library as a list", "A könyvtár megjelenítése listaként"),
-+    ("Shown on the mesh", "A hálón megjelenítve"),
-+    ("Source normals", "Forrásnormálok"),
-+    ("Specular", "Tükröző"),
-+    ("Specular Glossiness", "Tükrözés–fényesség"),
-+    ("Sphere 2 tiles", "Gömb, 2 csempe"),
-+    ("Sqrt", "Gyök"),
-+    ("Start from a template", "Kezdés sablonból"),
-+    ("Stored with the state; this renderer does not show it", "Az állapottal együtt tárolva; ez a renderelő nem jeleníti meg"),
-+    ("Studio Backdrop", "Stúdióháttér"),
-+    ("Subsurface", "Felszín alatti szóródás"),
-+    ("Suspend engine", "Motor felfüggesztése"),
-+    ("Tab key shows the node search", "A Tab billentyű megnyitja a csomópontkeresést"),
-+    ("Technical requirements...", "Technikai követelmények..."),
-+    ("Tessellation", "Tesszelláció"),
-+    ("Tessellation + Displacement", "Tesszelláció + eltolás"),
-+    ("The background image could not be shown", "A háttérkép nem jeleníthető meg"),
-+    ("The built-in default is in use", "A beépített alapértelmezés van használatban"),
-+    ("The colors are already multiplied by their alpha", "A színek már meg vannak szorozva az alfájukkal"),
-+    ("The copies are numbered files in", "A másolatok számozott fájlok itt:"),
-+    ("The log could not be saved", "A naplót nem sikerült menteni"),
-+    ("The pixel under the color sampler", "A színmintavevő alatti pixel"),
-+    ("The pixel under the pointer", "A mutató alatti pixel"),
-+    ("The point lights cast shadows", "A pontfények árnyékot vetnek"),
-+    ("The values are sRGB encoded; off shows them as linear light", "Az értékek sRGB-kódolásúak; kikapcsolva lineáris fényként jelennek meg"),
-+    ("Thickness", "Vastagság"),
-+    ("Thin walled", "Vékony falú"),
-+    ("Thin-film", "Vékonyréteg"),
-+    ("This shader has no parameters", "Ennek az árnyalónak nincsenek paraméterei"),
-+    ("Transmission", "Áteresztés"),
-+    ("Triangles", "Háromszögek"),
-+    ("Troubleshooting...", "Hibaelhárítás..."),
-+    ("Tutorials", "Oktatóanyagok"),
-+    ("Tutorials...", "Oktatóanyagok..."),
-+    ("UV Tile", "UV-csempe"),
-+    ("UV scale U", "UV-lépték U"),
-+    ("UV scale V", "UV-lépték V"),
-+    ("UVs", "UV-k"),
-+    ("Uniform Color", "Egyszínű"),
-+    ("Unlit", "Megvilágítatlan"),
-+    ("Use Save as for:", "Mentés másként ehhez:"),
-+    ("Use the built-in default", "A beépített alapértelmezés használata"),
-+    ("Use this parameter; off reads as if the material had none", "A paraméter használata; kikapcsolva úgy olvasódik, mintha az anyagnak nem lenne ilyen"),
-+    ("Use viewport resolution", "A nézetablak felbontásának használata"),
-+    ("Used range", "Használt tartomány"),
-+    ("Vertex Color", "Csúcspontszín"),
-+    ("Vertex tangent space", "Csúcsponti érintőtér"),
-+    ("Vertices", "Csúcspontok"),
-+    ("View outputs in 3D view when opening a graph", "Kimenetek megjelenítése a 3D nézetben gráf megnyitásakor"),
-+    ("Viewpoint", "Nézőpont"),
-+    ("Views", "Nézetek"),
-+    ("Weight", "Vastagság"),
-+    ("What's new", "Újdonságok"),
-+    ("What's new...", "Újdonságok..."),
-+    ("Wireframe", "Drótváz"),
-+    ("Zoom in", "Nagyítás"),
-+    ("Zoom out", "Kicsinyítés"),
-+    ("is already the shortcut of", "már a billentyűparancsa ennek:"),
-+    ("packages saved", "csomag mentve"),
-+    ("An AI agent can't do this", "Ezt egy MI-ügynök nem teheti meg"),
-+    ("An AI agent can't export from this window: it writes outside the agent folders", "MI-ügynök nem exportálhat ebből az ablakból: az ügynökmappákon kívülre írna"),
-+    ("An AI agent opened", "Egy MI-ügynök megnyitotta"),
-+    ("An AI agent saved", "Egy MI-ügynök mentette"),
-+    ("The 3D view has not drawn a mesh yet", "A 3D nézet még nem rajzolt hálót"),
-+    ("The AI agent settings were not saved", "Az MI-ügynök beállításai nem lettek mentve"),
-+    ("The export package changed. Reopen the Export window", "Az exportcsomag megváltozott. Nyisd meg újra az Exportálás ablakot"),
-+    ("Updates are managed by ArtCraft Launcher", "A frissítéseket az ArtCraft Launcher kezeli"),
-+    ("an AI agent is using the window; press the button again once it has finished", "egy MI-ügynök használja az ablakot; nyomd meg újra a gombot, ha végzett"),
- ];
++++ /dev/null
+@@ -1,697 +0,0 @@
+-//! Hungarian UI text: (English key, translation). Keys are the English strings passed to `tr`.
+-//! AI-assisted draft by Claude, pending review by a native speaker.
+-
+-pub const TABLE: &[(&str, &str)] = &[
+-    ("$pos", "$pos"),
+-    ("$size", "$size"),
+-    ("(checker)", "(sakktábla)"),
+-    (".mcmat export isn't available yet (#190)", "A .mcmat exportálás még nem érhető el (#190)"),
+-    ("1024 px", "1024 px"),
+-    ("16 bits", "16 bit"),
+-    ("16 bits per channel", "16 bit csatornánként"),
+-    ("16 bits per channel float (HDR)", "16 bites lebegőpontos csatornánként (HDR)"),
+-    ("2048 px", "2048 px"),
+-    ("256 px", "256 px"),
+-    ("2D View", "2D nézet"),
+-    ("32 bits float", "32 bites lebegőpontos"),
+-    ("32 bits per channel float (HDR)", "32 bites lebegőpontos csatornánként (HDR)"),
+-    ("3D pan limit (mesh radii)", "3D mozgatási korlát (hálósugárban)"),
+-    ("3D pan speed", "3D mozgatási sebesség"),
+-    ("3D View", "3D nézet"),
+-    ("512 px", "512 px"),
+-    ("8 bits", "8 bit"),
+-    ("8 bits per channel", "8 bit csatornánként"),
+-    (
+-        "A folder: material.mtlx, material.json, resources/ and the optional preview.png",
+-        "Egy mappa: material.mtlx, material.json, resources/ és az opcionális preview.png",
+-    ),
+-    ("About MaterialCraft", "A MaterialCraft névjegye"),
+-    ("About MaterialCraft...", "A MaterialCraft névjegye..."),
+-    ("Absolute", "Abszolút"),
+-    ("Accent color", "Kiemelőszín"),
+-    ("Actual pixels", "Tényleges pixelek"),
+-    ("Add", "Összeadás"),
+-    ("Add Comment", "Megjegyzés hozzáadása"),
+-    ("Add comment", "Megjegyzés hozzáadása"),
+-    ("Add Dot node", "Pont csomópont hozzáadása"),
+-    ("Add Frame", "Keret hozzáadása"),
+-    ("Add frame around selection", "Keret a kijelölés köré"),
+-    ("Add frame around the selection", "Keret a kijelölés köré"),
+-    ("Add Navigation pin", "Navigációs tű hozzáadása"),
+-    ("Add navigation pin", "Navigációs tű hozzáadása"),
+-    ("Add node", "Csomópont hozzáadása"),
+-    (
+-        "Add Output nodes with usages (base color, normal, ...) to see the material",
+-        "Adj hozzá felhasználással (alapszín, normál, ...) ellátott Kimenet csomópontokat az anyag megjelenítéséhez",
+-    ),
+-    ("Align centers horizontally", "Középpontok vízszintes igazítása"),
+-    ("Align centers vertically", "Középpontok függőleges igazítása"),
+-    ("Align left", "Igazítás balra"),
+-    ("Align top", "Igazítás felülre"),
+-    ("All", "Mind"),
+-    ("All nodes", "Összes csomópont"),
+-    ("Amber", "Borostyán"),
+-    ("An open-source Crafting App by the ArtCraft team and community.", "Nyílt forráskódú Crafting alkalmazás az ArtCraft csapatától és közösségétől."),
+-    ("And", "És"),
+-    ("Apply", "Alkalmaz"),
+-    ("Arc tangent 2", "Arkusz tangens 2"),
+-    ("ArtCraft website...", "Az ArtCraft webhelye..."),
+-    ("As JSON", "JSON-ként"),
+-    ("Atomic nodes", "Atomi csomópontok"),
+-    ("Attributes", "Attribútumok"),
+-    ("Automatic (16 bits for normal and height)", "Automatikus (16 bit a normálhoz és a magassághoz)"),
+-    ("Automatic export when outputs change", "Automatikus exportálás a kimenetek változásakor"),
+-    ("Autosave every (minutes, 0 = off)", "Automatikus mentés (perc, 0 = ki)"),
+-    ("Bad function", "Hibás függvény"),
+-    ("Bake every control", "Minden vezérlő kisütése"),
+-    ("Base parameters", "Alapparaméterek"),
+-    ("Batch", "Kötegelt"),
+-    ("Bind to input", "Bemenethez kötés"),
+-    ("Bit depth", "Bitmélység"),
+-    ("Blends", "Keverések"),
+-    ("Blue", "Kék"),
+-    ("Boolean", "Logikai"),
+-    ("Brick wall", "Téglafal"),
+-    ("Brightness", "Fényesség"),
+-    (
+-        "Build tileable materials from noises, patterns and filters, see them live in 2D and 3D, and export the maps for any engine.",
+-        "Építs csempézhető anyagokat zajokból, mintázatokból és szűrőkből, nézd őket élőben 2D-ben és 3D-ben, és exportáld a térképeket bármely motorhoz.",
+-    ),
+-    ("Cache", "Gyorsítótár"),
+-    ("Camera", "Kamera"),
+-    ("Cancel", "Mégse"),
+-    ("Cast", "Típuskonverzió"),
+-    ("Ceil", "Felfelé kerekítés"),
+-    ("Check at least one output to export", "Jelölj be legalább egy kimenetet az exportáláshoz"),
+-    ("Check for updates...", "Frissítések keresése..."),
+-    ("Choose a folder to export to", "Válaszd ki az exportálás célmappáját"),
+-    ("Choose...", "Kiválasztás..."),
+-    ("Clamp", "Korlátozás"),
+-    ("Clear cache", "Gyorsítótár ürítése"),
+-    ("Clear recent packages", "Legutóbbi csomagok listájának törlése"),
+-    ("Close", "Bezárás"),
+-    ("Close all", "Összes bezárása"),
+-    ("color space", "színtér"),
+-    ("Community (Discord)", "Közösség (Discord)"),
+-    ("Comparison", "Összehasonlítás"),
+-    ("Compute graph", "Gráf kiszámítása"),
+-    ("Computing...", "Számítás..."),
+-    ("Console", "Konzol"),
+-    ("Constant", "Konstans"),
+-    ("Control", "Vezérlés"),
+-    ("Copper", "Réz"),
+-    ("Copy", "Másolás"),
+-    ("Copy selection", "Kijelölés másolása"),
+-    ("Coral", "Korall"),
+-    ("Cosine", "Koszinusz"),
+-    ("Couldn't export", "Nem sikerült exportálni"),
+-    ("Couldn't import", "Nem sikerült importálni"),
+-    ("Couldn't load", "Nem sikerült betölteni"),
+-    ("Couldn't open", "Nem sikerült megnyitni"),
+-    ("Couldn't save", "Nem sikerült menteni"),
+-    ("Create", "Létrehozás"),
+-    ("Create graph from selection", "Gráf létrehozása a kijelölésből"),
+-    ("Create graph in", "Gráf létrehozása itt:"),
+-    ("Cube", "Kocka"),
+-    ("Cut", "Kivágás"),
+-    ("Cyan", "Cián"),
+-    ("Cylinder", "Henger"),
+-    ("Dark", "Sötét"),
+-    ("Default", "Alapértelmezett"),
+-    ("Delete", "Törlés"),
+-    ("Delete and relink", "Törlés és újrakötés"),
+-    ("Delete input", "Bemenet törlése"),
+-    ("Delete preset", "Előbeállítás törlése"),
+-    ("Delete selection", "Kijelölés törlése"),
+-    ("Destination", "Cél"),
+-    ("DirectX (Y-)", "DirectX (Y-)"),
+-    ("Disable selection", "Kijelölés letiltása"),
+-    ("Displacement scale", "Elmozdítás mértéke"),
+-    ("Display", "Megjelenítés"),
+-    ("Distribute horizontally", "Vízszintes elosztás"),
+-    ("Distribute vertically", "Függőleges elosztás"),
+-    ("Division", "Osztás"),
+-    ("Documentation", "Dokumentáció"),
+-    ("Documentation...", "Dokumentáció..."),
+-    ("Dot Product", "Skaláris szorzat"),
+-    ("Double-click a node to show it here", "Kattints duplán egy csomópontra, hogy itt megjelenjen"),
+-    ("Downloaded", "Letöltve"),
+-    ("Duplicate", "Kettőzés"),
+-    ("Duplicate selection", "Kijelölés kettőzése"),
+-    ("Duplicate selection without link", "Kijelölés kettőzése kapcsolatok nélkül"),
+-    ("Edit", "Szerkesztés"),
+-    ("Edit function graph...", "Függvénygráf szerkesztése..."),
+-    ("Empty", "Üres"),
+-    ("Empty package", "Üres csomag"),
+-    ("Engine", "Motor"),
+-    ("Environment", "Környezet"),
+-    ("Environment background", "Környezeti háttér"),
+-    ("Equal", "Egyenlő"),
+-    ("Exit", "Kilépés"),
+-    ("Explorer", "Intéző"),
+-    ("Exponential", "Exponenciális"),
+-    ("Export", "Exportálás"),
+-    ("Export material...", "Anyag exportálása..."),
+-    ("Export outputs", "Kimenetek exportálása"),
+-    ("Export outputs...", "Kimenetek exportálása..."),
+-    ("Export outputs... (Ctrl+Shift+E)", "Kimenetek exportálása... (Ctrl+Shift+E)"),
+-    ("Export settings saved", "Exportálási beállítások mentve"),
+-    ("Exported", "Exportálva"),
+-    ("Exported color space", "Exportált színtér"),
+-    ("Expose as graph input", "Kivezetés gráfbemenetként"),
+-    ("Exposed parameters", "Kivezetett paraméterek"),
+-    ("Exposure", "Expozíció"),
+-    ("File", "Fájl"),
+-    ("File names", "Fájlnevek"),
+-    ("files", "fájl"),
+-    ("Filters", "Szűrők"),
+-    ("Fit", "Illesztés"),
+-    ("Float", "Float"),
+-    ("Float2", "Float2"),
+-    ("Float3", "Float3"),
+-    ("Float4", "Float4"),
+-    ("Flood fill", "Elárasztásos kitöltés"),
+-    ("Floor", "Lefelé kerekítés"),
+-    ("Folder", "Mappa"),
+-    ("Format", "Formátum"),
+-    ("Fractional part", "Törtrész"),
+-    ("Frame all", "Összes befoglalása"),
+-    ("Frame all (F)", "Összes befoglalása (F)"),
+-    ("Frame all / the selection", "Összes / a kijelölés befoglalása"),
+-    ("From graph", "Gráfból"),
+-    ("Front", "Elöl"),
+-    ("Full size", "Teljes méret"),
+-    ("full size", "teljes méret"),
+-    ("Function", "Függvény"),
+-    ("function", "függvény"),
+-    ("Function graph", "Függvénygráf"),
+-    ("function nodes", "függvénycsomópont"),
+-    ("Function of", "Függvénye ennek:"),
+-    ("Get variable", "Változó lekérése"),
+-    ("Go to pin", "Ugrás a tűhöz"),
+-    ("Graph", "Gráf"),
+-    ("Graph instance", "Gráfpéldány"),
+-    ("Graph items", "Gráfelemek"),
+-    ("Graph name", "Gráf neve"),
+-    ("Graph's size", "Gráf mérete"),
+-    ("Graph...", "Gráf..."),
+-    ("Graphs in this package", "A csomag gráfjai"),
+-    ("Greater", "Nagyobb"),
+-    ("Greater or equal", "Nagyobb vagy egyenlő"),
+-    ("Green", "Zöld"),
+-    ("Height (parallax) depth", "Magasság (parallaxis) mélysége"),
+-    ("Help", "Súgó"),
+-    ("Histogram", "Hisztogram"),
+-    ("History", "Előzmények"),
+-    ("Home", "Kezdőlap"),
+-    ("Home screen...", "Kezdőképernyő..."),
+-    ("Icons", "Ikonok"),
+-    ("If...Else", "Ha...Különben"),
+-    ("Import bitmap...", "Bitkép importálása..."),
+-    ("Imported", "Importálva"),
+-    ("Include preview.png", "preview.png hozzáadása"),
+-    ("Input parameters", "Bemeneti paraméterek"),
+-    ("Input previews", "Bemeneti előnézetek"),
+-    ("Instance parameters", "Példányparaméterek"),
+-    ("Integer", "Egész"),
+-    ("Interface scale", "Felület mérete"),
+-    ("Join the community (Discord)...", "Csatlakozz a közösséghez (Discord)..."),
+-    ("Keep supported controls", "Támogatott vezérlők megtartása"),
+-    ("Key at", "Kulcs helye"),
+-    ("Language", "Nyelv"),
+-    ("Last compute", "Utolsó számítás"),
+-    ("Lava rock", "Lávakő"),
+-    ("Length", "Hossz"),
+-    ("Library", "Könyvtár"),
+-    ("Light", "Világos"),
+-    ("Linear interpolation", "Lineáris interpoláció"),
+-    ("Link width and height", "Szélesség és magasság összekapcsolása"),
+-    ("List", "Lista"),
+-    ("Load mesh...", "Háló betöltése..."),
+-    ("Logarithm", "Logaritmus"),
+-    ("Logical", "Logikai"),
+-    ("Lower", "Kisebb"),
+-    ("Lower or equal", "Kisebb vagy egyenlő"),
+-    ("Mat ball", "Anyaggömb"),
+-    ("Material filters", "Anyagszűrők"),
+-    ("MaterialX export isn't available yet (#190)", "A MaterialX exportálás még nem érhető el (#190)"),
+-    ("Maximum", "Maximum"),
+-    ("Medium dark", "Közepesen sötét"),
+-    ("Medium light", "Közepesen világos"),
+-    ("Minimum", "Minimum"),
+-    ("Modulo", "Maradék (modulo)"),
+-    ("Mossy ground", "Mohás talaj"),
+-    ("Multiplication", "Szorzás"),
+-    ("Name", "Név"),
+-    ("Negation", "Negálás"),
+-    ("New", "Új"),
+-    ("New graph", "Új gráf"),
+-    ("New graph...", "Új gráf..."),
+-    ("New graph... (Ctrl+N)", "Új gráf... (Ctrl+N)"),
+-    ("New random seed", "Új véletlen kezdőérték"),
+-    ("Night", "Éjszaka"),
+-    ("No font on this system can show this language", "A rendszeren egyetlen betűtípus sem tudja megjeleníteni ezt a nyelvet"),
+-    ("No graph is open", "Nincs megnyitott gráf"),
+-    ("No graph with outputs", "Nincs kimenetekkel rendelkező gráf"),
+-    ("No matching node", "Nincs egyező csomópont"),
+-    ("No presets yet", "Még nincsenek előbeállítások"),
+-    ("No recent packages", "Nincsenek legutóbbi csomagok"),
+-    ("Node search (over the graph)", "Csomópontkeresés (a gráf felett)"),
+-    ("Node-based procedural materials, built in pure Rust.", "Csomópontalapú procedurális anyagok, tisztán Rustban."),
+-    ("Noises", "Zajok"),
+-    ("None", "Nincs"),
+-    ("Normal", "Normál"),
+-    ("Normal orientation", "Normál iránya"),
+-    ("Normalize", "Normalizálás"),
+-    ("Not", "Nem"),
+-    ("not available yet", "még nem érhető el"),
+-    ("Not equal", "Nem egyenlő"),
+-    ("Nothing matches", "Nincs találat"),
+-    (
+-        "One .mcmat archive: material.mtlx, material.json, resources/ and the optional preview.png",
+-        "Egyetlen .mcmat archívum: material.mtlx, material.json, resources/ és az opcionális preview.png",
+-    ),
+-    ("Open", "Megnyitás"),
+-    ("Open graph", "Gráf megnyitása"),
+-    ("Open package...", "Csomag megnyitása..."),
+-    ("Open package... (Ctrl+O)", "Csomag megnyitása... (Ctrl+O)"),
+-    ("Open...", "Megnyitás..."),
+-    ("Opened", "Megnyitva"),
+-    ("OpenGL (Y+)", "OpenGL (Y+)"),
+-    ("Operator", "Operátor"),
+-    ("Ops", "Műveletek"),
+-    ("Or", "Vagy"),
+-    ("Output format", "Kimeneti formátum"),
+-    ("Output size", "Kimeneti méret"),
+-    ("Output's format", "Kimenet formátuma"),
+-    ("Outputs", "Kimenetek"),
+-    ("Overcast", "Borult ég"),
+-    ("Painted metal plates", "Festett fémlemezek"),
+-    ("Pan the camera", "Kamera mozgatása"),
+-    ("Pan the graph", "Gráf mozgatása"),
+-    ("Parent size:", "Szülő mérete:"),
+-    ("Paste", "Beillesztés"),
+-    ("Pattern", "Mintázat"),
+-    ("Patterns", "Mintázatok"),
+-    ("PBR material (outputs only)", "PBR-anyag (csak kimenetek)"),
+-    ("Perlin noise", "Perlin-zaj"),
+-    ("Pick an image file (a mesh map baked in TextureCraft)", "Válassz egy képfájlt (TextureCraftban kisütött hálótérképet)"),
+-    ("Pink", "Rózsaszín"),
+-    ("Plane", "Sík"),
+-    ("Polished marble", "Csiszolt márvány"),
+-    ("Power", "Hatvány"),
+-    ("Preferences", "Beállítások"),
+-    ("Preferences...", "Beállítások..."),
+-    ("Preset name", "Előbeállítás neve"),
+-    ("Presets", "Előbeállítások"),
+-    ("Preview", "Előnézet"),
+-    ("Preview size", "Előnézet mérete"),
+-    ("Preview size while editing", "Előnézet mérete szerkesztés közben"),
+-    ("Properties", "Tulajdonságok"),
+-    (
+-        "Publishing arrives with the new .mcmat format (#190); these options are kept for it",
+-        "A közzététel az új .mcmat formátummal érkezik (#190); ezeket a beállításokat megőrizzük hozzá",
+-    ),
+-    ("Random", "Véletlen"),
+-    ("Random seed", "Véletlen kezdőérték"),
+-    ("Recent", "Legutóbbiak"),
+-    ("Recent packages", "Legutóbbi csomagok"),
+-    ("Redo", "Újra"),
+-    ("Redo (Ctrl+Y)", "Újra (Ctrl+Y)"),
+-    ("Relative to input", "Bemenethez viszonyítva"),
+-    ("Relative to parent", "Szülőhöz viszonyítva"),
+-    ("Reload resources", "Erőforrások újratöltése"),
+-    ("Remove function", "Függvény eltávolítása"),
+-    ("Render time", "Renderelési idő"),
+-    ("Renderer", "Renderelő"),
+-    ("Report a bug...", "Hiba bejelentése..."),
+-    ("Reset layout", "Elrendezés visszaállítása"),
+-    ("Reset parameters", "Paraméterek visszaállítása"),
+-    ("Reset scene", "Jelenet visszaállítása"),
+-    ("Reset to default", "Alapértelmezés visszaállítása"),
+-    ("Resolution", "Felbontás"),
+-    ("Resources", "Erőforrások"),
+-    ("Revert", "Visszaállítás"),
+-    ("Right-click a node parameter > Expose as graph input", "Kattints jobb gombbal egy csomópont-paraméterre > Kivezetés gráfbemenetként"),
+-    (
+-        "Right-click or Space to add operations; drag from an output dot to an input; the starred node is the result.",
+-        "Jobb kattintással vagy Szóközzel adhatsz hozzá műveleteket; húzz egy kimeneti pontból egy bemenetre; a csillagos csomópont az eredmény.",
+-    ),
+-    ("Rotation", "Elforgatás"),
+-    ("Rounded cube", "Lekerekített kocka"),
+-    ("Rusty metal", "Rozsdás fém"),
+-    ("Sample Color", "Színmintavétel"),
+-    ("Sample Gray", "Szürke mintavétel"),
+-    ("Samplers", "Mintavételezők"),
+-    ("Samples", "Példák"),
+-    ("Save", "Mentés"),
+-    ("Save (Ctrl+S)", "Mentés (Ctrl+S)"),
+-    ("Save as...", "Mentés másként..."),
+-    ("Save image...", "Kép mentése..."),
+-    ("Save package", "Csomag mentése"),
+-    ("Save preset", "Előbeállítás mentése"),
+-    ("Save settings", "Beállítások mentése"),
+-    ("Saved", "Mentve"),
+-    ("Scene", "Jelenet"),
+-    ("Search", "Keresés"),
+-    ("Search nodes...", "Csomópontok keresése..."),
+-    ("Select all", "Az összes kijelölése"),
+-    ("Select downstream nodes", "Lefelé kapcsolódó csomópontok kijelölése"),
+-    ("Select upstream nodes", "Felfelé kapcsolódó csomópontok kijelölése"),
+-    ("Send to TextureCraft", "Küldés a TextureCraftba"),
+-    ("Sent to TextureCraft: find it on the shelf under My smart materials", "Elküldve a TextureCraftba: a polcon, a Saját intelligens anyagok alatt találod"),
+-    ("Set function...", "Függvény beállítása..."),
+-    ("Shortcuts", "Billentyűparancsok"),
+-    ("Shortcuts list...", "Billentyűparancsok listája..."),
+-    ("Show at startup", "Megjelenítés indításkor"),
+-    ("Show in the 2D view", "Megjelenítés a 2D nézetben"),
+-    ("Show node thumbnails", "Csomópont-bélyegképek megjelenítése"),
+-    ("Showing", "Megjelenítve"),
+-    ("Side", "Oldalt"),
+-    ("Sine", "Szinusz"),
+-    ("Size", "Méret"),
+-    ("Specific parameters", "Egyedi paraméterek"),
+-    ("Sphere", "Gömb"),
+-    ("Square root", "Négyzetgyök"),
+-    ("Start export", "Exportálás indítása"),
+-    ("Stone tiles", "Kőlapok"),
+-    ("Studio", "Stúdió"),
+-    ("Subtraction", "Kivonás"),
+-    ("Sunset", "Naplemente"),
+-    ("SVG", "SVG"),
+-    ("Swizzle", "Swizzle"),
+-    ("Tangent", "Tangens"),
+-    ("Templates", "Sablonok"),
+-    ("Text", "Szöveg"),
+-    ("Texture generators", "Textúragenerátorok"),
+-    ("Textures", "Textúrák"),
+-    ("The instanced graph is missing", "A példányosított gráf hiányzik"),
+-    ("This graph exposes no inputs", "Ez a gráf nem vezet ki bemeneteket"),
+-    ("This graph has no outputs", "Ennek a gráfnak nincsenek kimenetei"),
+-    ("This package", "Ez a csomag"),
+-    ("threads", "szál"),
+-    ("Tile 3x3", "Csempézés 3x3"),
+-    ("Tiling", "Csempézés"),
+-    ("Tiling (H and V)", "Csempézés (V és F)"),
+-    ("To Float", "Float típusra"),
+-    ("To Integer", "Egész típusra"),
+-    ("Tools", "Eszközök"),
+-    ("Top", "Felül"),
+-    ("Torus", "Tórusz"),
+-    ("Transforms", "Transzformációk"),
+-    ("Turn the environment", "Környezet forgatása"),
+-    ("Unbind", "Kötés bontása"),
+-    ("Undo", "Visszavonás"),
+-    ("Undo (Ctrl+Z)", "Visszavonás (Ctrl+Z)"),
+-    ("Use as result", "Használat eredményként"),
+-    ("Variables", "Változók"),
+-    ("Vector", "Vektor"),
+-    ("Vector Float2", "Float2 vektor"),
+-    ("Vector Float3", "Float3 vektor"),
+-    ("Vector Float4", "Float4 vektor"),
+-    ("Version", "Verzió"),
+-    ("View in 2D view", "Megtekintés a 2D nézetben"),
+-    ("Violet", "Ibolya"),
+-    ("Weathering", "Időjárás okozta kopás"),
+-    ("Welcome to MaterialCraft", "Üdv a MaterialCraftban"),
+-    ("Wicker weave", "Vesszőfonat"),
+-    ("Windows", "Ablakok"),
+-    ("Wood planks", "Fadeszkák"),
+-    ("Woven fabric", "Szőtt anyag"),
+-    ("Zoom the graph and the views", "Gráf és nézetek nagyítása"),
+-    ("{format} export isn't available yet", "A(z) {format} exportálás még nem érhető el"),
+-    ("Add to Favorites", "Hozzáadás a Kedvencekhez"),
+-    ("Add to graph", "Hozzáadás a gráfhoz"),
+-    ("Alpha channel", "Alfa-csatorna"),
+-    (
+-        "Assign an image with View in 3D view, or connect Output nodes with material usages",
+-        "Rendelj hozzá egy képet a Megtekintés a 3D nézetben paranccsal, vagy köss be anyagfelhasználással ellátott Kimenet csomópontokat",
+-    ),
+-    (
+-        "Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.",
+-        "Az Előnézet mérete szerkesztés közben a Szerkesztés > Beállítások alatt módosítható. Az exportálás minden csomópont beállított kimeneti méretét használja.",
+-    ),
+-    ("Changes take effect when the graph input is created.", "A módosítások a gráfbemenet létrehozásakor lépnek életbe."),
+-    (
+-        "Choose an output of the expected type and connect it to a value source, such as a constant or variable input",
+-        "Válassz egy elvárt típusú kimenetet, és kösd be egy értékforráshoz, például konstanshoz vagy változóbemenethez",
+-    ),
+-    ("Choose variable", "Változó kiválasztása"),
+-    ("Clear material assignments", "Anyaghozzárendelések törlése"),
+-    ("Click a node to show it here", "Kattints egy csomópontra, hogy itt megjelenjen"),
+-    ("Close expose parameter", "Paraméterkivezetés bezárása"),
+-    ("Comment", "Megjegyzés"),
+-    ("Computed {count} graph(s) in {ms} ms", "{count} gráf kiszámítva {ms} ms alatt"),
+-    ("Connect an input to see its histogram", "Köss be egy bemenetet a hisztogram megjelenítéséhez"),
+-    ("Copy info to clipboard", "Adatok másolása a vágólapra"),
+-    ("Could not show the package file", "Nem sikerült megjeleníteni a csomagfájlt"),
+-    ("Default value", "Alapértelmezett érték"),
+-    ("Delete link", "Kapcsolat törlése"),
+-    ("Delete selected links", "Kijelölt kapcsolatok törlése"),
+-    ("Description", "Leírás"),
+-    ("Discard", "Elvetés"),
+-    ("Download", "Letöltés"),
+-    ("Downloads the SBS and resources together in a ZIP.", "Az SBS-t és az erőforrásokat együtt tölti le egy ZIP-ben."),
+-    ("Drag to connect; Alt-click to disconnect", "Húzd a bekötéshez; Alt+kattintás a leválasztáshoz"),
+-    ("Drop to apply graph outputs", "Engedd el a gráfkimenetek alkalmazásához"),
+-    ("Edit exposed input", "Kivezetett bemenet szerkesztése"),
+-    ("Edit function", "Függvény szerkesztése"),
+-    ("Expected output", "Elvárt kimenet"),
+-    ("Expose Parameter", "Paraméter kivezetése"),
+-    ("Expose as new graph input", "Kivezetés új gráfbemenetként"),
+-    ("FX-Map", "FX-Map"),
+-    ("Favorites", "Kedvencek"),
+-    ("Filter", "Szűrő"),
+-    ("Flip normal map Y (DirectX)", "Normáltérkép Y tükrözése (DirectX)"),
+-    ("Frame", "Keret"),
+-    ("Frame Color", "Keret színe"),
+-    ("Function Graph", "Függvénygráf"),
+-    ("Group", "Csoport"),
+-    ("Height depth (% of the mesh size)", "Magasság mélysége (a háló méretének %-a)"),
+-    ("Height level (0 = rises out of the surface)", "Magassági szint (0 = kiemelkedik a felületből)"),
+-    ("Identifier", "Azonosító"),
+-    ("Insert reroute dot", "Átirányító pont beszúrása"),
+-    ("Label", "Címke"),
+-    ("Limit values to Min and Max", "Értékek korlátozása Min és Max közé"),
+-    ("MISSING", "HIÁNYZIK"),
+-    ("Manage parameters", "Paraméterek kezelése"),
+-    ("Material", "Anyag"),
+-    ("MaterialCraft Project (*.mcraft)", "MaterialCraft-projekt (*.mcraft)"),
+-    ("Missing function operation", "Hiányzó függvényművelet"),
+-    ("Navigation Pin", "Navigációs tű"),
+-    ("New {node} node", "Új {node} csomópont"),
+-    ("No suggested variables", "Nincsenek javasolt változók"),
+-    (
+-        "Not applied: the active graph or package changed while the file dialog was open",
+-        "Nincs alkalmazva: az aktív gráf vagy csomag megváltozott, amíg a fájlpárbeszéd nyitva volt",
+-    ),
+-    ("Not available yet", "Még nem érhető el"),
+-    ("Nothing in this category yet", "Ebben a kategóriában még nincs semmi"),
+-    ("OK", "OK"),
+-    ("Open a function graph or a processor's function to add this", "Nyiss meg egy függvénygráfot vagy egy processzor függvényét a hozzáadáshoz"),
+-    ("Open a graph to add this", "Nyiss meg egy gráfot a hozzáadáshoz"),
+-    ("Open an FX-Map to add this", "Nyiss meg egy FX-Mapet a hozzáadáshoz"),
+-    ("Open reference", "Hivatkozás megnyitása"),
+-    ("Opened with", "Megnyitva"),
+-    ("Output node", "Kimeneti csomópont"),
+-    ("Package", "Csomag"),
+-    ("Parameters", "Paraméterek"),
+-    ("Parent size", "Szülő mérete"),
+-    ("Preview limit", "Előnézeti korlát"),
+-    ("Reload library", "Könyvtár újratöltése"),
+-    ("Remove from Favorites", "Eltávolítás a Kedvencek közül"),
+-    ("Rename", "Átnevezés"),
+-    ("Reset", "Visszaállítás"),
+-    ("Return to parent graph", "Vissza a szülőgráfhoz"),
+-    ("Root node", "Gyökércsomópont"),
+-    ("SBS XML Package (*.sbs)", "SBS XML-csomag (*.sbs)"),
+-    ("Save changes to", "Menteni szeretnéd a módosításokat:"),
+-    ("Search FX-Map nodes", "FX-Map csomópontok keresése"),
+-    ("Search functions", "Függvények keresése"),
+-    ("Search functions...", "Függvények keresése..."),
+-    ("Select a node", "Válassz ki egy csomópontot"),
+-    ("Select a node to edit its parameters", "Válassz ki egy csomópontot a paraméterei szerkesztéséhez"),
+-    ("Select an entry and click the star to add it to Favorites", "Válassz ki egy elemet, és kattints a csillagra a Kedvencekhez adáshoz"),
+-    ("Set a node as the root", "Állíts be egy csomópontot gyökérként"),
+-    ("Set as output node", "Beállítás kimeneti csomópontként"),
+-    ("Set as root", "Beállítás gyökérként"),
+-    ("Show alpha channel", "Alfa-csatorna megjelenítése"),
+-    ("Show nodes for other graph types", "Más gráftípusok csomópontjainak megjelenítése"),
+-    ("Show nodes not in MaterialCraft yet", "A MaterialCraftban még nem elérhető csomópontok megjelenítése"),
+-    ("Snap to grid", "Illesztés a rácshoz"),
+-    ("Step", "Lépésköz"),
+-    ("Swap links", "Kapcsolatok felcserélése"),
+-    ("Template", "Sablon"),
+-    ("The file dialog could not be shown", "Nem sikerült megjeleníteni a fájlpárbeszédet"),
+-    ("This function can't use this node", "Ez a függvény nem használhatja ezt a csomópontot"),
+-    ("Title", "Cím"),
+-    ("Title Visible", "Cím látható"),
+-    ("Transparency (alpha)", "Átlátszóság (alfa)"),
+-    ("Type / Editor", "Típus / Szerkesztő"),
+-    ("Unassigned", "Nincs hozzárendelve"),
+-    ("Undo history (steps)", "Visszavonási előzmények (lépés)"),
+-    ("Unsaved changes", "Nem mentett módosítások"),
+-    ("Value", "Érték"),
+-    ("Variable name", "Változó neve"),
+-    ("View output in 2D view", "Kimenet megtekintése a 2D nézetben"),
+-    ("Your changes will be lost if you don't save them.", "Ha nem mented őket, a módosításaid elvesznek."),
+-    (
+-        "placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)",
+-        "helyettesítő csomópont áll olyan csomópontok helyén, amelyek még nincsenek a MaterialCraftban (lásd a fenti figyelmeztetéseket)",
+-    ),
+-    ("warnings: see the Console", "figyelmeztetéssel – lásd a Konzolt"),
+-    ("{count} node(s) failed: see the graph", "{count} csomópont hibát jelzett: lásd a gráfot"),
+-    ("{name}: {count} entries", "{name}: {count} elem"),
+-    ("1-click", "1 kattintásos"),
+-    ("2Pow", "2 hatványa"),
+-    ("3D view", "3D nézet"),
+-    ("Adjustments", "Korrekciók"),
+-    ("Ambient occlusion", "Környezeti takarás"),
+-    ("An input already uses this identifier.", "Ezt az azonosítót már egy bemenet használja."),
+-    ("Author", "Szerző"),
+-    ("Author URL", "Szerző URL-je"),
+-    ("Base color", "Alapszín"),
+-    ("Bitmap", "Bitkép"),
+-    ("Blending", "Keverés"),
+-    ("Blurs", "Elmosások"),
+-    ("Bricks", "Téglák"),
+-    ("Cartesian", "Descartes-koordináták"),
+-    ("Category", "Kategória"),
+-    ("Channels", "Csatornák"),
+-    ("Clear nodes thumbnails", "Csomópont-bélyegképek törlése"),
+-    ("Close package", "Csomag bezárása"),
+-    ("Color", "Szín"),
+-    ("Compute nodes thumbnails", "Csomópont-bélyegképek kiszámítása"),
+-    ("Compute outputs", "Kimenetek kiszámítása"),
+-    ("Concrete", "Beton"),
+-    ("Constant value", "Konstans érték"),
+-    ("Conversion", "Átalakítás"),
+-    ("Cut selection", "Kijelölés kivágása"),
+-    ("Dependency manager...", "Függőségkezelő..."),
+-    ("Dot", "Pont"),
+-    ("Dot product", "Skaláris szorzat"),
+-    ("Drop down list", "Legördülő lista"),
+-    ("Easings", "Gyorsítási görbék"),
+-    ("Edit node graph", "Csomópont gráfjának szerkesztése"),
+-    ("Effects", "Effektusok"),
+-    ("Emissive", "Kibocsátás"),
+-    ("Empty function", "Üres függvény"),
+-    ("Export with dependencies...", "Exportálás függőségekkel..."),
+-    ("Fabric", "Szövet"),
+-    ("Function Graph...", "Függvénygráf..."),
+-    ("Function nodes", "Függvénycsomópontok"),
+-    ("Functions", "Függvények"),
+-    ("FxMap nodes", "FX-Map csomópontok"),
+-    ("Get Boolean", "Logikai lekérése"),
+-    ("Get Float", "Float lekérése"),
+-    ("Get Float2", "Float2 lekérése"),
+-    ("Get Float3", "Float3 lekérése"),
+-    ("Get Float4", "Float4 lekérése"),
+-    ("Get Integer", "Egész lekérése"),
+-    ("Get Integer2", "Integer2 lekérése"),
+-    ("Get Integer3", "Integer3 lekérése"),
+-    ("Get Integer4", "Integer4 lekérése"),
+-    ("Get String", "Karakterlánc lekérése"),
+-    ("Ground", "Talaj"),
+-    ("HDRI environments", "HDRI-környezetek"),
+-    ("HDRI tools", "HDRI-eszközök"),
+-    ("Height", "Magasság"),
+-    ("Import", "Importálás"),
+-    ("Import vector graphics...", "Vektorgrafika importálása..."),
+-    ("Input field", "Beviteli mező"),
+-    ("Integer2", "Integer2"),
+-    ("Integer3", "Integer3"),
+-    ("Integer4", "Integer4"),
+-    ("Is defined", "Definiálva van"),
+-    ("Iterate", "Iterálás"),
+-    ("Linear", "Lineáris"),
+-    ("Link", "Csatolás"),
+-    ("Logarithm base 2", "Kettes alapú logaritmus"),
+-    ("MCF functions", "MCF-függvények"),
+-    ("Mask generators", "Maszkgenerátorok"),
+-    ("Maths", "Matematika"),
+-    ("Max", "Max"),
+-    ("Maximize", "Teljes méret"),
+-    ("Mesh-based generators", "Hálóalapú generátorok"),
+-    ("Metal", "Fém"),
+-    ("Metallic", "Fémesség"),
+-    ("Min", "Min"),
+-    ("Min must not exceed Max.", "A Min nem lehet nagyobb a Maxnál."),
+-    ("Minimize", "Kis méret"),
+-    ("Next pin", "Következő tű"),
+-    ("Normal map", "Normáltérkép"),
+-    ("Opacity", "Átlátszatlanság"),
+-    ("Open dependencies", "Függőségek megnyitása"),
+-    ("Operators", "Operátorok"),
+-    ("PBR materials", "PBR-anyagok"),
+-    ("PBR utilities", "PBR-segédeszközök"),
+-    ("Paper", "Papír"),
+-    ("Parent graph", "Szülőgráf"),
+-    ("Parity", "Paritás"),
+-    ("Paste without link", "Beillesztés kapcsolatok nélkül"),
+-    ("Path tools", "Útvonaleszközök"),
+-    ("Pavement", "Burkolat"),
+-    ("Pixel ratio", "Képpontarány"),
+-    ("Pixel size", "Képpontméret"),
+-    ("Pow", "Hatvány"),
+-    ("Previous pin", "Előző tű"),
+-    ("Primitives", "Primitívek"),
+-    ("Quadrant", "Negyed"),
+-    ("Raw", "Nyers"),
+-    ("Reload", "Újratöltés"),
+-    ("Remove", "Eltávolítás"),
+-    ("Reset and view in 3D view", "Visszaállítás és megtekintés a 3D nézetben"),
+-    ("Reset and view outputs in 3D view", "Visszaállítás és kimenetek megtekintése a 3D nézetben"),
+-    ("Roughness", "Érdesség"),
+-    ("SDF functions", "SDF-függvények"),
+-    ("Sample color", "Színmintavétel"),
+-    ("Sample gray", "Szürke mintavétel"),
+-    ("Save a copy as...", "Másolat mentése másként..."),
+-    ("Scalar multiplication", "Skalárral szorzás"),
+-    ("Scan processing", "Szkennelt anyagok feldolgozása"),
+-    ("Send to", "Küldés ide"),
+-    ("Sequence", "Sorozat"),
+-    ("Set", "Beállítás"),
+-    ("Show in folder...", "Megjelenítés a mappában..."),
+-    ("Slider", "Csúszka"),
+-    ("Spline & Path tools", "Spline- és útvonaleszközök"),
+-    ("Spline tools", "Spline-eszközök"),
+-    ("Step must be greater than zero.", "A lépésköznek nagyobbnak kell lennie nullánál."),
+-    ("Stone", "Kő"),
+-    ("String", "Karakterlánc"),
+-    ("Switch", "Kapcsoló"),
+-    ("Swizzle Float1", "Swizzle Float1"),
+-    ("Swizzle Float2", "Swizzle Float2"),
+-    ("Swizzle Float3", "Swizzle Float3"),
+-    ("Swizzle Float4", "Swizzle Float4"),
+-    ("Swizzle Integer1", "Swizzle Integer1"),
+-    ("Swizzle Integer2", "Swizzle Integer2"),
+-    ("Swizzle Integer3", "Swizzle Integer3"),
+-    ("Swizzle Integer4", "Swizzle Integer4"),
+-    ("Tags", "Címkék"),
+-    ("Tiles", "Csempék"),
+-    ("Tiling mode", "Csempézési mód"),
+-    ("To Float2", "Float2 típusra"),
+-    ("To Float3", "Float3 típusra"),
+-    ("To Float4", "Float4 típusra"),
+-    ("To Integer2", "Integer2 típusra"),
+-    ("To Integer3", "Integer3 típusra"),
+-    ("To Integer4", "Integer4 típusra"),
+-    ("Toggle", "Kapcsoló"),
+-    ("Transformation", "Transzformáció"),
+-    ("Use letters, digits and underscores for the identifier.", "Az azonosítóban betűket, számjegyeket és aláhúzásjelet használj."),
+-    ("User Data", "Felhasználói adatok"),
+-    ("Utilities", "Segédeszközök"),
+-    ("Values", "Értékek"),
+-    ("Various", "Egyéb"),
+-    ("Vector Integer2", "Integer2 vektor"),
+-    ("Vector Integer3", "Integer3 vektor"),
+-    ("Vector Integer4", "Integer4 vektor"),
+-    ("Vector graphics", "Vektorgrafika"),
+-    ("View in 3D view", "Megtekintés a 3D nézetben"),
+-    ("View outputs in 3D view", "Kimenetek megtekintése a 3D nézetben"),
+-    ("While loop", "While ciklus"),
+-    ("Width", "Szélesség"),
+-    ("Wood", "Fa"),
+-    ("sRGB", "sRGB"),
+-];
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 8a51c3e..49939fc 100644
+deleted file mode 100644
+index 8a51c3e..0000000
 --- a/crates/ui-egui/src/i18n/ro.rs
-+++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -694,4 +694,295 @@ pub const TABLE: &[(&str, &str)] = &[
-     ("Width", "Lățime"),
-     ("Wood", "Lemn"),
-     ("sRGB", "sRGB"),
-+    ("3D view state", "Starea vizualizării 3D"),
-+    ("9 spp", "9 spp"),
-+    ("A graph's name is unique in its package; a taken name gets a number", "Numele unui graf este unic în pachetul său; un nume ocupat primește un număr"),
-+    ("A material export is running", "Se exportă un material"),
-+    ("A saved default is in use", "Se folosește o valoare implicită salvată"),
-+    ("A small graph of atomic nodes working together", "Un graf mic de noduri atomice care lucrează împreună"),
-+    ("ACES sRGB (default)", "ACES sRGB (implicit)"),
-+    ("Abbe number", "Număr Abbe"),
-+    ("All Craft apps", "Toate aplicațiile Craft"),
-+    ("All Craft apps...", "Toate aplicațiile Craft..."),
-+    ("All templates", "Toate șabloanele"),
-+    ("Alpha", "Alfa"),
-+    ("Ambient Light", "Lumină ambientală"),
-+    ("Ambient occlusion rays", "Raze de ocluzie ambientală"),
-+    ("An empty function graph: a value computed from function nodes", "Un graf de funcții gol: o valoare calculată din noduri de funcții"),
-+    ("An empty material graph", "Un graf de material gol"),
-+    ("Angle above the horizon", "Unghi deasupra orizontului"),
-+    ("Angle around the scene", "Unghi în jurul scenei"),
-+    ("Anisotropy", "Anizotropie"),
-+    ("Appearance", "Aspect"),
-+    ("Auto backup", "Copie de rezervă automată"),
-+    ("Automatic", "Automat"),
-+    ("Automatic (16-bit data, 8-bit color)", "Automat (date pe 16 biți, culoare pe 8 biți)"),
-+    ("Automatic Clip Planes", "Planuri de tăiere automate"),
-+    ("Automation documentation...", "Documentație de automatizare..."),
-+    ("Axis", "Axă"),
-+    ("Back", "Înapoi"),
-+    ("Back to the selection's properties", "Înapoi la proprietățile selecției"),
-+    ("Backface culling", "Eliminare fețe din spate"),
-+    ("Background Color", "Culoare de fundal"),
-+    ("Background Type", "Tip de fundal"),
-+    ("Background image...", "Imagine de fundal..."),
-+    ("Base", "Punct de bază"),
-+    ("Base color, normal, roughness, metallic, height and ambient occlusion outputs with inputs already connected", "Ieșiri de culoare de bază, normală, rugozitate, metalicitate, înălțime și ocluzie ambientală, cu intrările deja conectate"),
-+    ("Binormal", "Binormală"),
-+    ("Bottom", "Jos"),
-+    ("Bounding box", "Casetă de încadrare"),
-+    ("Browse...", "Răsfoire..."),
-+    ("CPU ray tracer", "Trasor de raze pe CPU"),
-+    ("Camera: drag to orbit, pan and zoom (C)", "Cameră: trageți pentru orbitare, deplasare și zoom (C)"),
-+    ("Cancel rendering", "Anulare randare"),
-+    ("Channels shown", "Canale afișate"),
-+    ("Choose a package", "Alegeți un pachet"),
-+    ("Choose a root graph", "Alegeți un graf rădăcină"),
-+    ("Choose an export destination", "Alegeți o destinație de export"),
-+    ("Clip planes", "Planuri de tăiere"),
-+    ("Close or confirm", "Închidere sau confirmare"),
-+    ("Close the Histogram panel", "Închidere panou Histogramă"),
-+    ("Close the Information panel", "Închidere panou Informații"),
-+    ("Cloth", "Țesătură"),
-+    ("Coat", "Strat de acoperire"),
-+    ("Color sampler: click the image to place it", "Eșantionator de culoare: faceți clic pe imagine pentru a-l plasa"),
-+    ("Common", "Comune"),
-+    ("Community", "Comunitate"),
-+    ("Community (Discord)...", "Comunitate (Discord)..."),
-+    ("Cooker", "Procesor"),
-+    ("Copy Render to Clipboard", "Copiere randare în clipboard"),
-+    ("Copy image to the clipboard", "Copiere imagine în clipboard"),
-+    ("Create nodes by dropping a wire on empty canvas", "Creare noduri prin plasarea unui fir pe pânza goală"),
-+    ("Darkening", "Întunecare"),
-+    ("Default 3D view", "Vizualizare 3D implicită"),
-+    ("Default environment", "Mediu implicit"),
-+    ("Default lighting state", "Stare de iluminare implicită"),
-+    ("Depth", "Profunzime"),
-+    ("Diffuse roughness", "Rugozitate difuză"),
-+    ("Disk limit (MiB, 0 = off)", "Limită de disc (MiB, 0 = dezactivat)"),
-+    ("Dispersion scale", "Scară de dispersie"),
-+    ("Displacement", "Deplasare"),
-+    ("Display UVs in 2D View", "Afișare UV în vizualizarea 2D"),
-+    ("Display settings", "Setări de afișare"),
-+    ("Distance", "Distanță"),
-+    ("Draw the UV layout of the 3D view's mesh over the image", "Desenare aspect UV al rețelei din vizualizarea 3D peste imagine"),
-+    ("Edit properties", "Editare proprietăți"),
-+    ("Edit settings", "Editare setări"),
-+    ("Emission", "Emisie"),
-+    ("Enable physical size from graph", "Activare dimensiune fizică din graf"),
-+    ("Enabled", "Activat"),
-+    ("Engine suspended: choose Suspend engine in the Tools menu again (Shift+Escape) to resume", "Motor suspendat: alegeți din nou Suspendare motor din meniul Instrumente (Shift+Escape) pentru a relua"),
-+    ("Environment image", "Imagine de mediu"),
-+    ("Environment shown behind the mesh by default", "Mediul afișat implicit în spatele rețelei"),
-+    ("Export Tessellated Geometry...", "Export geometrie teselată..."),
-+    ("Export log...", "Jurnal de export..."),
-+    ("Exported without shader connections", "Exportat fără conexiunile shaderului"),
-+    ("Exporting material", "Se exportă materialul"),
-+    ("Far Clip Plane", "Plan de tăiere îndepărtat"),
-+    ("Focal Length (mm)", "Distanță focală (mm)"),
-+    ("For the material graph: press the keys over the graph to add the node under the pointer", "Pentru graful de material: apăsați tastele deasupra grafului pentru a adăuga nodul de sub cursor"),
-+    ("Frame graph", "Încadrare graf"),
-+    ("Frames per second", "Cadre pe secundă"),
-+    ("Fuzz", "Puf"),
-+    ("General", "General"),
-+    ("Geometry", "Geometrie"),
-+    ("Give feedback...", "Trimitere feedback..."),
-+    ("Glossiness", "Luciu"),
-+    ("Graph output", "Ieșire graf"),
-+    ("Grayscale", "Tonuri de gri"),
-+    ("Grid", "Grilă"),
-+    ("Height level", "Nivel de înălțime"),
-+    ("Height scale", "Scară de înălțime"),
-+    ("Height technique", "Tehnică de înălțime"),
-+    ("High (16 spp)", "Înalt (16 spp)"),
-+    ("Hollow box", "Cutie goală"),
-+    ("Image copied to the clipboard", "Imagine copiată în clipboard"),
-+    ("Image information", "Informații imagine"),
-+    ("Information", "Informații"),
-+    ("Inner box", "Cutie interioară"),
-+    ("Install...", "Instalare..."),
-+    ("Intensity", "Intensitate"),
-+    ("Invert zoom in views", "Inversare zoom în vizualizări"),
-+    ("Keep the width and height the same", "Păstrare lățime și înălțime egale"),
-+    ("Keep the zoom when the image size changes; off keeps the image's size on screen", "Păstrează zoomul când se schimbă dimensiunea imaginii; dezactivat păstrează dimensiunea imaginii pe ecran"),
-+    ("Keep up to", "Se păstrează până la"),
-+    ("Layout", "Aspect"),
-+    ("Learn", "Învățare"),
-+    ("Left", "Stânga"),
-+    ("Library preview cache", "Cache de previzualizări ale bibliotecii"),
-+    ("Light: drag to move the first point light, which switches it on (L)", "Lumină: trageți pentru a muta prima lumină punctiformă, ceea ce o și aprinde (L)"),
-+    ("Lights", "Lumini"),
-+    ("Load State File With Mesh...", "Încărcare fișier de stare cu rețea..."),
-+    ("Load State File...", "Încărcare fișier de stare..."),
-+    ("Loaded", "Încărcat"),
-+    ("Low (1 spp)", "Scăzut (1 spp)"),
-+    ("Luminance", "Luminanță"),
-+    ("Main toolbar", "Bară de instrumente principală"),
-+    ("Material exported", "Material exportat"),
-+    ("Material graph", "Graf de material"),
-+    ("Materials", "Materiale"),
-+    ("Maximum stored previews", "Număr maxim de previzualizări stocate"),
-+    ("Medium (4 spp)", "Mediu (4 spp)"),
-+    ("Mesh Info", "Informații rețea"),
-+    ("Meshes", "Mesh-uri"),
-+    ("Metallic Roughness", "Metalic–rugozitate"),
-+    ("Metallic Roughness - Coated", "Metalic–rugozitate – acoperit"),
-+    ("Metallic Roughness - SSS", "Metalic–rugozitate – SSS"),
-+    ("Metalness", "Metalicitate"),
-+    ("Meters per scene unit", "Metri pe unitate de scenă"),
-+    ("Misc", "Diverse"),
-+    ("Move the pointer over the image to read its pixels", "Mutați cursorul peste imagine pentru a-i citi pixelii"),
-+    ("Near Clip Plane", "Plan de tăiere apropiat"),
-+    ("New function graph", "Graf de funcții nou"),
-+    ("New package", "Pachet nou"),
-+    ("No plugins are installed. MaterialCraft does not load plugins yet.", "Nu este instalat niciun plugin. MaterialCraft nu încarcă încă pluginuri."),
-+    ("Node creation shortcuts", "Comenzi rapide pentru crearea nodurilor"),
-+    ("Not saved:", "Nesalvat:"),
-+    ("Open node search", "Deschidere căutare noduri"),
-+    ("Orthographic", "Ortografic"),
-+    ("Override Render Resolution", "Suprascriere rezoluție de randare"),
-+    ("Parallax Occlusion", "Ocluzie de paralaxă"),
-+    ("Perspective", "Perspectivă"),
-+    ("Phong tessellation", "Teselare Phong"),
-+    ("Phong tessellation factor", "Factor de teselare Phong"),
-+    ("Pixels", "Pixeli"),
-+    ("Plane (hi-res)", "Plan (rezoluție înaltă)"),
-+    ("Plot the square root of the counts, so small counts stay visible", "Reprezentare a rădăcinii pătrate a numărătorilor, ca valorile mici să rămână vizibile"),
-+    ("Plugin Manager", "Manager de pluginuri"),
-+    ("Plugin Manager...", "Manager de pluginuri..."),
-+    ("Plugins", "Pluginuri"),
-+    ("Plugins are not supported yet", "Pluginurile nu sunt încă acceptate"),
-+    ("Point Light 1", "Lumină punctiformă 1"),
-+    ("Point Light 2", "Lumină punctiformă 2"),
-+    ("Position", "Poziție"),
-+    ("Press keys, Backspace to clear, Esc to cancel", "Apăsați tastele; Backspace pentru golire, Esc pentru anulare"),
-+    ("Preview resolution", "Rezoluție previzualizare"),
-+    ("Previews rebuild as they come into view.", "Previzualizările se refac pe măsură ce devin vizibile."),
-+    ("Projection", "Proiecție"),
-+    ("Projects", "Proiecte"),
-+    ("Radius", "Rază"),
-+    ("Radius scale", "Scară rază"),
-+    ("Raise the mesh by the height output", "Ridicare rețea după ieșirea de înălțime"),
-+    ("Range", "Interval"),
-+    ("Rebuild thumbnails", "Refacere miniaturi"),
-+    ("Recent documents", "Documente recente"),
-+    ("Recent packages list contains", "Lista pachetelor recente conține"),
-+    ("Red", "Roșu"),
-+    ("Refresh", "Reîmprospătare"),
-+    ("Release notes...", "Note de lansare..."),
-+    ("Remove every node creation shortcut", "Eliminare toate comenzile rapide pentru crearea nodurilor"),
-+    ("Remove the background image", "Eliminare imagine de fundal"),
-+    ("Remove the color sampler", "Eliminare eșantionator de culoare"),
-+    ("Render copied to the clipboard", "Randare copiată în clipboard"),
-+    ("Render height", "Înălțime randare"),
-+    ("Render resolution", "Rezoluție randare"),
-+    ("Render resolution scale", "Scară rezoluție randare"),
-+    ("Render width", "Lățime randare"),
-+    ("Renderer settings", "Setări randor"),
-+    ("Repeat the image to check its tiling", "Repetare imagine pentru verificarea placării"),
-+    ("Report a bug", "Raportare eroare"),
-+    ("Report a problem", "Raportare problemă"),
-+    ("Reset Common Parameters", "Resetare parametri comuni"),
-+    ("Reset Environment", "Resetare mediu"),
-+    ("Reset Lights", "Resetare lumini"),
-+    ("Reset Material", "Resetare material 3D"),
-+    ("Reset Position", "Resetare poziție"),
-+    ("Reset Scene", "Resetare scenă"),
-+    ("Reset Selected", "Resetare selecție"),
-+    ("Right", "Dreapta"),
-+    ("Root graph", "Graf rădăcină"),
-+    ("Rotation Angle", "Unghi de rotație"),
-+    ("Rounded cylinder", "Cilindru rotunjit"),
-+    ("Sample count", "Număr de eșantioane"),
-+    ("Samples per pixel side", "Eșantioane pe latură de pixel"),
-+    ("Save Current State As Default", "Salvare stare curentă ca implicită"),
-+    ("Save Current State As Default, in the 3D view's Scene menu, saves the whole view here", "Salvare stare curentă ca implicită, din meniul Scenă al vizualizării 3D, salvează aici întreaga vizualizare"),
-+    ("Save Current State...", "Salvare stare curentă..."),
-+    ("Save Render...", "Salvare randare..."),
-+    ("Save all", "Salvare tot"),
-+    ("Saved as the default 3D view", "Salvată ca vizualizare 3D implicită"),
-+    ("Saving a render needs the desktop app; copy it to the clipboard instead", "Salvarea unei randări necesită aplicația desktop; copiați-o în schimb în clipboard"),
-+    ("Scene browser", "Browser de scenă"),
-+    ("Scene stats", "Statistici scenă"),
-+    ("Search by shortcut", "Căutare după comandă rapidă"),
-+    ("Select output", "Selectare ieșire"),
-+    ("Select: click the mesh (Shift+click with any tool)", "Selectare: faceți clic pe rețea (Shift+clic cu orice instrument)"),
-+    ("Selected", "Selectate"),
-+    ("Selected max", "Maxim selectat"),
-+    ("Selected pixels", "Pixeli selectați"),
-+    ("Selected range", "Interval selectat"),
-+    ("Shader", "Shader"),
-+    ("Shadows", "Umbre"),
-+    ("Show a checkerboard behind transparent pixels", "Afișare tablă de șah în spatele pixelilor transparenți"),
-+    ("Show all assigned", "Afișare toate cele atribuite"),
-+    ("Show the environment behind the mesh", "Afișare mediu în spatele rețelei"),
-+    ("Show the image in the proportions of the graph's physical size", "Afișare imagine în proporțiile dimensiunii fizice a grafului"),
-+    ("Show the library as a list", "Afișare bibliotecă sub formă de listă"),
-+    ("Shown on the mesh", "Afișat pe rețea"),
-+    ("Source normals", "Normale sursă"),
-+    ("Specular", "Specular"),
-+    ("Specular Glossiness", "Specular–lucire"),
-+    ("Sphere 2 tiles", "Sferă 2 plăci"),
-+    ("Sqrt", "Rad"),
-+    ("Start from a template", "Începeți dintr-un șablon"),
-+    ("Stored with the state; this renderer does not show it", "Stocat cu starea; acest randor nu îl afișează"),
-+    ("Studio Backdrop", "Fundal de studio"),
-+    ("Subsurface", "Subsuprafață"),
-+    ("Suspend engine", "Suspendare motor"),
-+    ("Tab key shows the node search", "Tasta Tab afișează căutarea de noduri"),
-+    ("Technical requirements...", "Cerințe tehnice..."),
-+    ("Tessellation", "Teselare"),
-+    ("Tessellation + Displacement", "Teselare + deplasare"),
-+    ("The background image could not be shown", "Imaginea de fundal nu a putut fi afișată"),
-+    ("The built-in default is in use", "Se folosește valoarea implicită încorporată"),
-+    ("The colors are already multiplied by their alpha", "Culorile sunt deja înmulțite cu alfa lor"),
-+    ("The copies are numbered files in", "Copiile sunt fișiere numerotate în"),
-+    ("The log could not be saved", "Jurnalul nu a putut fi salvat"),
-+    ("The pixel under the color sampler", "Pixelul de sub eșantionatorul de culoare"),
-+    ("The pixel under the pointer", "Pixelul de sub cursor"),
-+    ("The point lights cast shadows", "Luminile punctiforme proiectează umbre"),
-+    ("The values are sRGB encoded; off shows them as linear light", "Valorile sunt codificate sRGB; dezactivat le afișează ca lumină liniară"),
-+    ("Thickness", "Grosime"),
-+    ("Thin walled", "Cu pereți subțiri"),
-+    ("Thin-film", "Peliculă subțire"),
-+    ("This shader has no parameters", "Acest shader nu are parametri"),
-+    ("Transmission", "Transmisie"),
-+    ("Triangles", "Triunghiuri"),
-+    ("Troubleshooting...", "Depanare..."),
-+    ("Tutorials", "Tutoriale"),
-+    ("Tutorials...", "Tutoriale..."),
-+    ("UV Tile", "Placă UV"),
-+    ("UV scale U", "Scară UV U"),
-+    ("UV scale V", "Scară UV V"),
-+    ("UVs", "UV-uri"),
-+    ("Uniform Color", "Culoare uniformă"),
-+    ("Unlit", "Neiluminat"),
-+    ("Use Save as for:", "Folosiți Salvare ca pentru:"),
-+    ("Use the built-in default", "Folosire valoare implicită încorporată"),
-+    ("Use this parameter; off reads as if the material had none", "Folosește acest parametru; dezactivat se citește ca și cum materialul nu l-ar avea"),
-+    ("Use viewport resolution", "Folosire rezoluție a ferestrei de vizualizare"),
-+    ("Used range", "Interval utilizat"),
-+    ("Vertex Color", "Culoare vertex"),
-+    ("Vertex tangent space", "Spațiu tangent al vârfurilor"),
-+    ("Vertices", "Vârfuri"),
-+    ("View outputs in 3D view when opening a graph", "Afișare ieșiri în vizualizarea 3D la deschiderea unui graf"),
-+    ("Viewpoint", "Punct de vedere"),
-+    ("Views", "Vizualizări"),
-+    ("Weight", "Grosime"),
-+    ("What's new", "Noutăți"),
-+    ("What's new...", "Noutăți..."),
-+    ("Wireframe", "Cadru de sârmă"),
-+    ("Zoom in", "Mărire"),
-+    ("Zoom out", "Micșorare"),
-+    ("is already the shortcut of", "este deja comanda rapidă pentru"),
-+    ("packages saved", "pachete salvate"),
-+    ("An AI agent can't do this", "Un agent AI nu poate face acest lucru"),
-+    ("An AI agent can't export from this window: it writes outside the agent folders", "Un agent AI nu poate exporta din această fereastră: scrie în afara dosarelor agenților"),
-+    ("An AI agent opened", "Un agent AI a deschis"),
-+    ("An AI agent saved", "Un agent AI a salvat"),
-+    ("The 3D view has not drawn a mesh yet", "Vizualizarea 3D nu a desenat încă o plasă"),
-+    ("The AI agent settings were not saved", "Setările agentului AI nu au fost salvate"),
-+    ("The export package changed. Reopen the Export window", "Pachetul de export s-a schimbat. Redeschideți fereastra Exportare"),
-+    ("Updates are managed by ArtCraft Launcher", "Actualizările sunt gestionate de ArtCraft Launcher"),
-+    ("an AI agent is using the window; press the button again once it has finished", "un agent AI folosește fereastra; apăsați din nou butonul după ce termină"),
- ];
++++ /dev/null
+@@ -1,697 +0,0 @@
+-//! Romanian UI text: (English key, translation). Keys are the English strings passed to `tr`.
+-//! AI-assisted draft by Claude, pending review by a native speaker.
+-
+-pub const TABLE: &[(&str, &str)] = &[
+-    ("$pos", "$pos"),
+-    ("$size", "$size"),
+-    ("(checker)", "(tablă de șah)"),
+-    (".mcmat export isn't available yet (#190)", "Exportul .mcmat nu este încă disponibil (#190)"),
+-    ("1024 px", "1024 px"),
+-    ("16 bits", "16 biți"),
+-    ("16 bits per channel", "16 biți pe canal"),
+-    ("16 bits per channel float (HDR)", "16 biți pe canal, virgulă mobilă (HDR)"),
+-    ("2048 px", "2048 px"),
+-    ("256 px", "256 px"),
+-    ("2D View", "Vizualizare 2D"),
+-    ("32 bits float", "32 biți, virgulă mobilă"),
+-    ("32 bits per channel float (HDR)", "32 biți pe canal, virgulă mobilă (HDR)"),
+-    ("3D pan limit (mesh radii)", "Limită de panoramare 3D (raze ale plasei)"),
+-    ("3D pan speed", "Viteză de panoramare 3D"),
+-    ("3D View", "Vizualizare 3D"),
+-    ("512 px", "512 px"),
+-    ("8 bits", "8 biți"),
+-    ("8 bits per channel", "8 biți pe canal"),
+-    (
+-        "A folder: material.mtlx, material.json, resources/ and the optional preview.png",
+-        "Un folder: material.mtlx, material.json, resources/ și preview.png opțional",
+-    ),
+-    ("About MaterialCraft", "Despre MaterialCraft"),
+-    ("About MaterialCraft...", "Despre MaterialCraft..."),
+-    ("Absolute", "Absolut"),
+-    ("Accent color", "Culoare de accent"),
+-    ("Actual pixels", "Pixeli reali"),
+-    ("Add", "Adunare"),
+-    ("Add Comment", "Adăugare comentariu"),
+-    ("Add comment", "Adăugare comentariu"),
+-    ("Add Dot node", "Adăugare nod punct"),
+-    ("Add Frame", "Adăugare cadru"),
+-    ("Add frame around selection", "Adăugare cadru în jurul selecției"),
+-    ("Add frame around the selection", "Adăugare cadru în jurul selecției"),
+-    ("Add Navigation pin", "Adăugare pin de navigare"),
+-    ("Add navigation pin", "Adăugare pin de navigare"),
+-    ("Add node", "Adăugare nod"),
+-    (
+-        "Add Output nodes with usages (base color, normal, ...) to see the material",
+-        "Adăugați noduri Ieșire cu utilizări (culoare de bază, normală, ...) pentru a vedea materialul",
+-    ),
+-    ("Align centers horizontally", "Aliniere centre pe orizontală"),
+-    ("Align centers vertically", "Aliniere centre pe verticală"),
+-    ("Align left", "Aliniere la stânga"),
+-    ("Align top", "Aliniere sus"),
+-    ("All", "Toate"),
+-    ("All nodes", "Toate nodurile"),
+-    ("Amber", "Chihlimbar"),
+-    ("An open-source Crafting App by the ArtCraft team and community.", "O aplicație Crafting open-source creată de echipa și comunitatea ArtCraft."),
+-    ("And", "Și"),
+-    ("Apply", "Aplicare"),
+-    ("Arc tangent 2", "Arctangentă 2"),
+-    ("ArtCraft website...", "Site-ul ArtCraft..."),
+-    ("As JSON", "Ca JSON"),
+-    ("Atomic nodes", "Noduri atomice"),
+-    ("Attributes", "Atribute"),
+-    ("Automatic (16 bits for normal and height)", "Automat (16 biți pentru normală și înălțime)"),
+-    ("Automatic export when outputs change", "Export automat la modificarea ieșirilor"),
+-    ("Autosave every (minutes, 0 = off)", "Salvare automată la fiecare (minute, 0 = dezactivată)"),
+-    ("Bad function", "Funcție nevalidă"),
+-    ("Bake every control", "Coacerea tuturor controalelor"),
+-    ("Base parameters", "Parametri de bază"),
+-    ("Batch", "Lot"),
+-    ("Bind to input", "Legare la intrare"),
+-    ("Bit depth", "Adâncime de biți"),
+-    ("Blends", "Amestecări"),
+-    ("Blue", "Albastru"),
+-    ("Boolean", "Boolean"),
+-    ("Brick wall", "Zid de cărămidă"),
+-    ("Brightness", "Luminozitate"),
+-    (
+-        "Build tileable materials from noises, patterns and filters, see them live in 2D and 3D, and export the maps for any engine.",
+-        "Construiți materiale repetabile din zgomote, modele și filtre, vizualizați-le în timp real în 2D și 3D și exportați hărțile pentru orice motor.",
+-    ),
+-    ("Cache", "Cache"),
+-    ("Camera", "Cameră"),
+-    ("Cancel", "Anulare"),
+-    ("Cast", "Conversie de tip"),
+-    ("Ceil", "Rotunjire în sus"),
+-    ("Check at least one output to export", "Bifați cel puțin o ieșire pentru export"),
+-    ("Check for updates...", "Căutare actualizări..."),
+-    ("Choose a folder to export to", "Alegeți un folder pentru export"),
+-    ("Choose...", "Alegere..."),
+-    ("Clamp", "Limitare"),
+-    ("Clear cache", "Golire cache"),
+-    ("Clear recent packages", "Golire listă pachete recente"),
+-    ("Close", "Închidere"),
+-    ("Close all", "Închidere toate"),
+-    ("color space", "spațiu de culoare"),
+-    ("Community (Discord)", "Comunitate (Discord)"),
+-    ("Comparison", "Comparație"),
+-    ("Compute graph", "Calculare graf"),
+-    ("Computing...", "Se calculează..."),
+-    ("Console", "Consolă"),
+-    ("Constant", "Constantă"),
+-    ("Control", "Control"),
+-    ("Copper", "Cupru"),
+-    ("Copy", "Copiere"),
+-    ("Copy selection", "Copiere selecție"),
+-    ("Coral", "Coral"),
+-    ("Cosine", "Cosinus"),
+-    ("Couldn't export", "Exportul a eșuat"),
+-    ("Couldn't import", "Importul a eșuat"),
+-    ("Couldn't load", "Încărcarea a eșuat"),
+-    ("Couldn't open", "Deschiderea a eșuat"),
+-    ("Couldn't save", "Salvarea a eșuat"),
+-    ("Create", "Creare"),
+-    ("Create graph from selection", "Creare graf din selecție"),
+-    ("Create graph in", "Creare graf în"),
+-    ("Cube", "Cub"),
+-    ("Cut", "Decupare"),
+-    ("Cyan", "Cyan"),
+-    ("Cylinder", "Cilindru"),
+-    ("Dark", "Întunecat"),
+-    ("Default", "Implicit"),
+-    ("Delete", "Ștergere"),
+-    ("Delete and relink", "Ștergere și reconectare"),
+-    ("Delete input", "Ștergere intrare"),
+-    ("Delete preset", "Ștergere presetare"),
+-    ("Delete selection", "Ștergere selecție"),
+-    ("Destination", "Destinație"),
+-    ("DirectX (Y-)", "DirectX (Y-)"),
+-    ("Disable selection", "Dezactivare selecție"),
+-    ("Displacement scale", "Scară de deplasare"),
+-    ("Display", "Afișare"),
+-    ("Distribute horizontally", "Distribuire pe orizontală"),
+-    ("Distribute vertically", "Distribuire pe verticală"),
+-    ("Division", "Împărțire"),
+-    ("Documentation", "Documentație"),
+-    ("Documentation...", "Documentație..."),
+-    ("Dot Product", "Produs scalar"),
+-    ("Double-click a node to show it here", "Faceți dublu clic pe un nod pentru a-l afișa aici"),
+-    ("Downloaded", "Descărcat"),
+-    ("Duplicate", "Duplicare"),
+-    ("Duplicate selection", "Duplicare selecție"),
+-    ("Duplicate selection without link", "Duplicare selecție fără legături"),
+-    ("Edit", "Editare"),
+-    ("Edit function graph...", "Editare graf de funcții..."),
+-    ("Empty", "Gol"),
+-    ("Empty package", "Pachet gol"),
+-    ("Engine", "Motor"),
+-    ("Environment", "Mediu"),
+-    ("Environment background", "Fundal de mediu"),
+-    ("Equal", "Egal"),
+-    ("Exit", "Ieșire"),
+-    ("Explorer", "Explorator"),
+-    ("Exponential", "Exponențială"),
+-    ("Export", "Export"),
+-    ("Export material...", "Export material..."),
+-    ("Export outputs", "Export ieșiri"),
+-    ("Export outputs...", "Export ieșiri..."),
+-    ("Export outputs... (Ctrl+Shift+E)", "Export ieșiri... (Ctrl+Shift+E)"),
+-    ("Export settings saved", "Setările de export au fost salvate"),
+-    ("Exported", "Exportat"),
+-    ("Exported color space", "Spațiu de culoare exportat"),
+-    ("Expose as graph input", "Expunere ca intrare a grafului"),
+-    ("Exposed parameters", "Parametri expuși"),
+-    ("Exposure", "Expunere"),
+-    ("File", "Fișier"),
+-    ("File names", "Nume de fișiere"),
+-    ("files", "fișiere"),
+-    ("Filters", "Filtre"),
+-    ("Fit", "Potrivire"),
+-    ("Float", "Float"),
+-    ("Float2", "Float2"),
+-    ("Float3", "Float3"),
+-    ("Float4", "Float4"),
+-    ("Flood fill", "Umplere prin inundare"),
+-    ("Floor", "Rotunjire în jos"),
+-    ("Folder", "Folder"),
+-    ("Format", "Format"),
+-    ("Fractional part", "Parte fracționară"),
+-    ("Frame all", "Încadrare totală"),
+-    ("Frame all (F)", "Încadrare totală (F)"),
+-    ("Frame all / the selection", "Încadrare totală / a selecției"),
+-    ("From graph", "Din graf"),
+-    ("Front", "Față"),
+-    ("Full size", "Dimensiune completă"),
+-    ("full size", "dimensiune completă"),
+-    ("Function", "Funcție"),
+-    ("function", "funcție"),
+-    ("Function graph", "Graf de funcții"),
+-    ("function nodes", "noduri de funcții"),
+-    ("Function of", "Funcție de"),
+-    ("Get variable", "Citire variabilă"),
+-    ("Go to pin", "Salt la pin"),
+-    ("Graph", "Graf"),
+-    ("Graph instance", "Instanță de graf"),
+-    ("Graph items", "Elemente de graf"),
+-    ("Graph name", "Nume graf"),
+-    ("Graph's size", "Dimensiunea grafului"),
+-    ("Graph...", "Graf..."),
+-    ("Graphs in this package", "Grafurile din acest pachet"),
+-    ("Greater", "Mai mare"),
+-    ("Greater or equal", "Mai mare sau egal"),
+-    ("Green", "Verde"),
+-    ("Height (parallax) depth", "Adâncime înălțime (parallax)"),
+-    ("Help", "Ajutor"),
+-    ("Histogram", "Histogramă"),
+-    ("History", "Istoric"),
+-    ("Home", "Acasă"),
+-    ("Home screen...", "Ecran de pornire..."),
+-    ("Icons", "Pictograme"),
+-    ("If...Else", "Dacă...Altfel"),
+-    ("Import bitmap...", "Import bitmap..."),
+-    ("Imported", "Importat"),
+-    ("Include preview.png", "Includere preview.png"),
+-    ("Input parameters", "Parametri de intrare"),
+-    ("Input previews", "Previzualizări intrări"),
+-    ("Instance parameters", "Parametri de instanță"),
+-    ("Integer", "Întreg"),
+-    ("Interface scale", "Scalare interfață"),
+-    ("Join the community (Discord)...", "Alăturați-vă comunității (Discord)..."),
+-    ("Keep supported controls", "Păstrare controale acceptate"),
+-    ("Key at", "Cheie la"),
+-    ("Language", "Limbă"),
+-    ("Last compute", "Ultimul calcul"),
+-    ("Lava rock", "Rocă vulcanică"),
+-    ("Length", "Lungime"),
+-    ("Library", "Bibliotecă"),
+-    ("Light", "Luminos"),
+-    ("Linear interpolation", "Interpolare liniară"),
+-    ("Link width and height", "Legare lățime și înălțime"),
+-    ("List", "Listă"),
+-    ("Load mesh...", "Încărcare plasă..."),
+-    ("Logarithm", "Logaritm"),
+-    ("Logical", "Logic"),
+-    ("Lower", "Mai mic"),
+-    ("Lower or equal", "Mai mic sau egal"),
+-    ("Mat ball", "Sferă de material"),
+-    ("Material filters", "Filtre de material"),
+-    ("MaterialX export isn't available yet (#190)", "Exportul MaterialX nu este încă disponibil (#190)"),
+-    ("Maximum", "Maxim"),
+-    ("Medium dark", "Întunecat mediu"),
+-    ("Medium light", "Luminos mediu"),
+-    ("Minimum", "Minim"),
+-    ("Modulo", "Modulo"),
+-    ("Mossy ground", "Sol cu mușchi"),
+-    ("Multiplication", "Înmulțire"),
+-    ("Name", "Nume"),
+-    ("Negation", "Negare"),
+-    ("New", "Nou"),
+-    ("New graph", "Graf nou"),
+-    ("New graph...", "Graf nou..."),
+-    ("New graph... (Ctrl+N)", "Graf nou... (Ctrl+N)"),
+-    ("New random seed", "Sămânță aleatorie nouă"),
+-    ("Night", "Noapte"),
+-    ("No font on this system can show this language", "Niciun font din acest sistem nu poate afișa această limbă"),
+-    ("No graph is open", "Niciun graf deschis"),
+-    ("No graph with outputs", "Niciun graf cu ieșiri"),
+-    ("No matching node", "Niciun nod potrivit"),
+-    ("No presets yet", "Încă nu există presetări"),
+-    ("No recent packages", "Niciun pachet recent"),
+-    ("Node search (over the graph)", "Căutare noduri (peste graf)"),
+-    ("Node-based procedural materials, built in pure Rust.", "Materiale procedurale bazate pe noduri, realizate integral în Rust."),
+-    ("Noises", "Zgomote"),
+-    ("None", "Niciunul"),
+-    ("Normal", "Normală"),
+-    ("Normal orientation", "Orientarea normalelor"),
+-    ("Normalize", "Normalizare"),
+-    ("Not", "Nu"),
+-    ("not available yet", "încă indisponibil"),
+-    ("Not equal", "Diferit"),
+-    ("Nothing matches", "Nicio potrivire"),
+-    (
+-        "One .mcmat archive: material.mtlx, material.json, resources/ and the optional preview.png",
+-        "O singură arhivă .mcmat: material.mtlx, material.json, resources/ și preview.png opțional",
+-    ),
+-    ("Open", "Deschidere"),
+-    ("Open graph", "Deschidere graf"),
+-    ("Open package...", "Deschidere pachet..."),
+-    ("Open package... (Ctrl+O)", "Deschidere pachet... (Ctrl+O)"),
+-    ("Open...", "Deschidere..."),
+-    ("Opened", "Deschis"),
+-    ("OpenGL (Y+)", "OpenGL (Y+)"),
+-    ("Operator", "Operator"),
+-    ("Ops", "Operații"),
+-    ("Or", "Sau"),
+-    ("Output format", "Format de ieșire"),
+-    ("Output size", "Dimensiune de ieșire"),
+-    ("Output's format", "Formatul ieșirii"),
+-    ("Outputs", "Ieșiri"),
+-    ("Overcast", "Cer înnorat"),
+-    ("Painted metal plates", "Plăci metalice vopsite"),
+-    ("Pan the camera", "Panoramare cameră"),
+-    ("Pan the graph", "Panoramare graf"),
+-    ("Parent size:", "Dimensiune părinte:"),
+-    ("Paste", "Lipire"),
+-    ("Pattern", "Model"),
+-    ("Patterns", "Modele"),
+-    ("PBR material (outputs only)", "Material PBR (doar ieșiri)"),
+-    ("Perlin noise", "Zgomot Perlin"),
+-    ("Pick an image file (a mesh map baked in TextureCraft)", "Alegeți un fișier imagine (o hartă de plasă coaptă în TextureCraft)"),
+-    ("Pink", "Roz"),
+-    ("Plane", "Plan"),
+-    ("Polished marble", "Marmură lustruită"),
+-    ("Power", "Putere"),
+-    ("Preferences", "Preferințe"),
+-    ("Preferences...", "Preferințe..."),
+-    ("Preset name", "Nume presetare"),
+-    ("Presets", "Presetări"),
+-    ("Preview", "Previzualizare"),
+-    ("Preview size", "Dimensiune previzualizare"),
+-    ("Preview size while editing", "Dimensiune previzualizare în timpul editării"),
+-    ("Properties", "Proprietăți"),
+-    (
+-        "Publishing arrives with the new .mcmat format (#190); these options are kept for it",
+-        "Publicarea va sosi odată cu noul format .mcmat (#190); aceste opțiuni sunt păstrate pentru el",
+-    ),
+-    ("Random", "Aleatoriu"),
+-    ("Random seed", "Sămânță aleatorie"),
+-    ("Recent", "Recente"),
+-    ("Recent packages", "Pachete recente"),
+-    ("Redo", "Refacere"),
+-    ("Redo (Ctrl+Y)", "Refacere (Ctrl+Y)"),
+-    ("Relative to input", "Relativ la intrare"),
+-    ("Relative to parent", "Relativ la părinte"),
+-    ("Reload resources", "Reîncărcare resurse"),
+-    ("Remove function", "Eliminare funcție"),
+-    ("Render time", "Timp de randare"),
+-    ("Renderer", "Motor de randare"),
+-    ("Report a bug...", "Raportare eroare..."),
+-    ("Reset layout", "Resetare aspect"),
+-    ("Reset parameters", "Resetare parametri"),
+-    ("Reset scene", "Resetare scenă"),
+-    ("Reset to default", "Resetare la implicit"),
+-    ("Resolution", "Rezoluție"),
+-    ("Resources", "Resurse"),
+-    ("Revert", "Revenire"),
+-    ("Right-click a node parameter > Expose as graph input", "Faceți clic dreapta pe un parametru de nod > Expunere ca intrare a grafului"),
+-    (
+-        "Right-click or Space to add operations; drag from an output dot to an input; the starred node is the result.",
+-        "Clic dreapta sau Spațiu pentru a adăuga operații; trageți de la un punct de ieșire la o intrare; nodul marcat cu stea este rezultatul.",
+-    ),
+-    ("Rotation", "Rotație"),
+-    ("Rounded cube", "Cub rotunjit"),
+-    ("Rusty metal", "Metal ruginit"),
+-    ("Sample Color", "Eșantionare culoare"),
+-    ("Sample Gray", "Eșantionare gri"),
+-    ("Samplers", "Eșantionatoare"),
+-    ("Samples", "Exemple"),
+-    ("Save", "Salvare"),
+-    ("Save (Ctrl+S)", "Salvare (Ctrl+S)"),
+-    ("Save as...", "Salvare ca..."),
+-    ("Save image...", "Salvare imagine..."),
+-    ("Save package", "Salvare pachet"),
+-    ("Save preset", "Salvare presetare"),
+-    ("Save settings", "Salvare setări"),
+-    ("Saved", "Salvat"),
+-    ("Scene", "Scenă"),
+-    ("Search", "Căutare"),
+-    ("Search nodes...", "Căutare noduri..."),
+-    ("Select all", "Selectare totală"),
+-    ("Select downstream nodes", "Selectare noduri din aval"),
+-    ("Select upstream nodes", "Selectare noduri din amonte"),
+-    ("Send to TextureCraft", "Trimitere la TextureCraft"),
+-    ("Sent to TextureCraft: find it on the shelf under My smart materials", "Trimis la TextureCraft: îl găsiți pe raft, la Materialele mele inteligente"),
+-    ("Set function...", "Setare funcție..."),
+-    ("Shortcuts", "Comenzi rapide"),
+-    ("Shortcuts list...", "Listă comenzi rapide..."),
+-    ("Show at startup", "Afișare la pornire"),
+-    ("Show in the 2D view", "Afișare în vizualizarea 2D"),
+-    ("Show node thumbnails", "Afișare miniaturi noduri"),
+-    ("Showing", "Se afișează"),
+-    ("Side", "Lateral"),
+-    ("Sine", "Sinus"),
+-    ("Size", "Dimensiune"),
+-    ("Specific parameters", "Parametri specifici"),
+-    ("Sphere", "Sferă"),
+-    ("Square root", "Rădăcină pătrată"),
+-    ("Start export", "Pornire export"),
+-    ("Stone tiles", "Dale de piatră"),
+-    ("Studio", "Studio"),
+-    ("Subtraction", "Scădere"),
+-    ("Sunset", "Apus"),
+-    ("SVG", "SVG"),
+-    ("Swizzle", "Swizzle"),
+-    ("Tangent", "Tangentă"),
+-    ("Templates", "Șabloane"),
+-    ("Text", "Text"),
+-    ("Texture generators", "Generatoare de texturi"),
+-    ("Textures", "Texturi"),
+-    ("The instanced graph is missing", "Graful instanțiat lipsește"),
+-    ("This graph exposes no inputs", "Acest graf nu expune nicio intrare"),
+-    ("This graph has no outputs", "Acest graf nu are ieșiri"),
+-    ("This package", "Acest pachet"),
+-    ("threads", "fire de execuție"),
+-    ("Tile 3x3", "Repetare 3x3"),
+-    ("Tiling", "Repetare"),
+-    ("Tiling (H and V)", "Repetare (O și V)"),
+-    ("To Float", "În Float"),
+-    ("To Integer", "În Întreg"),
+-    ("Tools", "Instrumente"),
+-    ("Top", "Sus"),
+-    ("Torus", "Tor"),
+-    ("Transforms", "Transformări"),
+-    ("Turn the environment", "Rotire mediu"),
+-    ("Unbind", "Dezlegare"),
+-    ("Undo", "Anulare"),
+-    ("Undo (Ctrl+Z)", "Anulare (Ctrl+Z)"),
+-    ("Use as result", "Utilizare ca rezultat"),
+-    ("Variables", "Variabile"),
+-    ("Vector", "Vector"),
+-    ("Vector Float2", "Vector Float2"),
+-    ("Vector Float3", "Vector Float3"),
+-    ("Vector Float4", "Vector Float4"),
+-    ("Version", "Versiune"),
+-    ("View in 2D view", "Vizualizare în 2D"),
+-    ("Violet", "Violet"),
+-    ("Weathering", "Degradare"),
+-    ("Welcome to MaterialCraft", "Bun venit în MaterialCraft"),
+-    ("Wicker weave", "Împletitură de răchită"),
+-    ("Windows", "Ferestre"),
+-    ("Wood planks", "Scânduri de lemn"),
+-    ("Woven fabric", "Țesătură"),
+-    ("Zoom the graph and the views", "Zoom pe graf și vizualizări"),
+-    ("{format} export isn't available yet", "Exportul {format} nu este încă disponibil"),
+-    ("Add to Favorites", "Adăugare la Favorite"),
+-    ("Add to graph", "Adăugare la graf"),
+-    ("Alpha channel", "Canal alfa"),
+-    (
+-        "Assign an image with View in 3D view, or connect Output nodes with material usages",
+-        "Atribuiți o imagine cu Vizualizare în 3D sau conectați noduri Ieșire cu utilizări de material",
+-    ),
+-    (
+-        "Change Preview size while editing in Edit > Preferences. Exports use each node's configured output size.",
+-        "Modificați Dimensiune previzualizare în timpul editării din Editare > Preferințe. Exporturile folosesc dimensiunea de ieșire configurată a fiecărui nod.",
+-    ),
+-    ("Changes take effect when the graph input is created.", "Modificările se aplică la crearea intrării grafului."),
+-    (
+-        "Choose an output of the expected type and connect it to a value source, such as a constant or variable input",
+-        "Alegeți o ieșire de tipul așteptat și conectați-o la o sursă de valori, cum ar fi o constantă sau o intrare variabilă",
+-    ),
+-    ("Choose variable", "Alegere variabilă"),
+-    ("Clear material assignments", "Golire atribuiri de materiale"),
+-    ("Click a node to show it here", "Faceți clic pe un nod pentru a-l afișa aici"),
+-    ("Close expose parameter", "Închidere expunere parametru"),
+-    ("Comment", "Comentariu"),
+-    ("Computed {count} graph(s) in {ms} ms", "{count} graf(uri) calculat(e) în {ms} ms"),
+-    ("Connect an input to see its histogram", "Conectați o intrare pentru a vedea histograma"),
+-    ("Copy info to clipboard", "Copiere informații în clipboard"),
+-    ("Could not show the package file", "Fișierul pachetului nu a putut fi afișat"),
+-    ("Default value", "Valoare implicită"),
+-    ("Delete link", "Ștergere legătură"),
+-    ("Delete selected links", "Ștergere legături selectate"),
+-    ("Description", "Descriere"),
+-    ("Discard", "Renunțare"),
+-    ("Download", "Descărcare"),
+-    ("Downloads the SBS and resources together in a ZIP.", "Descarcă SBS-ul și resursele împreună într-o arhivă ZIP."),
+-    ("Drag to connect; Alt-click to disconnect", "Trageți pentru conectare; Alt+clic pentru deconectare"),
+-    ("Drop to apply graph outputs", "Plasați pentru a aplica ieșirile grafului"),
+-    ("Edit exposed input", "Editare intrare expusă"),
+-    ("Edit function", "Editare funcție"),
+-    ("Expected output", "Ieșire așteptată"),
+-    ("Expose Parameter", "Expunere parametru"),
+-    ("Expose as new graph input", "Expunere ca intrare nouă a grafului"),
+-    ("FX-Map", "FX-Map"),
+-    ("Favorites", "Favorite"),
+-    ("Filter", "Filtru"),
+-    ("Flip normal map Y (DirectX)", "Inversare Y hartă de normale (DirectX)"),
+-    ("Frame", "Cadru"),
+-    ("Frame Color", "Culoare cadru"),
+-    ("Function Graph", "Graf de funcții"),
+-    ("Group", "Grup"),
+-    ("Height depth (% of the mesh size)", "Adâncime înălțime (% din dimensiunea plasei)"),
+-    ("Height level (0 = rises out of the surface)", "Nivel înălțime (0 = iese din suprafață)"),
+-    ("Identifier", "Identificator"),
+-    ("Insert reroute dot", "Inserare punct de redirecționare"),
+-    ("Label", "Etichetă"),
+-    ("Limit values to Min and Max", "Limitare valori la Min și Max"),
+-    ("MISSING", "LIPSEȘTE"),
+-    ("Manage parameters", "Gestionare parametri"),
+-    ("Material", "Material"),
+-    ("MaterialCraft Project (*.mcraft)", "Proiect MaterialCraft (*.mcraft)"),
+-    ("Missing function operation", "Operație de funcție lipsă"),
+-    ("Navigation Pin", "Pin de navigare"),
+-    ("New {node} node", "Nod {node} nou"),
+-    ("No suggested variables", "Nicio variabilă sugerată"),
+-    (
+-        "Not applied: the active graph or package changed while the file dialog was open",
+-        "Neaplicat: graful sau pachetul activ s-a schimbat cât timp dialogul de fișiere era deschis",
+-    ),
+-    ("Not available yet", "Încă indisponibil"),
+-    ("Nothing in this category yet", "Încă nimic în această categorie"),
+-    ("OK", "OK"),
+-    ("Open a function graph or a processor's function to add this", "Deschideți un graf de funcții sau funcția unui procesor pentru a adăuga acest element"),
+-    ("Open a graph to add this", "Deschideți un graf pentru a adăuga acest element"),
+-    ("Open an FX-Map to add this", "Deschideți un FX-Map pentru a adăuga acest element"),
+-    ("Open reference", "Deschidere referință"),
+-    ("Opened with", "Deschis cu"),
+-    ("Output node", "Nod de ieșire"),
+-    ("Package", "Pachet"),
+-    ("Parameters", "Parametri"),
+-    ("Parent size", "Dimensiune părinte"),
+-    ("Preview limit", "Limită previzualizare"),
+-    ("Reload library", "Reîncărcare bibliotecă"),
+-    ("Remove from Favorites", "Eliminare din Favorite"),
+-    ("Rename", "Redenumire"),
+-    ("Reset", "Resetare"),
+-    ("Return to parent graph", "Revenire la graful părinte"),
+-    ("Root node", "Nod rădăcină"),
+-    ("SBS XML Package (*.sbs)", "Pachet SBS XML (*.sbs)"),
+-    ("Save changes to", "Salvați modificările în"),
+-    ("Search FX-Map nodes", "Căutare noduri FX-Map"),
+-    ("Search functions", "Căutare funcții"),
+-    ("Search functions...", "Căutare funcții..."),
+-    ("Select a node", "Selectați un nod"),
+-    ("Select a node to edit its parameters", "Selectați un nod pentru a-i edita parametrii"),
+-    ("Select an entry and click the star to add it to Favorites", "Selectați o intrare și faceți clic pe stea pentru a o adăuga la Favorite"),
+-    ("Set a node as the root", "Setați un nod ca rădăcină"),
+-    ("Set as output node", "Setare ca nod de ieșire"),
+-    ("Set as root", "Setare ca rădăcină"),
+-    ("Show alpha channel", "Afișare canal alfa"),
+-    ("Show nodes for other graph types", "Afișare noduri pentru alte tipuri de graf"),
+-    ("Show nodes not in MaterialCraft yet", "Afișare noduri care nu există încă în MaterialCraft"),
+-    ("Snap to grid", "Fixare la grilă"),
+-    ("Step", "Pas"),
+-    ("Swap links", "Inversare legături"),
+-    ("Template", "Șablon"),
+-    ("The file dialog could not be shown", "Dialogul de fișiere nu a putut fi afișat"),
+-    ("This function can't use this node", "Această funcție nu poate folosi acest nod"),
+-    ("Title", "Titlu"),
+-    ("Title Visible", "Titlu vizibil"),
+-    ("Transparency (alpha)", "Transparență (alfa)"),
+-    ("Type / Editor", "Tip / Editor"),
+-    ("Unassigned", "Neatribuit"),
+-    ("Undo history (steps)", "Istoric anulare (pași)"),
+-    ("Unsaved changes", "Modificări nesalvate"),
+-    ("Value", "Valoare"),
+-    ("Variable name", "Nume variabilă"),
+-    ("View output in 2D view", "Vizualizare ieșire în 2D"),
+-    ("Your changes will be lost if you don't save them.", "Modificările se vor pierde dacă nu le salvați."),
+-    (
+-        "placeholder node(s) stand in for nodes MaterialCraft doesn't have yet (see the warnings above)",
+-        "nod(uri) substituent țin locul unor noduri pe care MaterialCraft nu le are încă (vedeți avertismentele de mai sus)",
+-    ),
+-    ("warnings: see the Console", "avertismente: consultați Consola"),
+-    ("{count} node(s) failed: see the graph", "{count} nod(uri) au eșuat: consultați graful"),
+-    ("{name}: {count} entries", "{name}: {count} element(e)"),
+-    ("1-click", "Un clic"),
+-    ("2Pow", "2 la putere"),
+-    ("3D view", "Vizualizare 3D"),
+-    ("Adjustments", "Ajustări"),
+-    ("Ambient occlusion", "Ocluzie ambientală"),
+-    ("An input already uses this identifier.", "O intrare folosește deja acest identificator."),
+-    ("Author", "Autor"),
+-    ("Author URL", "URL autor"),
+-    ("Base color", "Culoare de bază"),
+-    ("Bitmap", "Bitmap"),
+-    ("Blending", "Amestecare"),
+-    ("Blurs", "Estompări"),
+-    ("Bricks", "Cărămizi"),
+-    ("Cartesian", "Carteziene"),
+-    ("Category", "Categorie"),
+-    ("Channels", "Canale"),
+-    ("Clear nodes thumbnails", "Golire miniaturi noduri"),
+-    ("Close package", "Închidere pachet"),
+-    ("Color", "Culoare"),
+-    ("Compute nodes thumbnails", "Calculare miniaturi noduri"),
+-    ("Compute outputs", "Calculare ieșiri"),
+-    ("Concrete", "Beton"),
+-    ("Constant value", "Valoare constantă"),
+-    ("Conversion", "Conversie"),
+-    ("Cut selection", "Decupare selecție"),
+-    ("Dependency manager...", "Manager de dependențe..."),
+-    ("Dot", "Punct"),
+-    ("Dot product", "Produs scalar"),
+-    ("Drop down list", "Listă derulantă"),
+-    ("Easings", "Curbe de easing"),
+-    ("Edit node graph", "Editare graf nod"),
+-    ("Effects", "Efecte"),
+-    ("Emissive", "Emisie"),
+-    ("Empty function", "Funcție goală"),
+-    ("Export with dependencies...", "Export cu dependențe..."),
+-    ("Fabric", "Țesătură"),
+-    ("Function Graph...", "Graf de funcții..."),
+-    ("Function nodes", "Noduri de funcții"),
+-    ("Functions", "Funcții"),
+-    ("FxMap nodes", "Noduri FX-Map"),
+-    ("Get Boolean", "Citire Boolean"),
+-    ("Get Float", "Citire Float"),
+-    ("Get Float2", "Citire Float2"),
+-    ("Get Float3", "Citire Float3"),
+-    ("Get Float4", "Citire Float4"),
+-    ("Get Integer", "Citire Întreg"),
+-    ("Get Integer2", "Citire Integer2"),
+-    ("Get Integer3", "Citire Integer3"),
+-    ("Get Integer4", "Citire Integer4"),
+-    ("Get String", "Citire șir"),
+-    ("Ground", "Sol"),
+-    ("HDRI environments", "Medii HDRI"),
+-    ("HDRI tools", "Instrumente HDRI"),
+-    ("Height", "Înălțime"),
+-    ("Import", "Import"),
+-    ("Import vector graphics...", "Import grafică vectorială..."),
+-    ("Input field", "Câmp de introducere"),
+-    ("Integer2", "Integer2"),
+-    ("Integer3", "Integer3"),
+-    ("Integer4", "Integer4"),
+-    ("Is defined", "Este definit"),
+-    ("Iterate", "Iterare"),
+-    ("Linear", "Liniar"),
+-    ("Link", "Legare"),
+-    ("Logarithm base 2", "Logaritm în baza 2"),
+-    ("MCF functions", "Funcții MCF"),
+-    ("Mask generators", "Generatoare de măști"),
+-    ("Maths", "Matematică"),
+-    ("Max", "Max"),
+-    ("Maximize", "Maximizare"),
+-    ("Mesh-based generators", "Generatoare bazate pe plasă"),
+-    ("Metal", "Metal"),
+-    ("Metallic", "Metalicitate"),
+-    ("Min", "Min"),
+-    ("Min must not exceed Max.", "Min nu poate depăși Max."),
+-    ("Minimize", "Minimizare"),
+-    ("Next pin", "Pinul următor"),
+-    ("Normal map", "Hartă de normale"),
+-    ("Opacity", "Opacitate"),
+-    ("Open dependencies", "Deschidere dependențe"),
+-    ("Operators", "Operatori"),
+-    ("PBR materials", "Materiale PBR"),
+-    ("PBR utilities", "Utilitare PBR"),
+-    ("Paper", "Hârtie"),
+-    ("Parent graph", "Graf părinte"),
+-    ("Parity", "Paritate"),
+-    ("Paste without link", "Lipire fără legături"),
+-    ("Path tools", "Instrumente de traseu"),
+-    ("Pavement", "Pavaj"),
+-    ("Pixel ratio", "Raport pixeli"),
+-    ("Pixel size", "Dimensiune pixel"),
+-    ("Pow", "Putere"),
+-    ("Previous pin", "Pinul anterior"),
+-    ("Primitives", "Primitive"),
+-    ("Quadrant", "Cadran"),
+-    ("Raw", "Brut"),
+-    ("Reload", "Reîncărcare"),
+-    ("Remove", "Eliminare"),
+-    ("Reset and view in 3D view", "Resetare și vizualizare în 3D"),
+-    ("Reset and view outputs in 3D view", "Resetare și vizualizare ieșiri în 3D"),
+-    ("Roughness", "Rugozitate"),
+-    ("SDF functions", "Funcții SDF"),
+-    ("Sample color", "Eșantionare culoare"),
+-    ("Sample gray", "Eșantionare gri"),
+-    ("Save a copy as...", "Salvare copie ca..."),
+-    ("Scalar multiplication", "Înmulțire cu scalar"),
+-    ("Scan processing", "Procesare scanări"),
+-    ("Send to", "Trimitere la"),
+-    ("Sequence", "Secvență"),
+-    ("Set", "Setare"),
+-    ("Show in folder...", "Afișare în folder..."),
+-    ("Slider", "Glisor"),
+-    ("Spline & Path tools", "Instrumente spline și traseu"),
+-    ("Spline tools", "Instrumente spline"),
+-    ("Step must be greater than zero.", "Pasul trebuie să fie mai mare decât zero."),
+-    ("Stone", "Piatră"),
+-    ("String", "Șir"),
+-    ("Switch", "Comutator"),
+-    ("Swizzle Float1", "Swizzle Float1"),
+-    ("Swizzle Float2", "Swizzle Float2"),
+-    ("Swizzle Float3", "Swizzle Float3"),
+-    ("Swizzle Float4", "Swizzle Float4"),
+-    ("Swizzle Integer1", "Swizzle Integer1"),
+-    ("Swizzle Integer2", "Swizzle Integer2"),
+-    ("Swizzle Integer3", "Swizzle Integer3"),
+-    ("Swizzle Integer4", "Swizzle Integer4"),
+-    ("Tags", "Etichete"),
+-    ("Tiles", "Plăci"),
+-    ("Tiling mode", "Mod de repetare"),
+-    ("To Float2", "În Float2"),
+-    ("To Float3", "În Float3"),
+-    ("To Float4", "În Float4"),
+-    ("To Integer2", "În Integer2"),
+-    ("To Integer3", "În Integer3"),
+-    ("To Integer4", "În Integer4"),
+-    ("Toggle", "Comutator"),
+-    ("Transformation", "Transformare"),
+-    ("Use letters, digits and underscores for the identifier.", "Folosiți litere, cifre și caractere de subliniere pentru identificator."),
+-    ("User Data", "Date utilizator"),
+-    ("Utilities", "Utilitare"),
+-    ("Values", "Valori"),
+-    ("Various", "Diverse"),
+-    ("Vector Integer2", "Vector Integer2"),
+-    ("Vector Integer3", "Vector Integer3"),
+-    ("Vector Integer4", "Vector Integer4"),
+-    ("Vector graphics", "Grafică vectorială"),
+-    ("View in 3D view", "Vizualizare în 3D"),
+-    ("View outputs in 3D view", "Vizualizare ieșiri în 3D"),
+-    ("While loop", "Buclă while"),
+-    ("Width", "Lățime"),
+-    ("Wood", "Lemn"),
+-    ("sRGB", "sRGB"),
+-];
 diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
 index a8b5e48..d1a145c 100644
 --- a/crates/ui-egui/src/os_window.rs
@@ -611,3 +3430,16 @@ index a8b5e48..d1a145c 100644
          LaunchIdentity::NightlyV1 => "MaterialCraft Nightly",
      }
  }
+diff --git a/crates/ui-egui/src/windows.rs b/crates/ui-egui/src/windows.rs
+index 852420b..880325b 100644
+--- a/crates/ui-egui/src/windows.rs
++++ b/crates/ui-egui/src/windows.rs
+@@ -68,6 +68,8 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
+     let mut links = vec![
+         AboutLink::new("getartcraft.com/apps/materialcraft", "https://getartcraft.com/apps/materialcraft"),
+         AboutLink::new("discord.gg/artcraft", "https://discord.gg/artcraft"),
++        // CraftOffice edition by AndyBcx: Hungarian and Romanian interface.
++        AboutLink::new("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice"),
+     ];
+     if nightly {
+         // Opens only after a click. No diagnostics, paths or documents are sent automatically.

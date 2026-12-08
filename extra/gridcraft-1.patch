@@ -310,7 +310,7 @@ index e29bcac5..429155ea 100644
      })
  }
 diff --git a/crates/xlsx/src/lib.rs b/crates/xlsx/src/lib.rs
-index a4890ec3..df7d0cbe 100644
+index f87fbbdf..70163883 100644
 --- a/crates/xlsx/src/lib.rs
 +++ b/crates/xlsx/src/lib.rs
 @@ -47,7 +47,7 @@ mod tests;
@@ -319,6 +319,6 @@ index a4890ec3..df7d0cbe 100644
  
 -pub use crypto::{DecryptError, check_encryption, decrypt};
 +pub use crypto::{DecryptError, check_encryption, decrypt, encrypt};
- pub use csv::{MAX_CSV_BYTES, decode_text, read_csv, read_csv_with_report, write_csv, write_csv_limited, write_tsv};
+ pub use csv::{MAX_CSV_BYTES, decode_text, read_csv, read_csv_with_report, write_csv, write_csv_limited, write_csv_with_min_columns, write_tsv};
  pub use ods::read_ods;
  pub use package::MAX_PART;

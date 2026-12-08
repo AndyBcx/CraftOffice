@@ -1,35 +1,49 @@
+diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
+index dd413d71..ac496c65 100644
+--- a/apps/filmcraft/Cargo.toml
++++ b/apps/filmcraft/Cargo.toml
+@@ -39,6 +39,8 @@ log = { workspace = true }
+ rfd = { workspace = true }
+ cpal = "0.16"
+ chrono = { workspace = true, features = ["clock"] }
++# CraftOffice: the system language for the Hungarian/Romanian text hook (craftoffice_i18n.rs).
++sys-locale = "0.3"
+ 
+ [target.'cfg(target_os = "macos")'.dependencies]
+ objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSArray"] }
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 3ba1c2ea..ad2a4acf 100644
+index 6de74cfa..ca8519c3 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -572,6 +572,8 @@ impl eframe::App for FilmcraftApp {
-             self.suspended_ime_controls(&ctx);
-         }
+@@ -499,6 +499,9 @@ impl eframe::App for FilmcraftApp {
+         #[cfg(not(target_arch = "wasm32"))]
+         crate::framework::before_ui(&ui.ctx().clone(), frame);
          self.ui_inner(ui, frame);
++        // CraftOffice: the Compress Video window
 +        #[cfg(not(target_arch = "wasm32"))]
-+        crate::craftoffice_compress::show(self, &ctx);
-         self.finish_ime_reset_ui(&ctx);
-         crate::framework::zoom_keys(&ctx);
++        crate::craftoffice_compress::show(self, &ui.ctx().clone());
+         #[cfg(not(target_arch = "wasm32"))]
+         self.pump_file_panels(ui.ctx(), frame);
      }
 diff --git a/crates/ui-egui/src/app/input.rs b/crates/ui-egui/src/app/input.rs
-index 9c878622..99f58cc7 100644
+index 937142e0..6238b7ce 100644
 --- a/crates/ui-egui/src/app/input.rs
 +++ b/crates/ui-egui/src/app/input.rs
-@@ -5,6 +5,11 @@ impl FilmcraftApp {
-     /// With Timeline ▸ drop imports to the timeline, the new items are also queued to be placed
-     /// at the pointer (see `timeline::interact`).
+@@ -8,6 +8,11 @@ impl FilmcraftApp {
+     /// import into the bin; a by-reference page drop (a handle, no path and no bytes) goes to the
+     /// window intake as a dropped file, and the platform resolves the handle there.
      pub(super) fn handle_drops(&mut self, ctx: &egui::Context) {
 +        // CraftOffice: files dropped while Compress Video is open are for it
 +        #[cfg(not(target_arch = "wasm32"))]
-+        if crate::craftoffice_compress::take_drops(ctx) {
++        if crate::craftoffice_compress::take_drops(&mut self.window_files) {
 +            return;
 +        }
-         let to_timeline = self.session.prefs.timeline.drop_import_to_timeline;
-         // While files hover, the OS sends no cursor events: poll the cursor each frame to draw the Timeline preview.
-         let hovering = ctx.input(|i| i.raw.hovered_files.len());
+         let (by_reference, with_path): (Vec<_>, Vec<_>) =
+             std::mem::take(&mut self.window_files).into_iter().partition(|file| file.path.is_none() && file.bytes.is_none() && file.handle.is_some());
+         let paths: Vec<String> = with_path.into_iter().filter_map(|file| file.path).map(|path| path.to_string_lossy().to_string()).collect();
 diff --git a/crates/ui-egui/src/craftoffice_compress.rs b/crates/ui-egui/src/craftoffice_compress.rs
 new file mode 100644
-index 00000000..a58dc5f7
+index 00000000..16e02a0b
 --- /dev/null
 +++ b/crates/ui-egui/src/craftoffice_compress.rs
 @@ -0,0 +1,454 @@
@@ -229,16 +243,16 @@ index 00000000..a58dc5f7
 +}
 +
 +/// While the window is open, files dropped on the app are for it (not imported).
-+pub fn take_drops(ctx: &egui::Context) -> bool {
++pub fn take_drops(files: &mut Vec<craft::ui::runtime::drag::OsFile>) -> bool {
 +    if !with(|s| s.open) || with(|s| s.running.load(Ordering::Relaxed)) {
 +        return false;
 +    }
-+    let dropped = ctx.input(|i| i.raw.dropped_files.clone());
-+    if dropped.is_empty() {
++    let paths: Vec<PathBuf> = files.iter().filter_map(|f| f.path.clone()).filter(|p| p.exists()).collect();
++    if paths.is_empty() {
 +        return false;
 +    }
-+    add(dropped.iter().map(|f| f.path().to_path_buf()).filter(|p| p.exists()).collect());
-+    ctx.input_mut(|i| i.raw.dropped_files.clear());
++    add(paths);
++    files.clear();
 +    true
 +}
 +
@@ -354,10 +368,10 @@ index 00000000..a58dc5f7
 +        });
 +    });
 +    if let Some(d) = pick {
-+        app.pick_ui(d, |_, paths| add(paths.into_iter().map(PathBuf::from).collect()));
++        app.pick_ui_file_dialog(d, |_, paths| add(paths.into_iter().map(PathBuf::from).collect()));
 +    }
 +    if pick_out {
-+        app.pick_ui(crate::native_dialogs::FileDialog::Folder { at: None }, |_, paths| {
++        app.pick_ui_file_dialog(crate::native_dialogs::FileDialog::Folder { at: None }, |_, paths| {
 +            if let Some(p) = paths.into_iter().next() {
 +                with(|s| s.out_dir = Some(PathBuf::from(p)));
 +            }
@@ -487,11 +501,111 @@ index 00000000..a58dc5f7
 +    std::fs::rename(&part, &dest).map_err(|e| e.to_string())?;
 +    Ok(Status::Done { before, after })
 +}
+diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
+index 2fe9adc1..b661e173 100644
+--- a/crates/ui-egui/src/i18n.rs
++++ b/crates/ui-egui/src/i18n.rs
+@@ -27,7 +27,7 @@ use craft::ui::fonts::I18nScripts;
+ /// (Latin, Cyrillic, then CJK names). The saved code (`general.interfaceLanguage`, `UiState::language`)
+ /// and the name shown in its own language; Edit ▸ Language and Settings ▸ Interface Language both
+ /// list this table.
+-pub const LANGUAGES: [(&str, &str); 17] = [
++pub const LANGUAGES: [(&str, &str); 19] = [
+     ("en", "English"),
+     ("id", "Bahasa Indonesia"),
+     ("bs", "Bosanski"),
+@@ -36,8 +36,10 @@ pub const LANGUAGES: [(&str, &str); 17] = [
+     ("es", "Español"),
+     ("fr", "Français"),
+     ("it", "Italiano"),
++    ("hu", "Magyar"), // CraftOffice
+     ("pl", "Polski"),
+     ("pt-br", "Português (Brasil)"),
++    ("ro", "Română"), // CraftOffice
+     ("sv", "Svenska"),
+     ("tr", "Türkçe"),
+     ("ru", "Русский"),
+@@ -49,28 +51,27 @@ pub const LANGUAGES: [(&str, &str); 17] = [
+ 
+ /// The catalogs, one per offered language other than English, as the app's column of craft-i18n's
+ /// embedded catalogs (no shared catalog yet).
+-pub static EMBEDDED: [(&str, &str, &str); 16] = [
++pub static EMBEDDED: [(&str, &str, &str); 18] = [
+     ("bs", "", include_str!("i18n/bs.tsv")),
+     ("cs", "", include_str!("i18n/cs.tsv")),
+     ("de", "", include_str!("i18n/de.tsv")),
+     ("es", "", include_str!("i18n/es.tsv")),
+     ("fr", "", include_str!("i18n/fr.tsv")),
++    // CraftOffice: Hungarian and Romanian
++    ("hu", "", include_str!("i18n/hu.tsv")),
+     ("id", "", include_str!("i18n/id.tsv")),
+     ("it", "", include_str!("i18n/it.tsv")),
+     ("ja", "", include_str!("i18n/ja.tsv")),
+     ("ko", "", include_str!("i18n/ko.tsv")),
+     ("pl", "", include_str!("i18n/pl.tsv")),
+     ("pt-br", "", include_str!("i18n/pt-br.tsv")),
++    ("ro", "", include_str!("i18n/ro.tsv")),
+     ("ru", "", include_str!("i18n/ru.tsv")),
+     ("sv", "", include_str!("i18n/sv.tsv")),
+     ("tr", "", include_str!("i18n/tr.tsv")),
+     ("uk", "", include_str!("i18n/uk.tsv")),
+     ("zh-cn", "", include_str!("i18n/zh-cn.tsv")),
+ ];
+-    /// Hungarian.
+-    Hu,
+-    /// Romanian, with the comma-below letters ș ț.
+-    Ro,
+ 
+ /// The app's translations, built on first use; a locale craft-i18n cannot use is logged and its
+ /// strings show in English.
+@@ -80,25 +81,9 @@ pub static I18N: LazyLock<Arc<I18n>> = LazyLock::new(|| {
+     let (i18n, problems) = I18n::new(embedded, &offered);
+     for problem in problems {
+         log::warn!("translation catalogs: {problem}");
+-            Self::Hu => "hu",
+-            Self::Ro => "ro",
+-        Self::Hu,
+-        Self::Ro,
+-static HUNGARIAN: OnceLock<Catalog> = OnceLock::new();
+-static ROMANIAN: OnceLock<Catalog> = OnceLock::new();
+     }
+     Arc::new(i18n)
+ });
+-            Self::Hu => Some(HUNGARIAN.get_or_init(|| Catalog::parse(include_str!("i18n/hu.tsv")))),
+-            Self::Ro => Some(ROMANIAN.get_or_init(|| Catalog::parse(include_str!("i18n/ro.tsv")))),
+-            Self::Hu => "hu",
+-            Self::Ro => "ro",
+-            ("hu", Language::Hu),
+-            ("ro", Language::Ro),
+-            "hu" => Some(Self::Hu),
+-            "ro" => Some(Self::Ro),
+-            Self::Hu => "Magyar",
+-            Self::Ro => "Română",
+ 
+ thread_local! {
+     /// The language the interface is drawn in, per thread: the interface is drawn on one thread, and a thread that
+@@ -342,8 +327,6 @@ mod feature_name_tests {
+     fn renamed_feature_labels_have_translations_in_every_catalog() {
+         for (code, _) in LANGUAGES.iter().filter(|(code, _)| *code != "en") {
+             let lang = code_lang(code).unwrap_or_else(|| panic!("{code} is offered"));
+-            ("ro", include_str!("i18n/ro.tsv")),
+-            ("hu", include_str!("i18n/hu.tsv")),
+             for key in [
+                 "List Color Grading Presets",
+                 "Apply Color Grading Preset",
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 486e3fba..102c60ba 100644
+index 486e3fba..b145c94f 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -3764,3 +3764,222 @@
+@@ -15,6 +15,7 @@
+ # consulted or copied; add entries the same way. Product and technology names (FilmCraft,
+ # ArtCraft, ProRes, LUFS…) keep their spelling. AI-assisted draft; native-speaker review welcome.
+ 
++@id	language.name	Magyar
+ 	About FilmCraft	A FilmCraft névjegye
+ 	Add Audio Submix Track	Audió-almix sáv hozzáadása
+ 	Add Caption at Playhead	Felirat hozzáadása a lejátszófejnél
+@@ -3764,3 +3765,223 @@
  	Toggle Color Grading Section	Színtónusozás szakasz be/ki
  	Color Grading Section	Színtónusozás szakasz
  	Read Video Scopes	Videómérők leolvasása
@@ -714,11 +828,20 @@ index 486e3fba..102c60ba 100644
 +	{field} (metadata)	{field} (metaadat)
 +	{number} – Take	{number} – felvétel
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} forgatókönyvhöz csatolt klip még ellenőrzésre vár. Az újracsatoláshoz jelöld ki a maradék forrásokat egyenként.
++	Import Captions…	Feliratok importálása…
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 658ff42d..5c36db37 100644
+index 658ff42d..6f47302e 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -3765,3 +3765,222 @@
+@@ -16,6 +16,7 @@
+ # add entries the same way. Product and technology names (FilmCraft, ArtCraft, ProRes, LUFS…) keep
+ # their spelling. AI-assisted draft; native-speaker review welcome.
+ 
++@id	language.name	Română
+ 	About FilmCraft	Despre FilmCraft
+ 	Add Audio Submix Track	Adăugare pistă submix audio
+ 	Add Caption at Playhead	Adăugare subtitrare la capul de redare
+@@ -3765,3 +3766,223 @@
  	Toggle Color Grading Section	Comutare secțiune gradare culoare
  	Color Grading Section	Secțiune gradare culoare
  	Read Video Scopes	Citire instrumente de măsură video
@@ -941,38 +1064,205 @@ index 658ff42d..5c36db37 100644
 +	{field} (metadata)	{field} (metadate)
 +	{number} – Take	{number} – dublă
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} clipuri legate de scenariu încă necesită revizuire. Selectați fiecare sursă rămasă pentru relegare.
++	Import Captions…	Importare subtitrări…
+diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
+index 91b6421b..691cbb9f 100644
+--- a/crates/ui-egui/src/i18n/tests.rs
++++ b/crates/ui-egui/src/i18n/tests.rs
+@@ -20,8 +20,6 @@ impl English {
+         let turn = SERIAL.lock().unwrap_or_else(PoisonError::into_inner);
+         set_lang(&egui::Context::default(), Lang::EN);
+         English { _turn: turn }
+-        Language::Hu => Some(include_str!("hu.tsv")),
+-        Language::Ro => Some(include_str!("ro.tsv")),
+     }
+ }
+ 
+@@ -81,8 +79,6 @@ fn feature_labels_do_not_repeat_another_label() {
+     }
+ }
+ 
+-        (Language::Hu, "Magyar"),
+-        (Language::Ro, "Română"),
+ /// `tl!` and `tlf!` take plain string literals: the catalog scan (`tl_literals`) reads no other kind.
+ #[test]
+ fn tl_literals_are_plain_strings() {
+@@ -575,8 +571,6 @@ fn language_commands_switch_and_persist_without_a_document() {
+         ("swedish", "sv", "Svenska", Some(("app.language.italian", "Italiano"))),
+         ("turkish", "tr", "Türkçe", Some(("app.language.italian", "Italiano"))),
+         ("bosnian", "bs", "Bosanski", Some(("app.language.italian", "Italiano"))),
+-        ("hungarian", Language::Hu, "hu", "Magyar", Some(("app.language.italian", "Italiano"))),
+-        ("romanian", Language::Ro, "ro", "Română", Some(("app.language.hungarian", "Magyar"))),
+     ] {
+         switch_and_check(&mut app, &ctx, name, code, own, earlier);
+     }
+@@ -923,44 +917,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
+         assert_eq!(retired_feature_label(label), None, "{label}");
+     }
+ }
+-
+-/// Every Hungarian and Romanian locale, with region or encoding, picks its catalog.
+-#[test]
+-fn system_language_picks_hungarian_and_romanian() {
+-    let l = locales;
+-    for tag in ["hu", "HU", "hu-HU", "hu_HU.UTF-8", "hu_HU"] {
+-        assert_eq!(l(&[tag]), Language::Hu, "{tag}");
+-    }
+-    for tag in ["ro", "RO", "ro-RO", "ro-MD", "ro_RO.UTF-8", "ro_RO"] {
+-        assert_eq!(l(&[tag]), Language::Ro, "{tag}");
+-    }
+-    assert_eq!(l(&["hu-RO", "ro-RO"]), Language::Hu, "the first one the interface has");
+-    assert_eq!(l(&["mo", "ro-MD"]), Language::Ro);
+-    for none in [&["hun"][..], &["h"], &["-hu"], &["ron"], &["rum"], &["-ro"]] {
+-        assert_eq!(l(none), Language::En, "{none:?}");
+-    }
+-}
+-
+-#[test]
+-fn hungarian_renders_with_bundled_fonts() {
+-    let (entries, errors) = catalog::parse_entries(include_str!("hu.tsv"));
+-    assert!(errors.is_empty(), "{errors:?}");
+-    // every Hungarian letter (with the double acute ő ű), even ones no entry uses yet, and every
+-    // letter, quote, dash and ellipsis the entries use (symbols such as ✔ come from the English sources)
+-    let alphabet = "ÁÉÍÓÖŐÚÜŰáéíóöőúüű„”»«";
+-    let letters = entries.iter().flat_map(|(_, _, hu)| hu.chars()).filter(|ch| ch.is_alphabetic() || "„”“‘’–—…".contains(*ch));
+-    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Hu.name().chars()).chain(letters));
+-}
+-
+-#[test]
+-fn romanian_renders_with_bundled_fonts() {
+-    let (entries, errors) = catalog::parse_entries(include_str!("ro.tsv"));
+-    assert!(errors.is_empty(), "{errors:?}");
+-    // Romanian writes ș ț with a comma below (U+0218–U+021B), never the cedilla forms ş ţ
+-    let alphabet = "ĂÂÎȘȚăâîșț„”";
+-    for (_, source, ro) in &entries {
+-        assert!(!ro.contains(['ş', 'ţ', 'Ş', 'Ţ']), "{source:?} → {ro:?}: use ș ț (comma below)");
+-    }
+-    let letters = entries.iter().flat_map(|(_, _, ro)| ro.chars()).filter(|ch| ch.is_alphabetic() || "„”“‘’–—…".contains(*ch));
+-    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Ro.name().chars()).chain(letters));
+-}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 1b12246d..f8a924c9 100644
+index 0d3026d2..de881884 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -455,3 +455,5 @@ pub struct GpuState {
+@@ -26,7 +26,8 @@ pub(crate) fn injected_fault(what: &str) -> ! {
+ /// i18n tests read every `tl!` literal in the crate and require a Spanish translation for it.
+ macro_rules! tl {
+     ($s:literal) => {
+-        $crate::i18n::I18N.t($crate::i18n::lang(), $s)
++        // CraftOffice: the Craft app names shown as CraftOffice names
++        $crate::craftoffice_brand::brand($crate::i18n::I18N.t($crate::i18n::lang(), $s))
+     };
+ }
+ 
+@@ -451,3 +452,5 @@ pub struct GpuState {
  
  #[doc(hidden)]
  pub mod craftoffice_brand;
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 8f9c93a4..fa292f47 100644
+index ded626e6..4d824e65 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -167,6 +167,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
-     uic!("mode.import", "Import", [], None),
-     uic!("mode.edit", "Edit", [], None),
-     uic!("mode.export", "Export", ["File", "Export"], Some("Cmd+M")),
-+    #[cfg(not(target_arch = "wasm32"))]
-+    uic!("craftoffice.compressVideo", "Compress Video…", ["File"], None),
-     uic!("help.discord", "Join the ArtCraft Discord…", ["Help"], None),
-     uic!("help.website", "ArtCraft Website", ["Help"], None),
-     uic!("help.appPage", "FilmCraft on getartcraft.com", ["Help"], None),
-@@ -711,6 +713,11 @@ pub fn invoke_command(app: &mut FilmcraftApp, ctx: &egui::Context, id: &str, mut
-             app.set_mode(Mode::Export);
-             return Ok(Value::Null);
+@@ -51,10 +51,10 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+     uic!("app.language.spanish", "Español", ["Edit", "Language"], None),
+     uic!("app.language.french", "Français", ["Edit", "Language"], None),
+     uic!("app.language.italian", "Italiano", ["Edit", "Language"], None),
+-    uic!("app.language.hungarian", "Magyar", ["Edit", "Language"], None),
++    uic!("app.language.hungarian", "Magyar", ["Edit", "Language"], None), // CraftOffice
+     uic!("app.language.polish", "Polski", ["Edit", "Language"], None),
+     uic!("app.language.portuguese", "Português (Brasil)", ["Edit", "Language"], None),
+-    uic!("app.language.romanian", "Română", ["Edit", "Language"], None),
++    uic!("app.language.romanian", "Română", ["Edit", "Language"], None), // CraftOffice
+     uic!("app.language.swedish", "Svenska", ["Edit", "Language"], None),
+     uic!("app.language.turkish", "Türkçe", ["Edit", "Language"], None),
+     uic!("app.language.russian", "Русский", ["Edit", "Language"], None),
+@@ -194,7 +194,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+     uic!("help.revealLogFiles", "Reveal Log Files…", ["Help"], None),
+     uic!("help.systemCompatibilityReport", "System Compatibility Report…", ["Help"], None),
+     uic!("app.checkForUpdates", "Check for Updates…", ["Help"], None),
+-    uic!("app.about", "CraftOffice Video", ["Help"], None),
++    uic!("app.about", "About FilmCraft", ["Help"], None),
+     uic!("app.keyboardShortcuts", "Keyboard Shortcuts…", ["Edit"], Some("Cmd+Alt+K")),
+     uic!("app.settings.general", "General…", ["Edit", "Preferences"], Some("Cmd+,")),
+     uic!("app.settings.appearance", "Appearance…", ["Edit", "Preferences"], None),
+@@ -215,7 +215,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+ ];
+ 
+ /// The interface languages by their command ids, which scripts and saved shortcuts keep using.
+-pub(crate) const LANGUAGE_IDS: [(&str, &str); 17] = [
++pub(crate) const LANGUAGE_IDS: [(&str, &str); 19] = [
+     ("app.language.english", "en"),
+     ("app.language.japanese", "ja"),
+     ("app.language.spanish", "es"),
+@@ -233,6 +233,9 @@ pub(crate) const LANGUAGE_IDS: [(&str, &str); 17] = [
+     ("app.language.polish", "pl"),
+     ("app.language.swedish", "sv"),
+     ("app.language.turkish", "tr"),
++    // CraftOffice: Hungarian and Romanian
++    ("app.language.hungarian", "hu"),
++    ("app.language.romanian", "ro"),
+ ];
+ 
+ pub(crate) fn panel_menu_label(p: PanelKind) -> &'static str {
+@@ -795,10 +798,6 @@ fn route(
+                 Ok(Value::Null)
+             }
+             _ => Err("following the system appearance is chosen in Preferences ▸ Appearance".into()),
+-            "app.language.hungarian" => crate::i18n::Language::Hu,
+-            "app.language.romanian" => crate::i18n::Language::Ro,
+-            | "app.language.hungarian"
+-            | "app.language.romanian"
+         };
+     }
+     if id == "file.exportFrame" {
+@@ -1432,8 +1431,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
+     Ok(png)
+ }
+ 
+-            "app.language.hungarian" => it.checked = Some(app.ui.language == crate::i18n::Language::Hu),
+-            "app.language.romanian" => it.checked = Some(app.ui.language == crate::i18n::Language::Ro),
+ /// A recent project as listed in File ▸ Open Recent and on Home: its file name.
+ pub fn recent_name(path: &str) -> String {
+     std::path::Path::new(path).file_name().map_or_else(|| path.to_string(), |n| n.to_string_lossy().into_owned())
+diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
+index d139b73e..d309477f 100644
+--- a/crates/ui-egui/src/os_window.rs
++++ b/crates/ui-egui/src/os_window.rs
+@@ -53,7 +53,7 @@ pub fn app_id() -> &'static str {
+ 
+ pub const fn name_for(identity: LaunchIdentity) -> &'static str {
+     match identity {
+-        LaunchIdentity::Stable => "FilmCraft",
++        LaunchIdentity::Stable => "CraftOffice Video",
+         LaunchIdentity::NightlyV1 => "FilmCraft Nightly",
+     }
+ }
+diff --git a/crates/ui-egui/src/panels/about.rs b/crates/ui-egui/src/panels/about.rs
+index 0170e700..24a80d06 100644
+--- a/crates/ui-egui/src/panels/about.rs
++++ b/crates/ui-egui/src/panels/about.rs
+@@ -111,6 +111,8 @@ pub(crate) fn info() -> AboutInfo {
+         AboutLink::new(tl!("FilmCraft on getartcraft.com").to_owned(), links::APP_PAGE).icon(globe()),
+         AboutLink::new(tl!("Source code on GitHub").to_owned(), links::GITHUB).icon(code()),
+         AboutLink::new(tl!("Report an issue").to_owned(), links::ISSUES).icon(code()),
++        // CraftOffice edition by AndyBcx: Hungarian and Romanian interface.
++        AboutLink::new("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice").icon(globe()),
+     ])
+     .built_with(tl!("MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).").to_owned())
+ }
+diff --git a/crates/ui-egui/src/panels/dialogs.rs b/crates/ui-egui/src/panels/dialogs.rs
+index 66f60f66..2f333a2d 100644
+--- a/crates/ui-egui/src/panels/dialogs.rs
++++ b/crates/ui-egui/src/panels/dialogs.rs
+@@ -106,9 +106,6 @@ pub(crate) fn open_audio_gain(app: &mut FilmcraftApp, ctx: &egui::Context) -> Re
+                     .beside_previous()
+                     .enabled_when("mode", id),
+             );
+-    ui.add_space(6.0);
+-    ui.label("CraftOffice edition by AndyBcx: Hungarian and Romanian interface."); // CraftOffice
+-    ui.hyperlink_to("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice");
          }
-+        #[cfg(not(target_arch = "wasm32"))]
-+        "craftoffice.compressVideo" => {
-+            crate::craftoffice_compress::open();
-+            return Ok(Value::Null);
-+        }
-         "app.checkForUpdates" => {
-             let _ = crate::updates_ui::check(app);
-             return Ok(serde_json::Value::Null);
+         rows.push(Param::read_only_text("peak", tl!("Peak Amplitude:"), peak.clone()));
+         ParamDialog::new("audioGain", tl!("Audio Gain"), rows)

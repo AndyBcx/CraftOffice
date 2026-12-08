@@ -1,100 +1,100 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index dda832542b..ecaa9ff529 100644
+index 5169248e91..a3f6408c7c 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2850,7 +2850,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
+@@ -2824,7 +2824,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
  [[package]]
  name = "ecolor"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "bytemuck",
   "emath",
-@@ -2883,7 +2882,6 @@ dependencies = [
+@@ -2857,7 +2856,6 @@ dependencies = [
  [[package]]
  name = "eframe"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2918,7 +2916,6 @@ dependencies = [
+@@ -2893,7 +2891,6 @@ dependencies = [
  [[package]]
  name = "egui"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "accesskit",
   "ahash",
-@@ -2937,7 +2934,6 @@ dependencies = [
+@@ -2912,7 +2909,6 @@ dependencies = [
  [[package]]
  name = "egui-wgpu"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2956,7 +2952,6 @@ dependencies = [
+@@ -2931,7 +2927,6 @@ dependencies = [
  [[package]]
  name = "egui-winit"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "accesskit_winit",
   "arboard",
-@@ -2981,7 +2976,6 @@ dependencies = [
+@@ -2956,7 +2951,6 @@ dependencies = [
  [[package]]
  name = "egui_extras"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "ahash",
   "egui",
-@@ -2995,7 +2989,6 @@ dependencies = [
+@@ -2970,7 +2964,6 @@ dependencies = [
  [[package]]
  name = "egui_glow"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "bytemuck",
   "egui",
-@@ -3008,7 +3001,6 @@ dependencies = [
+@@ -2983,7 +2976,6 @@ dependencies = [
  [[package]]
  name = "egui_kittest"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "dify",
   "eframe",
-@@ -3034,7 +3026,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+@@ -3009,7 +3001,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
  [[package]]
  name = "emath"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "bytemuck",
  ]
-@@ -3115,7 +3106,6 @@ dependencies = [
+@@ -3090,7 +3081,6 @@ dependencies = [
  [[package]]
  name = "epaint"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -3141,7 +3131,6 @@ dependencies = [
+@@ -3116,7 +3106,6 @@ dependencies = [
  [[package]]
  name = "epaint_default_fonts"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+-source = "git+https://github.com/storytold/egui.git?rev=6efc317490d9aaac118cd7a2bc9471b0a2eca96d#6efc317490d9aaac118cd7a2bc9471b0a2eca96d"
  dependencies = [
   "brotli 9.1.3",
   "brotli-decompressor 6.3.2",
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 09b0909c48..ae38932b65 100644
+index 719f23b2d2..69562a3ac7 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -173,28 +173,6 @@ pub trait LangExt: Sized {
+@@ -170,28 +170,6 @@ pub trait LangExt: Sized {
      fn complete_menus(self) -> bool;
      /// A language by its exact code, if this build offers it.
      fn from_code(code: &str) -> Option<Lang>;
@@ -124,10 +124,10 @@ index 09b0909c48..ae38932b65 100644
      /// unknown, e.g. a code from a newer version) to follow the system locale.
      fn from_pref(pref: &str) -> Lang;
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 0bcb97fb7f..9cda440b94 100644
+index fc1d03f7e4..a5ff5967ba 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11032,3 +11032,1650 @@ breakText	Glyphs	Glifák
+@@ -11037,3 +11037,1650 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -1779,10 +1779,10 @@ index 0bcb97fb7f..9cda440b94 100644
 +	{language} spelling and hyphenation need a Language pack.	A(z) {language} helyesírás-ellenőrzéséhez és elválasztásához nyelvi csomag kell.
 +	{row} swatch	{row} színminta
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..9debd989d1 100644
+index 770fa5da80..81e594d2f5 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -6747,3 +6747,5833 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6747,5838 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -7616,3 +7616,8 @@ index 770fa5da80..9debd989d1 100644
 +	{file}: {error}	{file}: {error}
 +	{language} spelling and hyphenation need a Language pack.	Ortografia și despărțirea în silabe pentru {language} necesită un pachet de limbă.
 +	{row} swatch	Mostră {row}
++	No panel plug-ins installed	Nu este instalat niciun plug-in de panou
++	This plug-in is no longer installed.	Acest plug-in nu mai este instalat.
++	The file is larger than 4 MiB, the most a plug-in panel is given.	Fișierul este mai mare de 4 MiB, maximul primit de un panou de plug-in.
++	Plug-in Panel	Panou plug-in
++	Plug-in Panel Event	Eveniment panou plug-in

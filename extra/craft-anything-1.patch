@@ -1,8 +1,8 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 7428379f..3c75e96e 100644
+index 48c3ac25..ba68b4b3 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -137,3 +137,5 @@ winit = { path = "vendor/winit" }
+@@ -138,3 +138,5 @@ winit = { path = "vendor/winit" }
  # egui-wgpu that filters textures by hand on WARP, which samples them about ten times slower than it loads them.
  # See vendor/egui-wgpu/CRAFT_ANYTHING.md.
  egui-wgpu = { path = "vendor/egui-wgpu" }
@@ -24,77 +24,9 @@ index 431f646d..c5f681fb 100644
  
  /// Match a locale to a registered UI language. An explicit script wins over the region.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu/core.tsv
-similarity index 95%
+similarity index 100%
 rename from crates/ui-egui/src/i18n/hu.tsv
 rename to crates/ui-egui/src/i18n/hu/core.tsv
-index 7a2beb9d..4ca8c5f1 100644
---- a/crates/ui-egui/src/i18n/hu.tsv
-+++ b/crates/ui-egui/src/i18n/hu/core.tsv
-@@ -1487,3 +1487,64 @@ Updated to {version}.	Frissítve erre: {version}.
- Use Releases or your package manager to update this installation.	A telepítés frissítéséhez használd a Kiadásokat vagy a csomagkezelődet.
- You're up to date.	Naprakész vagy.
- {version} is available.	Elérhető: {version}.
-+	Default (its own settings)	Alapértelmezett (saját beállításai)
-+	Couldn't save your settings.	Nem sikerült menteni a beállításaidat.
-+	Text bigger or smaller: Ctrl/⌘ + and Ctrl/⌘ −. Ctrl/⌘ 0 resets it.	Szöveg nagyítása vagy kicsinyítése: Ctrl/⌘ + és Ctrl/⌘ −. A Ctrl/⌘ 0 visszaállítja.
-+	Start fresh	Újrakezdés
-+	This applies once you choose something to recreate above.	Ez akkor lép életbe, ha fent kiválasztod, mit készítsünk újra.
-+	About	Névjegy
-+	{name} can't be kept to only reading, so it isn't asked questions. Ask with Claude Code, or with an AI that has an API key.	A(z) {name} nem korlátozható csak olvasásra, ezért nem kap kérdéseket. Kérdezz a Claude Code-dal vagy API-kulccsal rendelkező MI-vel.
-+	Showing {n}. Use the filter to find the rest.	{n} látható. A többit a szűrővel találod meg.
-+	Copy the version	Verzió másolása
-+	Custom endpoint	Egyéni végpont
-+	Custom LLM endpoint	Egyéni LLM-végpont
-+	Any engine that speaks the OpenAI API, such as llama.cpp, or a hosted service with its key.	Bármely motor, amely az OpenAI API-t beszéli (pl. llama.cpp), vagy egy hosztolt szolgáltatás a kulcsával.
-+	Service	Szolgáltatás
-+	Name	Név
-+	Address	Cím
-+	e.g. Home server	pl. Otthoni szerver
-+	e.g. http://192.168.1.20:8080/v1	pl. http://192.168.1.20:8080/v1
-+	if it needs one	ha kell
-+	model name	modell neve
-+	Custom model	Egyéni modell
-+	Custom model or alias…	Egyéni modell vagy álnév…
-+	Looking for models…	Modellek keresése…
-+	{n} models found	{n} modell található
-+	1 model found	1 modell található
-+	It lists no models yet.	Még nem listáz modellt.
-+	Testing… a model that isn't loaded yet can take a minute	Tesztelés… egy még be nem töltött modell egy percig is eltarthat
-+	Answered in {seconds} s	Válasz {seconds} mp alatt
-+	Answered in {seconds} s: {reply}	Válasz {seconds} mp alatt: {reply}
-+	Installed: {reply}	Telepítve: {reply}
-+	Test	Teszt
-+	Testing…	Tesztelés…
-+	Test an AI	MI tesztelése
-+	Anthropic API	Anthropic API
-+	OpenAI API	OpenAI API
-+	OpenRouter	OpenRouter
-+	Gemini API	Gemini API
-+	Coding agent	Kódoló ügynök
-+	You can add a Claude, ChatGPT or OpenRouter key, a local model (llama.cpp, LM Studio) or an agent you already use, later in Settings → AI. A server by its address goes on the Custom endpoint tab.	Később a Beállítások → MI részben hozzáadhatsz Claude-, ChatGPT- vagy OpenRouter-kulcsot, helyi modellt (llama.cpp, LM Studio) vagy egy már használt ügynököt. Címmel megadott szerver az Egyéni végpont lapra kerül.
-+	Checkpoint	Checkpoint
-+	Workflow	Munkafolyamat
-+	ComfyUI address	ComfyUI-cím
-+	ComfyUI workflow	ComfyUI-munkafolyamat
-+	e.g. http://192.168.1.20:8188	pl. http://192.168.1.20:8188
-+	API-format workflow JSON, optional	API-formátumú munkafolyamat-JSON, nem kötelező
-+	on your server	a szervereden
-+	No key needed; pictures are made on your server.	Nem kell kulcs; a képek a szervereden készülnek.
-+	Test ComfyUI	ComfyUI tesztelése
-+	Looking for checkpoints…	Checkpointok keresése…
-+	{n} checkpoints found	{n} checkpoint található
-+	1 checkpoint found	1 checkpoint található
-+	Needs a ComfyUI address and checkpoint in Settings → Builds. Until then the game is built without them.	ComfyUI-cím és checkpoint kell a Beállítások → Buildek részben. Addig a játék nélkülük készül.
-+	Forget a website sign-in	Webhely-bejelentkezés elfelejtése
-+	Sign in to a website	Bejelentkezés egy webhelyre
-+	Some shared files could not be hard-linked and were copied instead ({size}).	Néhány megosztott fájlt nem lehetett hard linkkel összekapcsolni, ezért másolatként kerültek át ({size}).
-+	This server lists several chat models. Choose one:	Ez a szerver több csevegőmodellt listáz. Válassz egyet:
-+	Choose a model	Válassz modellt
-+	Ghidra is analysing the original. Pausing doesn't stop it, so nothing is lost.	A Ghidra elemzi az eredetit. A szüneteltetés nem állítja le, így semmi sem vész el.
-+	Stop the analysis	Elemzés leállítása
-+	Ghidra stays off for this project until your next request, which starts it again from the beginning. Until then, decompiling uses the built-in engine.	A Ghidra ennél a projektnél kikapcsolva marad a következő kérésedig, amely elölről indítja. Addig a visszafejtés a beépített motort használja.
-+	Stop Ghidra's analysis	A Ghidra elemzésének leállítása
-+	The AI chosen for this project ({saved}) is turned off or no longer set up. {used} builds instead.	A projekthez választott MI ({saved}) ki van kapcsolva vagy már nincs beállítva. Helyette a(z) {used} készíti.
 diff --git a/crates/ui-egui/src/i18n/hu/craftoffice.tsv b/crates/ui-egui/src/i18n/hu/craftoffice.tsv
 new file mode 100644
 index 00000000..421015d9
@@ -249,77 +181,9 @@ index 00000000..421015d9
 +the folder set in Settings → Engines	a Beállítások → Motorok alatt megadott mappa
 +unknown version	ismeretlen verzió
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro/core.tsv
-similarity index 95%
+similarity index 100%
 rename from crates/ui-egui/src/i18n/ro.tsv
 rename to crates/ui-egui/src/i18n/ro/core.tsv
-index 2a5a82e3..e75e3d6a 100644
---- a/crates/ui-egui/src/i18n/ro.tsv
-+++ b/crates/ui-egui/src/i18n/ro/core.tsv
-@@ -1487,3 +1487,64 @@ Updated to {version}.	Actualizat la {version}.
- Use Releases or your package manager to update this installation.	Folosiți Versiuni lansate sau managerul de pachete pentru a actualiza această instalare.
- You're up to date.	Aveți cea mai recentă versiune.
- {version} is available.	{version} este disponibilă.
-+	Default (its own settings)	Implicit (setările proprii)
-+	Couldn't save your settings.	Setările dvs. nu au putut fi salvate.
-+	Text bigger or smaller: Ctrl/⌘ + and Ctrl/⌘ −. Ctrl/⌘ 0 resets it.	Text mai mare sau mai mic: Ctrl/⌘ + și Ctrl/⌘ −. Ctrl/⌘ 0 îl resetează.
-+	Start fresh	Începeți de la zero
-+	This applies once you choose something to recreate above.	Se aplică după ce alegeți mai sus ce să fie recreat.
-+	About	Despre
-+	{name} can't be kept to only reading, so it isn't asked questions. Ask with Claude Code, or with an AI that has an API key.	{name} nu poate fi limitat doar la citire, deci nu i se pun întrebări. Întrebați cu Claude Code sau cu un AI care are o cheie API.
-+	Showing {n}. Use the filter to find the rest.	Se afișează {n}. Folosiți filtrul pentru a le găsi pe celelalte.
-+	Copy the version	Copiere versiune
-+	Custom endpoint	Punct final personalizat
-+	Custom LLM endpoint	Punct final LLM personalizat
-+	Any engine that speaks the OpenAI API, such as llama.cpp, or a hosted service with its key.	Orice motor care vorbește API-ul OpenAI, cum ar fi llama.cpp, sau un serviciu găzduit cu cheia sa.
-+	Service	Serviciu
-+	Name	Nume
-+	Address	Adresă
-+	e.g. Home server	de ex. Server de acasă
-+	e.g. http://192.168.1.20:8080/v1	de ex. http://192.168.1.20:8080/v1
-+	if it needs one	dacă este necesară
-+	model name	numele modelului
-+	Custom model	Model personalizat
-+	Custom model or alias…	Model personalizat sau alias…
-+	Looking for models…	Se caută modele…
-+	{n} models found	{n} modele găsite
-+	1 model found	1 model găsit
-+	It lists no models yet.	Nu listează încă niciun model.
-+	Testing… a model that isn't loaded yet can take a minute	Se testează… un model care nu este încă încărcat poate dura un minut
-+	Answered in {seconds} s	A răspuns în {seconds} s
-+	Answered in {seconds} s: {reply}	A răspuns în {seconds} s: {reply}
-+	Installed: {reply}	Instalat: {reply}
-+	Test	Test
-+	Testing…	Se testează…
-+	Test an AI	Testare AI
-+	Anthropic API	API Anthropic
-+	OpenAI API	API OpenAI
-+	OpenRouter	OpenRouter
-+	Gemini API	API Gemini
-+	Coding agent	Agent de programare
-+	You can add a Claude, ChatGPT or OpenRouter key, a local model (llama.cpp, LM Studio) or an agent you already use, later in Settings → AI. A server by its address goes on the Custom endpoint tab.	Mai târziu, în Setări → AI, puteți adăuga o cheie Claude, ChatGPT sau OpenRouter, un model local (llama.cpp, LM Studio) sau un agent pe care îl folosiți deja. Un server după adresă se adaugă în fila Punct final personalizat.
-+	Checkpoint	Checkpoint
-+	Workflow	Flux de lucru
-+	ComfyUI address	Adresă ComfyUI
-+	ComfyUI workflow	Flux de lucru ComfyUI
-+	e.g. http://192.168.1.20:8188	de ex. http://192.168.1.20:8188
-+	API-format workflow JSON, optional	JSON al fluxului de lucru în format API, opțional
-+	on your server	pe serverul dvs.
-+	No key needed; pictures are made on your server.	Nu este necesară nicio cheie; imaginile sunt create pe serverul dvs.
-+	Test ComfyUI	Testare ComfyUI
-+	Looking for checkpoints…	Se caută checkpointuri…
-+	{n} checkpoints found	{n} checkpointuri găsite
-+	1 checkpoint found	1 checkpoint găsit
-+	Needs a ComfyUI address and checkpoint in Settings → Builds. Until then the game is built without them.	Necesită o adresă ComfyUI și un checkpoint în Setări → Build-uri. Până atunci jocul este construit fără ele.
-+	Forget a website sign-in	Uitare autentificare pe un site web
-+	Sign in to a website	Autentificare pe un site web
-+	Some shared files could not be hard-linked and were copied instead ({size}).	Unele fișiere partajate nu au putut fi legate prin hard link și au fost copiate ({size}).
-+	This server lists several chat models. Choose one:	Acest server listează mai multe modele de chat. Alegeți unul:
-+	Choose a model	Alegeți un model
-+	Ghidra is analysing the original. Pausing doesn't stop it, so nothing is lost.	Ghidra analizează originalul. Pauza nu o oprește, deci nu se pierde nimic.
-+	Stop the analysis	Oprire analiză
-+	Ghidra stays off for this project until your next request, which starts it again from the beginning. Until then, decompiling uses the built-in engine.	Ghidra rămâne oprit pentru acest proiect până la următoarea dvs. cerere, care îl pornește din nou de la început. Până atunci, decompilarea folosește motorul încorporat.
-+	Stop Ghidra's analysis	Oprire analiză Ghidra
-+	The AI chosen for this project ({saved}) is turned off or no longer set up. {used} builds instead.	AI-ul ales pentru acest proiect ({saved}) este dezactivat sau nu mai este configurat. În schimb construiește {used}.
 diff --git a/crates/ui-egui/src/i18n/ro/craftoffice.tsv b/crates/ui-egui/src/i18n/ro/craftoffice.tsv
 new file mode 100644
 index 00000000..3716bdb1

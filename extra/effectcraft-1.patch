@@ -1,5 +1,5 @@
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index c19941cc7..52bf6ad5b 100644
+index 596928ed8..a94a8cc63 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -38,7 +38,7 @@ pub(crate) fn has_arabic_catalog() -> bool {
@@ -11,11 +11,50 @@ index c19941cc7..52bf6ad5b 100644
  
  /// The active interface language: the stored preference when it names a catalog, otherwise `en`
  /// (English is the source of every label and needs no lookup).
+@@ -410,6 +410,9 @@ pub(crate) fn effect_category(children: &[MenuNode], source: &str) -> Option<Str
+ }
+ 
+ const ASSIGN_SHORTCUT: &[(&str, &str, &str)] = &[
++    // CraftOffice: Hungarian and Romanian
++    ("hu", "Billentyűparancs hozzárendelése a(z) „{name}” elrendezéshez", "Billentyűparancs hozzárendelése a(z) „{name}” 3D-nézethez"),
++    ("ro", "Atribuire comandă rapidă la spațiul de lucru „{name}”", "Atribuire comandă rapidă la vizualizarea 3D „{name}”"),
+     ("pl", "Przypisz skrót do obszaru roboczego „{name}”", "Przypisz skrót do widoku 3D „{name}”"),
+     ("cs", "Přiřadit zkratku pracovnímu prostoru „{name}“", "Přiřadit zkratku 3D zobrazení „{name}“"),
+     ("uk", "Призначити скорочення для робочого простору «{name}»", "Призначити скорочення для вигляду 3D «{name}»"),
+@@ -436,28 +439,6 @@ fn assign_shortcut(lang: &str, source: &str, shown: &str) -> Option<String> {
+ pub(crate) fn submenu(app: &EffectcraftApp, source: &str, shown: String) -> String {
+     if let Some(label) = assign_shortcut(language(app), source, &shown) {
+         return label;
+-        "hu" => {
+-            if source == "Assign Shortcut to Workspace" {
+-                if let Some(name) = shown.strip_prefix("Assign Shortcut to “").and_then(|s| s.strip_suffix("” Workspace")) {
+-                    return format!("Billentyűparancs hozzárendelése a(z) „{name}” elrendezéshez");
+-                }
+-            } else if source == "Assign Shortcut to 3D View"
+-                && let Some(name) = shown.strip_prefix("Assign Shortcut to “").and_then(|s| s.strip_suffix('”'))
+-            {
+-                return format!("Billentyűparancs hozzárendelése a(z) „{name}” 3D-nézethez");
+-            }
+-        }
+-        "ro" => {
+-            if source == "Assign Shortcut to Workspace" {
+-                if let Some(name) = shown.strip_prefix("Assign Shortcut to “").and_then(|s| s.strip_suffix("” Workspace")) {
+-                    return format!("Atribuire comandă rapidă la spațiul de lucru „{name}”");
+-                }
+-            } else if source == "Assign Shortcut to 3D View"
+-                && let Some(name) = shown.strip_prefix("Assign Shortcut to “").and_then(|s| s.strip_suffix('”'))
+-            {
+-                return format!("Atribuire comandă rapidă la vizualizarea 3D „{name}”");
+-            }
+-        }
+     }
+     label(app, "", &shown).into()
+ }
 diff --git a/crates/ui-egui/src/i18n/ui.rs b/crates/ui-egui/src/i18n/ui.rs
-index 24aeabb30..76803ea4d 100644
+index 677d9f329..6e7856e73 100644
 --- a/crates/ui-egui/src/i18n/ui.rs
 +++ b/crates/ui-egui/src/i18n/ui.rs
-@@ -11721,6 +11721,96 @@ const HUNGARIAN: &[(&str, &str)] = &[
+@@ -11768,6 +11768,96 @@ const HUNGARIAN: &[(&str, &str)] = &[
      ("Available", "Elérhető"),
      ("Missing", "Hiányzó"),
      ("Filter by footage status", "Szűrés felvételállapot szerint"),
@@ -112,7 +151,7 @@ index 24aeabb30..76803ea4d 100644
  ];
  
  /// Romanian (`ro`) panel, dialog, button and tooltip rows: every English source the other catalogs list.
-@@ -13023,6 +13113,96 @@ const ROMANIAN: &[(&str, &str)] = &[
+@@ -13070,6 +13160,96 @@ const ROMANIAN: &[(&str, &str)] = &[
      ("Available", "Disponibile"),
      ("Missing", "Lipsă"),
      ("Filter by footage status", "Filtrare după starea materialului"),
