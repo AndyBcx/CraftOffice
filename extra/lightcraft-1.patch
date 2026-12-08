@@ -166,8 +166,599 @@ index a1b4eb457..5a8f865ec 100644
                  // the recent libraries to choose from (issue #1290), checked on a worker once shown
                  if launch == Launch::Ask {
                      problem = Some(LibraryProblem::choose_later(&app.ui.settings));
+diff --git a/crates/engine/src/immich.rs b/crates/engine/src/immich.rs
+new file mode 100644
+index 000000000..728e83ae2
+--- /dev/null
++++ b/crates/engine/src/immich.rs
+@@ -0,0 +1,339 @@
++//! CraftOffice: a client for an Immich photo server (<https://immich.app>), so Darkroom can bring a
++//! server album's originals into the library and send exported pictures back.
++//!
++//! - [`Config`]: the server address and API key, kept in `immich.json` in the settings folder
++//!   ([`crate::config::config_dir`]), readable only by the user on Unix.
++//! - [`Client`]: the few REST calls needed — server ping, albums, an album's assets, an asset's
++//!   original, upload, add to album. Every call takes the cancel flag of its activity row.
++//!
++//! The REST API used: `GET /api/server/ping`, `GET /api/albums`, `GET /api/albums/{id}`,
++//! `GET /api/assets/{id}/original`, `POST /api/assets` (multipart), `PUT /api/albums/{id}/assets`,
++//! with the key in the `x-api-key` header. Written for CraftOffice from Immich's public API
++//! documentation; no code of any other client is used.
++
++use std::io::Write;
++use std::path::{Path, PathBuf};
++use std::sync::atomic::AtomicBool;
++use std::time::Duration;
++
++use lightcraft_fetch::http;
++use serde_json::{Value, json};
++
++/// The file in the settings folder that holds the server and key.
++pub const CONFIG_FILE: &str = "immich.json";
++/// Largest JSON answer read (an album listing with many thousands of assets fits).
++const MAX_JSON: usize = 64 * 1024 * 1024;
++
++/// Where the server is and the key it was given.
++#[derive(Debug, Clone, Default, PartialEq, Eq)]
++pub struct Config {
++    /// e.g. `http://192.168.1.20:2283` (no trailing `/api`).
++    pub url: String,
++    pub api_key: String,
++}
++
++impl Config {
++    /// Whether both parts are set.
++    pub fn is_set(&self) -> bool {
++        !self.url.trim().is_empty() && !self.api_key.trim().is_empty()
++    }
++
++    /// The saved configuration (an empty one when there is none or no settings folder).
++    pub fn load() -> Config {
++        crate::config::config_dir().map(|d| Self::load_from(&d.join(CONFIG_FILE))).unwrap_or_default()
++    }
++
++    pub fn load_from(path: &Path) -> Config {
++        let Ok(text) = std::fs::read_to_string(path) else { return Config::default() };
++        let v: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
++        Config {
++            url: v["url"].as_str().unwrap_or_default().to_string(),
++            api_key: v["apiKey"].as_str().unwrap_or_default().to_string(),
++        }
++    }
++
++    /// Save to the settings folder.
++    pub fn save(&self) -> Result<(), String> {
++        let dir = crate::config::config_dir().ok_or("there is no settings folder to keep the Immich key in")?;
++        self.save_to(&dir.join(CONFIG_FILE))
++    }
++
++    /// Save to `path`, replacing it; on Unix only the user can read the file (it holds the key).
++    pub fn save_to(&self, path: &Path) -> Result<(), String> {
++        if let Some(dir) = path.parent() {
++            std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
++        }
++        let text = serde_json::to_string_pretty(&json!({"url": self.url.trim(), "apiKey": self.api_key.trim()})).map_err(|e| e.to_string())?;
++        let tmp = path.with_extension("json.part");
++        {
++            let mut opts = std::fs::OpenOptions::new();
++            opts.write(true).create(true).truncate(true);
++            #[cfg(unix)]
++            {
++                use std::os::unix::fs::OpenOptionsExt;
++                opts.mode(0o600);
++            }
++            let mut f = opts.open(&tmp).map_err(|e| e.to_string())?;
++            f.write_all(text.as_bytes()).map_err(|e| e.to_string())?;
++        }
++        std::fs::rename(&tmp, path).map_err(|e| e.to_string())
++    }
++}
++
++/// An album on the server.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct Album {
++    pub id: String,
++    pub name: String,
++    pub count: u64,
++}
++
++/// A photo or video in an album.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct Asset {
++    pub id: String,
++    pub file_name: String,
++    pub is_video: bool,
++}
++
++/// Talks to one server.
++pub struct Client {
++    base: String,
++    key: String,
++    connect: Duration,
++    stall: Duration,
++}
++
++impl Client {
++    /// A client for `config`; an error when the address isn't an http(s) URL or the key is blank.
++    pub fn new(config: &Config) -> Result<Client, String> {
++        let base = config.url.trim().trim_end_matches('/').trim_end_matches("/api").trim_end_matches('/').to_string();
++        if !(base.starts_with("http://") || base.starts_with("https://")) {
++            return Err("the Immich address must start with http:// or https://".into());
++        }
++        http::Url::parse(&format!("{base}/api/server/ping")).map_err(|e| e.to_string())?;
++        let key = config.api_key.trim().to_string();
++        if key.is_empty() {
++            return Err("an Immich API key is needed (Account Settings ▸ API Keys on the server)".into());
++        }
++        Ok(Client { base, key, connect: Duration::from_secs(10), stall: Duration::from_secs(60) })
++    }
++
++    fn url(&self, path: &str) -> Result<http::Url, String> {
++        http::Url::parse(&format!("{}{path}", self.base)).map_err(|e| e.to_string())
++    }
++
++    fn limits<'a>(&self, cancel: &'a AtomicBool) -> http::Limits<'a> {
++        http::Limits { connect: self.connect, stall: self.stall, cancel, deadline: None }
++    }
++
++    fn send(&self, method: &str, path: &str, body: Option<(&str, &[u8])>, cancel: &AtomicBool) -> Result<http::Response, String> {
++        let url = self.url(path)?;
++        let headers = [("x-api-key", self.key.clone()), ("Accept", "application/json".to_string())];
++        let r = http::request(method, &url, &headers, body, &self.limits(cancel)).map_err(|e| e.to_string())?;
++        match r.status {
++            200..=299 => Ok(r),
++            401 | 403 => Err("the Immich server refused the API key".into()),
++            404 => Err(format!("not found on the Immich server: {path}")),
++            s => Err(format!("the Immich server answered {s} for {path}")),
++        }
++    }
++
++    fn json(&self, method: &str, path: &str, body: Option<&Value>, cancel: &AtomicBool) -> Result<Value, String> {
++        let bytes = body.map(|b| b.to_string().into_bytes());
++        let mut r = self.send(method, path, bytes.as_deref().map(|b| ("application/json", b)), cancel)?;
++        let body = read_all(&mut r, MAX_JSON, &self.limits(cancel))?;
++        if body.is_empty() {
++            return Ok(Value::Null);
++        }
++        serde_json::from_slice(&body).map_err(|e| format!("the Immich server sent something that isn't JSON: {e}"))
++    }
++
++    /// Whether the server answers and takes the key (`/api/server/ping`, then the albums list).
++    pub fn check(&self, cancel: &AtomicBool) -> Result<(), String> {
++        let pong = self.json("GET", "/api/server/ping", None, cancel)?;
++        if pong["res"] != "pong" {
++            return Err("this address doesn't answer like an Immich server".into());
++        }
++        self.albums(cancel).map(|_| ())
++    }
++
++    /// The albums the key can see, sorted by name.
++    pub fn albums(&self, cancel: &AtomicBool) -> Result<Vec<Album>, String> {
++        let v = self.json("GET", "/api/albums", None, cancel)?;
++        let mut albums: Vec<Album> = v
++            .as_array()
++            .ok_or("the Immich server sent no album list")?
++            .iter()
++            .filter_map(|a| {
++                Some(Album {
++                    id: a["id"].as_str()?.to_string(),
++                    name: a["albumName"].as_str().unwrap_or_default().to_string(),
++                    count: a["assetCount"].as_u64().unwrap_or(0),
++                })
++            })
++            .collect();
++        albums.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
++        Ok(albums)
++    }
++
++    /// An album's assets.
++    pub fn album_assets(&self, album: &str, cancel: &AtomicBool) -> Result<Vec<Asset>, String> {
++        check_id(album)?;
++        let v = self.json("GET", &format!("/api/albums/{album}"), None, cancel)?;
++        Ok(v["assets"]
++            .as_array()
++            .map(|a| {
++                a.iter()
++                    .filter_map(|x| {
++                        Some(Asset {
++                            id: x["id"].as_str()?.to_string(),
++                            file_name: x["originalFileName"].as_str().unwrap_or("photo").to_string(),
++                            is_video: x["type"].as_str() == Some("VIDEO"),
++                        })
++                    })
++                    .collect()
++            })
++            .unwrap_or_default())
++    }
++
++    /// Download `asset`'s original into `dir` under its original file name (an existing file of
++    /// that name and size is kept as it is; another one of that name gets a numbered name).
++    /// Written to a `.part` file first, so a cancelled download leaves no broken photo.
++    pub fn download_original(&self, asset: &Asset, dir: &Path, cancel: &AtomicBool) -> Result<PathBuf, String> {
++        check_id(&asset.id)?;
++        let mut r = self.send("GET", &format!("/api/assets/{}/original", asset.id), None, cancel)?;
++        let name = safe_file_name(&asset.file_name);
++        let mut target = dir.join(&name);
++        if let (Ok(meta), Some(len)) = (std::fs::metadata(&target), r.content_length())
++            && meta.len() == len
++        {
++            return Ok(target);
++        }
++        let mut n = 1;
++        while target.exists() {
++            let (stem, ext) = name.rsplit_once('.').map_or((name.as_str(), ""), |(s, e)| (s, e));
++            target = dir.join(if ext.is_empty() { format!("{stem} ({n})") } else { format!("{stem} ({n}).{ext}") });
++            n += 1;
++        }
++        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
++        let part = target.with_file_name(format!("{}.part", target.file_name().map(|f| f.to_string_lossy()).unwrap_or_default()));
++        let result = (|| {
++            let mut f = std::fs::File::create(&part).map_err(|e| e.to_string())?;
++            let mut buf = vec![0u8; 256 * 1024];
++            let limits = self.limits(cancel);
++            loop {
++                let n = r.read(&mut buf, &limits).map_err(|e| e.to_string())?;
++                if n == 0 {
++                    break;
++                }
++                f.write_all(buf.get(..n).unwrap_or_default()).map_err(|e| e.to_string())?;
++            }
++            f.sync_all().map_err(|e| e.to_string())
++        })();
++        match result {
++            Ok(()) => std::fs::rename(&part, &target).map_err(|e| e.to_string()).map(|()| target),
++            Err(e) => {
++                let _ = std::fs::remove_file(&part);
++                Err(e)
++            }
++        }
++    }
++
++    /// Upload the file at `path`; the new (or, for a duplicate, the existing) asset's id.
++    pub fn upload(&self, path: &Path, cancel: &AtomicBool) -> Result<String, String> {
++        let data = std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?;
++        let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "photo.jpg".into());
++        let modified = std::fs::metadata(path).and_then(|m| m.modified()).ok();
++        let stamp = modified.map(rfc3339).unwrap_or_else(|| "1970-01-01T00:00:00.000Z".into());
++        let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_nanos());
++        let boundary = format!("craftoffice-{:x}-{:x}", nanos, data.len());
++        let mut body = Vec::with_capacity(data.len() + 1024);
++        let field = |body: &mut Vec<u8>, k: &str, v: &str| {
++            body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n").as_bytes());
++        };
++        field(&mut body, "deviceAssetId", &format!("craftoffice-{}-{}", name, data.len()));
++        field(&mut body, "deviceId", "CraftOffice Darkroom");
++        field(&mut body, "fileCreatedAt", &stamp);
++        field(&mut body, "fileModifiedAt", &stamp);
++        let quoted = name.replace(['"', '\r', '\n'], "_");
++        body.extend_from_slice(
++            format!("--{boundary}\r\nContent-Disposition: form-data; name=\"assetData\"; filename=\"{quoted}\"\r\nContent-Type: application/octet-stream\r\n\r\n").as_bytes(),
++        );
++        body.extend_from_slice(&data);
++        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
++        let kind = format!("multipart/form-data; boundary={boundary}");
++        let mut r = self.send("POST", "/api/assets", Some((&kind, &body)), cancel)?;
++        let answer = read_all(&mut r, MAX_JSON, &self.limits(cancel))?;
++        let v: Value = serde_json::from_slice(&answer).map_err(|e| format!("unexpected upload answer: {e}"))?;
++        v["id"].as_str().map(str::to_string).ok_or_else(|| "the Immich server sent no asset id for the upload".into())
++    }
++
++    /// Put `assets` into `album` (assets already in it are left as they are).
++    pub fn add_to_album(&self, album: &str, assets: &[String], cancel: &AtomicBool) -> Result<(), String> {
++        check_id(album)?;
++        if assets.is_empty() {
++            return Ok(());
++        }
++        self.json("PUT", &format!("/api/albums/{album}/assets"), Some(&json!({"ids": assets})), cancel).map(|_| ())
++    }
++}
++
++/// Immich ids are UUIDs: anything else is refused before it reaches a URL path.
++fn check_id(id: &str) -> Result<(), String> {
++    if !id.is_empty() && id.len() <= 64 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') {
++        Ok(())
++    } else {
++        Err(format!("not an Immich id: {id}"))
++    }
++}
++
++/// A file name from the server, made safe for the local disk (no folders, no reserved characters).
++pub fn safe_file_name(name: &str) -> String {
++    let base = name.rsplit(['/', '\\']).next().unwrap_or_default();
++    let clean: String = base.chars().map(|c| if c.is_control() || matches!(c, '<' | '>' | ':' | '"' | '|' | '?' | '*') { '_' } else { c }).collect();
++    let clean = clean.trim().trim_matches('.').to_string();
++    if clean.is_empty() { "photo".into() } else { clean }
++}
++
++/// The folder an album's originals go to: `<root>/<album name made safe>`.
++pub fn album_folder(root: &Path, album_name: &str) -> PathBuf {
++    root.join(safe_file_name(&album_name.replace(['/', '\\'], "-")))
++}
++
++fn read_all(r: &mut http::Response, max: usize, limits: &http::Limits) -> Result<Vec<u8>, String> {
++    let mut out = Vec::new();
++    let mut buf = [0u8; 64 * 1024];
++    loop {
++        let n = r.read(&mut buf, limits).map_err(|e| e.to_string())?;
++        if n == 0 {
++            return Ok(out);
++        }
++        if out.len().saturating_add(n) > max {
++            return Err("the Immich server's answer is too large".into());
++        }
++        out.extend_from_slice(buf.get(..n).unwrap_or_default());
++    }
++}
++
++/// `t` as an RFC 3339 UTC time with milliseconds.
++fn rfc3339(t: std::time::SystemTime) -> String {
++    let secs = t.duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
++    let days = secs.div_euclid(86_400);
++    let rem = secs.rem_euclid(86_400);
++    // civil-from-days (Howard Hinnant's algorithm)
++    let z = days + 719_468;
++    let era = z.div_euclid(146_097);
++    let doe = z - era * 146_097;
++    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
++    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
++    let mp = (5 * doy + 2) / 153;
++    let d = doy - (153 * mp + 2) / 5 + 1;
++    let m = if mp < 10 { mp + 3 } else { mp - 9 };
++    let y = yoe + era * 400 + i64::from(m <= 2);
++    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}.000Z", rem / 3600, rem % 3600 / 60, rem % 60)
++}
++
++#[cfg(test)]
++#[path = "immich_tests.rs"]
++mod tests;
+diff --git a/crates/engine/src/immich_tests.rs b/crates/engine/src/immich_tests.rs
+new file mode 100644
+index 000000000..c6401c382
+--- /dev/null
++++ b/crates/engine/src/immich_tests.rs
+@@ -0,0 +1,180 @@
++//! CraftOffice: the Immich client against a small fake server on 127.0.0.1.
++
++use super::*;
++use std::io::{BufRead, BufReader, Read};
++use std::net::TcpListener;
++use std::sync::{Arc, Mutex};
++
++/// One request the fake server saw: method, path, headers (lower-case names), body.
++type Seen = (String, String, Vec<(String, String)>, Vec<u8>);
++
++/// Serve `n` requests with `answer(method, path) -> (status, body)`, recording them.
++fn server(n: usize, answer: fn(&str, &str) -> (u16, Vec<u8>)) -> (String, Arc<Mutex<Vec<Seen>>>, std::thread::JoinHandle<()>) {
++    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
++    let port = listener.local_addr().unwrap().port();
++    let seen = Arc::new(Mutex::new(Vec::new()));
++    let log = seen.clone();
++    let h = std::thread::spawn(move || {
++        for _ in 0..n {
++            let (s, _) = listener.accept().unwrap();
++            let mut r = BufReader::new(s.try_clone().unwrap());
++            let mut line = String::new();
++            r.read_line(&mut line).unwrap();
++            let mut parts = line.split_whitespace();
++            let (method, path) = (parts.next().unwrap().to_string(), parts.next().unwrap().to_string());
++            let mut headers = Vec::new();
++            loop {
++                let mut h = String::new();
++                r.read_line(&mut h).unwrap();
++                let h = h.trim_end();
++                if h.is_empty() {
++                    break;
++                }
++                let (k, v) = h.split_once(':').unwrap();
++                headers.push((k.trim().to_ascii_lowercase(), v.trim().to_string()));
++            }
++            let len = headers.iter().find(|(k, _)| k == "content-length").map_or(0, |(_, v)| v.parse::<usize>().unwrap());
++            let mut body = vec![0u8; len];
++            r.read_exact(&mut body).unwrap();
++            let (status, out) = answer(&method, &path);
++            log.lock().unwrap().push((method, path, headers, body));
++            let mut s = s;
++            let head = format!("HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", out.len());
++            s.write_all(head.as_bytes()).unwrap();
++            s.write_all(&out).unwrap();
++        }
++    });
++    (format!("http://127.0.0.1:{port}"), seen, h)
++}
++
++const ALBUM: &str = "0b7a3f2e-1111-4222-8333-444455556666";
++const ASSET: &str = "aa7a3f2e-1111-4222-8333-444455556666";
++
++fn answers(method: &str, path: &str) -> (u16, Vec<u8>) {
++    let body = match (method, path) {
++        ("GET", "/api/server/ping") => json!({"res": "pong"}),
++        ("GET", "/api/albums") => json!([
++            {"id": ALBUM, "albumName": "Nyaralás 2026", "assetCount": 2},
++            {"id": "bb7a3f2e-1111-4222-8333-444455556666", "albumName": "anyu", "assetCount": 0},
++        ]),
++        ("GET", p) if p == format!("/api/albums/{ALBUM}") => json!({"assets": [
++            {"id": ASSET, "originalFileName": "DSC_0001.NEF", "type": "IMAGE"},
++            {"id": "cc7a3f2e-1111-4222-8333-444455556666", "originalFileName": "clip.mp4", "type": "VIDEO"},
++        ]}),
++        ("GET", p) if p == format!("/api/assets/{ASSET}/original") => return (200, b"RAWDATA".to_vec()),
++        ("POST", "/api/assets") => json!({"id": ASSET, "status": "created"}),
++        ("PUT", p) if p == format!("/api/albums/{ALBUM}/assets") => json!([{"id": ASSET, "success": true}]),
++        _ => return (404, Vec::new()),
++    };
++    (200, body.to_string().into_bytes())
++}
++
++fn client(url: &str) -> Client {
++    Client::new(&Config { url: format!("{url}/api/"), api_key: "secret-key".into() }).unwrap()
++}
++
++#[test]
++fn lists_albums_and_assets_with_the_key() {
++    let (url, seen, h) = server(3, answers);
++    let c = client(&url);
++    let stop = AtomicBool::new(false);
++    c.check(&stop).unwrap();
++    let albums = c.albums(&AtomicBool::new(false)).ok();
++    h.join().unwrap();
++    // check() made two calls, albums() a third
++    let albums = albums.unwrap();
++    assert_eq!(albums.iter().map(|a| a.name.as_str()).collect::<Vec<_>>(), ["anyu", "Nyaralás 2026"], "sorted by name, case-blind");
++    assert_eq!(albums[1].count, 2);
++    let seen = seen.lock().unwrap();
++    assert!(seen.iter().all(|(_, _, hs, _)| hs.iter().any(|(k, v)| k == "x-api-key" && v == "secret-key")), "every call carries the key");
++    let (url, _, h) = server(1, answers);
++    let assets = client(&url).album_assets(ALBUM, &stop).unwrap();
++    h.join().unwrap();
++    assert_eq!(assets.len(), 2);
++    assert_eq!(assets[0].file_name, "DSC_0001.NEF");
++    assert!(assets[1].is_video);
++}
++
++#[test]
++fn downloads_an_original_without_leaving_a_part_file() {
++    let dir = std::env::temp_dir().join(format!("co-immich-dl-{}", std::process::id()));
++    let _ = std::fs::remove_dir_all(&dir);
++    let asset = Asset { id: ASSET.into(), file_name: "../evil/DSC_0001.NEF".into(), is_video: false };
++    let (url, _, h) = server(2, answers);
++    let c = client(&url);
++    let stop = AtomicBool::new(false);
++    let p = c.download_original(&asset, &dir, &stop).unwrap();
++    assert_eq!(p, dir.join("DSC_0001.NEF"), "only the file name is used");
++    assert_eq!(std::fs::read(&p).unwrap(), b"RAWDATA");
++    // the same file again is kept, not downloaded under a second name
++    let again = c.download_original(&asset, &dir, &stop).unwrap();
++    h.join().unwrap();
++    assert_eq!(again, p);
++    let names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
++    assert_eq!(names.len(), 1, "{names:?}");
++    let _ = std::fs::remove_dir_all(&dir);
++}
++
++#[test]
++fn uploads_a_file_as_multipart_and_adds_it_to_the_album() {
++    let dir = std::env::temp_dir().join(format!("co-immich-up-{}", std::process::id()));
++    std::fs::create_dir_all(&dir).unwrap();
++    let file = dir.join("kesz.jpg");
++    std::fs::write(&file, b"JPEGBYTES").unwrap();
++    let (url, seen, h) = server(2, answers);
++    let c = client(&url);
++    let stop = AtomicBool::new(false);
++    let id = c.upload(&file, &stop).unwrap();
++    c.add_to_album(ALBUM, &[id.clone()], &stop).unwrap();
++    h.join().unwrap();
++    assert_eq!(id, ASSET);
++    let seen = seen.lock().unwrap();
++    let (m, p, hs, body) = &seen[0];
++    assert_eq!((m.as_str(), p.as_str()), ("POST", "/api/assets"));
++    let kind = &hs.iter().find(|(k, _)| k == "content-type").unwrap().1;
++    assert!(kind.starts_with("multipart/form-data; boundary="), "{kind}");
++    let text = String::from_utf8_lossy(body);
++    for part in ["name=\"deviceAssetId\"", "name=\"deviceId\"", "name=\"fileCreatedAt\"", "filename=\"kesz.jpg\"", "JPEGBYTES"] {
++        assert!(text.contains(part), "{part} in {text}");
++    }
++    let (m, _, _, body) = &seen[1];
++    assert_eq!(m, "PUT");
++    assert_eq!(serde_json::from_slice::<Value>(body).unwrap(), json!({"ids": [ASSET]}));
++    let _ = std::fs::remove_dir_all(&dir);
++}
++
++#[test]
++fn a_refused_key_and_bad_input_are_clear_errors() {
++    let (url, _, h) = server(1, |_, _| (401, Vec::new()));
++    let e = client(&url).albums(&AtomicBool::new(false)).unwrap_err();
++    h.join().unwrap();
++    assert!(e.contains("refused the API key"), "{e}");
++    assert!(Client::new(&Config { url: "ftp://x".into(), api_key: "k".into() }).is_err());
++    assert!(Client::new(&Config { url: "http://x:2283".into(), api_key: " ".into() }).is_err());
++    let c = Client::new(&Config { url: "http://127.0.0.1:9".into(), api_key: "k".into() }).unwrap();
++    assert!(c.album_assets("../../etc", &AtomicBool::new(false)).unwrap_err().contains("not an Immich id"));
++}
++
++#[test]
++fn config_round_trips_and_is_private() {
++    let dir = std::env::temp_dir().join(format!("co-immich-cfg-{}", std::process::id()));
++    let path = dir.join(CONFIG_FILE);
++    let cfg = Config { url: " http://nas:2283 ".into(), api_key: "abc".into() };
++    cfg.save_to(&path).unwrap();
++    assert_eq!(Config::load_from(&path), Config { url: "http://nas:2283".into(), api_key: "abc".into() });
++    #[cfg(unix)]
++    {
++        use std::os::unix::fs::PermissionsExt;
++        assert_eq!(std::fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
++    }
++    assert_eq!(Config::load_from(&dir.join("missing.json")), Config::default());
++    let _ = std::fs::remove_dir_all(&dir);
++}
++
++#[test]
++fn file_names_and_times() {
++    assert_eq!(safe_file_name("a/b\\c:d?.jpg"), "c_d_.jpg");
++    assert_eq!(safe_file_name(".."), "photo");
++    assert_eq!(album_folder(Path::new("/x"), "Nyár/2026"), Path::new("/x").join("Nyár-2026"));
++    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
++}
+diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
+index ceace91c9..2b62bcc72 100644
+--- a/crates/engine/src/lib.rs
++++ b/crates/engine/src/lib.rs
+@@ -50,6 +50,8 @@ mod focus_scan;
+ pub mod fonts;
+ pub mod guard;
+ pub mod import;
++#[cfg(not(target_arch = "wasm32"))]
++pub mod immich;
+ mod import_move;
+ pub mod lens_profiles;
+ pub mod lensfun_download;
+diff --git a/crates/fetch/src/http.rs b/crates/fetch/src/http.rs
+index 9f9ce55e9..36655cbd6 100644
+--- a/crates/fetch/src/http.rs
++++ b/crates/fetch/src/http.rs
+@@ -483,12 +483,22 @@ const TRUNCATED: &str = "the connection closed without a TLS close_notify: the r
+ /// `headers` replaces the default `LightCraft/<version>` (it is sent once either way: the OSM tile
+ /// policy asks for one distinct User-Agent).
+ pub fn get(url: &Url, headers: &[(&str, String)], limits: &Limits) -> Result<Response, HttpError> {
++    request("GET", url, headers, None, limits)
++}
++
++/// CraftOffice: send `method url` with extra `headers` and an optional body (its content type
++/// and bytes, sent with a Content-Length), and read the status line and headers, as [`get`].
++/// For small API calls (the Immich client); `method` is one of GET, POST, PUT, DELETE.
++pub fn request(method: &str, url: &Url, headers: &[(&str, String)], body: Option<(&str, &[u8])>, limits: &Limits) -> Result<Response, HttpError> {
++    if !matches!(method, "GET" | "POST" | "PUT" | "DELETE") {
++        return Err(HttpError::BadUrl(format!("unsupported method {method}")));
++    }
+     // `path` and `host` are public fields: nothing that could end the request line or a header may reach the wire
+     let plain = |s: &str| !s.bytes().any(|b| b <= 0x20 || b == 0x7f);
+     if !url.path.starts_with('/') || !plain(&url.path) || !plain(&url.host) {
+         return Err(HttpError::BadUrl("the path must start with '/', and the host and path must have no space or control character".into()));
+     }
+-    let mut req = format!("GET {} HTTP/1.1\r\nHost: {}\r\n", url.path, url.host_header());
++    let mut req = format!("{method} {} HTTP/1.1\r\nHost: {}\r\n", url.path, url.host_header());
+     if !headers.iter().any(|(k, _)| k.eq_ignore_ascii_case("user-agent")) {
+         req.push_str(&format!("User-Agent: LightCraft/{}\r\n", env!("CARGO_PKG_VERSION")));
+     }
+@@ -499,9 +509,18 @@ pub fn get(url: &Url, headers: &[(&str, String)], limits: &Limits) -> Result<Res
+         }
+         req.push_str(&format!("{k}: {v}\r\n"));
+     }
++    if let Some((kind, bytes)) = body {
++        if kind.chars().any(|c| c == '\r' || c == '\n') {
++            return Err(HttpError::BadUrl("content type with a line break".into()));
++        }
++        req.push_str(&format!("Content-Type: {kind}\r\nContent-Length: {}\r\n", bytes.len()));
++    }
+     req.push_str("\r\n");
+     let mut stream = Stream::connect(url, limits)?;
+     stream.write_all(req.as_bytes(), limits)?;
++    if let Some((_, bytes)) = body {
++        stream.write_all(bytes, limits)?;
++    }
+     let mut conn = Conn { stream, buf: Vec::new(), pos: 0 };
+     let status_line = conn.line(MAX_HEAD, limits)?;
+     let mut parts = status_line.split_whitespace();
 diff --git a/crates/ui-egui/locales/hu-formats.json b/crates/ui-egui/locales/hu-formats.json
-index b421a0aa2..fa5bb0580 100644
+index b421a0aa2..b53aa93b2 100644
 --- a/crates/ui-egui/locales/hu-formats.json
 +++ b/crates/ui-egui/locales/hu-formats.json
 @@ -8,18 +8,21 @@
@@ -228,13 +819,26 @@ index b421a0aa2..fa5bb0580 100644
    "Bring photos in with File › Import Photos… ({keys}).": "Fotók behozása: Fájl › Fotók importálása… ({keys}).",
    "Build 1:1 Previews ({scope})": "1:1 előnézetek készítése ({scope})",
    "Build Smart Previews ({scope})": "Intelligens előnézetek készítése ({scope})",
-@@ -103,24 +115,32 @@
+@@ -60,6 +72,7 @@
+   "Click {}:1": "Kattintás: {}:1",
+   "Collapse {name}": "{name} összecsukása",
+   "Color space: Rec. 2020 {curve} (HDR AVIF)": "Színtér: Rec. 2020 {curve} (HDR AVIF)",
++  "Connected to Immich: {n} albums": "Kapcsolódva az Immichhez: {n} album",
+   "Could not read {name}: {e}": "{name} nem olvasható: {e}",
+   "Couldn't open the editor: {e}": "Nem sikerült megnyitni a szerkesztőt: {e}",
+   "Create Keyword Tag Inside “{name}”…": "Kulcsszócímke létrehozása ebben: „{name}”…",
+@@ -103,24 +116,37 @@
    "Focus {:.0}": "Élesség {:.0}",
    "Folder “{}” (and its subfolders)": "„{}” mappa (és almappái)",
    "Found {n} missing photo{}; {left} still missing{unsure}": "{n} hiányzó fotó megtalálva{:.0}; még hiányzik: {left}{unsure}",
 +  "Group of {n} photos, {selected} selected": "{n} fotóból álló csoport, {selected} kijelölve",
 +  "Group {n} of {m}: match {mode}, {count} inside. Move with the arrow keys": "{n}. csoport / {m}: egyezés: {mode}, {count} benne. Mozgatás a nyílbillentyűkkel",
    "Healed {n} dust spot{}": "{n} porfolt javítva{:.0}",
++  "Immich: {e}": "Immich: {e}",
++  "Immich: {n} photos imported": "Immich: {n} fotó importálva",
++  "Immich: {n} photos imported, {failed} could not be downloaded": "Immich: {n} fotó importálva, {failed} nem tölthető le",
++  "Immich: {n} pictures uploaded": "Immich: {n} kép feltöltve",
++  "Immich: {n} pictures uploaded, {failed} failed": "Immich: {n} kép feltöltve, {failed} sikertelen",
    "Import cancelled · {} photo{} added": "Importálás megszakítva · {} fotó hozzáadva{:.0}",
    "Import failed: {e}": "Az importálás sikertelen: {e}",
    "Import photos with File → Import Photos… ({}), or drop them here": "Importálj fotókat: Fájl → Fotók importálása… ({}), vagy húzd ide őket",
@@ -261,7 +865,7 @@ index b421a0aa2..fa5bb0580 100644
    "LightCraft can correct distortion and vignetting for many lenses using the open lens database (lensfun, about {size} MB).": "A LightCraft számos objektív torzítását és vignettálását tudja javítani a nyílt objektív-adatbázissal (lensfun, kb. {size} MB).",
    "LightCraft can't decode this raw variant yet ({}). You're editing the camera's embedded JPEG preview, which already includes the camera's picture style (e.g. Monochrome) and white balance.": "A LightCraft ezt a RAW-változatot még nem tudja dekódolni ({}). A fényképezőgép beágyazott JPEG-előnézetét szerkeszted, amely már tartalmazza a gép képstílusát (pl. Monokróm) és fehéregyensúlyát.",
    "LightCraft could not open its window: {e}": "A LightCraft nem tudta megnyitni az ablakát: {e}",
-@@ -138,14 +158,20 @@
+@@ -138,14 +164,20 @@
    "Lightroom import failed: {e}{warning}": "A Lightroom-importálás sikertelen: {e}{warning}",
    "Lightroom inspection failed: {e}{warning}": "A Lightroom-vizsgálat sikertelen: {e}{warning}",
    "Listing folders — folders: {folders}, files: {files}": "Mappák listázása – mappák: {folders}, fájlok: {files}",
@@ -282,7 +886,7 @@ index b421a0aa2..fa5bb0580 100644
    "Moved {n} photo{} to “{}”. Edit → Undo moves them back.": "{n} fotó{0:.0} áthelyezve ide: „{1}”. A Szerkesztés → Visszavonás visszateszi őket.",
    "Moved {} photo(s)": "{} fotó áthelyezve",
    "Moved; {} photo(s) relinked": "Áthelyezve; {} fotó újracsatolva",
-@@ -179,7 +205,9 @@
+@@ -179,7 +211,9 @@
    "Remove “{}” from Favorites": "„{}” eltávolítása a Kedvencekből",
    "Removed from {}": "Eltávolítva innen: {}",
    "Removed {what} from {name}": "{what} eltávolítva innen: {name}",
@@ -292,7 +896,7 @@ index b421a0aa2..fa5bb0580 100644
    "Rename {n} Photos…": "{n} fotó átnevezése…",
    "Rename “{name}”": "„{name}” átnevezése",
    "Renames {n} face{} across the library. The files are not changed.": "{n} arcot nevez át a könyvtárban{:.0}. A fájlok nem változnak.",
-@@ -191,17 +219,22 @@
+@@ -191,17 +225,22 @@
    "Restore {}": "{} visszaállítása",
    "Restore {} Photo{}": "{} fotó visszaállítása{:.0}",
    "Restored {} photo{} from Recently Deleted": "{} fotó visszaállítva a Nemrég törölt közül{:.0}",
@@ -315,7 +919,7 @@ index b421a0aa2..fa5bb0580 100644
    "Tagged {n} photo{} from the tracklog": "{n} fotó helycímkézve a nyomvonalból{:.0}",
    "Template preview: {name}": "Sablon előnézete: {name}",
    "The SAM 3 download failed: {e}": "A SAM 3 letöltése sikertelen: {e}",
-@@ -210,6 +243,7 @@
+@@ -210,6 +249,7 @@
    "The lens database is not installed (about {size} MB).": "Az objektív-adatbázis nincs telepítve (kb. {size} MB).",
    "There is a keyword set “{name}” already": "Már van „{name}” nevű kulcsszókészlet",
    "There is a “{name}” at the top level already. Merge the two?": "A legfelső szinten már van „{name}”. Egyesíted a kettőt?",
@@ -323,7 +927,7 @@ index b421a0aa2..fa5bb0580 100644
    "Trained on: {provenance}": "Tanítva ezen: {provenance}",
    "Undo {}": "Visszavonás: {}",
    "Unknown tag{s} {} stay{} as typed (see Tags)": "Az ismeretlen címkék{s:.0} ({}) beírt formában maradnak{:.0} (lásd: Címkék)",
-@@ -224,13 +258,16 @@
+@@ -224,13 +264,16 @@
    "Working on {what} for {} photos…": "{what} feldolgozása {} fotóhoz…",
    "XMP adjustments were not imported for {path}: {fields}.": "Az XMP-korrekciók nem lettek importálva ennél: {path}: {fields}.",
    "XMP profile \"{profile}\" was not applied for {path}; colors may differ from Lightroom.": "A(z) „{profile}” XMP-profil nem lett alkalmazva ennél: {path}; a színek eltérhetnek a Lightroomtól.",
@@ -340,7 +944,7 @@ index b421a0aa2..fa5bb0580 100644
    "{count} more warnings.": "További {count} figyelmeztetés.",
    "{count} smart preview{} · {:.1} MB": "{count} intelligens előnézet{0:.0} · {1:.1} MB",
    "{done} of {total}": "{done} / {total}",
-@@ -249,26 +286,34 @@
+@@ -249,26 +292,34 @@
    "{month}": "{month:02}.",
    "{month} {year}": "{year}. {month:02}.",
    "{msg} ({failed} failed)": "{msg} ({failed} sikertelen)",
@@ -375,7 +979,7 @@ index b421a0aa2..fa5bb0580 100644
    "{n} originals opened in the other editor": "{n} eredeti megnyitva a másik szerkesztőben",
    "{n} pages": "{n} oldal",
    "{n} photos": "{n} fotó",
-@@ -276,6 +321,7 @@
+@@ -276,6 +327,7 @@
    "{n} photos in view · {slides} slides · {time}": "{n} fotó a nézetben · {slides} dia · {time}",
    "{n} photos in {} are hidden by the filters above": "{} {n} fotóját elrejtik a fenti szűrők",
    "{n} photos opened for editing; each is stacked with its original": "{n} fotó megnyitva szerkesztésre; mindegyik kötegben van az eredetijével",
@@ -383,7 +987,7 @@ index b421a0aa2..fa5bb0580 100644
    "{n} photo{}": "{n} fotó{:.0}",
    "{n} photo{} in view · {slides} slide{} · {time}": "{n} fotó a nézetben · {slides} dia · {time}{:.0}{:.0}",
    "{n} photo{} match · updates automatically as photos change": "{n} fotó egyezik{:.0} · automatikusan frissül, ahogy a fotók változnak",
-@@ -284,6 +330,7 @@
+@@ -284,6 +336,7 @@
    "{n} raws can now be developed from their raw data": "{n} RAW most már a nyers adataiból hívható elő",
    "{n} selected photos · {pages} pages": "{n} kijelölt fotó · {pages} oldal",
    "{n} selected photo{} · {pages} page{}": "{n} kijelölt fotó · {pages} oldal{:.0}{:.0}",
@@ -391,7 +995,7 @@ index b421a0aa2..fa5bb0580 100644
    "{n} similar photo{} · View ▸ Clear Filters to see all": "{n} hasonló fotó{:.0} · Nézet › Szűrők törlése az összeshez",
    "{n} tasks are still running: {names}. Quitting stops them.": "{n} feladat még fut: {names}. A kilépés leállítja őket.",
    "{n} {noun}": "{n} {noun}",
-@@ -292,10 +339,12 @@
+@@ -292,10 +345,12 @@
    "{pid} (missing)": "{pid} (hiányzik)",
    "{sel_n} selected · {counted}": "{sel_n} kijelölve · {counted}",
    "{size} GB": "{size} GB",
@@ -404,7 +1008,7 @@ index b421a0aa2..fa5bb0580 100644
    "{verb} {n} Photo{}": "{verb}: {n} fotó{:.0}",
    "{weekday}, {day}": "{day}., {weekday}",
    "{weekday}, {day} {month} {year}": "{year}. {month:02}. {day:02}., {weekday}",
-@@ -317,6 +366,7 @@
+@@ -317,6 +372,7 @@
    "{} label (click more labels to show any of them)": "{} címke (több címkére kattintva bármelyiket mutatja)",
    "{} of 4 guides — drag along lines that should be vertical or horizontal.": "{} / 4 segédvonal – húzd végig olyan vonalakon, amelyeknek függőlegesnek vagy vízszintesnek kell lenniük.",
    "{} of {} from {host}": "{} / {} innen: {host}",
@@ -413,7 +1017,7 @@ index b421a0aa2..fa5bb0580 100644
    "{} photos · exposures {} EV": "{} fotó · expozíciók: {} EV",
    "{} photos · {} · {:.0}° × {:.0}°": "{} fotó · {} · {:.0}° × {:.0}°",
 diff --git a/crates/ui-egui/locales/hu.json b/crates/ui-egui/locales/hu.json
-index fc3475214..db26fbf66 100644
+index fc3475214..b0b4f3bc4 100644
 --- a/crates/ui-egui/locales/hu.json
 +++ b/crates/ui-egui/locales/hu.json
 @@ -1,7 +1,9 @@
@@ -592,15 +1196,26 @@ index fc3475214..db26fbf66 100644
    "Canon EOS R5 Mark II": "Canon EOS R5 Mark II",
    "Caption": "Képaláírás",
    "Capture Date": "Felvétel dátuma",
-@@ -321,6 +353,7 @@
+@@ -311,6 +343,7 @@
+   "Check All": "Összes bejelölése",
+   "Check Output Path": "Kimeneti útvonal ellenőrzése",
+   "Check for Updates…": "Frissítések keresése…",
++  "Check the Immich Connection": "Immich-kapcsolat ellenőrzése",
+   "Check the files of this type": "Az ilyen típusú fájlok bejelölése",
+   "Checking and installing the model…": "A modell ellenőrzése és telepítése…",
+   "Checking free disk space": "Szabad lemezterület ellenőrzése",
+@@ -319,8 +352,10 @@
+   "Checking recent libraries": "Legutóbbi könyvtárak ellenőrzése",
+   "Checking the GPU for faces": "A GPU ellenőrzése arcokhoz",
    "Checking the GPU…": "A GPU ellenőrzése…",
++  "Checking the Immich server": "Az Immich-szerver ellenőrzése",
    "Checking…": "Ellenőrzés…",
    "Choose Another Library…": "Másik könyvtár választása…",
 +  "Choose Burst Pick": "Sorozat legjobb képének kiválasztása",
    "Choose Denoise Model": "Zajtalanítási modell választása",
    "Choose Edit Settings to Copy": "Másolandó szerkesztési beállítások választása",
    "Choose Edit Settings to Copy…": "Másolandó szerkesztési beállítások választása…",
-@@ -342,6 +375,7 @@
+@@ -342,6 +377,7 @@
    "City": "Város",
    "Clarity": "Tisztaság",
    "Clean Studio": "Tiszta stúdió",
@@ -608,7 +1223,7 @@ index fc3475214..db26fbf66 100644
    "Clear": "Kiürít",
    "Clear Cache": "Gyorsítótár törlése",
    "Clear Denoise Cache": "Zajtalanítási gyorsítótár törlése",
-@@ -354,6 +388,7 @@
+@@ -354,6 +390,7 @@
    "Clear Reference": "Referencia törlése",
    "Clear all": "Összes törlése",
    "Clear cache": "Gyorsítótár törlése",
@@ -616,7 +1231,7 @@ index fc3475214..db26fbf66 100644
    "Clear rating": "Értékelés törlése",
    "Clear rating and advance": "Értékelés törlése és továbblépés",
    "Cleared History": "Előzmények törölve",
-@@ -379,12 +414,15 @@
+@@ -379,12 +416,15 @@
    "Close Panel": "Panel bezárása",
    "Close Window": "Ablak bezárása",
    "Close a dialog by clicking outside it": "Párbeszédablak bezárása a rajta kívül kattintva",
@@ -632,7 +1247,7 @@ index fc3475214..db26fbf66 100644
    "Cloudy": "Felhős",
    "Collapse All Stacks": "Összes köteg összecsukása",
    "Collapse Stack": "Köteg összecsukása",
-@@ -396,9 +434,11 @@
+@@ -396,9 +436,11 @@
    "Color Label Names": "Színcímkék nevei",
    "Color Label Sets": "Színcímkekészletek",
    "Color Mixer": "Színkeverő",
@@ -644,7 +1259,7 @@ index fc3475214..db26fbf66 100644
    "Color Range": "Színtartomány",
    "Color label cleared": "Színcímke törölve",
    "Color space": "Színtér",
-@@ -412,8 +452,10 @@
+@@ -412,8 +454,10 @@
    "Colour": "Szín",
    "Colour only": "Csak szín",
    "Colour wash": "Színfátyol",
@@ -655,7 +1270,7 @@ index fc3475214..db26fbf66 100644
    "Commits": "Commitok",
    "Company": "Cég",
    "Compare": "Összehasonlítás",
-@@ -425,6 +467,7 @@
+@@ -425,6 +469,7 @@
    "Confirm before deleting": "Megerősítés törlés előtt",
    "Confirm before moving photos to Recently Deleted": "Megerősítés a fotók Nemrég törölt közé helyezése előtt",
    "Confirm before moving photos to another folder on disk": "Megerősítés a fotók lemezen másik mappába helyezése előtt",
@@ -663,7 +1278,7 @@ index fc3475214..db26fbf66 100644
    "Constrain Crop": "Körbevágás korlátozása",
    "Contact Sheet PDF": "Indexkép-PDF",
    "Contact Sheet PDF…": "Indexkép-PDF…",
-@@ -449,6 +492,7 @@
+@@ -449,6 +494,7 @@
    "Copy Settings…": "Beállítások másolása…",
    "Copy as DNG": "Másolás DNG-ként",
    "Copy into the library (else use the files where they are)": "Másolás a könyvtárba (különben a fájlok a helyükön használva)",
@@ -671,7 +1286,7 @@ index fc3475214..db26fbf66 100644
    "Copy the files (into the library's Originals/, or a folder you choose)": "A fájlok másolása (a könyvtár Originals/ mappájába vagy egy választott mappába)",
    "Copy to": "Másolás ide",
    "Copy to Clipboard": "Másolás a vágólapra",
-@@ -467,6 +511,9 @@
+@@ -467,6 +513,9 @@
    "Create Keyword Tag": "Kulcsszócímke létrehozása",
    "Create Library and Import": "Könyvtár létrehozása és importálás",
    "Create New Mask": "Új maszk létrehozása",
@@ -681,7 +1296,7 @@ index fc3475214..db26fbf66 100644
    "Create Preset": "Előbeállítás létrehozása",
    "Create Preset…": "Előbeállítás létrehozása…",
    "Create Proof Copy": "Próbamásolat létrehozása",
-@@ -487,6 +534,8 @@
+@@ -487,6 +536,8 @@
    "Crop & Rotate": "Körbevágás és forgatás",
    "Crop & Rotate (C)": "Körbevágás és forgatás (C)",
    "Crop Aspect": "Körbevágás képaránya",
@@ -690,7 +1305,7 @@ index fc3475214..db26fbf66 100644
    "Crop, Rotate, Geometry": "Körbevágás, forgatás, geometria",
    "Cropped": "Körbevágva",
    "Cross Process": "Kereszthívás",
-@@ -500,6 +549,7 @@
+@@ -500,6 +551,7 @@
    "Custom template…": "Egyéni sablon…",
    "Custom…": "Egyéni…",
    "Cut": "Kivágás",
@@ -698,7 +1313,7 @@ index fc3475214..db26fbf66 100644
    "Cycle Crop Overlay": "Körbevágási rátét váltása",
    "Cycle Crop Overlay Orientation": "Körbevágási rátét tájolásának váltása",
    "Cycle Flag": "Jelölés váltása",
-@@ -508,6 +558,7 @@
+@@ -508,6 +560,7 @@
    "Cycle Mask Overlay Mode": "Maszkrátét módjának váltása",
    "Cycle Tool Overlay": "Eszközrátét váltása",
    "Cylindrical": "Hengeres",
@@ -706,7 +1321,7 @@ index fc3475214..db26fbf66 100644
    "Dark & Moody": "Sötét és hangulatos",
    "Dark Mode": "Sötét mód",
    "Dark Theme": "Sötét téma",
-@@ -526,6 +577,7 @@
+@@ -526,6 +579,7 @@
    "Defringe": "Szegélyjavítás",
    "Deghost Amount": "Szellemképmentesítés mértéke",
    "Dehaze": "Párátlanítás",
@@ -714,7 +1329,7 @@ index fc3475214..db26fbf66 100644
    "Delete": "Törlés",
    "Delete (⌫)": "Törlés (⌫)",
    "Delete Album": "Album törlése",
-@@ -535,6 +587,7 @@
+@@ -535,6 +589,7 @@
    "Delete Component": "Összetevő törlése",
    "Delete Export Preset": "Exportálási előbeállítás törlése",
    "Delete Filter Preset": "Szűrő-előbeállítás törlése",
@@ -722,7 +1337,7 @@ index fc3475214..db26fbf66 100644
    "Delete Imported Profile": "Importált profil törlése",
    "Delete Keyword": "Kulcsszó törlése",
    "Delete Keyword Set": "Kulcsszókészlet törlése",
-@@ -592,8 +645,10 @@
+@@ -592,8 +647,10 @@
    "Detection": "Felismerés",
    "Develop": "Előhívás",
    "Develop a photo": "Fotó előhívása",
@@ -733,7 +1348,7 @@ index fc3475214..db26fbf66 100644
    "Dimensions": "Méretek",
    "Discard Preview Cache": "Előnézeti gyorsítótár elvetése",
    "Discarding smart previews": "Intelligens előnézetek elvetése",
-@@ -602,7 +657,9 @@
+@@ -602,7 +659,9 @@
    "Display Profile": "Kijelzőprofil",
    "Display name": "Megjelenített név",
    "Display profile not used": "A kijelzőprofil nincs használatban",
@@ -743,7 +1358,7 @@ index fc3475214..db26fbf66 100644
    "Don't ask again": "Ne kérdezzen többet",
    "Don't ask again (always merge into the open library)": "Ne kérdezze újra (mindig egyesítés a megnyitott könyvtárba)",
    "Don't enlarge": "Ne nagyítson",
-@@ -625,6 +682,7 @@
+@@ -625,6 +684,7 @@
    "Drag along the horizon; double-click for Auto": "Húzd végig a horizonton; dupla kattintás: automatikus",
    "Drag over an eye on the photo; the pupil inside is found automatically.": "Húzz egy szem fölött a fotón; a benne lévő pupilla automatikusan megtalálható.",
    "Drag the shape on the photo to move it; drag its side or bottom handle to stretch it. A shape button puts it back in the middle.": "Húzd az alakzatot a fotón az áthelyezéshez; az oldalsó vagy alsó fogantyúját húzva nyújthatod. Egy alakzatgomb visszateszi középre.",
@@ -751,7 +1366,7 @@ index fc3475214..db26fbf66 100644
    "Drag to set hue and saturation. Hold Shift to keep the hue, Cmd/Ctrl to keep the saturation, Alt/Option to fine-adjust. Double-click to reset.": "Húzással állíthatod a színárnyalatot és a telítettséget. Shift: színárnyalat megtartása, Cmd/Ctrl: telítettség megtartása, Alt/Option: finomhangolás. Dupla kattintás: visszaállítás.",
    "Draw Guides": "Segédvonalak rajzolása",
    "Drop here for the top level": "Engedd el itt a legfelső szinthez",
-@@ -675,6 +733,7 @@
+@@ -675,6 +735,7 @@
    "Edited": "Szerkesztve",
    "Edited or not": "Szerkesztett vagy sem",
    "Editing": "Szerkesztés",
@@ -759,7 +1374,7 @@ index fc3475214..db26fbf66 100644
    "Effect": "Effektus",
    "Effects": "Effektusok",
    "Empty Recently Deleted": "Nemrég törölt ürítése",
-@@ -688,6 +747,7 @@
+@@ -688,6 +749,7 @@
    "Ending screen": "Záróképernyő",
    "English": "English",
    "Enter Full Screen": "Teljes képernyős mód",
@@ -767,7 +1382,7 @@ index fc3475214..db26fbf66 100644
    "Enter a date as YYYY-MM-DD HH:MM:SS": "Add meg a dátumot ÉÉÉÉ-HH-NN ÓÓ:PP:MM formában",
    "Enter to confirm, Esc to cancel": "Enter: megerősítés, Esc: mégse",
    "Erase": "Radírozás",
-@@ -707,6 +767,7 @@
+@@ -707,6 +769,7 @@
    "Export": "Exportálás",
    "Export Album with Preset": "Album exportálása előbeállítással",
    "Export Album…": "Album exportálása…",
@@ -775,7 +1390,7 @@ index fc3475214..db26fbf66 100644
    "Export Contact Sheet PDF": "Indexkép-PDF exportálása",
    "Export Containing Keywords": "Tartalmazó kulcsszavak exportálása",
    "Export Effect Presets": "Effektus-előbeállítások exportálása",
-@@ -729,8 +790,11 @@
+@@ -729,8 +792,11 @@
    "Export Synonyms": "Szinonimák exportálása",
    "Export User Presets…": "Felhasználói előbeállítások exportálása…",
    "Export Video…": "Videó exportálása…",
@@ -787,7 +1402,7 @@ index fc3475214..db26fbf66 100644
    "Export to": "Exportálás célja",
    "Export with Preset": "Exportálás előbeállítással",
    "Export with Previous": "Exportálás az előzővel",
-@@ -752,12 +816,14 @@
+@@ -752,12 +818,14 @@
    "Face boxes": "Arckeretek",
    "Face detector": "Arcérzékelő",
    "Face models (ONNX)": "Arcmodellek (ONNX)",
@@ -802,7 +1417,7 @@ index fc3475214..db26fbf66 100644
    "Faces of a Person": "Egy személy arcai",
    "Fade": "Halványulás",
    "Fade duration": "Áttűnés időtartama",
-@@ -766,6 +832,7 @@
+@@ -766,6 +834,7 @@
    "Faded Urban": "Fakó városi",
    "Failed": "Sikertelen",
    "Failed its last test": "Az utolsó teszten elbukott",
@@ -810,7 +1425,7 @@ index fc3475214..db26fbf66 100644
    "Favorite": "Kedvenc",
    "Favorite Mask Effect": "Kedvenc maszkeffektus",
    "Favorite Preset": "Kedvenc előbeállítás",
-@@ -774,6 +841,7 @@
+@@ -774,6 +843,7 @@
    "Feather": "Elmosott szél",
    "Field": "Mező",
    "File": "Fájl",
@@ -818,7 +1433,7 @@ index fc3475214..db26fbf66 100644
    "File Extension": "Fájlkiterjesztés",
    "File Format": "Fájlformátum",
    "File Name": "Fájlnév",
-@@ -801,6 +869,7 @@
+@@ -801,6 +871,7 @@
    "Filter Presets": "Szűrő-előbeállítások",
    "Filter bar": "Szűrősáv",
    "Filter fields": "Szűrőmezők",
@@ -826,7 +1441,7 @@ index fc3475214..db26fbf66 100644
    "Filters": "Szűrők",
    "Find Blemishes": "Bőrhibák keresése",
    "Find Dust Spots": "Porfoltok keresése",
-@@ -810,6 +879,7 @@
+@@ -810,6 +881,7 @@
    "Find Subject": "Téma keresése",
    "Find and organize": "Keresés és rendszerezés",
    "Find photos added to or missing from this folder on disk, and XMP sidecars changed by other apps": "A lemezen e mappához hozzáadott vagy onnan hiányzó fotók, valamint más alkalmazások által módosított XMP kísérőfájlok keresése",
@@ -834,7 +1449,7 @@ index fc3475214..db26fbf66 100644
    "Finding faces": "Arcok keresése",
    "Finding the subject… The first time on a photo takes a while.": "A téma keresése… Egy fotón az első alkalom eltart egy ideig.",
    "Find…": "Keresés…",
-@@ -817,6 +887,10 @@
+@@ -817,6 +889,10 @@
    "First": "Első",
    "First commit": "Első commit",
    "Fit": "Igazítás",
@@ -845,7 +1460,7 @@ index fc3475214..db26fbf66 100644
    "Five stars": "Öt csillag",
    "Fix the marked rules to save this album.": "Az album mentéséhez javítsd a megjelölt szabályokat.",
    "Fixed keys": "Rögzített billentyűk",
-@@ -843,6 +917,8 @@
+@@ -843,6 +919,8 @@
    "Focus Point": "Fókuszpont",
    "Focus point": "Fókuszpont",
    "Folder": "Mappa",
@@ -854,7 +1469,7 @@ index fc3475214..db26fbf66 100644
    "Folder name (renamed on disk; its photos follow)": "Mappanév (a lemezen átnevezve; a fotói követik)",
    "Folders": "Mappák",
    "Folders and {date} use the capture time; a photo without one uses today's date.": "A mappák és a {date} a felvétel idejét használják; ha nincs, a mai dátumot.",
-@@ -850,6 +926,7 @@
+@@ -850,6 +928,7 @@
    "For example, a timelapse library can prepare nothing while a wedding library prepares everything.": "Például egy időzített felvételes könyvtár semmit sem készíthet elő, míg egy esküvői mindent.",
    "Forget Unchanged Local Photos": "Változatlan helyi fotók elfelejtése",
    "Forget unchanged photos": "Változatlan fotók elfelejtése",
@@ -862,7 +1477,7 @@ index fc3475214..db26fbf66 100644
    "Format": "Formátum",
    "Formats": "Formátumok",
    "Forward": "Előretekerés",
-@@ -861,10 +938,13 @@
+@@ -861,10 +940,13 @@
    "Free": "Szabad",
    "Fresh & Bright": "Friss és világos",
    "Friday": "Péntek",
@@ -876,7 +1491,7 @@ index fc3475214..db26fbf66 100644
    "GPS Track Log": "GPS-nyomvonalnapló",
    "GPU Rendering": "GPU-s megjelenítés",
    "GPU rendering": "GPU-s megjelenítés",
-@@ -916,13 +996,16 @@
+@@ -916,13 +998,16 @@
    "Group name": "Csoport neve",
    "Grouped by parent": "Szülő szerint csoportosítva",
    "Grouped: keywords inside the same keyword share a line naming it, and long lists and the suggestions are shortened.": "Csoportosítva: az ugyanazon kulcsszó alatti kulcsszavak egy sorba kerülnek a nevével, a hosszú listák és a javaslatok pedig rövidülnek.",
@@ -893,7 +1508,7 @@ index fc3475214..db26fbf66 100644
    "HDR Panorama Merge": "HDR-panoráma egyesítése",
    "HDR Panorama Merge Preview": "HDR-panoráma egyesítésének előnézete",
    "HDR Panorama with Last Settings": "HDR-panoráma a legutóbbi beállításokkal",
-@@ -930,11 +1013,15 @@
+@@ -930,11 +1015,15 @@
    "HDR Panorama…": "HDR-panoráma…",
    "HDR TIFF needs 32-bit float.": "A HDR TIFF-hez 32 bites lebegőpontos formátum kell.",
    "HDR for Each Bracket Set": "HDR minden sorozatkészlethez",
@@ -909,7 +1524,7 @@ index fc3475214..db26fbf66 100644
    "Has Edits": "Van szerkesztése",
    "Has GPS": "Van GPS-adata",
    "Heal": "Javítás",
-@@ -956,6 +1043,7 @@
+@@ -956,6 +1045,7 @@
    "Highlights Hue": "Csúcsfények színárnyalata",
    "Highlights Luminance": "Csúcsfények fénysűrűsége",
    "Highlights Saturation": "Csúcsfények telítettsége",
@@ -917,7 +1532,24 @@ index fc3475214..db26fbf66 100644
    "Highlights split": "Csúcsfények felosztása",
    "Histogram": "Hisztogram",
    "History": "Előzmények",
-@@ -1007,10 +1095,13 @@
+@@ -982,8 +1072,16 @@
+   "Image": "Kép",
+   "Image on Black": "Kép feketén",
+   "Image on White": "Kép fehéren",
++  "Immich": "Immich",
++  "Immich API Key": "Immich API-kulcs",
++  "Immich API Key…": "Immich API-kulcs…",
++  "Immich Server Address": "Immich-szerver címe",
++  "Immich Server Address…": "Immich-szerver címe…",
++  "Immich ▸ Account Settings ▸ API Keys ▸ New API Key": "Immich ▸ Fiókbeállítások ▸ API-kulcsok ▸ Új API-kulcs",
+   "Import": "Importálás",
++  "Import Album from Immich…": "Album importálása az Immichből…",
+   "Import Date": "Importálás dátuma",
++  "Import Immich Album": "Immich-album importálása",
+   "Import Keywords": "Kulcsszavak importálása",
+   "Import Keywords…": "Kulcsszavak importálása…",
+   "Import Lightroom Catalog": "Lightroom-katalógus importálása",
+@@ -1007,10 +1105,14 @@
    "Import new photos": "Új fotók importálása",
    "Import photos to get started": "A kezdéshez importálj fotókat",
    "Import photos with File → Import Photos…, or drop them here": "Importálj fotókat: Fájl → Fotók importálása…, vagy húzd ide őket",
@@ -928,10 +1560,11 @@ index fc3475214..db26fbf66 100644
 +  "Importing Lightroom Catalog": "Lightroom-katalógus importálása",
    "Importing Lightroom catalog": "Lightroom-katalógus importálása",
 +  "Importing a deleted photo again": "Törölt fotó ismételt importálása",
++  "Importing from Immich": "Importálás az Immichből",
    "Importing scans the source for photos; it doesn't add the folder to Local (use Local → Browse Folder… to work in a folder without importing).": "Az importálás fotókat keres a forrásban; a mappát nem adja a Helyihez (mappában importálás nélkül a Helyi → Mappa böngészése… menüponttal dolgozhatsz).",
    "Import…": "Importálás…",
    "In Color": "Színes",
-@@ -1043,10 +1134,13 @@
+@@ -1043,10 +1145,13 @@
    "Info Overlay: File": "Információs rátét: fájl",
    "Info overlay": "Információs rátét",
    "Insert at the cursor": "Beszúrás a kurzorhoz",
@@ -945,7 +1578,7 @@ index fc3475214..db26fbf66 100644
    "Instagram Feed": "Instagram-hírfolyam",
    "Instagram Story / Reel": "Instagram-történet / Reel",
    "Install Denoise Model": "Zajtalanítási modell telepítése",
-@@ -1056,6 +1150,7 @@
+@@ -1056,6 +1161,7 @@
    "Instant ’70s": "Instant ’70-es évek",
    "Intent:": "Szándék:",
    "Interface": "Felület",
@@ -953,7 +1586,7 @@ index fc3475214..db26fbf66 100644
    "Intersect": "Metszet",
    "Intersect with": "Metszet ezzel",
    "Into one folder": "Egy mappába",
-@@ -1069,11 +1164,13 @@
+@@ -1069,11 +1175,13 @@
    "Its denoised picture is not made yet, and pictures are not made on their own (Settings, AI Denoise).": "A zajtalanított kép még nem készült el, és a képek nem készülnek el maguktól (Beállítások, MI-zajtalanítás).",
    "JPEG (Large)": "JPEG (nagy)",
    "JPEG (Small)": "JPEG (kicsi)",
@@ -967,7 +1600,7 @@ index fc3475214..db26fbf66 100644
    "Keyboard Shortcuts": "Billentyűparancsok",
    "Keyboard shortcuts": "Billentyűparancsok",
    "Keyword": "Kulcsszó",
-@@ -1088,6 +1185,7 @@
+@@ -1088,6 +1196,7 @@
    "Keyword Shortcut": "Kulcsszó-gyorsbillentyű",
    "Keyword Suggestions": "Kulcsszójavaslatok",
    "Keyword Tag Options": "Kulcsszócímke beállításai",
@@ -975,7 +1608,7 @@ index fc3475214..db26fbf66 100644
    "Keyword sets": "Kulcsszókészletek",
    "Keyword to paint": "Festendő kulcsszó",
    "Keywording box": "Kulcsszómező",
-@@ -1098,17 +1196,21 @@
+@@ -1098,17 +1207,21 @@
    "Keywords of the selection": "A kijelölés kulcsszavai",
    "Keywords panel": "Kulcsszavak panel",
    "Keywords you add appear here; ⌥1–⌥9 apply them.": "A hozzáadott kulcsszavak itt jelennek meg; az ⌥1–⌥9 alkalmazza őket.",
@@ -997,7 +1630,7 @@ index fc3475214..db26fbf66 100644
    "Last view": "Utolsó nézet",
    "Lateral Chromatic Aberration": "Laterális kromatikus aberráció",
    "Layer": "Réteg",
-@@ -1117,6 +1219,8 @@
+@@ -1117,6 +1230,8 @@
    "Layout Image": "Elrendezési kép",
    "Layout Image Matte": "Elrendezési kép maszkja",
    "Layout Image Opacity": "Elrendezési kép átlátszatlansága",
@@ -1006,7 +1639,7 @@ index fc3475214..db26fbf66 100644
    "Leave them": "Maradjanak",
    "Left": "Bal",
    "Left: the standard (SDR) range up to SDR white. Right: the HDR range, one band per stop above SDR white (the orange line: the HDR headroom). With Visualize HDR range on, the bands take its colours.": "Bal: a normál (SDR) tartomány az SDR-fehérig. Jobb: a HDR-tartomány, SDR-fehér felett fényértékenként egy sávval (a narancs vonal: a HDR-tartalék). Ha a HDR-tartomány megjelenítése be van kapcsolva, a sávok annak színeit veszik fel.",
-@@ -1126,6 +1230,7 @@
+@@ -1126,6 +1241,7 @@
    "Lens Profiles": "Objektívprofilok",
    "Lens corrections": "Objektívkorrekciók",
    "Lens database": "Objektív-adatbázis",
@@ -1014,7 +1647,7 @@ index fc3475214..db26fbf66 100644
    "Lens profiles": "Objektívprofilok",
    "Lens profiles are read from the folder LIGHTCRAFT_LENSFUN_DIR names.": "Az objektívprofilok a LIGHTCRAFT_LENSFUN_DIR által megadott mappából töltődnek be.",
    "Letter": "Letter",
-@@ -1136,8 +1241,11 @@
+@@ -1136,8 +1252,11 @@
    "Library Originals": "Könyvtár eredetijei",
    "Library Preferences": "Könyvtár beállításai",
    "Library State": "Könyvtár állapota",
@@ -1026,7 +1659,7 @@ index fc3475214..db26fbf66 100644
    "Licence:": "Licenc:",
    "Light": "Vékony",
    "Light Mode": "Világos mód",
-@@ -1166,6 +1274,7 @@
+@@ -1166,6 +1285,7 @@
    "Lightroom catalogs import into the open library; no separate catalog folder is created.": "A Lightroom-katalógusok a megnyitott könyvtárba importálódnak; külön katalógusmappa nem jön létre.",
    "Lightroom import cancelled": "Lightroom-importálás megszakítva",
    "Lightroom inspection cancelled": "Lightroom-vizsgálat megszakítva",
@@ -1034,7 +1667,7 @@ index fc3475214..db26fbf66 100644
    "Lights": "Világos tónusok",
    "Lights Out": "Lámpaoltás",
    "Limit": "Határérték",
-@@ -1186,6 +1295,8 @@
+@@ -1186,6 +1306,8 @@
    "Loading preview…": "Előnézet betöltése…",
    "Local": "Helyi",
    "Local folders": "Helyi mappák",
@@ -1043,7 +1676,7 @@ index fc3475214..db26fbf66 100644
    "Local photos aren't in the library yet: Add to My Photos first, then move them": "A helyi fotók még nincsenek a könyvtárban: előbb add a Saját fotókhoz, aztán helyezd át őket",
    "Locate Missing Files…": "Hiányzó fájlok megkeresése…",
    "Locate Missing File…": "Hiányzó fájl megkeresése…",
-@@ -1217,6 +1328,7 @@
+@@ -1217,6 +1339,7 @@
    "Magenta Saturation": "Bíbor telítettség",
    "Make Candidate the Select": "A jelölt legyen a kiválasztott",
    "Make it now": "Elkészítés most",
@@ -1051,7 +1684,7 @@ index fc3475214..db26fbf66 100644
    "Make the denoised picture of the photos I am looking at": "A nézett fotók zajtalanított képének elkészítése",
    "Manage Effect Presets…": "Effektus-előbeállítások kezelése…",
    "Manage Presets…": "Előbeállítások kezelése…",
-@@ -1225,6 +1337,7 @@
+@@ -1225,6 +1348,7 @@
    "Manual": "Kézi",
    "Margins": "Margók",
    "Margins are a share of the slide's shorter side, so slides look the same on any screen.": "A margók a dia rövidebb oldalának arányában értendők, így a diák minden képernyőn ugyanúgy néznek ki.",
@@ -1059,7 +1692,7 @@ index fc3475214..db26fbf66 100644
    "Mask": "Maszk",
    "Mask Adjustment": "Maszkkorrekció",
    "Mask Effect Presets": "Maszkeffektus-előbeállítások",
-@@ -1249,6 +1362,7 @@
+@@ -1249,6 +1373,7 @@
    "Menu": "Menü",
    "Merge": "Összeolvasztás",
    "Merge Keywords": "Kulcsszavak egyesítése",
@@ -1067,7 +1700,7 @@ index fc3475214..db26fbf66 100644
    "Merge into…": "Egyesítés ebbe…",
    "Merged": "Egyesítve",
    "Merged PRs": "Beolvasztott PR-ek",
-@@ -1272,6 +1386,7 @@
+@@ -1272,6 +1397,7 @@
    "Missing metadata ({camera}, {title}…) leaves an empty gap; a name that comes out empty keeps the original name.": "A hiányzó metaadat ({camera}, {title}…) üres helyet hagy; ha a név üres lenne, az eredeti név marad.",
    "Missing photos move to Recently Deleted and can be restored; no file on disk is touched.": "A hiányzó fotók a Nemrég törölt közé kerülnek, és visszaállíthatók; a lemezen egyetlen fájl sem változik.",
    "Misty Morning": "Ködös reggel",
@@ -1075,7 +1708,7 @@ index fc3475214..db26fbf66 100644
    "Mo": "H",
    "Mode": "Mód",
    "Model": "Modell",
-@@ -1279,6 +1394,7 @@
+@@ -1279,6 +1405,7 @@
    "Modified Date": "Módosítás dátuma",
    "Monday": "Hétfő",
    "Monitor profile": "Monitorprofil",
@@ -1083,7 +1716,7 @@ index fc3475214..db26fbf66 100644
    "Mono Red Filter": "Mono vörös szűrő",
    "Mono Rich": "Mono gazdag",
    "Mono Soft": "Mono lágy",
-@@ -1287,6 +1403,7 @@
+@@ -1287,6 +1414,7 @@
    "Moody": "Hangulatos",
    "Moody Portrait": "Hangulatos portré",
    "More": "Több",
@@ -1091,7 +1724,7 @@ index fc3475214..db26fbf66 100644
    "More preset options": "További előbeállítás-lehetőségek",
    "Move": "Mozgatás",
    "Move & Resize": "Áthelyezés és átméretezés",
-@@ -1308,6 +1425,7 @@
+@@ -1308,6 +1436,7 @@
    "Move Up": "Mozgatás felfelé",
    "Move Up in Stack": "Feljebb a kötegben",
    "Move group to": "Csoport áthelyezése ide:",
@@ -1099,7 +1732,7 @@ index fc3475214..db26fbf66 100644
    "Move in Stack": "Áthelyezés a kötegben",
    "Move panel column": "Paneloszlop áthelyezése",
    "Move panel window": "Panelablak áthelyezése",
-@@ -1315,11 +1433,13 @@
+@@ -1315,11 +1444,13 @@
    "Move the files (into the library's Originals/, or a folder you choose), removing them from the source": "A fájlok áthelyezése (a könyvtár Originals/ mappájába vagy egy választott mappába), eltávolítva őket a forrásból",
    "Move them": "Áthelyezés",
    "Move to": "Áthelyezés ide",
@@ -1113,7 +1746,7 @@ index fc3475214..db26fbf66 100644
    "Move: the files are moved to the folder below; each original (and its XMP sidecar) is removed from the source only after its copy is verified. Duplicates and files that fail stay where they are.": "Áthelyezés: a fájlok a lenti mappába kerülnek; minden eredeti (és XMP kísérőfájlja) csak a másolat ellenőrzése után törlődik a forrásból. A duplikátumok és a sikertelen fájlok a helyükön maradnak.",
    "Moves every photo imported from this disk to Recently Deleted; no file is touched": "Az erről a lemezről importált összes fotót a Nemrég törölt közé helyezi; egyetlen fájl sem változik",
    "Moves the files and their XMP sidecars into this folder; never overwrites": "A fájlokat és XMP kísérőfájljaikat ebbe a mappába helyezi; soha nem ír felül",
-@@ -1349,6 +1469,7 @@
+@@ -1349,6 +1480,7 @@
    "New": "Új",
    "New Album": "Új album",
    "New Album…": "Új album…",
@@ -1121,7 +1754,7 @@ index fc3475214..db26fbf66 100644
    "New Folder on Disk": "Új mappa a lemezen",
    "New Folder on Disk…": "Új mappa a lemezen…",
    "New Folder…": "Új mappa…",
-@@ -1362,6 +1483,8 @@
+@@ -1362,6 +1494,8 @@
    "New Smart Album…": "Új intelligens album…",
    "New album": "Új album",
    "New album…": "Új album…",
@@ -1130,7 +1763,7 @@ index fc3475214..db26fbf66 100644
    "New group — Return": "Új csoport – Return",
    "New name": "Új név",
    "New spot (Return adds it here)": "Új folt (a Return ide adja hozzá)",
-@@ -1377,7 +1500,11 @@
+@@ -1377,7 +1511,11 @@
    "Next page": "Következő oldal",
    "Next up for AI Denoise…": "Következik az MI-zajtalanításban…",
    "Night Blue": "Éjkék",
@@ -1142,7 +1775,7 @@ index fc3475214..db26fbf66 100644
    "No": "Nem",
    "No Camera or Card Found": "Nem található fényképezőgép vagy kártya",
    "No Date Groups": "Nincsenek dátumcsoportok",
-@@ -1408,6 +1535,8 @@
+@@ -1408,6 +1546,8 @@
    "No keywords are exported": "Nem exportálódnak kulcsszavak",
    "No keywords match": "Nincs egyező kulcsszó",
    "No keywords yet": "Még nincsenek kulcsszavak",
@@ -1151,7 +1784,7 @@ index fc3475214..db26fbf66 100644
    "No masks yet. Choose a mask type above.": "Még nincsenek maszkok. Válassz fent maszktípust.",
    "No matching commands": "Nincs egyező parancs",
    "No matching photos": "Nincs egyező fotó",
-@@ -1435,6 +1564,7 @@
+@@ -1435,6 +1575,7 @@
    "No versions yet. Create one to keep this look.": "Még nincsenek verziók. Hozz létre egyet a megjelenés megőrzéséhez.",
    "Noise": "Zaj",
    "Noise Reduction": "Zajcsökkentés",
@@ -1159,7 +1792,7 @@ index fc3475214..db26fbf66 100644
    "Non-raw photos": "Nem RAW fotók",
    "None": "Nincs",
    "None (the display is treated as sRGB)": "Nincs (a kijelző sRGB-ként kezelve)",
-@@ -1442,6 +1572,7 @@
+@@ -1442,6 +1583,7 @@
    "Not Now": "Most nem",
    "Not answering yet: the drive may be asleep or offline": "Még nem válaszol: a meghajtó alhat, vagy offline lehet",
    "Not found: moved, renamed or on a disconnected drive": "Nem található: áthelyezték, átnevezték, vagy leválasztott meghajtón van",
@@ -1167,7 +1800,7 @@ index fc3475214..db26fbf66 100644
    "Not loaded yet": "Még nincs betöltve",
    "Not saved": "Nincs mentve",
    "Nothing is downloaded until you choose Download. You can download it later from Settings.": "Semmi sem töltődik le, amíg a Letöltést nem választod. Később a Beállításokból is letöltheted.",
-@@ -1455,12 +1586,15 @@
+@@ -1455,12 +1597,15 @@
    "Object": "Objektum",
    "Object Mask": "Objektummaszk",
    "Object and Describe masks use SAM 3, Meta's segmentation model. It isn't part of LightCraft, and everything else works without it.": "Az Objektum és Leírás maszkok a SAM 3-at, a Meta szegmentáló modelljét használják. Nem része a LightCraftnak, és minden más működik nélküle is.",
@@ -1183,7 +1816,7 @@ index fc3475214..db26fbf66 100644
    "One page per slide (the long side in pixels = points), with the slide duration and fade for the viewer's presentation mode.": "Diánként egy oldal (a hosszabb oldal pixelben = pontban), a dia időtartamával és áttűnésével a megjelenítő bemutató módjához.",
    "One photo fills each page inside the margins.": "Minden oldalt egy fotó tölt ki a margókon belül.",
    "Only": "Csak",
-@@ -1470,9 +1604,11 @@
+@@ -1470,9 +1615,11 @@
    "Open": "Megnyitás",
    "Open Another…": "Másik megnyitása…",
    "Open Library": "Könyvtár megnyitása",
@@ -1195,7 +1828,7 @@ index fc3475214..db26fbf66 100644
    "Open Recent Library": "Legutóbbi könyvtár megnyitása",
    "Open Settings": "Beállítások megnyitása",
    "Open a Library": "Könyvtár megnyitása",
-@@ -1487,6 +1623,7 @@
+@@ -1487,6 +1634,7 @@
    "Open the model's page": "A modell oldalának megnyitása",
    "Open the place in OpenStreetMap": "A hely megnyitása az OpenStreetMapen",
    "Opens the model's own page in your browser, to read about it or get the file yourself.": "A modell saját oldalát nyitja meg a böngésződben, hogy olvass róla, vagy magad töltsd le a fájlt.",
@@ -1203,7 +1836,7 @@ index fc3475214..db26fbf66 100644
    "Operator": "Operátor",
    "Optics": "Optika",
    "Optimize Library": "Könyvtár optimalizálása",
-@@ -1524,6 +1661,7 @@
+@@ -1524,6 +1672,7 @@
    "Paint": "Festés",
    "Paint only areas like the one under the brush": "Csak az ecset alattihoz hasonló területek festése",
    "Paint over a distraction on the photo to remove it.": "Fesd át a fotón a zavaró elemet az eltávolításához.",
@@ -1211,7 +1844,7 @@ index fc3475214..db26fbf66 100644
    "Paint what should be blurred": "Fesd át, aminek elmosódottnak kell lennie",
    "Paint what should stay sharp": "Fesd át, aminek élesnek kell maradnia",
    "Panels": "Panelek",
-@@ -1544,9 +1682,11 @@
+@@ -1544,9 +1693,11 @@
    "Paste Settings": "Beállítások beillesztése",
    "Paste Settings from Previous": "Beállítások beillesztése az előzőből",
    "Paste from Previous": "Beillesztés az előzőből",
@@ -1223,7 +1856,7 @@ index fc3475214..db26fbf66 100644
    "People": "Emberek",
    "People Count": "Személyek száma",
    "Percent": "Százalék",
-@@ -1555,6 +1695,8 @@
+@@ -1555,6 +1706,8 @@
    "Performance": "Teljesítmény",
    "Person": "Személy",
    "Perspective": "Perspektíva",
@@ -1232,7 +1865,7 @@ index fc3475214..db26fbf66 100644
    "Pet Eye": "Kisállatszem",
    "Pet Eye Catchlight": "Kisállatszem fénypötty",
    "Photo": "Fotó",
-@@ -1600,6 +1742,7 @@
+@@ -1600,6 +1753,7 @@
    "Portrait (tall)": "Álló (magas)",
    "Position": "Pozíció",
    "Preferences": "Beállítások",
@@ -1240,7 +1873,7 @@ index fc3475214..db26fbf66 100644
    "Prepare AI Masks": "MI-maszkok előkészítése",
    "Prepare photos in the background": "Fotók előkészítése a háttérben",
    "Preset": "Előbeállítás",
-@@ -1607,6 +1750,8 @@
+@@ -1607,6 +1761,8 @@
    "Presets": "Előbeállítások",
    "Presets & Profiles": "Előbeállítások és profilok",
    "Presets (Shift+P)": "Előbeállítások (Shift+P)",
@@ -1249,7 +1882,7 @@ index fc3475214..db26fbf66 100644
    "Press keys…": "Nyomd le a billentyűket…",
    "Prevent G-SYNC/FreeSync flicker (applies at next launch)": "G-SYNC/FreeSync villogás megelőzése (a következő indításkor)",
    "Preview": "Előnézet",
-@@ -1617,6 +1762,7 @@
+@@ -1617,6 +1773,7 @@
    "Preview size": "Előnézet mérete",
    "Preview unavailable": "Előnézet nem érhető el",
    "Previews": "Előnézetek",
@@ -1257,7 +1890,7 @@ index fc3475214..db26fbf66 100644
    "Previous History Step": "Előző előzménylépés",
    "Previous Keyword Set": "Előző kulcsszókészlet",
    "Previous Photo": "Előző fotó",
-@@ -1649,6 +1795,7 @@
+@@ -1649,6 +1806,7 @@
    "Proof copy created": "Próbamásolat létrehozva",
    "Properties": "Tulajdonságok",
    "Public Domain": "Közkincs",
@@ -1265,7 +1898,7 @@ index fc3475214..db26fbf66 100644
    "Pupil Size": "Pupillaméret",
    "Purge Unused Keywords": "Nem használt kulcsszavak törlése",
    "Purple": "Lila",
-@@ -1661,6 +1808,7 @@
+@@ -1661,6 +1819,7 @@
    "Put New Keywords Inside": "Új kulcsszavak elhelyezése ebben",
    "Put New Keywords Inside This Keyword": "Új kulcsszavak elhelyezése ebben a kulcsszóban",
    "Put agents to work": "Ügynökök munkára fogása",
@@ -1273,7 +1906,7 @@ index fc3475214..db26fbf66 100644
    "Put the locations you removed from Local back (no files change)": "A Helyiből eltávolított helyek visszaállítása (a fájlok nem változnak)",
    "Quality": "Minőség",
    "Query Photos": "Fotók lekérdezése",
-@@ -1678,6 +1826,7 @@
+@@ -1678,6 +1837,7 @@
    "Radius": "Sugár",
    "Random": "Véletlenszerű",
    "Range": "Terjedelem",
@@ -1281,7 +1914,7 @@ index fc3475214..db26fbf66 100644
    "Rate ★": "Értékelés: ★",
    "Rate ★ and advance": "Értékelés: ★ és továbblépés",
    "Rate ★★": "Értékelés: ★★",
-@@ -1702,6 +1851,7 @@
+@@ -1702,6 +1862,7 @@
    "Read Focus Points in the Background": "Fókuszpontok beolvasása a háttérben",
    "Read Metadata from File": "Metaadatok beolvasása fájlból",
    "Read metadata updates from XMP sidecars": "Metaadat-frissítések beolvasása XMP kísérőfájlokból",
@@ -1289,18 +1922,19 @@ index fc3475214..db26fbf66 100644
    "Read the SAM License": "A SAM-licenc elolvasása",
    "Reading": "Beolvasás",
    "Reading Lightroom catalog": "Lightroom-katalógus beolvasása",
-@@ -1709,8 +1859,10 @@
+@@ -1709,8 +1870,11 @@
    "Reading a sidecar replaces the photo's rating, labels, metadata and edits with what it says.": "Egy kísérőfájl beolvasása a fotó értékelését, címkéit, metaadatait és szerkesztéseit a benne lévőkre cseréli.",
    "Reading focus points": "Fókuszpontok beolvasása",
    "Reading folder": "Mappa beolvasása",
 +  "Reading folder…": "Mappa olvasása…",
    "Reading photos…": "Fotók beolvasása…",
++  "Reading the Immich albums": "Az Immich-albumok beolvasása",
    "Real name": "Valódi név",
 +  "Rearrange Burst": "Sorozat átrendezése",
    "Recent": "Legutóbbiak",
    "Recent Keywords": "Legutóbbi kulcsszavak",
    "Recent Keywords is built in: choose another name": "A Legutóbbi kulcsszavak beépített: válassz másik nevet",
-@@ -1732,6 +1884,8 @@
+@@ -1732,6 +1896,8 @@
    "Red label": "Vörös címke",
    "Red/Cyan Fringe": "Vörös/cián színszegély",
    "Redo": "Újra",
@@ -1309,7 +1943,7 @@ index fc3475214..db26fbf66 100644
    "Reference": "Referencia",
    "Reference View": "Referencianézet",
    "Reference the files where they are": "Hivatkozás a fájlokra a helyükön",
-@@ -1746,16 +1900,19 @@
+@@ -1746,16 +1912,19 @@
    "Refresh Source (/)": "Forrás frissítése (/)",
    "Refresh View": "Nézet frissítése",
    "Refresh the printer list": "Nyomtatólista frissítése",
@@ -1329,7 +1963,7 @@ index fc3475214..db26fbf66 100644
    "Remove": "Eltávolítás",
    "Remove (H)": "Eltávolítás (H)",
    "Remove CA": "KA eltávolítása",
-@@ -1771,10 +1928,12 @@
+@@ -1771,10 +1940,12 @@
    "Remove Hot Pixels (Detail) leaves a raw unchanged when more than this share of its photosites would be replaced: such a photo doesn't look like hot pixels on a sensor.": "A Forró pixelek eltávolítása (Részletesség) változatlanul hagyja a RAW-t, ha a fotóhelyeinek ennél nagyobb hányadát cserélné: egy ilyen fotó nem a szenzor forró pixeleinek tűnik.",
    "Remove a filter above, or choose Clear all": "Távolíts el fent egy szűrőt, vagy válaszd az Összes törlését",
    "Remove from Album": "Eltávolítás az albumból",
@@ -1342,7 +1976,7 @@ index fc3475214..db26fbf66 100644
    "Remove from Selected Photos": "Eltávolítás a kijelölt fotókról",
    "Remove from Stack": "Eltávolítás a kötegből",
    "Remove from Target Album": "Eltávolítás a célalbumból",
-@@ -1785,6 +1944,7 @@
+@@ -1785,6 +1956,7 @@
    "Remove region": "Terület eltávolítása",
    "Remove shortcut": "Gyorsbillentyű eltávolítása",
    "Remove the strokes of both brushes": "Mindkét ecset vonásainak eltávolítása",
@@ -1350,7 +1984,7 @@ index fc3475214..db26fbf66 100644
    "Remove this face box (undo with Edit ▸ Undo)": "Az arckeret eltávolítása (visszavonás: Szerkesztés › Visszavonás)",
    "Remove this filter": "Szűrő eltávolítása",
    "Remove this group": "Csoport eltávolítása",
-@@ -1833,7 +1993,9 @@
+@@ -1833,7 +2005,9 @@
    "Reset Tone Curve": "Tónusgörbe visszaállítása",
    "Reset all curves: point curves (all channels) and parametric (double-click a channel to reset only that one)": "Összes görbe visszaállítása: pontgörbék (minden csatorna) és paraméteres (dupla kattintás egy csatornán csak azt állítja vissza)",
    "Reset all edits": "Összes szerkesztés visszaállítása",
@@ -1360,7 +1994,7 @@ index fc3475214..db26fbf66 100644
    "Reshuffle": "Újrakeverés",
    "Resize": "Átméretezés",
    "Resize Face Box": "Arckeret átméretezése",
-@@ -1854,6 +2016,7 @@
+@@ -1854,6 +2028,7 @@
    "Retouch": "Retusálás",
    "Return creates this keyword and gives it to the selected photos": "A Return létrehozza ezt a kulcsszót, és a kijelölt fotókhoz adja",
    "Reverse the order": "Sorrend megfordítása",
@@ -1368,7 +2002,7 @@ index fc3475214..db26fbf66 100644
    "Review": "Véleményezés",
    "Review Import": "Importálás áttekintése",
    "Right": "Jobbra",
-@@ -1869,7 +2032,10 @@
+@@ -1869,7 +2044,10 @@
    "Round": "Lekerekített",
    "Roundness": "Kerekség",
    "Rules": "Szabályok",
@@ -1379,7 +2013,7 @@ index fc3475214..db26fbf66 100644
    "SAM 3 download stopped: it resumes where it left off next time.": "A SAM 3 letöltése leállt: legközelebb onnan folytatódik, ahol abbamaradt.",
    "SDR": "SDR",
    "SDR Brightness": "SDR-fényerő",
-@@ -1879,6 +2045,7 @@
+@@ -1879,6 +2057,7 @@
    "SDR Shadows": "SDR-árnyékok",
    "SDR Whites": "SDR-fehérek",
    "Sa": "Szo",
@@ -1387,7 +2021,7 @@ index fc3475214..db26fbf66 100644
    "Same as raw default": "Ugyanaz, mint a RAW-alapértelmezés",
    "Same folder as original photo": "Ugyanaz a mappa, mint az eredeti fotóé",
    "Sample Mask Color": "Maszkszín mintavétele",
-@@ -1887,6 +2054,7 @@
+@@ -1887,6 +2066,7 @@
    "Saturation Range": "Telítettség-tartomány",
    "Saturday": "Szombat",
    "Save": "Mentés",
@@ -1395,7 +2029,7 @@ index fc3475214..db26fbf66 100644
    "Save Color Label Set": "Színcímkekészlet mentése",
    "Save Current Filter as Preset…": "Jelenlegi szűrő mentése előbeállításként…",
    "Save Current Keywords as Set…": "Jelenlegi kulcsszavak mentése készletként…",
-@@ -1909,6 +2077,7 @@
+@@ -1909,6 +2089,7 @@
    "Save as Template": "Mentés sablonként",
    "Save as a new set": "Mentés új készletként",
    "Save as set": "Mentés készletként",
@@ -1403,7 +2037,7 @@ index fc3475214..db26fbf66 100644
    "Save preset": "Előbeállítás mentése",
    "Saved as a preset": "Előbeállításként mentve",
    "Saving Lightroom import index…": "Lightroom-importálási index mentése…",
-@@ -1927,6 +2096,7 @@
+@@ -1927,6 +2108,7 @@
    "Search albums": "Albumok keresése",
    "Search commands or keys": "Parancsok vagy billentyűk keresése",
    "Search effects": "Effektusok keresése",
@@ -1411,7 +2045,7 @@ index fc3475214..db26fbf66 100644
    "Seasons": "Évszakok",
    "Second Window": "Második ablak",
    "Select": "Kijelölés",
-@@ -1998,6 +2168,7 @@
+@@ -1998,6 +2180,7 @@
    "Settings file problem": "Hiba a beállításfájllal",
    "Settings new raw photos start from. Changing them doesn't touch photos already in the library.": "Az új RAW-fotók kiinduló beállításai. A módosításuk nem érinti a könyvtárban már meglévő fotókat.",
    "Settings pasted": "Beállítások beillesztve",
@@ -1419,7 +2053,7 @@ index fc3475214..db26fbf66 100644
    "Settings to include": "Belefoglalandó beállítások",
    "Settings → Confirm before moving photos to another folder on disk turns it back on": "A Beállítások → Megerősítés a fotók lemezen másik mappába helyezése előtt visszakapcsolja",
    "Settings.": "Beállítások.",
-@@ -2025,6 +2196,7 @@
+@@ -2025,6 +2208,7 @@
    "Show Deghost Overlay": "Szellemképmentesítési rátét megjelenítése",
    "Show Hidden Local Locations": "Rejtett helyi helyek megjelenítése",
    "Show Info Overlay": "Információs rátét megjelenítése",
@@ -1427,7 +2061,7 @@ index fc3475214..db26fbf66 100644
    "Show Luminance Map": "Fénysűrűségtérkép megjelenítése",
    "Show Mask": "Maszk megjelenítése",
    "Show Metadata For": "Metaadatok megjelenítése ehhez:",
-@@ -2066,7 +2238,9 @@
+@@ -2066,7 +2250,9 @@
    "Shows": "Megjelenít",
    "Shutter Speed": "Záridő",
    "Shutter speed": "Záridő",
@@ -1437,7 +2071,7 @@ index fc3475214..db26fbf66 100644
    "Sidecar names": "Kísérőfájlok nevei",
    "Silver": "Ezüst",
    "Simulate Paper & Ink": "Papír és tinta szimulálása",
-@@ -2079,6 +2253,8 @@
+@@ -2079,6 +2265,8 @@
    "Sky": "Égbolt",
    "Slide": "Dia",
    "Slide duration": "Dia időtartama",
@@ -1446,7 +2080,7 @@ index fc3475214..db26fbf66 100644
    "Slides use the slideshow's layout, overlays and intro and ending screens, in view order.": "A diák a diavetítés elrendezését, rátéteit, nyitó- és záróképernyőjét használják, nézetsorrendben.",
    "Slideshow": "Diavetítés",
    "Slideshow Export Status": "Diavetítés exportálásának állapota",
-@@ -2089,18 +2265,22 @@
+@@ -2089,18 +2277,22 @@
    "Slideshow Slide Preview": "Diavetítés diájának előnézete",
    "Slideshow Templates": "Diavetítés-sablonok",
    "Slideshow Title Settings": "Diavetítés címbeállításai",
@@ -1469,7 +2103,7 @@ index fc3475214..db26fbf66 100644
    "Smart albums update automatically: change their rules, or use Photo ▸ Delete Photo": "Az intelligens albumok automatikusan frissülnek: módosítsd a szabályaikat, vagy használd a Fotó › Fotó törlése menüpontot",
    "Smart preview available": "Intelligens előnézet elérhető",
    "Smart previews": "Intelligens előnézetek",
-@@ -2131,10 +2311,14 @@
+@@ -2131,10 +2323,14 @@
    "Square Grid (G toggles)": "Négyzetes rács (G vált)",
    "Square Grid: show file names and formats": "Négyzetes rács: fájlnevek és formátumok megjelenítése",
    "Stack": "Köteg",
@@ -1484,7 +2118,7 @@ index fc3475214..db26fbf66 100644
    "Start at": "Kezdés:",
    "Start number": "Kezdőszám",
    "Start the app with --control 7980 (or LIGHTCRAFT_CONTROL_PORT), then lightcraft-cli mcp --connect attaches one to it.": "Indítsd az alkalmazást a --control 7980 kapcsolóval (vagy LIGHTCRAFT_CONTROL_PORT), majd a lightcraft-cli mcp --connect csatlakoztat egyet hozzá.",
-@@ -2151,6 +2335,7 @@
+@@ -2151,6 +2347,7 @@
    "Stopped at the scan limit: there may be more photos": "Leállt az átvizsgálási korlátnál: lehetnek még fotók",
    "Stopped by an error (see the log)": "Hiba miatt leállt (lásd a naplót)",
    "Stopping…": "Leállítás…",
@@ -1492,7 +2126,7 @@ index fc3475214..db26fbf66 100644
    "Straighten": "Kiegyenesítés",
    "Straighten Tool": "Kiegyenesítő eszköz",
    "Stroke border": "Körvonal szegélye",
-@@ -2158,6 +2343,7 @@
+@@ -2158,6 +2355,7 @@
    "Style": "Stílus",
    "Su": "V",
    "Subfolder": "Almappa",
@@ -1500,7 +2134,7 @@ index fc3475214..db26fbf66 100644
    "Subject": "Fő téma",
    "Subtract": "Kivonás",
    "Subtract from this mask": "Kivonás ebből a maszkból",
-@@ -2173,13 +2359,16 @@
+@@ -2173,13 +2371,16 @@
    "Swap Before and After": "Előtte és utána felcserélése",
    "Swap Before and After Settings": "Előtte és utána beállításainak felcserélése",
    "Swap Compare Photos": "Összehasonlított fotók felcserélése",
@@ -1517,7 +2151,7 @@ index fc3475214..db26fbf66 100644
    "Synonyms": "Szinonimák",
    "System": "Rendszer",
    "System Info": "Rendszerinformáció",
-@@ -2187,6 +2376,8 @@
+@@ -2187,6 +2388,8 @@
    "System default": "Rendszer alapértelmezése",
    "Table": "Táblázat",
    "Tags": "Címkék",
@@ -1526,7 +2160,7 @@ index fc3475214..db26fbf66 100644
    "Targeted Adjustment": "Célzott korrekció",
    "Targeted adjustment on: drag up or down on the photo · Esc to stop": "Célzott korrekció bekapcsolva: húzd fel vagy le a fotón · Esc: leállítás",
    "Targeted adjustment: drag up/down on the photo to adjust the colours there": "Célzott korrekció: húzd fel/le a fotón az ottani színek módosításához",
-@@ -2204,6 +2395,7 @@
+@@ -2204,15 +2407,18 @@
    "Tested and works on this computer": "Tesztelve, működik ezen a számítógépen",
    "Text": "Szöveg",
    "Text direction": "Szövegirány",
@@ -1534,7 +2168,18 @@ index fc3475214..db26fbf66 100644
    "Text overlays": "Szövegrátétek",
    "Texture": "Textúra",
    "Th": "Cs",
-@@ -2248,6 +2440,7 @@
+   "That includes the photos in the folders inside it.": "Ez a benne lévő mappák fotóit is tartalmazza.",
+   "That key can't be used as a shortcut": "Ez a billentyű nem használható gyorsbillentyűként",
++  "The Immich server has no albums": "Az Immich-szerveren nincs album",
+   "The Photo Grid lays the library out as justified rows: rate, flag and colour-label, filter, and gather photos into albums.": "A Fotórács sorkizárt sorokban mutatja a könyvtárat: értékelj, jelölj, adj színcímkét, szűrj, és gyűjtsd albumokba a fotókat.",
+   "The SAM 3 model is installed: Object and Describe masks are ready.": "A SAM 3 modell telepítve: az Objektum és Leírás maszkok használhatók.",
+   "The Tags button lists placeholders for the template, such as {date} or {seq}. Each file is renamed on disk along with its XMP sidecar; a name that is taken gets -1, -2…": "A Címkék gomb a sablon helyőrzőit sorolja fel, például {date} vagy {seq}. Minden fájl a lemezen az XMP kísérőfájljával együtt lesz átnevezve; a foglalt név végződése -1, -2…",
+   "The active photo's capture time can't be read": "Az aktív fotó felvételi ideje nem olvasható",
++  "The album's name on the server (leave blank for none)": "Az album neve a szerveren (üresen hagyva: album nélkül)",
+   "The camera's own JPEG, shown until LightCraft has rendered the raw. Judge colour and tone on the rendered photo.": "A fényképezőgép saját JPEG-je, amíg a LightCraft el nem készíti a RAW-t. A színt és a tónust a kész fotón ítéld meg.",
+   "The catalog's photos, collections and edits join the ones already in this library.": "A katalógus fotói, gyűjteményei és szerkesztései a könyvtárban már meglévők mellé kerülnek.",
+   "The denoise model is installed and in use: the AI Denoise Amount slider under Detail now works": "A zajtalanítási modell telepítve és használatban: a Részletesség alatti MI-zajtalanítás mértéke csúszka most már működik",
+@@ -2248,6 +2454,7 @@
    "The processor does the work.": "A munkát a processzor végzi.",
    "The selected photo as a slide. Playback fills the screen; the aspect preview only changes this preview.": "A kijelölt fotó diaként. A lejátszás kitölti a képernyőt; a képarány-előnézet csak ezt az előnézetet változtatja.",
    "The subject wasn't selected. Try Find Subject again, or click it in Masking (M).": "A téma nem lett kijelölve. Próbáld újra a Téma keresését, vagy kattints rá a Maszkolásban (M).",
@@ -1542,7 +2187,7 @@ index fc3475214..db26fbf66 100644
    "Their files and XMP sidecars move on disk. Edit → Undo moves them back.": "A fájljaik és XMP kísérőfájljaik a lemezen áthelyeződnek. A Szerkesztés → Visszavonás visszateszi őket.",
    "Their photos and the keywords below them come together under one keyword.": "A fotóik és az alattuk lévő kulcsszavak egy kulcsszó alá kerülnek.",
    "Their photos in the grid": "A fotóik a rácsban",
-@@ -2260,6 +2453,7 @@
+@@ -2260,6 +2467,7 @@
    "They move to Recently Deleted and can be restored; no file on disk is touched.": "A Nemrég törölt közé kerülnek, és visszaállíthatók; a lemezen egyetlen fájl sem változik.",
    "Thirds": "Harmadolás",
    "This Computer": "Ez a számítógép",
@@ -1550,7 +2195,7 @@ index fc3475214..db26fbf66 100644
    "This build can't download the model yet. To install it by hand, put model.safetensors, vocab.json and merges.txt from Meta's facebook/sam3 in the folder above: Object and Describe work as soon as they are there.": "Ez a kiadás még nem tudja letölteni a modellt. Kézi telepítéshez tedd a Meta facebook/sam3 csomagjából a model.safetensors, vocab.json és merges.txt fájlt a fenti mappába: az Objektum és a Leírás azonnal működik, amint ott vannak.",
    "This build cannot run recognition models: they can be added and chosen, not used.": "Ez a kiadás nem tud felismerő modelleket futtatni: hozzáadhatók és kiválaszthatók, de nem használhatók.",
    "This build has nowhere to keep face models, so the model list is not available. (The desktop app has.)": "Ez a kiadás nem tud arcmodelleket tárolni, így a modellista nem érhető el. (Az asztali alkalmazás igen.)",
-@@ -2282,7 +2476,9 @@
+@@ -2282,7 +2490,9 @@
    "This screen is off: turn it on under Titles to play it.": "Ez a képernyő ki van kapcsolva: a lejátszásához kapcsold be a Címek alatt.",
    "Threshold": "Küszöb",
    "Thumbnail cache": "Bélyegkép-gyorsítótár",
@@ -1560,7 +2205,7 @@ index fc3475214..db26fbf66 100644
    "Thursday": "Csütörtök",
    "Tick the box to accept the model's terms first": "Előbb jelöld be a négyzetet a modell feltételeinek elfogadásához",
    "Tidying the thumbnail cache": "A bélyegkép-gyorsítótár rendbetétele",
-@@ -2300,6 +2496,7 @@
+@@ -2300,6 +2510,7 @@
    "Toggle Section": "Szakasz be/ki",
    "Toggle Zoom": "Nagyítás be/ki",
    "Tokens: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Other text shows as typed.": "Tokenek: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Más szöveg beírt formában jelenik meg.",
@@ -1568,7 +2213,7 @@ index fc3475214..db26fbf66 100644
    "Tone Curve": "Tónusgörbe",
    "Tool Overlay": "Eszközrátét",
    "Tool Overlay: Always": "Eszközrátét: mindig",
-@@ -2324,6 +2521,7 @@
+@@ -2324,6 +2535,7 @@
    "Tuesday": "Kedd",
    "Tungsten": "Volfrám",
    "Turn Off": "Kikapcsolás",
@@ -1576,7 +2221,18 @@ index fc3475214..db26fbf66 100644
    "Turn on": "Bekapcsolás",
    "Turn on Include subfolders, or pick another folder under Local": "Kapcsold be az Almappákkal együtt beállítást, vagy válassz másik mappát a Helyi alatt",
    "Turn on name suggestions": "Névjavaslatok bekapcsolása",
-@@ -2371,7 +2569,9 @@
+@@ -2358,6 +2570,10 @@
+   "Update to Current Process": "Frissítés a jelenlegi folyamatra",
+   "Update with Current Settings": "Frissítés a jelenlegi beállításokkal",
+   "Updated the edits saved in the external editor": "A külső szerkesztőben mentett szerkesztések frissítve",
++  "Upload a Folder to Immich": "Mappa feltöltése az Immichbe",
++  "Upload a Folder to Immich…": "Mappa feltöltése az Immichbe…",
++  "Upload to Immich Album": "Feltöltés Immich-albumba",
++  "Uploading to Immich": "Feltöltés az Immichbe",
+   "Upright": "Függőlegesítés",
+   "Urban": "Városi",
+   "Use": "Használat",
+@@ -2371,7 +2587,9 @@
    "Use sRGB": "sRGB használata",
    "Use selected photo": "Kijelölt fotó használata",
    "Use the GPU for rendering": "A GPU használata a megjelenítéshez",
@@ -1586,7 +2242,7 @@ index fc3475214..db26fbf66 100644
    "Username": "Felhasználónév",
    "Value": "Érték",
    "Variance": "Variancia",
-@@ -2394,10 +2594,12 @@
+@@ -2394,10 +2612,12 @@
    "View › Photo Grid.": "Nézet › Fotórács.",
    "View → View Options chooses the lines Info 1 and Info 2 show.": "A Nézet → Nézetbeállítások választja ki, mely sorokat mutatja az Adatok 1 és az Adatok 2.",
    "Viewers that don't read the PNG cICP chunk show PQ values as sRGB: flat and washed out. For a picture that looks right everywhere, use JPEG (gain map).": "A PNG cICP blokkját nem olvasó megjelenítők a PQ-értékeket sRGB-ként mutatják: laposan és fakón. Hogy mindenhol jól nézzen ki, használj JPEG-et (erősítéstérkép).",
@@ -1599,7 +2255,7 @@ index fc3475214..db26fbf66 100644
    "Visible": "Látható",
    "Visualize HDR": "HDR megjelenítése",
    "Visualize Spots": "Foltok megjelenítése",
-@@ -2426,6 +2628,7 @@
+@@ -2426,6 +2646,7 @@
    "Where the camera focused": "Ahol a fényképezőgép fókuszált",
    "Which photos": "Mely fotók",
    "While you go through photos in the loupe, the next ones are made ready before you reach them, and when the computer is otherwise idle the previews of every photo in view are built. The photo on screen always comes first; the work shows in the activity list, where it can be stopped.": "Amíg a nagyítóban lapozol a fotók között, a következők már azelőtt elkészülnek, hogy odaérnél, és amikor a számítógép egyébként tétlen, a nézet összes fotójának előnézete elkészül. A képernyőn lévő fotó mindig elsőbbséget élvez; a munka a tevékenységlistában látszik, ahol leállítható.",
@@ -1607,7 +2263,7 @@ index fc3475214..db26fbf66 100644
    "White Balance": "Fehéregyensúly",
    "White Balance Selector": "Fehéregyensúly-választó",
    "White Balance Selector (W)": "Fehéregyensúly-választó (W)",
-@@ -2469,6 +2672,8 @@
+@@ -2469,6 +2690,8 @@
    "Zoom to Fit": "Nagyítás a kitöltéshez",
    "Zoom to Focus Point": "Nagyítás a fókuszpontra",
    "Zoom to fill frame": "Nagyítás a keret kitöltéséhez",
@@ -1616,7 +2272,15 @@ index fc3475214..db26fbf66 100644
    "a literal %": "egy literális %",
    "a removed photo": "egy eltávolított fotó",
    "again.": "újra.",
-@@ -2615,5 +2820,141 @@
+@@ -2500,6 +2723,7 @@
+   "denoiseModel.accept": "denoiseModel.accept",
+   "discarding smart previews": "intelligens előnézetek elvetése",
+   "doesn't contain": "nem tartalmazza",
++  "e.g. http://192.168.1.20:2283": "pl. http://192.168.1.20:2283",
+   "e.g. sky · the red car · car, road": "pl. ég · a piros autó · autó, út",
+   "edge.": "él.",
+   "embedded JPEG.": "beágyazott JPEG.",
+@@ -2615,5 +2839,141 @@
    "≥  at least": "≥  legalább",
    "★ Favorites": "★ Kedvencek",
    "日本語": "日本語",
@@ -1760,7 +2424,7 @@ index fc3475214..db26fbf66 100644
 +  "© the provider": "© a szolgáltató"
  }
 diff --git a/crates/ui-egui/locales/ro-formats.json b/crates/ui-egui/locales/ro-formats.json
-index 05e7e53ed..8e84c31f0 100644
+index 05e7e53ed..536668cd0 100644
 --- a/crates/ui-egui/locales/ro-formats.json
 +++ b/crates/ui-egui/locales/ro-formats.json
 @@ -8,18 +8,21 @@
@@ -1821,13 +2485,26 @@ index 05e7e53ed..8e84c31f0 100644
    "Bring photos in with File › Import Photos… ({keys}).": "Aduceți fotografiile cu Fișier › Import fotografii… ({keys}).",
    "Build 1:1 Previews ({scope})": "Generare previzualizări 1:1 ({scope})",
    "Build Smart Previews ({scope})": "Generare previzualizări inteligente ({scope})",
-@@ -103,24 +115,32 @@
+@@ -60,6 +72,7 @@
+   "Click {}:1": "Clic {}:1",
+   "Collapse {name}": "Restrângere {name}",
+   "Color space: Rec. 2020 {curve} (HDR AVIF)": "Spațiu de culoare: Rec. 2020 {curve} (HDR AVIF)",
++  "Connected to Immich: {n} albums": "Conectat la Immich: {n} albume",
+   "Could not read {name}: {e}": "{name} nu a putut fi citit: {e}",
+   "Couldn't open the editor: {e}": "Editorul nu a putut fi deschis: {e}",
+   "Create Keyword Tag Inside “{name}”…": "Creare etichetă de cuvânt cheie în „{name}”…",
+@@ -103,24 +116,37 @@
    "Focus {:.0}": "Focalizare {:.0}",
    "Folder “{}” (and its subfolders)": "Folderul „{}” (și subfolderele sale)",
    "Found {n} missing photo{}; {left} still missing{unsure}": "Fotografii lipsă găsite: {n}{:.0}; încă lipsă: {left}{unsure}",
 +  "Group of {n} photos, {selected} selected": "Grup de {n} fotografii, {selected} selectate",
 +  "Group {n} of {m}: match {mode}, {count} inside. Move with the arrow keys": "Grupul {n} din {m}: potrivire {mode}, {count} în interior. Mutați cu tastele săgeți",
    "Healed {n} dust spot{}": "Pete de praf corectate: {n}{:.0}",
++  "Immich: {e}": "Immich: {e}",
++  "Immich: {n} photos imported": "Immich: {n} fotografii importate",
++  "Immich: {n} photos imported, {failed} could not be downloaded": "Immich: {n} fotografii importate, {failed} nu au putut fi descărcate",
++  "Immich: {n} pictures uploaded": "Immich: {n} imagini încărcate",
++  "Immich: {n} pictures uploaded, {failed} failed": "Immich: {n} imagini încărcate, {failed} eșuate",
    "Import cancelled · {} photo{} added": "Import anulat · fotografii adăugate: {}{:.0}",
    "Import failed: {e}": "Importul a eșuat: {e}",
    "Import photos with File → Import Photos… ({}), or drop them here": "Importați fotografii cu Fișier → Import fotografii… ({}) sau plasați-le aici",
@@ -1854,7 +2531,7 @@ index 05e7e53ed..8e84c31f0 100644
    "LightCraft can correct distortion and vignetting for many lenses using the open lens database (lensfun, about {size} MB).": "LightCraft poate corecta distorsiunea și vignetarea pentru multe obiective folosind baza de date deschisă a obiectivelor (lensfun, aproximativ {size} MB).",
    "LightCraft can't decode this raw variant yet ({}). You're editing the camera's embedded JPEG preview, which already includes the camera's picture style (e.g. Monochrome) and white balance.": "LightCraft nu poate decoda încă această variantă raw ({}). Editați previzualizarea JPEG încorporată a aparatului, care include deja stilul de imagine al aparatului (de ex. Monocrom) și balansul de alb.",
    "LightCraft could not open its window: {e}": "LightCraft nu a putut deschide fereastra: {e}",
-@@ -138,14 +158,20 @@
+@@ -138,14 +164,20 @@
    "Lightroom import failed: {e}{warning}": "Importul Lightroom a eșuat: {e}{warning}",
    "Lightroom inspection failed: {e}{warning}": "Inspectarea Lightroom a eșuat: {e}{warning}",
    "Listing folders — folders: {folders}, files: {files}": "Listare foldere — foldere: {folders}, fișiere: {files}",
@@ -1875,7 +2552,7 @@ index 05e7e53ed..8e84c31f0 100644
    "Moved {n} photo{} to “{}”. Edit → Undo moves them back.": "Fotografii mutate în „{1}”: {n}{0:.0}. Editare → Anulare le mută înapoi.",
    "Moved {} photo(s)": "Fotografii mutate: {}",
    "Moved; {} photo(s) relinked": "Mutat; fotografii reconectate: {}",
-@@ -179,7 +205,9 @@
+@@ -179,7 +211,9 @@
    "Remove “{}” from Favorites": "Eliminare „{}” din Favorite",
    "Removed from {}": "Eliminat din {}",
    "Removed {what} from {name}": "{what} eliminat din {name}",
@@ -1885,7 +2562,7 @@ index 05e7e53ed..8e84c31f0 100644
    "Rename {n} Photos…": "Redenumire {n} fotografii…",
    "Rename “{name}”": "Redenumire „{name}”",
    "Renames {n} face{} across the library. The files are not changed.": "Redenumește fețe în toată biblioteca: {n}{:.0}. Fișierele nu se modifică.",
-@@ -191,17 +219,22 @@
+@@ -191,17 +225,22 @@
    "Restore {}": "Restaurare {}",
    "Restore {} Photo{}": "Restaurare fotografii: {}{:.0}",
    "Restored {} photo{} from Recently Deleted": "Fotografii restaurate din Șterse recent: {}{:.0}",
@@ -1908,7 +2585,7 @@ index 05e7e53ed..8e84c31f0 100644
    "Tagged {n} photo{} from the tracklog": "Fotografii etichetate din traseul GPS: {n}{:.0}",
    "Template preview: {name}": "Previzualizare șablon: {name}",
    "The SAM 3 download failed: {e}": "Descărcarea SAM 3 a eșuat: {e}",
-@@ -210,6 +243,7 @@
+@@ -210,6 +249,7 @@
    "The lens database is not installed (about {size} MB).": "Baza de date a obiectivelor nu este instalată (aproximativ {size} MB).",
    "There is a keyword set “{name}” already": "Există deja un set de cuvinte cheie „{name}”",
    "There is a “{name}” at the top level already. Merge the two?": "Există deja „{name}” la nivelul superior. Le îmbinați?",
@@ -1916,7 +2593,7 @@ index 05e7e53ed..8e84c31f0 100644
    "Trained on: {provenance}": "Antrenat pe: {provenance}",
    "Undo {}": "Anulare {}",
    "Unknown tag{s} {} stay{} as typed (see Tags)": "Etichetele necunoscute{s:.0} {} rămân așa cum sunt tastate{:.0} (vedeți Etichete)",
-@@ -224,13 +258,16 @@
+@@ -224,13 +264,16 @@
    "Working on {what} for {} photos…": "Se procesează {what} pentru {} fotografii…",
    "XMP adjustments were not imported for {path}: {fields}.": "Ajustările XMP nu au fost importate pentru {path}: {fields}.",
    "XMP profile \"{profile}\" was not applied for {path}; colors may differ from Lightroom.": "Profilul XMP „{profile}” nu a fost aplicat pentru {path}; culorile pot diferi de Lightroom.",
@@ -1933,7 +2610,7 @@ index 05e7e53ed..8e84c31f0 100644
    "{count} more warnings.": "Încă {count} avertismente.",
    "{count} smart preview{} · {:.1} MB": "Previzualizări inteligente: {count}{0:.0} · {1:.1} MB",
    "{done} of {total}": "{done} din {total}",
-@@ -249,26 +286,34 @@
+@@ -249,26 +292,34 @@
    "{month}": "{month:02}",
    "{month} {year}": "{month:02}.{year}",
    "{msg} ({failed} failed)": "{msg} ({failed} eșuate)",
@@ -1968,7 +2645,7 @@ index 05e7e53ed..8e84c31f0 100644
    "{n} originals opened in the other editor": "{n} originale deschise în celălalt editor",
    "{n} pages": "{n} pagini",
    "{n} photos": "{n} fotografii",
-@@ -276,6 +321,7 @@
+@@ -276,6 +327,7 @@
    "{n} photos in view · {slides} slides · {time}": "{n} fotografii în vizualizare · {slides} diapozitive · {time}",
    "{n} photos in {} are hidden by the filters above": "{n} fotografii din {} sunt ascunse de filtrele de mai sus",
    "{n} photos opened for editing; each is stacked with its original": "{n} fotografii deschise pentru editare; fiecare este stivuită cu originalul",
@@ -1976,7 +2653,7 @@ index 05e7e53ed..8e84c31f0 100644
    "{n} photo{}": "Fotografii: {n}{:.0}",
    "{n} photo{} in view · {slides} slide{} · {time}": "Fotografii în vizualizare: {n} · diapozitive: {slides} · {time}{:.0}{:.0}",
    "{n} photo{} match · updates automatically as photos change": "Fotografii corespunzătoare: {n}{:.0} · se actualizează automat când fotografiile se schimbă",
-@@ -284,6 +330,7 @@
+@@ -284,6 +336,7 @@
    "{n} raws can now be developed from their raw data": "{n} fișiere raw pot fi acum developate din datele raw",
    "{n} selected photos · {pages} pages": "{n} fotografii selectate · {pages} pagini",
    "{n} selected photo{} · {pages} page{}": "Fotografii selectate: {n} · pagini: {pages}{:.0}{:.0}",
@@ -1984,7 +2661,7 @@ index 05e7e53ed..8e84c31f0 100644
    "{n} similar photo{} · View ▸ Clear Filters to see all": "Fotografii similare: {n}{:.0} · Vizualizare › Eliminare filtre pentru a le vedea pe toate",
    "{n} tasks are still running: {names}. Quitting stops them.": "{n} sarcini încă rulează: {names}. Ieșirea le oprește.",
    "{n} {noun}": "{n} {noun}",
-@@ -292,10 +339,12 @@
+@@ -292,10 +345,12 @@
    "{pid} (missing)": "{pid} (lipsă)",
    "{sel_n} selected · {counted}": "{sel_n} selectate · {counted}",
    "{size} GB": "{size} GB",
@@ -1997,7 +2674,7 @@ index 05e7e53ed..8e84c31f0 100644
    "{verb} {n} Photo{}": "{verb}: fotografii: {n}{:.0}",
    "{weekday}, {day}": "{weekday}, {day}",
    "{weekday}, {day} {month} {year}": "{weekday}, {day}.{month:02}.{year}",
-@@ -317,6 +366,7 @@
+@@ -317,6 +372,7 @@
    "{} label (click more labels to show any of them)": "Eticheta {} (faceți clic pe mai multe etichete pentru a afișa oricare dintre ele)",
    "{} of 4 guides — drag along lines that should be vertical or horizontal.": "{} din 4 ghidaje — glisați de-a lungul liniilor care ar trebui să fie verticale sau orizontale.",
    "{} of {} from {host}": "{} din {} de pe {host}",
@@ -2006,7 +2683,7 @@ index 05e7e53ed..8e84c31f0 100644
    "{} photos · exposures {} EV": "{} fotografii · expuneri {} EV",
    "{} photos · {} · {:.0}° × {:.0}°": "{} fotografii · {} · {:.0}° × {:.0}°",
 diff --git a/crates/ui-egui/locales/ro.json b/crates/ui-egui/locales/ro.json
-index 42e621b81..616c37d53 100644
+index 42e621b81..388c3cedc 100644
 --- a/crates/ui-egui/locales/ro.json
 +++ b/crates/ui-egui/locales/ro.json
 @@ -1,7 +1,9 @@
@@ -2185,15 +2862,26 @@ index 42e621b81..616c37d53 100644
    "Canon EOS R5 Mark II": "Canon EOS R5 Mark II",
    "Caption": "Legendă",
    "Capture Date": "Data fotografierii",
-@@ -321,6 +353,7 @@
+@@ -311,6 +343,7 @@
+   "Check All": "Bifare toate",
+   "Check Output Path": "Verificare cale de ieșire",
+   "Check for Updates…": "Căutare actualizări…",
++  "Check the Immich Connection": "Verificare conexiune Immich",
+   "Check the files of this type": "Bifare fișiere de acest tip",
+   "Checking and installing the model…": "Se verifică și se instalează modelul…",
+   "Checking free disk space": "Se verifică spațiul liber pe disc",
+@@ -319,8 +352,10 @@
+   "Checking recent libraries": "Se verifică bibliotecile recente",
+   "Checking the GPU for faces": "Se verifică GPU-ul pentru fețe",
    "Checking the GPU…": "Se verifică GPU-ul…",
++  "Checking the Immich server": "Se verifică serverul Immich",
    "Checking…": "Se verifică…",
    "Choose Another Library…": "Alegere altă bibliotecă…",
 +  "Choose Burst Pick": "Alegeți fotografia aleasă din rafală",
    "Choose Denoise Model": "Alegere model de reducere zgomot",
    "Choose Edit Settings to Copy": "Alegere setări de editare de copiat",
    "Choose Edit Settings to Copy…": "Alegere setări de editare de copiat…",
-@@ -342,6 +375,7 @@
+@@ -342,6 +377,7 @@
    "City": "Oraș",
    "Clarity": "Claritate",
    "Clean Studio": "Studio curat",
@@ -2201,7 +2889,7 @@ index 42e621b81..616c37d53 100644
    "Clear": "Golire",
    "Clear Cache": "Golire cache",
    "Clear Denoise Cache": "Golire cache reducere zgomot",
-@@ -354,6 +388,7 @@
+@@ -354,6 +390,7 @@
    "Clear Reference": "Eliminare referință",
    "Clear all": "Golire totală",
    "Clear cache": "Golire cache",
@@ -2209,7 +2897,7 @@ index 42e621b81..616c37d53 100644
    "Clear rating": "Eliminare evaluare",
    "Clear rating and advance": "Eliminare evaluare și avans",
    "Cleared History": "Istoric golit",
-@@ -379,12 +414,15 @@
+@@ -379,12 +416,15 @@
    "Close Panel": "Închidere panou",
    "Close Window": "Închidere fereastră",
    "Close a dialog by clicking outside it": "Închidere dialog prin clic în afara lui",
@@ -2225,7 +2913,7 @@ index 42e621b81..616c37d53 100644
    "Cloudy": "Înnorat",
    "Collapse All Stacks": "Restrângere toate stivele",
    "Collapse Stack": "Restrângere stivă",
-@@ -396,9 +434,11 @@
+@@ -396,9 +436,11 @@
    "Color Label Names": "Nume etichete de culoare",
    "Color Label Sets": "Seturi de etichete de culoare",
    "Color Mixer": "Mixer de culoare",
@@ -2237,7 +2925,7 @@ index 42e621b81..616c37d53 100644
    "Color Range": "Gamă de culori",
    "Color label cleared": "Etichetă de culoare eliminată",
    "Color space": "Spațiu de culoare",
-@@ -412,8 +452,10 @@
+@@ -412,8 +454,10 @@
    "Colour": "Culoare",
    "Colour only": "Doar culoare",
    "Colour wash": "Voal de culoare",
@@ -2248,7 +2936,7 @@ index 42e621b81..616c37d53 100644
    "Commits": "Commit-uri",
    "Company": "Companie",
    "Compare": "Comparare",
-@@ -425,6 +467,7 @@
+@@ -425,6 +469,7 @@
    "Confirm before deleting": "Confirmare înainte de ștergere",
    "Confirm before moving photos to Recently Deleted": "Confirmare înainte de mutarea fotografiilor în Șterse recent",
    "Confirm before moving photos to another folder on disk": "Confirmare înainte de mutarea fotografiilor în alt folder pe disc",
@@ -2256,7 +2944,7 @@ index 42e621b81..616c37d53 100644
    "Constrain Crop": "Constrângere decupare",
    "Contact Sheet PDF": "PDF foaie de contact",
    "Contact Sheet PDF…": "PDF foaie de contact…",
-@@ -449,6 +492,7 @@
+@@ -449,6 +494,7 @@
    "Copy Settings…": "Copiere setări…",
    "Copy as DNG": "Copiere ca DNG",
    "Copy into the library (else use the files where they are)": "Copiere în bibliotecă (altfel se folosesc fișierele unde sunt)",
@@ -2264,7 +2952,7 @@ index 42e621b81..616c37d53 100644
    "Copy the files (into the library's Originals/, or a folder you choose)": "Copiere fișiere (în Originals/ al bibliotecii sau într-un folder ales)",
    "Copy to": "Copiază în",
    "Copy to Clipboard": "Copiere în clipboard",
-@@ -467,6 +511,9 @@
+@@ -467,6 +513,9 @@
    "Create Keyword Tag": "Creare etichetă de cuvânt cheie",
    "Create Library and Import": "Creare bibliotecă și import",
    "Create New Mask": "Creare mască nouă",
@@ -2274,7 +2962,7 @@ index 42e621b81..616c37d53 100644
    "Create Preset": "Creare presetare",
    "Create Preset…": "Creare presetare…",
    "Create Proof Copy": "Creare copie de probă",
-@@ -487,6 +534,8 @@
+@@ -487,6 +536,8 @@
    "Crop & Rotate": "Decupare și rotire",
    "Crop & Rotate (C)": "Decupare și rotire (C)",
    "Crop Aspect": "Aspect decupare",
@@ -2283,7 +2971,7 @@ index 42e621b81..616c37d53 100644
    "Crop, Rotate, Geometry": "Decupare, rotire, geometrie",
    "Cropped": "Decupat",
    "Cross Process": "Procesare încrucișată",
-@@ -500,6 +549,7 @@
+@@ -500,6 +551,7 @@
    "Custom template…": "Șablon personalizat…",
    "Custom…": "Personalizat…",
    "Cut": "Decupare",
@@ -2291,7 +2979,7 @@ index 42e621b81..616c37d53 100644
    "Cycle Crop Overlay": "Comutare suprapunere decupare",
    "Cycle Crop Overlay Orientation": "Comutare orientare suprapunere decupare",
    "Cycle Flag": "Comutare marcaj",
-@@ -508,6 +558,7 @@
+@@ -508,6 +560,7 @@
    "Cycle Mask Overlay Mode": "Comutare mod suprapunere mască",
    "Cycle Tool Overlay": "Comutare suprapunere instrument",
    "Cylindrical": "Cilindric",
@@ -2299,7 +2987,7 @@ index 42e621b81..616c37d53 100644
    "Dark & Moody": "Întunecat și dramatic",
    "Dark Mode": "Mod întunecat",
    "Dark Theme": "Temă întunecată",
-@@ -526,6 +577,7 @@
+@@ -526,6 +579,7 @@
    "Defringe": "Eliminare halouri",
    "Deghost Amount": "Intensitate eliminare fantome",
    "Dehaze": "Eliminare ceață",
@@ -2307,7 +2995,7 @@ index 42e621b81..616c37d53 100644
    "Delete": "Ștergere",
    "Delete (⌫)": "Ștergere (⌫)",
    "Delete Album": "Ștergere album",
-@@ -535,6 +587,7 @@
+@@ -535,6 +589,7 @@
    "Delete Component": "Ștergere componentă",
    "Delete Export Preset": "Ștergere presetare de export",
    "Delete Filter Preset": "Ștergere presetare de filtru",
@@ -2315,7 +3003,7 @@ index 42e621b81..616c37d53 100644
    "Delete Imported Profile": "Ștergere profil importat",
    "Delete Keyword": "Ștergere cuvânt cheie",
    "Delete Keyword Set": "Ștergere set de cuvinte cheie",
-@@ -592,8 +645,10 @@
+@@ -592,8 +647,10 @@
    "Detection": "Detectare",
    "Develop": "Developare",
    "Develop a photo": "Developare fotografie",
@@ -2326,7 +3014,7 @@ index 42e621b81..616c37d53 100644
    "Dimensions": "Dimensiuni",
    "Discard Preview Cache": "Renunțare la cache-ul de previzualizări",
    "Discarding smart previews": "Se elimină previzualizările inteligente",
-@@ -602,7 +657,9 @@
+@@ -602,7 +659,9 @@
    "Display Profile": "Profil afișaj",
    "Display name": "Nume afișat",
    "Display profile not used": "Profil de afișaj neutilizat",
@@ -2336,7 +3024,7 @@ index 42e621b81..616c37d53 100644
    "Don't ask again": "Nu mai întreba",
    "Don't ask again (always merge into the open library)": "Nu mai întreba (îmbinare întotdeauna în biblioteca deschisă)",
    "Don't enlarge": "Fără mărire",
-@@ -625,6 +682,7 @@
+@@ -625,6 +684,7 @@
    "Drag along the horizon; double-click for Auto": "Glisați de-a lungul orizontului; dublu clic pentru automat",
    "Drag over an eye on the photo; the pupil inside is found automatically.": "Glisați peste un ochi din fotografie; pupila din interior este găsită automat.",
    "Drag the shape on the photo to move it; drag its side or bottom handle to stretch it. A shape button puts it back in the middle.": "Glisați forma pe fotografie pentru a o muta; glisați mânerul lateral sau de jos pentru a o întinde. Un buton de formă o readuce la mijloc.",
@@ -2344,7 +3032,7 @@ index 42e621b81..616c37d53 100644
    "Drag to set hue and saturation. Hold Shift to keep the hue, Cmd/Ctrl to keep the saturation, Alt/Option to fine-adjust. Double-click to reset.": "Glisați pentru a seta nuanța și saturația. Shift păstrează nuanța, Cmd/Ctrl păstrează saturația, Alt/Option pentru reglaj fin. Dublu clic pentru resetare.",
    "Draw Guides": "Desenare ghidaje",
    "Drop here for the top level": "Plasați aici pentru nivelul superior",
-@@ -675,6 +733,7 @@
+@@ -675,6 +735,7 @@
    "Edited": "Editat",
    "Edited or not": "Editate sau nu",
    "Editing": "Editare",
@@ -2352,7 +3040,7 @@ index 42e621b81..616c37d53 100644
    "Effect": "Efect",
    "Effects": "Efecte",
    "Empty Recently Deleted": "Golire Șterse recent",
-@@ -688,6 +747,7 @@
+@@ -688,6 +749,7 @@
    "Ending screen": "Ecran final",
    "English": "Engleză",
    "Enter Full Screen": "Intrare în ecran complet",
@@ -2360,7 +3048,7 @@ index 42e621b81..616c37d53 100644
    "Enter a date as YYYY-MM-DD HH:MM:SS": "Introduceți o dată ca AAAA-LL-ZZ HH:MM:SS",
    "Enter to confirm, Esc to cancel": "Enter pentru confirmare, Esc pentru anulare",
    "Erase": "Ștergere",
-@@ -707,6 +767,7 @@
+@@ -707,6 +769,7 @@
    "Export": "Export",
    "Export Album with Preset": "Export album cu presetare",
    "Export Album…": "Export album…",
@@ -2368,7 +3056,7 @@ index 42e621b81..616c37d53 100644
    "Export Contact Sheet PDF": "Export PDF foaie de contact",
    "Export Containing Keywords": "Export cuvinte cheie conținătoare",
    "Export Effect Presets": "Export presetări de efect",
-@@ -729,8 +790,11 @@
+@@ -729,8 +792,11 @@
    "Export Synonyms": "Export sinonime",
    "Export User Presets…": "Export presetări utilizator…",
    "Export Video…": "Export video…",
@@ -2380,7 +3068,7 @@ index 42e621b81..616c37d53 100644
    "Export to": "Export către",
    "Export with Preset": "Export cu presetare",
    "Export with Previous": "Export cu setările anterioare",
-@@ -752,12 +816,14 @@
+@@ -752,12 +818,14 @@
    "Face boxes": "Casete fețe",
    "Face detector": "Detector de fețe",
    "Face models (ONNX)": "Modele faciale (ONNX)",
@@ -2395,7 +3083,7 @@ index 42e621b81..616c37d53 100644
    "Faces of a Person": "Fețele unei persoane",
    "Fade": "Atenuare",
    "Fade duration": "Durată tranziție",
-@@ -766,6 +832,7 @@
+@@ -766,6 +834,7 @@
    "Faded Urban": "Urban estompat",
    "Failed": "Nereușit",
    "Failed its last test": "A eșuat la ultimul test",
@@ -2403,7 +3091,7 @@ index 42e621b81..616c37d53 100644
    "Favorite": "Favorit",
    "Favorite Mask Effect": "Efect de mască favorit",
    "Favorite Preset": "Presetare favorită",
-@@ -774,6 +841,7 @@
+@@ -774,6 +843,7 @@
    "Feather": "Calare",
    "Field": "Câmp",
    "File": "Fișier",
@@ -2411,7 +3099,7 @@ index 42e621b81..616c37d53 100644
    "File Extension": "Extensie fișier",
    "File Format": "Format fișier",
    "File Name": "Nume fișier",
-@@ -801,6 +869,7 @@
+@@ -801,6 +871,7 @@
    "Filter Presets": "Presetări de filtru",
    "Filter bar": "Bară de filtrare",
    "Filter fields": "Câmpuri de filtrare",
@@ -2419,7 +3107,7 @@ index 42e621b81..616c37d53 100644
    "Filters": "Filtre",
    "Find Blemishes": "Găsire imperfecțiuni",
    "Find Dust Spots": "Găsire pete de praf",
-@@ -810,6 +879,7 @@
+@@ -810,6 +881,7 @@
    "Find Subject": "Găsire subiect",
    "Find and organize": "Găsire și organizare",
    "Find photos added to or missing from this folder on disk, and XMP sidecars changed by other apps": "Găsirea fotografiilor adăugate în sau lipsă din acest folder pe disc și a fișierelor XMP asociate modificate de alte aplicații",
@@ -2427,7 +3115,7 @@ index 42e621b81..616c37d53 100644
    "Finding faces": "Se caută fețele",
    "Finding the subject… The first time on a photo takes a while.": "Se caută subiectul… Prima dată pe o fotografie durează puțin.",
    "Find…": "Găsire…",
-@@ -817,6 +887,10 @@
+@@ -817,6 +889,10 @@
    "First": "Primul",
    "First commit": "Primul commit",
    "Fit": "Încadrare",
@@ -2438,7 +3126,7 @@ index 42e621b81..616c37d53 100644
    "Five stars": "Cinci stele",
    "Fix the marked rules to save this album.": "Corectați regulile marcate pentru a salva acest album.",
    "Fixed keys": "Taste fixe",
-@@ -843,6 +917,8 @@
+@@ -843,6 +919,8 @@
    "Focus Point": "Punct de focalizare",
    "Focus point": "Punct de focalizare",
    "Folder": "Folder",
@@ -2447,7 +3135,7 @@ index 42e621b81..616c37d53 100644
    "Folder name (renamed on disk; its photos follow)": "Nume folder (redenumit pe disc; fotografiile îl urmează)",
    "Folders": "Foldere",
    "Folders and {date} use the capture time; a photo without one uses today's date.": "Folderele și {date} folosesc ora fotografierii; o fotografie fără aceasta folosește data de azi.",
-@@ -850,6 +926,7 @@
+@@ -850,6 +928,7 @@
    "For example, a timelapse library can prepare nothing while a wedding library prepares everything.": "De exemplu, o bibliotecă timelapse poate să nu pregătească nimic, iar una de nuntă poate pregăti totul.",
    "Forget Unchanged Local Photos": "Uitare fotografii locale nemodificate",
    "Forget unchanged photos": "Uitare fotografii nemodificate",
@@ -2455,7 +3143,7 @@ index 42e621b81..616c37d53 100644
    "Format": "Format",
    "Formats": "Formate",
    "Forward": "Înainte",
-@@ -861,10 +938,13 @@
+@@ -861,10 +940,13 @@
    "Free": "Liber",
    "Fresh & Bright": "Proaspăt și luminos",
    "Friday": "Vineri",
@@ -2469,7 +3157,7 @@ index 42e621b81..616c37d53 100644
    "GPS Track Log": "Jurnal traseu GPS",
    "GPU Rendering": "Randare pe GPU",
    "GPU rendering": "Randare pe GPU",
-@@ -916,13 +996,16 @@
+@@ -916,13 +998,16 @@
    "Group name": "Nume grup",
    "Grouped by parent": "Grupate după părinte",
    "Grouped: keywords inside the same keyword share a line naming it, and long lists and the suggestions are shortened.": "Grupat: cuvintele cheie din același cuvânt cheie împart un rând care îl numește, iar listele lungi și sugestiile sunt scurtate.",
@@ -2486,7 +3174,7 @@ index 42e621b81..616c37d53 100644
    "HDR Panorama Merge": "Îmbinare panoramă HDR",
    "HDR Panorama Merge Preview": "Previzualizare îmbinare panoramă HDR",
    "HDR Panorama with Last Settings": "Panoramă HDR cu ultimele setări",
-@@ -930,11 +1013,15 @@
+@@ -930,11 +1015,15 @@
    "HDR Panorama…": "Panoramă HDR…",
    "HDR TIFF needs 32-bit float.": "TIFF HDR necesită virgulă mobilă pe 32 de biți.",
    "HDR for Each Bracket Set": "HDR pentru fiecare set de bracketing",
@@ -2502,7 +3190,7 @@ index 42e621b81..616c37d53 100644
    "Has Edits": "Are editări",
    "Has GPS": "Are GPS",
    "Heal": "Corectare",
-@@ -956,6 +1043,7 @@
+@@ -956,6 +1045,7 @@
    "Highlights Hue": "Nuanță lumini",
    "Highlights Luminance": "Luminanță lumini",
    "Highlights Saturation": "Saturație lumini",
@@ -2510,7 +3198,24 @@ index 42e621b81..616c37d53 100644
    "Highlights split": "Separare lumini",
    "Histogram": "Histogramă",
    "History": "Istoric",
-@@ -1007,10 +1095,13 @@
+@@ -982,8 +1072,16 @@
+   "Image": "Imagine",
+   "Image on Black": "Imagine pe negru",
+   "Image on White": "Imagine pe alb",
++  "Immich": "Immich",
++  "Immich API Key": "Cheie API Immich",
++  "Immich API Key…": "Cheie API Immich…",
++  "Immich Server Address": "Adresa serverului Immich",
++  "Immich Server Address…": "Adresa serverului Immich…",
++  "Immich ▸ Account Settings ▸ API Keys ▸ New API Key": "Immich ▸ Setări cont ▸ Chei API ▸ Cheie API nouă",
+   "Import": "Import",
++  "Import Album from Immich…": "Importare album din Immich…",
+   "Import Date": "Data importului",
++  "Import Immich Album": "Importare album Immich",
+   "Import Keywords": "Import cuvinte cheie",
+   "Import Keywords…": "Import cuvinte cheie…",
+   "Import Lightroom Catalog": "Import catalog Lightroom",
+@@ -1007,10 +1105,14 @@
    "Import new photos": "Import fotografii noi",
    "Import photos to get started": "Importați fotografii pentru a începe",
    "Import photos with File → Import Photos…, or drop them here": "Importați fotografii cu Fișier → Import fotografii… sau plasați-le aici",
@@ -2521,10 +3226,11 @@ index 42e621b81..616c37d53 100644
 +  "Importing Lightroom Catalog": "Se importă catalogul Lightroom",
    "Importing Lightroom catalog": "Se importă catalogul Lightroom",
 +  "Importing a deleted photo again": "Importarea din nou a unei fotografii șterse",
++  "Importing from Immich": "Se importă din Immich",
    "Importing scans the source for photos; it doesn't add the folder to Local (use Local → Browse Folder… to work in a folder without importing).": "Importul caută fotografii în sursă; nu adaugă folderul la Local (folosiți Local → Răsfoire folder… pentru a lucra într-un folder fără import).",
    "Import…": "Import…",
    "In Color": "Color",
-@@ -1043,10 +1134,13 @@
+@@ -1043,10 +1145,13 @@
    "Info Overlay: File": "Suprapunere informații: fișier",
    "Info overlay": "Suprapunere informații",
    "Insert at the cursor": "Inserare la cursor",
@@ -2538,7 +3244,7 @@ index 42e621b81..616c37d53 100644
    "Instagram Feed": "Flux Instagram",
    "Instagram Story / Reel": "Story / Reel Instagram",
    "Install Denoise Model": "Instalare model de reducere zgomot",
-@@ -1056,6 +1150,7 @@
+@@ -1056,6 +1161,7 @@
    "Instant ’70s": "Instant anii ’70",
    "Intent:": "Intenție:",
    "Interface": "Interfață",
@@ -2546,7 +3252,7 @@ index 42e621b81..616c37d53 100644
    "Intersect": "Intersectare",
    "Intersect with": "Intersectare cu",
    "Into one folder": "Într-un singur folder",
-@@ -1069,11 +1164,13 @@
+@@ -1069,11 +1175,13 @@
    "Its denoised picture is not made yet, and pictures are not made on their own (Settings, AI Denoise).": "Imaginea cu zgomot redus nu este încă generată, iar imaginile nu se generează singure (Setări, Reducere zgomot AI).",
    "JPEG (Large)": "JPEG (mare)",
    "JPEG (Small)": "JPEG (mic)",
@@ -2560,7 +3266,7 @@ index 42e621b81..616c37d53 100644
    "Keyboard Shortcuts": "Comenzi rapide de la tastatură",
    "Keyboard shortcuts": "Comenzi rapide de la tastatură",
    "Keyword": "Cuvânt cheie",
-@@ -1088,6 +1185,7 @@
+@@ -1088,6 +1196,7 @@
    "Keyword Shortcut": "Scurtătură cuvânt cheie",
    "Keyword Suggestions": "Sugestii de cuvinte cheie",
    "Keyword Tag Options": "Opțiuni etichetă de cuvânt cheie",
@@ -2568,7 +3274,7 @@ index 42e621b81..616c37d53 100644
    "Keyword sets": "Seturi de cuvinte cheie",
    "Keyword to paint": "Cuvânt cheie de pictat",
    "Keywording box": "Casetă de cuvinte cheie",
-@@ -1098,17 +1196,21 @@
+@@ -1098,17 +1207,21 @@
    "Keywords of the selection": "Cuvintele cheie ale selecției",
    "Keywords panel": "Panou cuvinte cheie",
    "Keywords you add appear here; ⌥1–⌥9 apply them.": "Cuvintele cheie adăugate apar aici; ⌥1–⌥9 le aplică.",
@@ -2590,7 +3296,7 @@ index 42e621b81..616c37d53 100644
    "Last view": "Ultima vizualizare",
    "Lateral Chromatic Aberration": "Aberație cromatică laterală",
    "Layer": "Strat",
-@@ -1117,6 +1219,8 @@
+@@ -1117,6 +1230,8 @@
    "Layout Image": "Imagine de aspect",
    "Layout Image Matte": "Mat imagine de aspect",
    "Layout Image Opacity": "Opacitate imagine de aspect",
@@ -2599,7 +3305,7 @@ index 42e621b81..616c37d53 100644
    "Leave them": "Lăsare așa",
    "Left": "Stânga",
    "Left: the standard (SDR) range up to SDR white. Right: the HDR range, one band per stop above SDR white (the orange line: the HDR headroom). With Visualize HDR range on, the bands take its colours.": "Stânga: intervalul standard (SDR) până la albul SDR. Dreapta: intervalul HDR, o bandă pentru fiecare treaptă peste albul SDR (linia portocalie: rezerva HDR). Cu Vizualizare interval HDR activată, benzile preiau culorile acestuia.",
-@@ -1126,6 +1230,7 @@
+@@ -1126,6 +1241,7 @@
    "Lens Profiles": "Profiluri de obiectiv",
    "Lens corrections": "Corecții obiectiv",
    "Lens database": "Bază de date obiective",
@@ -2607,7 +3313,7 @@ index 42e621b81..616c37d53 100644
    "Lens profiles": "Profiluri de obiectiv",
    "Lens profiles are read from the folder LIGHTCRAFT_LENSFUN_DIR names.": "Profilurile de obiectiv se citesc din folderul indicat de LIGHTCRAFT_LENSFUN_DIR.",
    "Letter": "Scrisoare",
-@@ -1136,8 +1241,11 @@
+@@ -1136,8 +1252,11 @@
    "Library Originals": "Originale bibliotecă",
    "Library Preferences": "Preferințe bibliotecă",
    "Library State": "Stare bibliotecă",
@@ -2619,7 +3325,7 @@ index 42e621b81..616c37d53 100644
    "Licence:": "Licență:",
    "Light": "Fină",
    "Light Mode": "Mod luminos",
-@@ -1166,6 +1274,7 @@
+@@ -1166,6 +1285,7 @@
    "Lightroom catalogs import into the open library; no separate catalog folder is created.": "Cataloagele Lightroom se importă în biblioteca deschisă; nu se creează un folder de catalog separat.",
    "Lightroom import cancelled": "Import Lightroom anulat",
    "Lightroom inspection cancelled": "Inspectare Lightroom anulată",
@@ -2627,7 +3333,7 @@ index 42e621b81..616c37d53 100644
    "Lights": "Lumini",
    "Lights Out": "Lumini stinse",
    "Limit": "Limită",
-@@ -1186,6 +1295,8 @@
+@@ -1186,6 +1306,8 @@
    "Loading preview…": "Se încarcă previzualizarea…",
    "Local": "Local",
    "Local folders": "Foldere locale",
@@ -2636,7 +3342,7 @@ index 42e621b81..616c37d53 100644
    "Local photos aren't in the library yet: Add to My Photos first, then move them": "Fotografiile locale nu sunt încă în bibliotecă: adăugați-le mai întâi în Fotografiile mele, apoi mutați-le",
    "Locate Missing Files…": "Localizare fișiere lipsă…",
    "Locate Missing File…": "Localizare fișier lipsă…",
-@@ -1217,6 +1328,7 @@
+@@ -1217,6 +1339,7 @@
    "Magenta Saturation": "Saturație magenta",
    "Make Candidate the Select": "Candidatul devine selecția",
    "Make it now": "Generare acum",
@@ -2644,7 +3350,7 @@ index 42e621b81..616c37d53 100644
    "Make the denoised picture of the photos I am looking at": "Generare imagine cu zgomot redus pentru fotografiile pe care le privesc",
    "Manage Effect Presets…": "Gestionare presetări de efect…",
    "Manage Presets…": "Gestionare presetări…",
-@@ -1225,6 +1337,7 @@
+@@ -1225,6 +1348,7 @@
    "Manual": "Manual",
    "Margins": "Margini",
    "Margins are a share of the slide's shorter side, so slides look the same on any screen.": "Marginile sunt o fracțiune din latura mai scurtă a diapozitivului, astfel încât diapozitivele arată la fel pe orice ecran.",
@@ -2652,7 +3358,7 @@ index 42e621b81..616c37d53 100644
    "Mask": "Mască",
    "Mask Adjustment": "Ajustare mască",
    "Mask Effect Presets": "Presetări efecte de mască",
-@@ -1249,6 +1362,7 @@
+@@ -1249,6 +1373,7 @@
    "Menu": "Meniu",
    "Merge": "Îmbinare",
    "Merge Keywords": "Îmbinare cuvinte cheie",
@@ -2660,7 +3366,7 @@ index 42e621b81..616c37d53 100644
    "Merge into…": "Îmbinare în…",
    "Merged": "Îmbinat",
    "Merged PRs": "PR-uri fuzionate",
-@@ -1272,6 +1386,7 @@
+@@ -1272,6 +1397,7 @@
    "Missing metadata ({camera}, {title}…) leaves an empty gap; a name that comes out empty keeps the original name.": "Metadatele lipsă ({camera}, {title}…) lasă un gol; un nume care rezultă gol păstrează numele original.",
    "Missing photos move to Recently Deleted and can be restored; no file on disk is touched.": "Fotografiile lipsă se mută în Șterse recent și pot fi restaurate; niciun fișier de pe disc nu este atins.",
    "Misty Morning": "Dimineață cețoasă",
@@ -2668,7 +3374,7 @@ index 42e621b81..616c37d53 100644
    "Mo": "Lu",
    "Mode": "Mod",
    "Model": "Model",
-@@ -1279,6 +1394,7 @@
+@@ -1279,6 +1405,7 @@
    "Modified Date": "Data modificării",
    "Monday": "Luni",
    "Monitor profile": "Profil monitor",
@@ -2676,7 +3382,7 @@ index 42e621b81..616c37d53 100644
    "Mono Red Filter": "Mono filtru roșu",
    "Mono Rich": "Mono bogat",
    "Mono Soft": "Mono moale",
-@@ -1287,6 +1403,7 @@
+@@ -1287,6 +1414,7 @@
    "Moody": "Dramatic",
    "Moody Portrait": "Portret dramatic",
    "More": "Mai mult",
@@ -2684,7 +3390,7 @@ index 42e621b81..616c37d53 100644
    "More preset options": "Mai multe opțiuni de presetare",
    "Move": "Deplasare",
    "Move & Resize": "Mutare și redimensionare",
-@@ -1308,6 +1425,7 @@
+@@ -1308,6 +1436,7 @@
    "Move Up": "Deplasare sus",
    "Move Up in Stack": "Mutare în sus în stivă",
    "Move group to": "Mutare grup în",
@@ -2692,7 +3398,7 @@ index 42e621b81..616c37d53 100644
    "Move in Stack": "Mutare în stivă",
    "Move panel column": "Mutare coloană de panouri",
    "Move panel window": "Mutare fereastră panou",
-@@ -1315,11 +1433,13 @@
+@@ -1315,11 +1444,13 @@
    "Move the files (into the library's Originals/, or a folder you choose), removing them from the source": "Mutare fișiere (în Originals/ al bibliotecii sau într-un folder ales), eliminându-le din sursă",
    "Move them": "Mutare",
    "Move to": "Deplasare la",
@@ -2706,7 +3412,7 @@ index 42e621b81..616c37d53 100644
    "Move: the files are moved to the folder below; each original (and its XMP sidecar) is removed from the source only after its copy is verified. Duplicates and files that fail stay where they are.": "Mutare: fișierele sunt mutate în folderul de mai jos; fiecare original (și fișierul său XMP asociat) este eliminat din sursă numai după verificarea copiei. Duplicatele și fișierele eșuate rămân pe loc.",
    "Moves every photo imported from this disk to Recently Deleted; no file is touched": "Mută în Șterse recent fiecare fotografie importată de pe acest disc; niciun fișier nu este atins",
    "Moves the files and their XMP sidecars into this folder; never overwrites": "Mută fișierele și fișierele XMP asociate în acest folder; nu suprascrie niciodată",
-@@ -1349,6 +1469,7 @@
+@@ -1349,6 +1480,7 @@
    "New": "Nou",
    "New Album": "Album nou",
    "New Album…": "Album nou…",
@@ -2714,7 +3420,7 @@ index 42e621b81..616c37d53 100644
    "New Folder on Disk": "Folder nou pe disc",
    "New Folder on Disk…": "Folder nou pe disc…",
    "New Folder…": "Folder nou…",
-@@ -1362,6 +1483,8 @@
+@@ -1362,6 +1494,8 @@
    "New Smart Album…": "Album inteligent nou…",
    "New album": "Album nou",
    "New album…": "Album nou…",
@@ -2723,7 +3429,7 @@ index 42e621b81..616c37d53 100644
    "New group — Return": "Grup nou — Return",
    "New name": "Nume nou",
    "New spot (Return adds it here)": "Pată nouă (Return o adaugă aici)",
-@@ -1377,7 +1500,11 @@
+@@ -1377,7 +1511,11 @@
    "Next page": "Pagina următoare",
    "Next up for AI Denoise…": "Urmează pentru reducere zgomot AI…",
    "Night Blue": "Albastru de noapte",
@@ -2735,7 +3441,7 @@ index 42e621b81..616c37d53 100644
    "No": "Nu",
    "No Camera or Card Found": "Nu s-a găsit niciun aparat sau card",
    "No Date Groups": "Fără grupuri de date",
-@@ -1408,6 +1535,8 @@
+@@ -1408,6 +1546,8 @@
    "No keywords are exported": "Nu se exportă cuvinte cheie",
    "No keywords match": "Niciun cuvânt cheie nu corespunde",
    "No keywords yet": "Încă nu există cuvinte cheie",
@@ -2744,7 +3450,7 @@ index 42e621b81..616c37d53 100644
    "No masks yet. Choose a mask type above.": "Încă nu există măști. Alegeți un tip de mască mai sus.",
    "No matching commands": "Nicio comandă corespunzătoare",
    "No matching photos": "Nicio fotografie corespunzătoare",
-@@ -1435,6 +1564,7 @@
+@@ -1435,6 +1575,7 @@
    "No versions yet. Create one to keep this look.": "Încă nu există versiuni. Creați una pentru a păstra acest aspect.",
    "Noise": "Zgomot",
    "Noise Reduction": "Reducere zgomot",
@@ -2752,7 +3458,7 @@ index 42e621b81..616c37d53 100644
    "Non-raw photos": "Fotografii non-raw",
    "None": "Niciuna",
    "None (the display is treated as sRGB)": "Niciunul (afișajul este tratat ca sRGB)",
-@@ -1442,6 +1572,7 @@
+@@ -1442,6 +1583,7 @@
    "Not Now": "Nu acum",
    "Not answering yet: the drive may be asleep or offline": "Nu răspunde încă: unitatea poate fi în repaus sau offline",
    "Not found: moved, renamed or on a disconnected drive": "Negăsit: mutat, redenumit sau pe o unitate deconectată",
@@ -2760,7 +3466,7 @@ index 42e621b81..616c37d53 100644
    "Not loaded yet": "Încă neîncărcat",
    "Not saved": "Nesalvat",
    "Nothing is downloaded until you choose Download. You can download it later from Settings.": "Nimic nu se descarcă până nu alegeți Descărcare. Puteți descărca mai târziu din Setări.",
-@@ -1455,12 +1586,15 @@
+@@ -1455,12 +1597,15 @@
    "Object": "Obiect",
    "Object Mask": "Mască de obiect",
    "Object and Describe masks use SAM 3, Meta's segmentation model. It isn't part of LightCraft, and everything else works without it.": "Măștile Obiect și Descriere folosesc SAM 3, modelul de segmentare al Meta. Nu face parte din LightCraft și totul funcționează și fără el.",
@@ -2776,7 +3482,7 @@ index 42e621b81..616c37d53 100644
    "One page per slide (the long side in pixels = points), with the slide duration and fade for the viewer's presentation mode.": "O pagină per diapozitiv (latura lungă în pixeli = puncte), cu durata și tranziția diapozitivului pentru modul de prezentare al vizualizatorului.",
    "One photo fills each page inside the margins.": "O fotografie umple fiecare pagină în interiorul marginilor.",
    "Only": "Doar",
-@@ -1470,9 +1604,11 @@
+@@ -1470,9 +1615,11 @@
    "Open": "Deschidere",
    "Open Another…": "Deschidere alta…",
    "Open Library": "Deschidere bibliotecă",
@@ -2788,7 +3494,7 @@ index 42e621b81..616c37d53 100644
    "Open Recent Library": "Deschidere bibliotecă recentă",
    "Open Settings": "Deschidere setări",
    "Open a Library": "Deschidere bibliotecă",
-@@ -1487,6 +1623,7 @@
+@@ -1487,6 +1634,7 @@
    "Open the model's page": "Deschidere pagina modelului",
    "Open the place in OpenStreetMap": "Deschidere loc în OpenStreetMap",
    "Opens the model's own page in your browser, to read about it or get the file yourself.": "Deschide pagina proprie a modelului în browser, pentru a citi despre el sau a obține fișierul manual.",
@@ -2796,7 +3502,7 @@ index 42e621b81..616c37d53 100644
    "Operator": "Operator",
    "Optics": "Optică",
    "Optimize Library": "Optimizare bibliotecă",
-@@ -1524,6 +1661,7 @@
+@@ -1524,6 +1672,7 @@
    "Paint": "Pictare",
    "Paint only areas like the one under the brush": "Pictare doar a zonelor asemănătoare celei de sub pensulă",
    "Paint over a distraction on the photo to remove it.": "Pictați peste un element care distrage atenția pentru a-l elimina.",
@@ -2804,7 +3510,7 @@ index 42e621b81..616c37d53 100644
    "Paint what should be blurred": "Pictați ce trebuie estompat",
    "Paint what should stay sharp": "Pictați ce trebuie să rămână clar",
    "Panels": "Panouri",
-@@ -1544,9 +1682,11 @@
+@@ -1544,9 +1693,11 @@
    "Paste Settings": "Lipire setări",
    "Paste Settings from Previous": "Lipire setări de la anterioara",
    "Paste from Previous": "Lipire de la anterioara",
@@ -2816,7 +3522,7 @@ index 42e621b81..616c37d53 100644
    "People": "Persoane",
    "People Count": "Număr de persoane",
    "Percent": "Procent",
-@@ -1555,6 +1695,8 @@
+@@ -1555,6 +1706,8 @@
    "Performance": "Performanță",
    "Person": "Persoană",
    "Perspective": "Perspectivă",
@@ -2825,7 +3531,7 @@ index 42e621b81..616c37d53 100644
    "Pet Eye": "Ochi animal",
    "Pet Eye Catchlight": "Reflex ochi animal",
    "Photo": "Fotografie",
-@@ -1600,6 +1742,7 @@
+@@ -1600,6 +1753,7 @@
    "Portrait (tall)": "Portret (înalt)",
    "Position": "Poziție",
    "Preferences": "Preferințe",
@@ -2833,7 +3539,7 @@ index 42e621b81..616c37d53 100644
    "Prepare AI Masks": "Pregătire măști AI",
    "Prepare photos in the background": "Pregătire fotografii în fundal",
    "Preset": "Presetare",
-@@ -1607,6 +1750,8 @@
+@@ -1607,6 +1761,8 @@
    "Presets": "Presetări",
    "Presets & Profiles": "Presetări și profiluri",
    "Presets (Shift+P)": "Presetări (Shift+P)",
@@ -2842,7 +3548,7 @@ index 42e621b81..616c37d53 100644
    "Press keys…": "Apăsați tastele…",
    "Prevent G-SYNC/FreeSync flicker (applies at next launch)": "Previne pâlpâirea G-SYNC/FreeSync (la următoarea pornire)",
    "Preview": "Previzualizare",
-@@ -1617,6 +1762,7 @@
+@@ -1617,6 +1773,7 @@
    "Preview size": "Dimensiune previzualizare",
    "Preview unavailable": "Previzualizare indisponibilă",
    "Previews": "Previzualizări",
@@ -2850,7 +3556,7 @@ index 42e621b81..616c37d53 100644
    "Previous History Step": "Pasul anterior din istoric",
    "Previous Keyword Set": "Setul anterior de cuvinte cheie",
    "Previous Photo": "Fotografia anterioară",
-@@ -1649,6 +1795,7 @@
+@@ -1649,6 +1806,7 @@
    "Proof copy created": "Copie de probă creată",
    "Properties": "Proprietăți",
    "Public Domain": "Domeniu public",
@@ -2858,7 +3564,7 @@ index 42e621b81..616c37d53 100644
    "Pupil Size": "Dimensiune pupilă",
    "Purge Unused Keywords": "Eliminare cuvinte cheie nefolosite",
    "Purple": "Mov",
-@@ -1661,6 +1808,7 @@
+@@ -1661,6 +1819,7 @@
    "Put New Keywords Inside": "Plasare cuvinte cheie noi în interior",
    "Put New Keywords Inside This Keyword": "Plasare cuvinte cheie noi în acest cuvânt cheie",
    "Put agents to work": "Puneți agenții la lucru",
@@ -2866,7 +3572,7 @@ index 42e621b81..616c37d53 100644
    "Put the locations you removed from Local back (no files change)": "Readucerea locațiilor eliminate din Local (fișierele nu se modifică)",
    "Quality": "Calitate",
    "Query Photos": "Interogare fotografii",
-@@ -1678,6 +1826,7 @@
+@@ -1678,6 +1837,7 @@
    "Radius": "Rază",
    "Random": "Aleatoriu",
    "Range": "Interval",
@@ -2874,7 +3580,7 @@ index 42e621b81..616c37d53 100644
    "Rate ★": "Evaluare ★",
    "Rate ★ and advance": "Evaluare ★ și avans",
    "Rate ★★": "Evaluare ★★",
-@@ -1702,6 +1851,7 @@
+@@ -1702,6 +1862,7 @@
    "Read Focus Points in the Background": "Citire puncte de focalizare în fundal",
    "Read Metadata from File": "Citire metadate din fișier",
    "Read metadata updates from XMP sidecars": "Citire actualizări de metadate din fișierele XMP asociate",
@@ -2882,18 +3588,19 @@ index 42e621b81..616c37d53 100644
    "Read the SAM License": "Citire licență SAM",
    "Reading": "Se citește",
    "Reading Lightroom catalog": "Se citește catalogul Lightroom",
-@@ -1709,8 +1859,10 @@
+@@ -1709,8 +1870,11 @@
    "Reading a sidecar replaces the photo's rating, labels, metadata and edits with what it says.": "Citirea unui fișier asociat înlocuiește evaluarea, etichetele, metadatele și editările fotografiei cu cele din el.",
    "Reading focus points": "Se citesc punctele de focalizare",
    "Reading folder": "Se citește folderul",
 +  "Reading folder…": "Se citește dosarul…",
    "Reading photos…": "Se citesc fotografiile…",
++  "Reading the Immich albums": "Se citesc albumele Immich",
    "Real name": "Nume real",
 +  "Rearrange Burst": "Rearanjare rafală",
    "Recent": "Recente",
    "Recent Keywords": "Cuvinte cheie recente",
    "Recent Keywords is built in: choose another name": "Cuvinte cheie recente este încorporat: alegeți alt nume",
-@@ -1732,6 +1884,8 @@
+@@ -1732,6 +1896,8 @@
    "Red label": "Etichetă roșie",
    "Red/Cyan Fringe": "Franjuri roșu/cyan",
    "Redo": "Refacere",
@@ -2902,7 +3609,7 @@ index 42e621b81..616c37d53 100644
    "Reference": "Referință",
    "Reference View": "Vizualizare referință",
    "Reference the files where they are": "Referire la fișiere acolo unde sunt",
-@@ -1746,16 +1900,19 @@
+@@ -1746,16 +1912,19 @@
    "Refresh Source (/)": "Reîmprospătare sursă (/)",
    "Refresh View": "Reîmprospătare vizualizare",
    "Refresh the printer list": "Reîmprospătare listă imprimante",
@@ -2922,7 +3629,7 @@ index 42e621b81..616c37d53 100644
    "Remove": "Eliminare",
    "Remove (H)": "Eliminare (H)",
    "Remove CA": "Eliminare AC",
-@@ -1771,10 +1928,12 @@
+@@ -1771,10 +1940,12 @@
    "Remove Hot Pixels (Detail) leaves a raw unchanged when more than this share of its photosites would be replaced: such a photo doesn't look like hot pixels on a sensor.": "Eliminare pixeli fierbinți (Detaliu) lasă un fișier raw neschimbat când ar trebui înlocuită o proporție mai mare decât aceasta din fotosite: o astfel de fotografie nu arată ca pixeli fierbinți pe un senzor.",
    "Remove a filter above, or choose Clear all": "Eliminați un filtru de mai sus sau alegeți Ștergere toate",
    "Remove from Album": "Eliminare din album",
@@ -2935,7 +3642,7 @@ index 42e621b81..616c37d53 100644
    "Remove from Selected Photos": "Eliminare din fotografiile selectate",
    "Remove from Stack": "Eliminare din stivă",
    "Remove from Target Album": "Eliminare din albumul țintă",
-@@ -1785,6 +1944,7 @@
+@@ -1785,6 +1956,7 @@
    "Remove region": "Eliminare regiune",
    "Remove shortcut": "Eliminare scurtătură",
    "Remove the strokes of both brushes": "Eliminare tușe ale ambelor pensule",
@@ -2943,7 +3650,7 @@ index 42e621b81..616c37d53 100644
    "Remove this face box (undo with Edit ▸ Undo)": "Eliminarea acestei casete de față (anulare cu Editare › Anulare)",
    "Remove this filter": "Eliminare filtru",
    "Remove this group": "Eliminare grup",
-@@ -1833,7 +1993,9 @@
+@@ -1833,7 +2005,9 @@
    "Reset Tone Curve": "Resetare curbă de tonuri",
    "Reset all curves: point curves (all channels) and parametric (double-click a channel to reset only that one)": "Resetare toate curbele: curbe de puncte (toate canalele) și parametrică (dublu clic pe un canal pentru a reseta doar canalul respectiv)",
    "Reset all edits": "Resetare toate editările",
@@ -2953,7 +3660,7 @@ index 42e621b81..616c37d53 100644
    "Reshuffle": "Reamestecare",
    "Resize": "Redimensionare",
    "Resize Face Box": "Redimensionare casetă față",
-@@ -1854,6 +2016,7 @@
+@@ -1854,6 +2028,7 @@
    "Retouch": "Retușare",
    "Return creates this keyword and gives it to the selected photos": "Return creează acest cuvânt cheie și îl atribuie fotografiilor selectate",
    "Reverse the order": "Inversare ordine",
@@ -2961,7 +3668,7 @@ index 42e621b81..616c37d53 100644
    "Review": "Revizuire",
    "Review Import": "Verificare import",
    "Right": "Dreapta",
-@@ -1869,7 +2032,10 @@
+@@ -1869,7 +2044,10 @@
    "Round": "Rotund",
    "Roundness": "Rotunjime",
    "Rules": "Reguli",
@@ -2972,7 +3679,7 @@ index 42e621b81..616c37d53 100644
    "SAM 3 download stopped: it resumes where it left off next time.": "Descărcarea SAM 3 s-a oprit: se reia de unde a rămas data viitoare.",
    "SDR": "SDR",
    "SDR Brightness": "Luminozitate SDR",
-@@ -1879,6 +2045,7 @@
+@@ -1879,6 +2057,7 @@
    "SDR Shadows": "Umbre SDR",
    "SDR Whites": "Albe SDR",
    "Sa": "Sâ",
@@ -2980,7 +3687,7 @@ index 42e621b81..616c37d53 100644
    "Same as raw default": "La fel ca implicit raw",
    "Same folder as original photo": "Același folder ca fotografia originală",
    "Sample Mask Color": "Eșantionare culoare mască",
-@@ -1887,6 +2054,7 @@
+@@ -1887,6 +2066,7 @@
    "Saturation Range": "Interval de saturație",
    "Saturday": "Sâmbătă",
    "Save": "Salvare",
@@ -2988,7 +3695,7 @@ index 42e621b81..616c37d53 100644
    "Save Color Label Set": "Salvare set de etichete de culoare",
    "Save Current Filter as Preset…": "Salvare filtru curent ca presetare…",
    "Save Current Keywords as Set…": "Salvare cuvinte cheie curente ca set…",
-@@ -1909,6 +2077,7 @@
+@@ -1909,6 +2089,7 @@
    "Save as Template": "Salvare ca șablon",
    "Save as a new set": "Salvare ca set nou",
    "Save as set": "Salvare ca set",
@@ -2996,7 +3703,7 @@ index 42e621b81..616c37d53 100644
    "Save preset": "Salvare presetare",
    "Saved as a preset": "Salvat ca presetare",
    "Saving Lightroom import index…": "Se salvează indexul de import Lightroom…",
-@@ -1927,6 +2096,7 @@
+@@ -1927,6 +2108,7 @@
    "Search albums": "Căutare albume",
    "Search commands or keys": "Căutare comenzi sau taste",
    "Search effects": "Căutare efecte",
@@ -3004,7 +3711,7 @@ index 42e621b81..616c37d53 100644
    "Seasons": "Anotimpuri",
    "Second Window": "A doua fereastră",
    "Select": "Selectare",
-@@ -1998,6 +2168,7 @@
+@@ -1998,6 +2180,7 @@
    "Settings file problem": "Problemă cu fișierul de setări",
    "Settings new raw photos start from. Changing them doesn't touch photos already in the library.": "Setările de la care pornesc fotografiile raw noi. Modificarea lor nu afectează fotografiile deja din bibliotecă.",
    "Settings pasted": "Setări lipite",
@@ -3012,7 +3719,7 @@ index 42e621b81..616c37d53 100644
    "Settings to include": "Setări de inclus",
    "Settings → Confirm before moving photos to another folder on disk turns it back on": "Setări → Confirmare înainte de mutarea fotografiilor în alt folder pe disc o reactivează",
    "Settings.": "Setări.",
-@@ -2025,6 +2196,7 @@
+@@ -2025,6 +2208,7 @@
    "Show Deghost Overlay": "Afișare suprapunere eliminare fantome",
    "Show Hidden Local Locations": "Afișare locații locale ascunse",
    "Show Info Overlay": "Afișare suprapunere informații",
@@ -3020,7 +3727,7 @@ index 42e621b81..616c37d53 100644
    "Show Luminance Map": "Afișare hartă de luminanță",
    "Show Mask": "Afișare mască",
    "Show Metadata For": "Afișare metadate pentru",
-@@ -2066,7 +2238,9 @@
+@@ -2066,7 +2250,9 @@
    "Shows": "Afișează",
    "Shutter Speed": "Viteză obturator",
    "Shutter speed": "Timp de expunere",
@@ -3030,7 +3737,7 @@ index 42e621b81..616c37d53 100644
    "Sidecar names": "Nume fișiere asociate",
    "Silver": "Argintiu",
    "Simulate Paper & Ink": "Simulare hârtie și cerneală",
-@@ -2079,6 +2253,8 @@
+@@ -2079,6 +2265,8 @@
    "Sky": "Cer",
    "Slide": "Diapozitiv",
    "Slide duration": "Durată diapozitiv",
@@ -3039,7 +3746,7 @@ index 42e621b81..616c37d53 100644
    "Slides use the slideshow's layout, overlays and intro and ending screens, in view order.": "Diapozitivele folosesc aspectul, suprapunerile și ecranele de început și final ale prezentării, în ordinea vizualizării.",
    "Slideshow": "Prezentare",
    "Slideshow Export Status": "Stare export prezentare",
-@@ -2089,18 +2265,22 @@
+@@ -2089,18 +2277,22 @@
    "Slideshow Slide Preview": "Previzualizare diapozitiv prezentare",
    "Slideshow Templates": "Șabloane de prezentare",
    "Slideshow Title Settings": "Setări titlu prezentare",
@@ -3062,7 +3769,7 @@ index 42e621b81..616c37d53 100644
    "Smart albums update automatically: change their rules, or use Photo ▸ Delete Photo": "Albumele inteligente se actualizează automat: modificați regulile sau folosiți Fotografie › Ștergere fotografie",
    "Smart preview available": "Previzualizare inteligentă disponibilă",
    "Smart previews": "Previzualizări inteligente",
-@@ -2131,10 +2311,14 @@
+@@ -2131,10 +2323,14 @@
    "Square Grid (G toggles)": "Grilă pătrată (G comută)",
    "Square Grid: show file names and formats": "Grilă pătrată: afișare nume de fișiere și formate",
    "Stack": "Stivă",
@@ -3077,7 +3784,7 @@ index 42e621b81..616c37d53 100644
    "Start at": "Începere la",
    "Start number": "Număr de start",
    "Start the app with --control 7980 (or LIGHTCRAFT_CONTROL_PORT), then lightcraft-cli mcp --connect attaches one to it.": "Porniți aplicația cu --control 7980 (sau LIGHTCRAFT_CONTROL_PORT), apoi lightcraft-cli mcp --connect atașează unul la ea.",
-@@ -2151,6 +2335,7 @@
+@@ -2151,6 +2347,7 @@
    "Stopped at the scan limit: there may be more photos": "Oprit la limita de scanare: pot exista mai multe fotografii",
    "Stopped by an error (see the log)": "Oprit de o eroare (vedeți jurnalul)",
    "Stopping…": "Se oprește…",
@@ -3085,7 +3792,7 @@ index 42e621b81..616c37d53 100644
    "Straighten": "Îndreptare",
    "Straighten Tool": "Instrument de îndreptare",
    "Stroke border": "Contur",
-@@ -2158,6 +2343,7 @@
+@@ -2158,6 +2355,7 @@
    "Style": "Stil",
    "Su": "Du",
    "Subfolder": "Subfolder",
@@ -3093,7 +3800,7 @@ index 42e621b81..616c37d53 100644
    "Subject": "Subiect",
    "Subtract": "Scădere",
    "Subtract from this mask": "Scădere din această mască",
-@@ -2173,13 +2359,16 @@
+@@ -2173,13 +2371,16 @@
    "Swap Before and After": "Inversare înainte și după",
    "Swap Before and After Settings": "Inversare setări înainte și după",
    "Swap Compare Photos": "Inversare fotografii comparate",
@@ -3110,7 +3817,7 @@ index 42e621b81..616c37d53 100644
    "Synonyms": "Sinonime",
    "System": "Sistem",
    "System Info": "Informații sistem",
-@@ -2187,6 +2376,8 @@
+@@ -2187,6 +2388,8 @@
    "System default": "Implicit sistem",
    "Table": "Tabel",
    "Tags": "Etichete",
@@ -3119,7 +3826,7 @@ index 42e621b81..616c37d53 100644
    "Targeted Adjustment": "Ajustare țintită",
    "Targeted adjustment on: drag up or down on the photo · Esc to stop": "Ajustare țintită activă: glisați în sus sau în jos pe fotografie · Esc pentru oprire",
    "Targeted adjustment: drag up/down on the photo to adjust the colours there": "Ajustare țintită: glisați în sus/jos pe fotografie pentru a ajusta culorile din acel loc",
-@@ -2204,6 +2395,7 @@
+@@ -2204,15 +2407,18 @@
    "Tested and works on this computer": "Testat și funcțional pe acest computer",
    "Text": "Text",
    "Text direction": "Direcție text",
@@ -3127,7 +3834,18 @@ index 42e621b81..616c37d53 100644
    "Text overlays": "Suprapuneri de text",
    "Texture": "Textură",
    "Th": "Jo",
-@@ -2248,6 +2440,7 @@
+   "That includes the photos in the folders inside it.": "Aceasta include fotografiile din folderele din interior.",
+   "That key can't be used as a shortcut": "Această tastă nu poate fi folosită ca scurtătură",
++  "The Immich server has no albums": "Serverul Immich nu are albume",
+   "The Photo Grid lays the library out as justified rows: rate, flag and colour-label, filter, and gather photos into albums.": "Grila foto afișează biblioteca în rânduri aliniate: evaluați, marcați și etichetați cu culori, filtrați și adunați fotografiile în albume.",
+   "The SAM 3 model is installed: Object and Describe masks are ready.": "Modelul SAM 3 este instalat: măștile Obiect și Descriere sunt pregătite.",
+   "The Tags button lists placeholders for the template, such as {date} or {seq}. Each file is renamed on disk along with its XMP sidecar; a name that is taken gets -1, -2…": "Butonul Etichete listează substituenții pentru șablon, cum ar fi {date} sau {seq}. Fiecare fișier este redenumit pe disc împreună cu fișierul XMP asociat; un nume ocupat primește -1, -2…",
+   "The active photo's capture time can't be read": "Ora fotografierii fotografiei active nu poate fi citită",
++  "The album's name on the server (leave blank for none)": "Numele albumului pe server (lăsați gol pentru niciunul)",
+   "The camera's own JPEG, shown until LightCraft has rendered the raw. Judge colour and tone on the rendered photo.": "JPEG-ul propriu al aparatului, afișat până când LightCraft randează fișierul raw. Evaluați culoarea și tonul pe fotografia randată.",
+   "The catalog's photos, collections and edits join the ones already in this library.": "Fotografiile, colecțiile și editările catalogului se adaugă celor deja existente în această bibliotecă.",
+   "The denoise model is installed and in use: the AI Denoise Amount slider under Detail now works": "Modelul de reducere zgomot este instalat și în uz: glisorul Intensitate reducere zgomot AI din Detaliu funcționează acum",
+@@ -2248,6 +2454,7 @@
    "The processor does the work.": "Procesorul face munca.",
    "The selected photo as a slide. Playback fills the screen; the aspect preview only changes this preview.": "Fotografia selectată ca diapozitiv. Redarea umple ecranul; previzualizarea aspectului schimbă doar această previzualizare.",
    "The subject wasn't selected. Try Find Subject again, or click it in Masking (M).": "Subiectul nu a fost selectat. Încercați din nou Găsire subiect sau faceți clic pe el în Mascare (M).",
@@ -3135,7 +3853,7 @@ index 42e621b81..616c37d53 100644
    "Their files and XMP sidecars move on disk. Edit → Undo moves them back.": "Fișierele și fișierele XMP asociate se mută pe disc. Editare → Anulare le mută înapoi.",
    "Their photos and the keywords below them come together under one keyword.": "Fotografiile lor și cuvintele cheie de sub ele se reunesc sub un singur cuvânt cheie.",
    "Their photos in the grid": "Fotografiile lor în grilă",
-@@ -2260,6 +2453,7 @@
+@@ -2260,6 +2467,7 @@
    "They move to Recently Deleted and can be restored; no file on disk is touched.": "Se mută în Șterse recent și pot fi restaurate; niciun fișier de pe disc nu este atins.",
    "Thirds": "Treimi",
    "This Computer": "Acest computer",
@@ -3143,7 +3861,7 @@ index 42e621b81..616c37d53 100644
    "This build can't download the model yet. To install it by hand, put model.safetensors, vocab.json and merges.txt from Meta's facebook/sam3 in the folder above: Object and Describe work as soon as they are there.": "Această versiune nu poate descărca încă modelul. Pentru instalare manuală, puneți model.safetensors, vocab.json și merges.txt din facebook/sam3 al Meta în folderul de mai sus: Obiect și Descriere funcționează imediat ce sunt acolo.",
    "This build cannot run recognition models: they can be added and chosen, not used.": "Această versiune nu poate rula modele de recunoaștere: pot fi adăugate și alese, dar nu folosite.",
    "This build has nowhere to keep face models, so the model list is not available. (The desktop app has.)": "Această versiune nu are unde păstra modelele faciale, deci lista de modele nu este disponibilă. (Aplicația desktop are.)",
-@@ -2282,7 +2476,9 @@
+@@ -2282,7 +2490,9 @@
    "This screen is off: turn it on under Titles to play it.": "Acest ecran este dezactivat: activați-l la Titluri pentru a-l reda.",
    "Threshold": "Prag",
    "Thumbnail cache": "Cache de miniaturi",
@@ -3153,7 +3871,7 @@ index 42e621b81..616c37d53 100644
    "Thursday": "Joi",
    "Tick the box to accept the model's terms first": "Bifați mai întâi caseta pentru a accepta termenii modelului",
    "Tidying the thumbnail cache": "Se curăță cache-ul de miniaturi",
-@@ -2300,6 +2496,7 @@
+@@ -2300,6 +2510,7 @@
    "Toggle Section": "Comutare secțiune",
    "Toggle Zoom": "Comutare zoom",
    "Tokens: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Other text shows as typed.": "Simboluri: {file}, {name}, {title}, {caption}, {date}, {exposure}, {iso}, {focal}, {camera}, {lens}, {rating}, {creator}, {copyright}. Alt text apare așa cum este tastat.",
@@ -3161,7 +3879,7 @@ index 42e621b81..616c37d53 100644
    "Tone Curve": "Curbă de tonuri",
    "Tool Overlay": "Suprapunere instrument",
    "Tool Overlay: Always": "Suprapunere instrument: întotdeauna",
-@@ -2324,6 +2521,7 @@
+@@ -2324,6 +2535,7 @@
    "Tuesday": "Marți",
    "Tungsten": "Tungsten",
    "Turn Off": "Dezactivare",
@@ -3169,7 +3887,18 @@ index 42e621b81..616c37d53 100644
    "Turn on": "Activare",
    "Turn on Include subfolders, or pick another folder under Local": "Activați Includere subfoldere sau alegeți alt folder din Local",
    "Turn on name suggestions": "Activare sugestii de nume",
-@@ -2371,7 +2569,9 @@
+@@ -2358,6 +2570,10 @@
+   "Update to Current Process": "Actualizare la procesul curent",
+   "Update with Current Settings": "Actualizare cu setările curente",
+   "Updated the edits saved in the external editor": "Editările salvate în editorul extern au fost actualizate",
++  "Upload a Folder to Immich": "Încărcare dosar în Immich",
++  "Upload a Folder to Immich…": "Încărcare dosar în Immich…",
++  "Upload to Immich Album": "Încărcare în albumul Immich",
++  "Uploading to Immich": "Se încarcă în Immich",
+   "Upright": "Verticalizare",
+   "Urban": "Urban",
+   "Use": "Utilizare",
+@@ -2371,7 +2587,9 @@
    "Use sRGB": "Utilizare sRGB",
    "Use selected photo": "Utilizare fotografie selectată",
    "Use the GPU for rendering": "Utilizare GPU pentru randare",
@@ -3179,7 +3908,7 @@ index 42e621b81..616c37d53 100644
    "Username": "Nume de utilizator",
    "Value": "Valoare",
    "Variance": "Varianță",
-@@ -2394,10 +2594,12 @@
+@@ -2394,10 +2612,12 @@
    "View › Photo Grid.": "Vizualizare › Grilă foto.",
    "View → View Options chooses the lines Info 1 and Info 2 show.": "Vizualizare → Opțiuni vizualizare alege rândurile afișate de Informații 1 și Informații 2.",
    "Viewers that don't read the PNG cICP chunk show PQ values as sRGB: flat and washed out. For a picture that looks right everywhere, use JPEG (gain map).": "Vizualizatoarele care nu citesc blocul PNG cICP afișează valorile PQ ca sRGB: plate și decolorate. Pentru o imagine care arată corect peste tot, folosiți JPEG (hartă de câștig).",
@@ -3192,7 +3921,7 @@ index 42e621b81..616c37d53 100644
    "Visible": "Vizibil",
    "Visualize HDR": "Vizualizare HDR",
    "Visualize Spots": "Vizualizare pete",
-@@ -2426,6 +2628,7 @@
+@@ -2426,6 +2646,7 @@
    "Where the camera focused": "Unde a focalizat aparatul",
    "Which photos": "Ce fotografii",
    "While you go through photos in the loupe, the next ones are made ready before you reach them, and when the computer is otherwise idle the previews of every photo in view are built. The photo on screen always comes first; the work shows in the activity list, where it can be stopped.": "În timp ce parcurgeți fotografiile în lupă, următoarele sunt pregătite înainte să ajungeți la ele, iar când computerul este altfel inactiv, se generează previzualizările tuturor fotografiilor din vizualizare. Fotografia de pe ecran are întotdeauna prioritate; lucrul apare în lista de activități, de unde poate fi oprit.",
@@ -3200,7 +3929,7 @@ index 42e621b81..616c37d53 100644
    "White Balance": "Balans de alb",
    "White Balance Selector": "Selector balans de alb",
    "White Balance Selector (W)": "Selector balans de alb (W)",
-@@ -2469,6 +2672,8 @@
+@@ -2469,6 +2690,8 @@
    "Zoom to Fit": "Zoom la încadrare",
    "Zoom to Focus Point": "Zoom la punctul de focalizare",
    "Zoom to fill frame": "Zoom pentru umplerea cadrului",
@@ -3209,7 +3938,15 @@ index 42e621b81..616c37d53 100644
    "a literal %": "un % literal",
    "a removed photo": "o fotografie eliminată",
    "again.": "din nou.",
-@@ -2615,5 +2820,142 @@
+@@ -2500,6 +2723,7 @@
+   "denoiseModel.accept": "denoiseModel.accept",
+   "discarding smart previews": "se elimină previzualizările inteligente",
+   "doesn't contain": "nu conține",
++  "e.g. http://192.168.1.20:2283": "de ex. http://192.168.1.20:2283",
+   "e.g. sky · the red car · car, road": "de ex. cer · mașina roșie · mașină, drum",
+   "edge.": "margine.",
+   "embedded JPEG.": "JPEG încorporat.",
+@@ -2615,5 +2839,142 @@
    "≥  at least": "≥  cel puțin",
    "★ Favorites": "★ Favorite",
    "日本語": "日本語",
@@ -3389,11 +4126,274 @@ index 751079a31..542d6d0ea 100644
          }
      }
      if let Some(url) = out.link {
+diff --git a/crates/ui-egui/src/immich_ui.rs b/crates/ui-egui/src/immich_ui.rs
+new file mode 100644
+index 000000000..4b768dc81
+--- /dev/null
++++ b/crates/ui-egui/src/immich_ui.rs
+@@ -0,0 +1,247 @@
++//! CraftOffice: File ▸ Immich — the commands that connect Darkroom to an Immich server
++//! ([`lightcraft_engine::immich`]): set the address and API key, import an album's originals
++//! into the library, upload a folder of pictures (an export's) into an album. The network work
++//! runs on worker threads with a row in the activity stack; nothing here blocks the window.
++
++use std::sync::Arc;
++use std::sync::atomic::AtomicBool;
++
++use lightcraft_engine::immich::{self, Album, Client, Config};
++use serde_json::{Value, json};
++
++use crate::LightcraftApp;
++use crate::state::Dialog;
++
++/// The commands, for `run_ui_command`.
++pub fn command(app: &mut LightcraftApp, id: &str, p: &Value) -> Result<Value, String> {
++    match id {
++        "immich.setServer" => match p.get("url").and_then(Value::as_str) {
++            Some(url) => save(Config { url: url.trim().to_string(), ..Config::load() }),
++            None => prompt(app, "Immich Server Address", "e.g. http://192.168.1.20:2283", Config::load().url, "immich.setServer", "url"),
++        },
++        "immich.setKey" => match p.get("key").and_then(Value::as_str) {
++            Some(key) => save(Config { api_key: key.trim().to_string(), ..Config::load() }),
++            None => prompt(app, "Immich API Key", "Immich ▸ Account Settings ▸ API Keys ▸ New API Key", String::new(), "immich.setKey", "key"),
++        },
++        "immich.check" => {
++            let client = client()?;
++            spawn(app, "Checking the Immich server", move |stop| client.check(&stop).and_then(|()| client.albums(&stop)), |app, ctx, r| match r {
++                Ok(albums) => app.toast(ctx, crate::i18n::tr_format!("Connected to Immich: {n} albums", n = albums.len())),
++                Err(e) => app.toast_error(ctx, crate::i18n::tr_format!("Immich: {e}", e = e)),
++            })
++        }
++        "immich.importAlbum" => match p.get("album").and_then(Value::as_str).filter(|a| !a.trim().is_empty()) {
++            Some(name) => import_album(app, name.trim().to_string()),
++            None => choose_album(app),
++        },
++        "immich.uploadFolder" => upload_folder(app, id, p),
++        _ => Err(format!("unknown command {id}")),
++    }
++}
++
++fn save(cfg: Config) -> Result<Value, String> {
++    cfg.save()?;
++    Ok(json!({"url": cfg.url, "keySet": !cfg.api_key.is_empty()}))
++}
++
++fn client() -> Result<Client, String> {
++    let cfg = Config::load();
++    if !cfg.is_set() {
++        return Err("Set the Immich server address and API key first (File ▸ Immich)".into());
++    }
++    Client::new(&cfg)
++}
++
++/// One text field; OK runs `command` with `{key: value}`.
++fn prompt(app: &mut LightcraftApp, title: &str, hint: &str, value: String, command: &str, key: &str) -> Result<Value, String> {
++    app.ui.dialog = Some(Dialog::TextPrompt {
++        title: crate::i18n::tr(title).to_string(),
++        hint: crate::i18n::tr(hint).to_string(),
++        value,
++        command: command.into(),
++        params: json!({}),
++        key: key.into(),
++    });
++    Ok(Value::Null)
++}
++
++/// Run `work` on a worker thread with an activity row that can be stopped.
++fn spawn<T: Send + 'static>(
++    app: &mut LightcraftApp,
++    label: &'static str,
++    work: impl FnOnce(Arc<AtomicBool>) -> T + Send + 'static,
++    done: impl FnOnce(&mut LightcraftApp, &egui::Context, T) + Send + 'static,
++) -> Result<Value, String> {
++    if app.tasks.is_running(label) {
++        return Err(format!("{label}: already running"));
++    }
++    let stop = Arc::new(AtomicBool::new(false));
++    let flag = stop.clone();
++    crate::tasks::spawn_tracked(app, crate::i18n::tr(label).as_ref(), "immich", stop, move |_| work(flag), done)?;
++    Ok(json!({"started": true}))
++}
++
++/// List the albums, then ask which one to import (the hint names them).
++fn choose_album(app: &mut LightcraftApp) -> Result<Value, String> {
++    let client = client()?;
++    spawn(app, "Reading the Immich albums", move |stop| client.albums(&stop), |app, ctx, r: Result<Vec<Album>, String>| match r {
++        Ok(albums) if albums.is_empty() => app.toast(ctx, crate::i18n::tr("The Immich server has no albums")),
++        Ok(albums) => {
++            let names: Vec<String> = albums.iter().take(12).map(|a| format!("{} ({})", a.name, a.count)).collect();
++            let more = if albums.len() > 12 { ", …" } else { "" };
++            let hint = format!("{}: {}{more}", crate::i18n::tr("Albums"), names.join(", "));
++            let first = albums.first().map(|a| a.name.clone()).unwrap_or_default();
++            let _ = prompt(app, "Import Immich Album", &hint, first, "immich.importAlbum", "album");
++        }
++        Err(e) => app.toast_error(ctx, crate::i18n::tr_format!("Immich: {e}", e = e)),
++    })
++}
++
++/// Where downloaded albums go: `<Pictures>/Immich/<album>` (the home folder's Pictures).
++fn download_root() -> Result<std::path::PathBuf, String> {
++    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).map(std::path::PathBuf::from).filter(|h| h.is_absolute());
++    home.map(|h| h.join("Pictures").join("Immich")).ok_or_else(|| "there is no home folder to download into".into())
++}
++
++/// Download the album's photo originals (videos are skipped) and import them.
++fn import_album(app: &mut LightcraftApp, name: String) -> Result<Value, String> {
++    let client = client()?;
++    let root = download_root()?;
++    spawn(
++        app,
++        "Importing from Immich",
++        move |stop| -> Result<(Vec<String>, usize), String> {
++            let albums = client.albums(&stop)?;
++            let album = albums
++                .iter()
++                .find(|a| a.name == name)
++                .or_else(|| albums.iter().find(|a| a.name.eq_ignore_ascii_case(&name)))
++                .ok_or_else(|| format!("no album called \"{name}\" on the server"))?;
++            let dir = immich::album_folder(&root, &album.name);
++            let assets = client.album_assets(&album.id, &stop)?;
++            let mut paths = Vec::new();
++            let mut failed = 0;
++            for a in assets.iter().filter(|a| !a.is_video) {
++                match client.download_original(a, &dir, &stop) {
++                    Ok(p) => paths.push(p.to_string_lossy().into_owned()),
++                    Err(e) if e.contains("cancel") => return Err(e),
++                    Err(e) => {
++                        log::warn!("immich: {}: {e}", a.file_name);
++                        failed += 1;
++                    }
++                }
++            }
++            Ok((paths, failed))
++        },
++        |app, ctx, r| match r {
++            Ok((paths, failed)) => {
++                let n = paths.len();
++                if n > 0
++                    && let Err(e) = app.run("library.import", json!({"paths": paths}))
++                {
++                    app.toast_error(ctx, e);
++                    return;
++                }
++                if failed > 0 {
++                    app.toast_error(ctx, crate::i18n::tr_format!("Immich: {n} photos imported, {failed} could not be downloaded", n = n, failed = failed));
++                } else {
++                    app.toast(ctx, crate::i18n::tr_format!("Immich: {n} photos imported", n = n));
++                }
++            }
++            Err(e) => app.toast_error(ctx, crate::i18n::tr_format!("Immich: {e}", e = e)),
++        },
++    )
++}
++
++/// Upload every picture in a folder (an export's), optionally into an album (by name).
++fn upload_folder(app: &mut LightcraftApp, id: &str, p: &Value) -> Result<Value, String> {
++    let folder = match p.get("folder").and_then(Value::as_str) {
++        Some(f) => Some(f.to_string()),
++        None => match crate::pick::ask(app, id, p, "folder", crate::pick::PickRequest::folder(crate::i18n::tr("Upload a Folder to Immich")), |s| {
++            s.pick_folder.as_mut().and_then(|f| f()).map(|x| vec![x])
++        }) {
++            crate::pick::Picked::Now(v) => v.into_iter().next(),
++            crate::pick::Picked::Later | crate::pick::Picked::Unavailable => None,
++        },
++    };
++    let Some(folder) = folder else { return Ok(Value::Null) };
++    let Some(album) = p.get("album").and_then(Value::as_str).map(str::to_string) else {
++        // ask for the album next (blank: no album)
++        app.ui.dialog = Some(Dialog::TextPrompt {
++            title: crate::i18n::tr("Upload to Immich Album").to_string(),
++            hint: crate::i18n::tr("The album's name on the server (leave blank for none)").to_string(),
++            value: String::new(),
++            command: "immich.uploadFolder".into(),
++            params: json!({"folder": folder}),
++            key: "album".into(),
++        });
++        return Ok(Value::Null);
++    };
++    let client = client()?;
++    let files = pictures_in(std::path::Path::new(&folder))?;
++    if files.is_empty() {
++        return Err("no pictures in that folder".into());
++    }
++    let album = album.trim().to_string();
++    spawn(
++        app,
++        "Uploading to Immich",
++        move |stop| -> Result<(usize, usize), String> {
++            let target = if album.is_empty() {
++                None
++            } else {
++                let albums = client.albums(&stop)?;
++                Some(albums.into_iter().find(|a| a.name.eq_ignore_ascii_case(&album)).ok_or_else(|| format!("no album called \"{album}\" on the server"))?.id)
++            };
++            let mut ids = Vec::new();
++            let mut failed = 0;
++            for f in &files {
++                match client.upload(f, &stop) {
++                    Ok(id) => ids.push(id),
++                    Err(e) if e.contains("cancel") => return Err(e),
++                    Err(e) => {
++                        log::warn!("immich upload {}: {e}", f.display());
++                        failed += 1;
++                    }
++                }
++            }
++            if let Some(a) = target {
++                client.add_to_album(&a, &ids, &stop)?;
++            }
++            Ok((ids.len(), failed))
++        },
++        |app, ctx, r| match r {
++            Ok((n, 0)) => app.toast(ctx, crate::i18n::tr_format!("Immich: {n} pictures uploaded", n = n)),
++            Ok((n, failed)) => app.toast_error(ctx, crate::i18n::tr_format!("Immich: {n} pictures uploaded, {failed} failed", n = n, failed = failed)),
++            Err(e) => app.toast_error(ctx, crate::i18n::tr_format!("Immich: {e}", e = e)),
++        },
++    )
++}
++
++/// The picture files directly in `dir` (by extension), sorted.
++pub(crate) fn pictures_in(dir: &std::path::Path) -> Result<Vec<std::path::PathBuf>, String> {
++    const EXT: &[&str] = &["jpg", "jpeg", "png", "tif", "tiff", "webp", "heic", "heif", "avif", "jxl", "dng"];
++    let mut out: Vec<_> = std::fs::read_dir(dir)
++        .map_err(|e| format!("{}: {e}", dir.display()))?
++        .filter_map(Result::ok)
++        .map(|e| e.path())
++        .filter(|p| p.is_file() && p.extension().is_some_and(|x| EXT.contains(&x.to_string_lossy().to_ascii_lowercase().as_str())))
++        .collect();
++    out.sort();
++    Ok(out)
++}
++
++#[cfg(test)]
++mod tests {
++    #[test]
++    fn only_pictures_are_uploaded() {
++        let dir = std::env::temp_dir().join(format!("co-immich-ui-{}", std::process::id()));
++        std::fs::create_dir_all(&dir).unwrap();
++        for f in ["b.JPG", "a.tif", "notes.txt", "c.xmp"] {
++            std::fs::write(dir.join(f), b"x").unwrap();
++        }
++        let names: Vec<_> = super::pictures_in(&dir).unwrap().iter().map(|p| p.file_name().unwrap().to_string_lossy().into_owned()).collect();
++        assert_eq!(names, ["a.tif", "b.JPG"]);
++        let _ = std::fs::remove_dir_all(&dir);
++    }
++}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index aa7820780..84d0810a0 100644
+index aa7820780..bd7caa119 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -106,6 +106,8 @@ use clock::AppClock;
+@@ -54,6 +54,9 @@ pub mod startup;
+ pub mod state;
+ pub mod sync;
+ pub mod tasks;
++// CraftOffice: File ▸ Immich
++#[cfg(not(target_arch = "wasm32"))]
++pub mod immich_ui;
+ pub mod theme;
+ mod thumb;
+ pub mod widgets;
+@@ -106,6 +109,8 @@ use clock::AppClock;
  pub use clock::{monotonic_ms, now_ms};
  #[cfg(target_os = "linux")]
  pub use services::OpenModelFolderFn;
@@ -3402,6 +4402,20 @@ index aa7820780..84d0810a0 100644
  pub use services::{
      CheckEditorFn, HostAction, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, SaveFile, ScreenProfileFn, Services,
      SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
+diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
+index 60f116b2b..60c535dd3 100644
+--- a/crates/ui-egui/src/menus.rs
++++ b/crates/ui-egui/src/menus.rs
+@@ -74,6 +74,9 @@ pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
+         "view.fullScreenPreview" | "view.infoOverlay" | "view.navigator" => app.session.active().is_some() || app.ui.fullscreen,
+         "app.openLibrary" | "app.newLibrary" => app.services.pick_folder.is_some() && crate::panels::settings::can_switch_library(app).is_ok(),
+         "file.addFolder" => app.services.pick_folder.is_some() && !crate::lightroom_import::is_running(app),
++        // CraftOffice: File ▸ Immich, desktop only; uploading asks for a folder
++        "immich.uploadFolder" => cfg!(not(target_arch = "wasm32")) && app.services.pick_folder.is_some(),
++        "immich.importAlbum" | "immich.setServer" | "immich.setKey" | "immich.check" => cfg!(not(target_arch = "wasm32")),
+         "file.backupLibrary" => app.services.backup_library.is_some(),
+         "app.openLogFolder" => app.services.reveal.is_some() && app.services.log_file.is_some(),
+         "file.restoreLibrary" => app.services.restore_library.is_some(),
 diff --git a/crates/ui-egui/src/menus/files.rs b/crates/ui-egui/src/menus/files.rs
 index 42abcddb7..38a04912f 100644
 --- a/crates/ui-egui/src/menus/files.rs
@@ -3427,6 +4441,61 @@ index 42abcddb7..38a04912f 100644
          _ => app.toast(ctx, crate::i18n::tr_format!("{n} originals opened in the other editor", n = opened)),
      }
      Ok(r)
+diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
+index 08825eb45..cd792344b 100644
+--- a/crates/ui-egui/src/menus/menubar.rs
++++ b/crates/ui-egui/src/menus/menubar.rs
+@@ -131,6 +131,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
+             "file.addFolder",
+             "@Import from Device",
+             "file.importLightroom",
++            // CraftOffice: an Immich photo server
++            "@Immich",
+             "---",
+             "app.newLibrary",
+             "app.openLibrary",
+@@ -348,6 +350,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
+ /// entries with that submenu path, `---`, `@Nested` submenus), plus `*` for the parameterized
+ /// items [`expanded`] builds. A submenu without a row here lists those first, then its entries.
+ const SUBMENUS: &[(&str, &str, &[&str])] = &[
++    // CraftOffice: File ▸ Immich (src/immich_ui.rs)
++    ("File", "Immich", &["immich.importAlbum", "immich.uploadFolder", "---", "immich.setServer", "immich.setKey", "immich.check"]),
+     ("View", "Sort", &["*", "---", "library.refresh", "library.holdView"]),
+     ("View", "Loupe Overlay", &["view.infoOverlay", "view.viewOptions", "view.focusPoint", "view.zoomToFocus", "view.faceBoxes", "---", "*"]),
+     (
+diff --git a/crates/ui-egui/src/menus/run.rs b/crates/ui-egui/src/menus/run.rs
+index 2eae13158..3969c8027 100644
+--- a/crates/ui-egui/src/menus/run.rs
++++ b/crates/ui-egui/src/menus/run.rs
+@@ -242,6 +242,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
+     if id == "develop.auto" {
+         return Some(crate::auto_settings::command(app, p));
+     }
++    // CraftOffice: File ▸ Immich (the work runs on worker threads)
++    #[cfg(not(target_arch = "wasm32"))]
++    if id.starts_with("immich.") {
++        return Some(crate::immich_ui::command(app, id, p));
++    }
+     if id == "photo.reload" {
+         // the files are read in the background (a raw's decode takes a second or more)
+         return crate::reload::command(app, p);
+diff --git a/crates/ui-egui/src/menus/ui_commands.rs b/crates/ui-egui/src/menus/ui_commands.rs
+index 7edc71746..e5998799a 100644
+--- a/crates/ui-egui/src/menus/ui_commands.rs
++++ b/crates/ui-egui/src/menus/ui_commands.rs
+@@ -268,6 +268,12 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+     ("file.importLightroom", "Import Lightroom Catalog…", None, "File"),
+     ("file.addFromDevice", "Import from Device", None, ""),
+     ("file.findMissing", "Find Missing Photos…", None, "File"),
++    // CraftOffice: an Immich photo server (src/immich_ui.rs); desktop only
++    ("immich.importAlbum", "Import Album from Immich…", None, "File>Immich"),
++    ("immich.uploadFolder", "Upload a Folder to Immich…", None, "File>Immich"),
++    ("immich.setServer", "Immich Server Address…", None, "File>Immich"),
++    ("immich.setKey", "Immich API Key…", None, "File>Immich"),
++    ("immich.check", "Check the Immich Connection", None, "File>Immich"),
+     ("file.backupLibrary", "Back Up Library…", None, "File"),
+     ("file.restoreLibrary", "Restore Library from Backup…", None, "File"),
+     ("photo.locate", "Locate Missing File…", None, ""),
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
 index 3d33edc55..1f7901938 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
