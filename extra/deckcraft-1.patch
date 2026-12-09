@@ -1,3 +1,16 @@
+diff --git a/apps/deckcraft/Cargo.toml b/apps/deckcraft/Cargo.toml
+index 3e8a65e1..064275b3 100644
+--- a/apps/deckcraft/Cargo.toml
++++ b/apps/deckcraft/Cargo.toml
+@@ -25,6 +25,8 @@ serde_json = { workspace = true }
+ log = { workspace = true }
+ chrono = { workspace = true }
+ thiserror = { workspace = true }
++# CraftOffice: direct printing from File › Print
++craft-print = { git = "https://github.com/storytold/craft-libs", rev = "6e03f65bf45181db77ba6229716e6624db9eb25b" }
+ 
+ [build-dependencies]
+ # Icon + VERSIONINFO for deckcraft.exe; build.rs only uses it when the target is Windows.
 diff --git a/apps/deckcraft/src/craftoffice_i18n/hu.tsv b/apps/deckcraft/src/craftoffice_i18n/hu.tsv
 index e35706fa..be42aa9f 100644
 --- a/apps/deckcraft/src/craftoffice_i18n/hu.tsv
@@ -17,7 +30,7 @@ index 1add29d1..d85a3026 100644
  CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
 +Prints straight to the printer chosen below.	Tipărește direct la imprimanta aleasă mai jos.
 diff --git a/apps/deckcraft/src/main.rs b/apps/deckcraft/src/main.rs
-index cfb46c42..c41d806c 100644
+index 7fe3c319..4e2967c7 100644
 --- a/apps/deckcraft/src/main.rs
 +++ b/apps/deckcraft/src/main.rs
 @@ -144,8 +144,6 @@ mod printing;
@@ -38,7 +51,7 @@ index cfb46c42..c41d806c 100644
      let nightly = launch_profile::current().is_nightly();
      // Nightly session health: the record names this window's owner and survives an abnormal end.
      let (watch, session_unavailable) = nightly_session::Session::begin_with_health(
-@@ -520,6 +520,8 @@ fn main() -> eframe::Result {
+@@ -521,6 +521,8 @@ fn main() -> eframe::Result {
      );
      // The exit hook normally finished it already; this covers a start that never created a window.
      nightly_session::finish_once(&session, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
@@ -48,7 +61,7 @@ index cfb46c42..c41d806c 100644
  }
  
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 3eaf953f..f46b96db 100644
+index 34c32c4f..79e9fc17 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
 @@ -180,7 +180,7 @@ impl SlideApp {
@@ -61,10 +74,10 @@ index 3eaf953f..f46b96db 100644
              squiggles,
              thesaurus_query: String::new(),
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
-index ff167979..df0aeace 100644
+index a9a0e88e..f6d25ef8 100644
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
-@@ -314,12 +314,19 @@ impl SlideApp {
+@@ -316,12 +316,19 @@ impl SlideApp {
              return Ok(());
          }
          let files = self.host.files();
@@ -195,17 +208,17 @@ index 7c3f0b0c..3db659c3 100644
              Text::new(tl!("Settings")).role(TypeRole::Heading).show(ui);
              FieldGroup::new(tl!("Settings")).show(ui, |ui, _| {
 diff --git a/crates/ui-egui/src/dialogs/about.rs b/crates/ui-egui/src/dialogs/about.rs
-index 5c7c5bc1..7b2e7938 100644
+index 9f1a84e5..f342f231 100644
 --- a/crates/ui-egui/src/dialogs/about.rs
 +++ b/crates/ui-egui/src/dialogs/about.rs
 @@ -18,14 +18,16 @@ fn about_info() -> AboutInfo {
      )
      .mark(AboutImage::svg(crate::flavor::app_name(), include_bytes!("../../../../assets/app-icon/deckcraft-mark.svg")))
      .community(AboutLink::new(tl!("Join our community on Discord"), links::DISCORD))
--    .links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new("Source on GitHub", links::GITHUB)])
+-    .links([AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE), AboutLink::new(tl!("Source on GitHub"), links::GITHUB)])
 +    .links([
 +        AboutLink::new("getartcraft.com/apps/deckcraft", links::APP_PAGE),
-+        AboutLink::new("Source on GitHub", links::GITHUB),
++        AboutLink::new(tl!("Source on GitHub"), links::GITHUB),
 +        // CraftOffice edition by AndyBcx: Hungarian and Romanian interface.
 +        AboutLink::new("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice"),
 +    ])
@@ -243,7 +256,7 @@ index 60d6900f..b94754b8 100644
      }
  
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 7007b5b4..c9c2fc1d 100644
+index 361e6704..a07b1043 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -79,7 +79,7 @@ pub use panels as panes;

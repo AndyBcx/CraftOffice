@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 7bc1501..d00b7a2 100644
+index 1bf4120..71ceda7 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2568,7 +2568,6 @@ dependencies = [
+@@ -2576,7 +2576,6 @@ dependencies = [
  [[package]]
  name = "ecolor"
  version = "0.37.0"
@@ -10,7 +10,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "bytemuck",
   "emath",
-@@ -2601,7 +2600,6 @@ dependencies = [
+@@ -2609,7 +2608,6 @@ dependencies = [
  [[package]]
  name = "eframe"
  version = "0.37.0"
@@ -18,7 +18,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2637,7 +2635,6 @@ dependencies = [
+@@ -2645,7 +2643,6 @@ dependencies = [
  [[package]]
  name = "egui"
  version = "0.37.0"
@@ -26,7 +26,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "accesskit",
   "ahash",
-@@ -2656,7 +2653,6 @@ dependencies = [
+@@ -2664,7 +2661,6 @@ dependencies = [
  [[package]]
  name = "egui-wgpu"
  version = "0.37.0"
@@ -34,7 +34,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2675,7 +2671,6 @@ dependencies = [
+@@ -2683,7 +2679,6 @@ dependencies = [
  [[package]]
  name = "egui-winit"
  version = "0.37.0"
@@ -42,7 +42,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "accesskit_winit",
   "arboard",
-@@ -2698,7 +2693,6 @@ dependencies = [
+@@ -2706,7 +2701,6 @@ dependencies = [
  [[package]]
  name = "egui_glow"
  version = "0.37.0"
@@ -50,7 +50,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "bytemuck",
   "egui",
-@@ -2717,7 +2711,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+@@ -2725,7 +2719,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
  [[package]]
  name = "emath"
  version = "0.37.0"
@@ -58,7 +58,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "bytemuck",
  ]
-@@ -2778,7 +2771,6 @@ dependencies = [
+@@ -2797,7 +2790,6 @@ dependencies = [
  [[package]]
  name = "epaint"
  version = "0.37.0"
@@ -66,7 +66,7 @@ index 7bc1501..d00b7a2 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2804,7 +2796,6 @@ dependencies = [
+@@ -2823,7 +2815,6 @@ dependencies = [
  [[package]]
  name = "epaint_default_fonts"
  version = "0.37.0"
@@ -75,10 +75,10 @@ index 7bc1501..d00b7a2 100644
   "brotli",
   "brotli-decompressor",
 diff --git a/Cargo.toml b/Cargo.toml
-index d38111c..6a5205d 100644
+index 2a032b6..91c7d47 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -212,16 +212,18 @@ workspace = true
+@@ -214,16 +214,18 @@ workspace = true
  
  # The egui family and winit on the storytold forks craft-libs builds on (craft-libs' own
  # [patch.crates-io]): the shared Agents page and link host draw with craft-ui, which needs them.
@@ -106,17 +106,11 @@ index d38111c..6a5205d 100644
  winit = { git = "https://github.com/storytold/winit.git", rev = "0dfcec0eb62fda5904137a63a6dd0c3d83295f45" }
  
  # ----- build profiles: biased for disk space, then time (docs/development.md › Build footprint) --
-@@ -264,5 +266,3 @@ opt-level = 3
- [profile.web.package.anicraft-geom]
- opt-level = 3
- 
--[patch.crates-io.egui]
--path = "/home/claude/egui-hook-036"
 diff --git a/src/platform.rs b/src/platform.rs
-index c61bd8d..f508818 100644
+index cd21ac1..6d29c85 100644
 --- a/src/platform.rs
 +++ b/src/platform.rs
-@@ -781,7 +781,7 @@ pub fn app_id() -> &'static str {
+@@ -793,7 +793,7 @@ pub fn app_id() -> &'static str {
  /// translated (the channel is said in text, never only in the art).
  pub const fn name_for(identity: LaunchIdentity) -> &'static str {
      match identity {

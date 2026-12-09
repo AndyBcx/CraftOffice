@@ -1,10 +1,10 @@
 diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
-index dd413d71..ac496c65 100644
+index db1f2dec..8d5c079d 100644
 --- a/apps/filmcraft/Cargo.toml
 +++ b/apps/filmcraft/Cargo.toml
 @@ -39,6 +39,8 @@ log = { workspace = true }
  rfd = { workspace = true }
- cpal = "0.16"
+ cpal = { git = "https://github.com/storytold/cpal", rev = "46a1628163deed5c3304e042897cf061df6e6ab1" }
  chrono = { workspace = true, features = ["clock"] }
 +# CraftOffice: the system language for the Hungarian/Romanian text hook (craftoffice_i18n.rs).
 +sys-locale = "0.3"
@@ -12,10 +12,10 @@ index dd413d71..ac496c65 100644
  [target.'cfg(target_os = "macos")'.dependencies]
  objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSArray"] }
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 6de74cfa..ca8519c3 100644
+index ab5f25ef..a5c6bd43 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -499,6 +499,9 @@ impl eframe::App for FilmcraftApp {
+@@ -540,6 +540,9 @@ impl eframe::App for FilmcraftApp {
          #[cfg(not(target_arch = "wasm32"))]
          crate::framework::before_ui(&ui.ctx().clone(), frame);
          self.ui_inner(ui, frame);
@@ -502,19 +502,19 @@ index 00000000..16e02a0b
 +    Ok(Status::Done { before, after })
 +}
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 2fe9adc1..b661e173 100644
+index 2100b8ee..d32023d5 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -27,7 +27,7 @@ use craft::ui::fonts::I18nScripts;
- /// (Latin, Cyrillic, then CJK names). The saved code (`general.interfaceLanguage`, `UiState::language`)
+ /// (Latin, Cyrillic, Devanagari, then CJK names). The saved code (`general.interfaceLanguage`, `UiState::language`)
  /// and the name shown in its own language; Edit ▸ Language and Settings ▸ Interface Language both
  /// list this table.
--pub const LANGUAGES: [(&str, &str); 17] = [
-+pub const LANGUAGES: [(&str, &str); 19] = [
+-pub const LANGUAGES: [(&str, &str); 18] = [
++pub const LANGUAGES: [(&str, &str); 20] = [
      ("en", "English"),
      ("id", "Bahasa Indonesia"),
      ("bs", "Bosanski"),
-@@ -36,8 +36,10 @@ pub const LANGUAGES: [(&str, &str); 17] = [
+@@ -36,8 +36,10 @@ pub const LANGUAGES: [(&str, &str); 18] = [
      ("es", "Español"),
      ("fr", "Français"),
      ("it", "Italiano"),
@@ -525,17 +525,18 @@ index 2fe9adc1..b661e173 100644
      ("sv", "Svenska"),
      ("tr", "Türkçe"),
      ("ru", "Русский"),
-@@ -49,28 +51,27 @@ pub const LANGUAGES: [(&str, &str); 17] = [
+@@ -50,29 +52,28 @@ pub const LANGUAGES: [(&str, &str); 18] = [
  
  /// The catalogs, one per offered language other than English, as the app's column of craft-i18n's
  /// embedded catalogs (no shared catalog yet).
--pub static EMBEDDED: [(&str, &str, &str); 16] = [
-+pub static EMBEDDED: [(&str, &str, &str); 18] = [
+-pub static EMBEDDED: [(&str, &str, &str); 17] = [
++pub static EMBEDDED: [(&str, &str, &str); 19] = [
      ("bs", "", include_str!("i18n/bs.tsv")),
      ("cs", "", include_str!("i18n/cs.tsv")),
      ("de", "", include_str!("i18n/de.tsv")),
      ("es", "", include_str!("i18n/es.tsv")),
      ("fr", "", include_str!("i18n/fr.tsv")),
+     ("hi", "", include_str!("i18n/hi.tsv")),
 +    // CraftOffice: Hungarian and Romanian
 +    ("hu", "", include_str!("i18n/hu.tsv")),
      ("id", "", include_str!("i18n/id.tsv")),
@@ -558,7 +559,7 @@ index 2fe9adc1..b661e173 100644
  
  /// The app's translations, built on first use; a locale craft-i18n cannot use is logged and its
  /// strings show in English.
-@@ -80,25 +81,9 @@ pub static I18N: LazyLock<Arc<I18n>> = LazyLock::new(|| {
+@@ -82,25 +83,9 @@ pub static I18N: LazyLock<Arc<I18n>> = LazyLock::new(|| {
      let (i18n, problems) = I18n::new(embedded, &offered);
      for problem in problems {
          log::warn!("translation catalogs: {problem}");
@@ -584,9 +585,9 @@ index 2fe9adc1..b661e173 100644
  
  thread_local! {
      /// The language the interface is drawn in, per thread: the interface is drawn on one thread, and a thread that
-@@ -342,8 +327,6 @@ mod feature_name_tests {
+@@ -349,8 +334,6 @@ mod feature_name_tests {
      fn renamed_feature_labels_have_translations_in_every_catalog() {
-         for (code, _) in LANGUAGES.iter().filter(|(code, _)| *code != "en") {
+         for (code, _, _) in &EMBEDDED {
              let lang = code_lang(code).unwrap_or_else(|| panic!("{code} is offered"));
 -            ("ro", include_str!("i18n/ro.tsv")),
 -            ("hu", include_str!("i18n/hu.tsv")),
@@ -1066,7 +1067,7 @@ index 658ff42d..6f47302e 100644
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} clipuri legate de scenariu încă necesită revizuire. Selectați fiecare sursă rămasă pentru relegare.
 +	Import Captions…	Importare subtitrări…
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
-index 91b6421b..691cbb9f 100644
+index aa845c83..3c62e35b 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
 @@ -20,8 +20,6 @@ impl English {
@@ -1078,7 +1079,7 @@ index 91b6421b..691cbb9f 100644
      }
  }
  
-@@ -81,8 +79,6 @@ fn feature_labels_do_not_repeat_another_label() {
+@@ -79,8 +77,6 @@ fn feature_labels_do_not_repeat_another_label() {
      }
  }
  
@@ -1087,7 +1088,7 @@ index 91b6421b..691cbb9f 100644
  /// `tl!` and `tlf!` take plain string literals: the catalog scan (`tl_literals`) reads no other kind.
  #[test]
  fn tl_literals_are_plain_strings() {
-@@ -575,8 +571,6 @@ fn language_commands_switch_and_persist_without_a_document() {
+@@ -573,8 +569,6 @@ fn language_commands_switch_and_persist_without_a_document() {
          ("swedish", "sv", "Svenska", Some(("app.language.italian", "Italiano"))),
          ("turkish", "tr", "Türkçe", Some(("app.language.italian", "Italiano"))),
          ("bosnian", "bs", "Bosanski", Some(("app.language.italian", "Italiano"))),
@@ -1096,7 +1097,7 @@ index 91b6421b..691cbb9f 100644
      ] {
          switch_and_check(&mut app, &ctx, name, code, own, earlier);
      }
-@@ -923,44 +917,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
+@@ -1015,44 +1009,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
          assert_eq!(retired_feature_label(label), None, "{label}");
      }
  }
@@ -1142,7 +1143,7 @@ index 91b6421b..691cbb9f 100644
 -    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Ro.name().chars()).chain(letters));
 -}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 0d3026d2..de881884 100644
+index 7fef556e..cd9b8ff1 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -26,7 +26,8 @@ pub(crate) fn injected_fault(what: &str) -> ! {
@@ -1155,14 +1156,14 @@ index 0d3026d2..de881884 100644
      };
  }
  
-@@ -451,3 +452,5 @@ pub struct GpuState {
+@@ -460,3 +461,5 @@ pub struct GpuState {
  
  #[doc(hidden)]
  pub mod craftoffice_brand;
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index ded626e6..4d824e65 100644
+index 97bc1d91..219829bf 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -51,10 +51,10 @@ pub const UI_COMMANDS: &[UiCommand] = &[
@@ -1178,7 +1179,7 @@ index ded626e6..4d824e65 100644
      uic!("app.language.swedish", "Svenska", ["Edit", "Language"], None),
      uic!("app.language.turkish", "Türkçe", ["Edit", "Language"], None),
      uic!("app.language.russian", "Русский", ["Edit", "Language"], None),
-@@ -194,7 +194,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -196,7 +196,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      uic!("help.revealLogFiles", "Reveal Log Files…", ["Help"], None),
      uic!("help.systemCompatibilityReport", "System Compatibility Report…", ["Help"], None),
      uic!("app.checkForUpdates", "Check for Updates…", ["Help"], None),
@@ -1187,16 +1188,16 @@ index ded626e6..4d824e65 100644
      uic!("app.keyboardShortcuts", "Keyboard Shortcuts…", ["Edit"], Some("Cmd+Alt+K")),
      uic!("app.settings.general", "General…", ["Edit", "Preferences"], Some("Cmd+,")),
      uic!("app.settings.appearance", "Appearance…", ["Edit", "Preferences"], None),
-@@ -215,7 +215,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -217,7 +217,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
  ];
  
  /// The interface languages by their command ids, which scripts and saved shortcuts keep using.
--pub(crate) const LANGUAGE_IDS: [(&str, &str); 17] = [
-+pub(crate) const LANGUAGE_IDS: [(&str, &str); 19] = [
+-pub(crate) const LANGUAGE_IDS: [(&str, &str); 18] = [
++pub(crate) const LANGUAGE_IDS: [(&str, &str); 20] = [
      ("app.language.english", "en"),
      ("app.language.japanese", "ja"),
      ("app.language.spanish", "es"),
-@@ -233,6 +233,9 @@ pub(crate) const LANGUAGE_IDS: [(&str, &str); 17] = [
+@@ -236,6 +236,9 @@ pub(crate) const LANGUAGE_IDS: [(&str, &str); 18] = [
      ("app.language.polish", "pl"),
      ("app.language.swedish", "sv"),
      ("app.language.turkish", "tr"),
@@ -1206,7 +1207,7 @@ index ded626e6..4d824e65 100644
  ];
  
  pub(crate) fn panel_menu_label(p: PanelKind) -> &'static str {
-@@ -795,10 +798,6 @@ fn route(
+@@ -872,10 +875,6 @@ fn route_command(
                  Ok(Value::Null)
              }
              _ => Err("following the system appearance is chosen in Preferences ▸ Appearance".into()),
@@ -1217,7 +1218,7 @@ index ded626e6..4d824e65 100644
          };
      }
      if id == "file.exportFrame" {
-@@ -1432,8 +1431,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
+@@ -1533,8 +1532,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
      Ok(png)
  }
  

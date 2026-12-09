@@ -1,8 +1,8 @@
 diff --git a/apps/lightcraft/src/main.rs b/apps/lightcraft/src/main.rs
-index a1b4eb457..5a8f865ec 100644
+index ff7b0e0d9..00731c65d 100644
 --- a/apps/lightcraft/src/main.rs
 +++ b/apps/lightcraft/src/main.rs
-@@ -646,7 +646,9 @@ fn main() -> eframe::Result {
+@@ -667,7 +667,9 @@ fn main() -> eframe::Result {
                      app.ui = ui;
                  }
                  // Nightly uses the Launcher for updates. On Stable the flag overrides the loaded preference for this run.
@@ -890,7 +890,7 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index ceace91c9..f51026f7f 100644
+index bb21f32df..b3d2de010 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -27,6 +27,7 @@ pub mod camera_profiles;
@@ -1091,7 +1091,7 @@ index 000000000..6a8795363
 +    }
 +}
 diff --git a/crates/pipeline/src/lib.rs b/crates/pipeline/src/lib.rs
-index 82c8b1dbc..e7ad65d51 100644
+index 920fd18b8..9d91b847b 100644
 --- a/crates/pipeline/src/lib.rs
 +++ b/crates/pipeline/src/lib.rs
 @@ -34,6 +34,7 @@ pub mod curve_input;
@@ -4579,7 +4579,7 @@ index d82426d52..7d490c247 100644
      }
  }
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 751079a31..bf74c6743 100644
+index 91ae51a8c..b9897161e 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
 @@ -866,6 +866,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
@@ -4606,7 +4606,7 @@ index 751079a31..bf74c6743 100644
                      | Dialog::SlideshowExport { .. }
                      | Dialog::Print
                      | Dialog::NewAlbum { .. }
-@@ -1780,6 +1783,39 @@ fn contact_sheet_body(app: &mut LightcraftApp, ui: &mut egui::Ui, dlg: &mut Dial
+@@ -1958,6 +1961,39 @@ fn contact_sheet_body(app: &mut LightcraftApp, ui: &mut egui::Ui, dlg: &mut Dial
      ui.label(crate::i18n::tr("Choose a PDF destination after confirming. Print the PDF from your viewer."));
  }
  
@@ -4646,7 +4646,7 @@ index 751079a31..bf74c6743 100644
  /// "N selected photos · M pages".
  fn contact_sheet_summary(n: usize, pages: usize) -> String {
      crate::i18n::tr_format!("{n} selected photo{} · {pages} page{}", crate::i18n::plural_s(n), crate::i18n::plural_s(pages), n = n, pages = pages)
-@@ -2047,6 +2083,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2225,6 +2261,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
              AboutLink::new(crate::i18n::tr("LightCraft website"), crate::links::APP_PAGE),
              AboutLink::new(crate::i18n::tr("Source code on GitHub"), crate::links::GITHUB),
              AboutLink::new(crate::i18n::tr("ArtCraft — more creative apps"), crate::links::WEBSITE),
@@ -4655,7 +4655,7 @@ index 751079a31..bf74c6743 100644
          ])
          .built_with(crate::i18n::tr_format!(
              "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",
-@@ -2068,9 +2106,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2246,9 +2284,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
          }) && let Some(response) = root.ctx().read_response(element.id)
          {
              crate::widgets::register_response("button:dialogOk", element.rect, &response);
@@ -4665,7 +4665,7 @@ index 751079a31..bf74c6743 100644
          }
      }
      if let Some(url) = out.link {
-@@ -2131,6 +2166,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
+@@ -2309,6 +2344,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
          Dialog::PasteSettings { .. } => paste_settings_body(app, ui, t, dlg),
          Dialog::SlideshowExport { settings } => slideshow_export_body(app, ui, settings),
          Dialog::ContactSheet { .. } => contact_sheet_body(app, ui, dlg),
@@ -4686,10 +4686,10 @@ index f641147ae..d9cb3b1a1 100644
          // CraftOffice: to a printer the pages go through a temporary PDF.
          Dialog::Print if crate::dialogs::direct_print::to_printer() => {
 diff --git a/crates/ui-egui/src/export_task.rs b/crates/ui-egui/src/export_task.rs
-index bc37139b7..132f85876 100644
+index 1ee9e0d7e..92aa2a493 100644
 --- a/crates/ui-egui/src/export_task.rs
 +++ b/crates/ui-egui/src/export_task.rs
-@@ -132,6 +132,54 @@ pub fn start_contact_sheet(app: &mut LightcraftApp, params: &Value) -> Result<Va
+@@ -142,6 +142,54 @@ pub fn start_contact_sheet(app: &mut LightcraftApp, params: &Value) -> Result<Va
      Ok(json!({"background": true, "total": total}))
  }
  
@@ -4737,14 +4737,14 @@ index bc37139b7..132f85876 100644
 +    work();
 +    let row = app.session.activity.start("export", "Exporting collage", Cancel::Flag(cancel.clone()));
 +    row.progress(0, total as u64);
-+    app.export = Some(ExportTask { total, progress, cancel, rx, guard: row });
++    app.export = Some(ExportTask { total, progress, cancel, rx, guard: row, warning: None });
 +    Ok(json!({"background": true, "total": total}))
 +}
 +
  /// Print the session's current print (`print.get`) to a PDF in the background, with the same
  /// activity row and cancellation as the other exports.
  pub fn start_print(app: &mut LightcraftApp, params: &Value) -> Result<Value, String> {
-@@ -254,6 +302,10 @@ fn export_summary(files: &[Value], photos: Option<&Value>, total: usize, cancell
+@@ -264,6 +312,10 @@ fn export_summary(files: &[Value], photos: Option<&Value>, total: usize, cancell
      if let Some(sheet) = sheet {
          m = format!("Exported contact sheet: {} photos, {} pages", sheet["photos"], sheet["pages"]);
      }
@@ -5009,7 +5009,7 @@ index 000000000..4b768dc81
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index aa7820780..bd7caa119 100644
+index 064082bb8..ad14318b1 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -54,6 +54,9 @@ pub mod startup;
@@ -5029,10 +5029,10 @@ index aa7820780..bd7caa119 100644
 +// CraftOffice: the app gives File › Print… its printers
 +pub use services::{PrintJob, PrinterInfo};
  pub use services::{
-     CheckEditorFn, HostAction, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, SaveFile, ScreenProfileFn, Services,
-     SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
+     CheckEditorFn, HostAction, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, RevealManyFn, Revealed, SaveFile,
+     ScreenProfileFn, Services, SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 60f116b2b..33489a7c2 100644
+index 98c4afacf..378abd806 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -31,7 +31,7 @@ pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
@@ -5055,10 +5055,10 @@ index 60f116b2b..33489a7c2 100644
          "app.openLogFolder" => app.services.reveal.is_some() && app.services.log_file.is_some(),
          "file.restoreLibrary" => app.services.restore_library.is_some(),
 diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
-index 08825eb45..f2eb1842e 100644
+index 878854a90..f6f765130 100644
 --- a/crates/ui-egui/src/menus/menubar.rs
 +++ b/crates/ui-egui/src/menus/menubar.rs
-@@ -131,6 +131,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
+@@ -134,6 +134,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
              "file.addFolder",
              "@Import from Device",
              "file.importLightroom",
@@ -5067,7 +5067,7 @@ index 08825eb45..f2eb1842e 100644
              "---",
              "app.newLibrary",
              "app.openLibrary",
-@@ -156,6 +158,7 @@ const LAYOUT: &[(&str, &[&str])] = &[
+@@ -159,6 +161,7 @@ const LAYOUT: &[(&str, &[&str])] = &[
              "---",
              "dialog.print",
              "dialog.contactSheet",
@@ -5075,7 +5075,7 @@ index 08825eb45..f2eb1842e 100644
              "---",
              "library.toggleAutoWriteXmp",
              "@Previews",
-@@ -348,6 +351,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
+@@ -351,6 +354,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
  /// entries with that submenu path, `---`, `@Nested` submenus), plus `*` for the parameterized
  /// items [`expanded`] builds. A submenu without a row here lists those first, then its entries.
  const SUBMENUS: &[(&str, &str, &[&str])] = &[
@@ -5085,7 +5085,7 @@ index 08825eb45..f2eb1842e 100644
      ("View", "Loupe Overlay", &["view.infoOverlay", "view.viewOptions", "view.focusPoint", "view.zoomToFocus", "view.faceBoxes", "---", "*"]),
      (
 diff --git a/crates/ui-egui/src/menus/run.rs b/crates/ui-egui/src/menus/run.rs
-index 2eae13158..03b7692a9 100644
+index efb3a34de..9c62f61f4 100644
 --- a/crates/ui-egui/src/menus/run.rs
 +++ b/crates/ui-egui/src/menus/run.rs
 @@ -242,6 +242,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
@@ -5155,18 +5155,18 @@ index 7edc71746..d3e53941e 100644
      ("file.restoreLibrary", "Restore Library from Backup…", None, "File"),
      ("photo.locate", "Locate Missing File…", None, ""),
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
-index 3d33edc55..1f7901938 100644
+index 468d20bc0..8534a0407 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
 +++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
-@@ -59,6 +59,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+@@ -60,6 +60,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
      let t = Tokens::get(ui.ctx());
      ui.painter().rect_filled(r, 0.0, t.canvas);
      ui.painter().rect_filled(Rect::from_min_size(r.min, vec2(r.width(), 4.0)), 0.0, Color32::from_gray(0x20));
 +    crate::shortcuts::set_film_focus(ui.ctx(), false);
-     let ids = app.session.visible_cloned();
+     let (_, ids) = app.session.visible_shared();
      let active = app.session.selection.active;
      let cell_w = 120.0;
-@@ -71,12 +72,18 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+@@ -72,12 +73,18 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
          empty.add(egui::Label::new(egui::RichText::new(why).font(t.font(12.5)).color(t.text_dim)).selectable(false));
          return;
      }
@@ -5186,23 +5186,24 @@ index 3d33edc55..1f7901938 100644
      // a wheel notch scrolls a third of its width; see `grid::wheel_step`
      register(ui, "filmstrip", child.max_rect());
      let wheel = crate::panels::grid::wheel_step(&child, egui::Id::unique("film-wheel"), child.max_rect(), child.max_rect().width(), true);
-@@ -92,13 +99,14 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
-                 let cr = Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
-                 let local = Rect::from_min_size(pos2(i as f32 * cell_w, 0.0), cr.size());
-                 // centred when it is (partly) off screen; a click on a visible thumbnail leaves the strip alone
--                if follow && Some(*id) == active && !(local.left() >= vp.left() && local.right() <= vp.right()) {
-+                if follow && Some(*id) == scroll_target && !(local.left() >= vp.left() && local.right() <= vp.right()) {
-                     ui.scroll_to_rect(cr, Some(egui::Align::Center));
-                 }
-                 if !local.intersects(vp.expand2(vec2(cell_w * 4.0, 0.0))) {
-                     continue;
-                 }
+@@ -90,7 +97,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+             let (area, _) = ui.allocate_exact_size(vec2(ids.len() as f32 * cell_w, r.height() - 16.0), Sense::hover());
+             app.film_scroll = Some(vp.left());
+             let cell = |i: usize| Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
+-            if follow && let Some(i) = active.and_then(|id| ids.iter().position(|p| *p == id)) {
++            if follow && let Some(i) = scroll_target.and_then(|id| ids.iter().position(|p| *p == id)) {
+                 let left = i as f32 * cell_w;
+                 if left < vp.left() || left + cell_w > vp.right() {
+                     ui.scroll_to_rect(cell(i), Some(egui::Align::Center));
+@@ -102,6 +109,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+             for (i, id) in ids.iter().enumerate().take(end).skip(start) {
+                 let cr = cell(i);
                  let resp = ui.interact(cr, egui::Id::unique(("film", id.0)), Sense::click_and_drag());
 +                film_focus |= resp.has_focus();
                  let failure = app.renderer.thumb(*id).is_none().then(|| app.renderer.thumb_failure(*id)).flatten();
                  let name = app.session.catalog.photo(*id).map_or("", |p| p.file_name.as_str());
                  let spoken = match failure {
-@@ -158,6 +166,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+@@ -161,6 +169,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
                      badge = crate::thumb::overlay(app, ui, &overlay);
                  }
                  if resp.clicked() {
@@ -5210,7 +5211,7 @@ index 3d33edc55..1f7901938 100644
                      let m = ui.input(|i| i.modifiers);
                      let compare = app.ui.view == crate::state::ViewMode::Compare;
                      let r = if compare && !m.command && !m.shift {
-@@ -197,6 +206,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+@@ -200,6 +209,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
              }
          },
      );
@@ -5232,10 +5233,10 @@ index 370ede41c..5dfb76f47 100644
          }
          sub_title(ui, crate::i18n::tr("Vignette"));
 diff --git a/crates/ui-egui/src/panels/masking.rs b/crates/ui-egui/src/panels/masking.rs
-index bc5edc3e9..ea3c9ee5c 100644
+index 1e5fcbe07..8435d8906 100644
 --- a/crates/ui-egui/src/panels/masking.rs
 +++ b/crates/ui-egui/src/panels/masking.rs
-@@ -151,6 +151,14 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -152,6 +152,14 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
                              app.ui.tool = kind.to_string();
                              let _ = app.run("mask.add", json!({"kind": kind}));
                          }
@@ -5250,7 +5251,7 @@ index bc5edc3e9..ea3c9ee5c 100644
                          k => {
                              let _ = app.run("mask.add", json!({"kind": k}));
                          }
-@@ -1473,6 +1481,17 @@ fn component_row_menu(
+@@ -1474,6 +1482,17 @@ fn component_row_menu(
  
  /// Whether the SAM 3 model is missing in a build that could use it: then the download is
  /// offered (with `then` to start afterwards) instead of starting an AI mask.
@@ -5268,7 +5269,7 @@ index bc5edc3e9..ea3c9ee5c 100644
  fn needs_model(app: &mut LightcraftApp, kind: &str, op: &str) -> bool {
      let seg = &app.session.segmenter;
      let missing = lightcraft_engine::segment::Segmenter::AVAILABLE && seg.remote_endpoint().is_none() && seg.dir.is_some() && !seg.installed();
-@@ -1982,3 +2001,14 @@ mod mask_component_actions_flow_tests;
+@@ -1983,3 +2002,14 @@ mod mask_component_actions_flow_tests;
  #[cfg(test)]
  #[path = "mask_local_consumer_flow_tests.rs"]
  mod mask_local_consumer_flow_tests;
@@ -5284,10 +5285,10 @@ index bc5edc3e9..ea3c9ee5c 100644
 +    }
 +}
 diff --git a/crates/ui-egui/src/shortcuts.rs b/crates/ui-egui/src/shortcuts.rs
-index d200bb609..be474b8a3 100644
+index 798d74ad2..e6243c211 100644
 --- a/crates/ui-egui/src/shortcuts.rs
 +++ b/crates/ui-egui/src/shortcuts.rs
-@@ -509,6 +509,10 @@ fn keyboard_owned(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+@@ -511,6 +511,10 @@ fn keyboard_owned(app: &LightcraftApp, ctx: &egui::Context) -> bool {
              [Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::Enter, Key::Space].iter().any(|key| input.key_pressed(*key))
          });
      }
@@ -5324,7 +5325,7 @@ index d200bb609..be474b8a3 100644
          h_press = matches(i, Modifiers::NONE, Key::H) && !native("H") && !taken.contains(&(Modifiers::NONE, Key::H));
      });
      (fire, aliased, h_press)
-@@ -761,6 +777,13 @@ fn cull(app: &mut LightcraftApp, id: &str, mut params: serde_json::Value, advanc
+@@ -771,6 +787,13 @@ fn cull(app: &mut LightcraftApp, id: &str, mut params: serde_json::Value, advanc
  
  /// Run a fixed alias (a second key for a command).
  fn fire_alias(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, params: serde_json::Value) {
@@ -5338,7 +5339,7 @@ index d200bb609..be474b8a3 100644
      // a slideshow: Space pauses / resumes
      if id == "view.zoomToggle" && app.ui.slideshow.is_some() {
          if let Ok(v) = app.run("slideshow.togglePause", json!({})) {
-@@ -889,6 +912,8 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+@@ -912,6 +935,8 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
          if let Some(id) = edge {
              let _ = app.run("library.select", json!({"ids": [id.0], "active": id.0}));
          }
@@ -5347,7 +5348,7 @@ index d200bb609..be474b8a3 100644
      } else if let Some(step) = f.strip_prefix("grid:extend:") {
          extend_selection(app, step.parse::<i64>().unwrap_or(0));
      } else if compare::culling(app)
-@@ -904,6 +929,56 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+@@ -927,6 +952,56 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
      true
  }
  
@@ -5405,7 +5406,7 @@ index d200bb609..be474b8a3 100644
  /// becomes the active one. At either end of the view the key does nothing.
  fn extend_selection(app: &mut LightcraftApp, step: i64) {
 diff --git a/crates/ui-egui/src/shortcuts/tests.rs b/crates/ui-egui/src/shortcuts/tests.rs
-index 5d77bbad3..8fcd5fee2 100644
+index 6530ea8d4..1d0d031cd 100644
 --- a/crates/ui-egui/src/shortcuts/tests.rs
 +++ b/crates/ui-egui/src/shortcuts/tests.rs
 @@ -29,6 +29,42 @@ fn key(h: &mut crate::headless::Headless, key: &str, shift: bool) {
