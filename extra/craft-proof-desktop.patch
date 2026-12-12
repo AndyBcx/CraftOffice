@@ -31,10 +31,10 @@ index e11f47a15f..10628e35c4 100644
  version = "3.4.0"
 diff --git a/crates/craftoffice-hunspell/Cargo.toml b/crates/craftoffice-hunspell/Cargo.toml
 new file mode 100644
-index 0000000000..2b5f089d7b
+index 0000000000..f5881f287d
 --- /dev/null
 +++ b/crates/craftoffice-hunspell/Cargo.toml
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,14 @@
 +[package]
 +name = "craftoffice-hunspell"
 +version = "0.1.0"
@@ -46,6 +46,9 @@ index 0000000000..2b5f089d7b
 +
 +[target.'cfg(not(target_arch = "wasm32"))'.build-dependencies]
 +cc = "1"
++
++# CraftOffice: the workspace lints forbid unsafe code, which this FFI crate needs
++[lints]
 diff --git a/crates/craftoffice-hunspell/build.rs b/crates/craftoffice-hunspell/build.rs
 new file mode 100644
 index 0000000000..66deab9635

@@ -310,12 +310,12 @@ index e29bcac5..429155ea 100644
      })
  }
 diff --git a/crates/xlsx/src/lib.rs b/crates/xlsx/src/lib.rs
-index f87fbbdf..70163883 100644
+index 424b9a0c..a9f63d90 100644
 --- a/crates/xlsx/src/lib.rs
 +++ b/crates/xlsx/src/lib.rs
 @@ -47,7 +47,7 @@ mod tests;
  use gridcraft_core::DateSystem;
- use gridcraft_model::Workbook;
+ use gridcraft_model::{CalcSettings, Workbook};
  
 -pub use crypto::{DecryptError, check_encryption, decrypt};
 +pub use crypto::{DecryptError, check_encryption, decrypt, encrypt};

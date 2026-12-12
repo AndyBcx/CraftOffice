@@ -1,8 +1,8 @@
 diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
-index db1f2dec..8d5c079d 100644
+index 84e1a410..ecc0c372 100644
 --- a/apps/filmcraft/Cargo.toml
 +++ b/apps/filmcraft/Cargo.toml
-@@ -39,6 +39,8 @@ log = { workspace = true }
+@@ -41,6 +41,8 @@ log = { workspace = true }
  rfd = { workspace = true }
  cpal = { git = "https://github.com/storytold/cpal", rev = "46a1628163deed5c3304e042897cf061df6e6ab1" }
  chrono = { workspace = true, features = ["clock"] }
@@ -10,12 +10,12 @@ index db1f2dec..8d5c079d 100644
 +sys-locale = "0.3"
  
  [target.'cfg(target_os = "macos")'.dependencies]
- objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSArray"] }
+ # Files opened from Finder, and the Dock's Quit, arrive as Apple events.
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index ab5f25ef..a5c6bd43 100644
+index 3a13445c..b26071f2 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -540,6 +540,9 @@ impl eframe::App for FilmcraftApp {
+@@ -553,6 +553,9 @@ impl eframe::App for FilmcraftApp {
          #[cfg(not(target_arch = "wasm32"))]
          crate::framework::before_ui(&ui.ctx().clone(), frame);
          self.ui_inner(ui, frame);
@@ -26,10 +26,10 @@ index ab5f25ef..a5c6bd43 100644
          self.pump_file_panels(ui.ctx(), frame);
      }
 diff --git a/crates/ui-egui/src/app/input.rs b/crates/ui-egui/src/app/input.rs
-index 937142e0..6238b7ce 100644
+index 1e52f2c4..6cb6af60 100644
 --- a/crates/ui-egui/src/app/input.rs
 +++ b/crates/ui-egui/src/app/input.rs
-@@ -8,6 +8,11 @@ impl FilmcraftApp {
+@@ -86,6 +86,11 @@ impl FilmcraftApp {
      /// import into the bin; a by-reference page drop (a handle, no path and no bytes) goes to the
      /// window intake as a dropped file, and the platform resolves the handle there.
      pub(super) fn handle_drops(&mut self, ctx: &egui::Context) {
@@ -595,7 +595,7 @@ index 2100b8ee..d32023d5 100644
                  "List Color Grading Presets",
                  "Apply Color Grading Preset",
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 486e3fba..b145c94f 100644
+index 486e3fba..831e2db2 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
 @@ -15,6 +15,7 @@
@@ -606,7 +606,15 @@ index 486e3fba..b145c94f 100644
  	About FilmCraft	A FilmCraft névjegye
  	Add Audio Submix Track	Audió-almix sáv hozzáadása
  	Add Caption at Playhead	Felirat hozzáadása a lejátszófejnél
-@@ -3764,3 +3765,223 @@
+@@ -727,6 +728,7 @@
+ 	Camera Angle Metadata	Kameraállás metaadatai
+ 	Move source clips to Processed Clips bin	Forrásklipek áthelyezése a Feldolgozott klipek tárolóba
+ 	Synchronized {n} clip group(s)	{n} klipcsoport szinkronizálva
++	Synchronized {n} clip group(s). {skipped} clip(s) left in place because their audio did not match.	{n} klipcsoport szinkronizálva. {skipped} klip a helyén maradt, mert a hangja nem egyezett.
+ 	Merged clip created	Egyesített klip létrehozva
+ 	Multi-camera source sequence with {n} camera(s)	Többkamerás forrásszekvencia {n} kamerával
+ 	No multi-camera clip at the playhead	Nincs többkamerás klip a lejátszófejnél
+@@ -3764,3 +3766,223 @@
  	Toggle Color Grading Section	Színtónusozás szakasz be/ki
  	Color Grading Section	Színtónusozás szakasz
  	Read Video Scopes	Videómérők leolvasása
@@ -831,7 +839,7 @@ index 486e3fba..b145c94f 100644
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} forgatókönyvhöz csatolt klip még ellenőrzésre vár. Az újracsatoláshoz jelöld ki a maradék forrásokat egyenként.
 +	Import Captions…	Feliratok importálása…
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 658ff42d..6f47302e 100644
+index 658ff42d..9f410426 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
 @@ -16,6 +16,7 @@
@@ -842,7 +850,15 @@ index 658ff42d..6f47302e 100644
  	About FilmCraft	Despre FilmCraft
  	Add Audio Submix Track	Adăugare pistă submix audio
  	Add Caption at Playhead	Adăugare subtitrare la capul de redare
-@@ -3765,3 +3766,223 @@
+@@ -728,6 +729,7 @@
+ 	Camera Angle Metadata	Metadate unghi cameră
+ 	Move source clips to Processed Clips bin	Mutare clipuri sursă în dosarul Clipuri procesate
+ 	Synchronized {n} clip group(s)	Grupuri de clipuri sincronizate: {n}
++	Synchronized {n} clip group(s). {skipped} clip(s) left in place because their audio did not match.	Grupuri de clipuri sincronizate: {n}. Clipuri lăsate pe loc deoarece sunetul lor nu s-a potrivit: {skipped}.
+ 	Merged clip created	Clip îmbinat creat
+ 	Multi-camera source sequence with {n} camera(s)	Secvență sursă multi-cameră cu {n} camer(e)
+ 	No multi-camera clip at the playhead	Niciun clip multi-cameră la capul de redare
+@@ -3765,3 +3767,223 @@
  	Toggle Color Grading Section	Comutare secțiune gradare culoare
  	Color Grading Section	Secțiune gradare culoare
  	Read Video Scopes	Citire instrumente de măsură video
@@ -1067,7 +1083,7 @@ index 658ff42d..6f47302e 100644
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} clipuri legate de scenariu încă necesită revizuire. Selectați fiecare sursă rămasă pentru relegare.
 +	Import Captions…	Importare subtitrări…
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
-index aa845c83..3c62e35b 100644
+index e0ab0609..893906ad 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
 @@ -20,8 +20,6 @@ impl English {
@@ -1088,7 +1104,7 @@ index aa845c83..3c62e35b 100644
  /// `tl!` and `tlf!` take plain string literals: the catalog scan (`tl_literals`) reads no other kind.
  #[test]
  fn tl_literals_are_plain_strings() {
-@@ -573,8 +569,6 @@ fn language_commands_switch_and_persist_without_a_document() {
+@@ -574,8 +570,6 @@ fn language_commands_switch_and_persist_without_a_document() {
          ("swedish", "sv", "Svenska", Some(("app.language.italian", "Italiano"))),
          ("turkish", "tr", "Türkçe", Some(("app.language.italian", "Italiano"))),
          ("bosnian", "bs", "Bosanski", Some(("app.language.italian", "Italiano"))),
@@ -1097,7 +1113,7 @@ index aa845c83..3c62e35b 100644
      ] {
          switch_and_check(&mut app, &ctx, name, code, own, earlier);
      }
-@@ -1015,44 +1009,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
+@@ -1016,44 +1010,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
          assert_eq!(retired_feature_label(label), None, "{label}");
      }
  }
@@ -1143,7 +1159,7 @@ index aa845c83..3c62e35b 100644
 -    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Ro.name().chars()).chain(letters));
 -}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 7fef556e..cd9b8ff1 100644
+index 0e025884..10dcc307 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -26,7 +26,8 @@ pub(crate) fn injected_fault(what: &str) -> ! {
@@ -1156,14 +1172,14 @@ index 7fef556e..cd9b8ff1 100644
      };
  }
  
-@@ -460,3 +461,5 @@ pub struct GpuState {
+@@ -472,3 +473,5 @@ pub struct GpuState {
  
  #[doc(hidden)]
  pub mod craftoffice_brand;
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 97bc1d91..219829bf 100644
+index 0c33994c..6d79c777 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -51,10 +51,10 @@ pub const UI_COMMANDS: &[UiCommand] = &[
@@ -1179,7 +1195,7 @@ index 97bc1d91..219829bf 100644
      uic!("app.language.swedish", "Svenska", ["Edit", "Language"], None),
      uic!("app.language.turkish", "Türkçe", ["Edit", "Language"], None),
      uic!("app.language.russian", "Русский", ["Edit", "Language"], None),
-@@ -196,7 +196,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -201,7 +201,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      uic!("help.revealLogFiles", "Reveal Log Files…", ["Help"], None),
      uic!("help.systemCompatibilityReport", "System Compatibility Report…", ["Help"], None),
      uic!("app.checkForUpdates", "Check for Updates…", ["Help"], None),
@@ -1188,7 +1204,7 @@ index 97bc1d91..219829bf 100644
      uic!("app.keyboardShortcuts", "Keyboard Shortcuts…", ["Edit"], Some("Cmd+Alt+K")),
      uic!("app.settings.general", "General…", ["Edit", "Preferences"], Some("Cmd+,")),
      uic!("app.settings.appearance", "Appearance…", ["Edit", "Preferences"], None),
-@@ -217,7 +217,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -222,7 +222,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
  ];
  
  /// The interface languages by their command ids, which scripts and saved shortcuts keep using.
@@ -1197,7 +1213,7 @@ index 97bc1d91..219829bf 100644
      ("app.language.english", "en"),
      ("app.language.japanese", "ja"),
      ("app.language.spanish", "es"),
-@@ -236,6 +236,9 @@ pub(crate) const LANGUAGE_IDS: [(&str, &str); 18] = [
+@@ -241,6 +241,9 @@ pub(crate) const LANGUAGE_IDS: [(&str, &str); 18] = [
      ("app.language.polish", "pl"),
      ("app.language.swedish", "sv"),
      ("app.language.turkish", "tr"),
@@ -1207,7 +1223,7 @@ index 97bc1d91..219829bf 100644
  ];
  
  pub(crate) fn panel_menu_label(p: PanelKind) -> &'static str {
-@@ -872,10 +875,6 @@ fn route_command(
+@@ -886,10 +889,6 @@ fn route_command(
                  Ok(Value::Null)
              }
              _ => Err("following the system appearance is chosen in Preferences ▸ Appearance".into()),
@@ -1218,7 +1234,7 @@ index 97bc1d91..219829bf 100644
          };
      }
      if id == "file.exportFrame" {
-@@ -1533,8 +1532,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
+@@ -1562,8 +1561,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
      Ok(png)
  }
  
@@ -1254,10 +1270,10 @@ index 0170e700..24a80d06 100644
      .built_with(tl!("MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).").to_owned())
  }
 diff --git a/crates/ui-egui/src/panels/dialogs.rs b/crates/ui-egui/src/panels/dialogs.rs
-index 66f60f66..2f333a2d 100644
+index c53f3aab..b04ecbaf 100644
 --- a/crates/ui-egui/src/panels/dialogs.rs
 +++ b/crates/ui-egui/src/panels/dialogs.rs
-@@ -106,9 +106,6 @@ pub(crate) fn open_audio_gain(app: &mut FilmcraftApp, ctx: &egui::Context) -> Re
+@@ -108,9 +108,6 @@ pub(crate) fn open_audio_gain(app: &mut FilmcraftApp, ctx: &egui::Context) -> Re
                      .beside_previous()
                      .enabled_when("mode", id),
              );

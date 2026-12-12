@@ -1,8 +1,19 @@
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 725948a9..23ee45c4 100644
+index 725948a9..059533a3 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -2014,6 +2014,859 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -1312,6 +1312,10 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+     ("Proportional Lining", "Arányos verzálszámok"),
+     ("Proportional Oldstyle", "Arányos ugráló számok"),
+     ("Punctuation Space", "Írásjelköz"),
++    ("Half-Width Line-End Punctuation", "Félszélességű sorvégi írásjelek"),
++    ("Full-Width Line-End Punctuation", "Teljes szélességű sorvégi írásjelek"),
++    ("Simplified Chinese Punctuation", "Egyszerűsített kínai írásjelek"),
++    ("Traditional Chinese Punctuation", "Hagyományos kínai írásjelek"),
+     ("Push", "Eltolás"),
+     ("Quarter Space", "Negyedkvirt szóköz"),
+     ("Quick Actions", "Gyorsműveletek"),
+@@ -2014,6 +2018,859 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Shape:", "Alakzat:"),
      ("(no attributes)", "(nincsenek attribútumok)"),
      ("Enter a style name.", "Adjon meg egy stílusnevet."),
@@ -863,10 +874,21 @@ index 725948a9..23ee45c4 100644
  
  pub(super) const CONTEXT: &[(&str, &str, &str)] =
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index 6f295a37..84f06400 100644
+index 6f295a37..73b84f57 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
-@@ -1931,6 +1931,891 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+@@ -1275,6 +1275,10 @@ pub(super) const TABLE: &[(&str, &str)] = &[
+     ("Proportional Lining", "Proporționale aliniate"),
+     ("Proportional Oldstyle", "Proporționale stil vechi"),
+     ("Punctuation Space", "Spațiu de punctuație"),
++    ("Half-Width Line-End Punctuation", "Punctuație de sfârșit de rând pe jumătate de lățime"),
++    ("Full-Width Line-End Punctuation", "Punctuație de sfârșit de rând pe lățime întreagă"),
++    ("Simplified Chinese Punctuation", "Punctuație pentru chineza simplificată"),
++    ("Traditional Chinese Punctuation", "Punctuație pentru chineza tradițională"),
+     ("Push", "Împingere"),
+     ("Quarter Space", "Sfert de spațiu"),
+     ("Quick Actions", "Acțiuni rapide"),
+@@ -1931,6 +1935,891 @@ pub(super) const TABLE: &[(&str, &str)] = &[
      ("Measure Tool", "Instrument Măsurare"),
      ("Hand Tool", "Instrument Mână"),
      ("Zoom Tool", "Instrument Zoom"),
