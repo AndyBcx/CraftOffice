@@ -1,5 +1,5 @@
 diff --git a/apps/filmcraft/Cargo.toml b/apps/filmcraft/Cargo.toml
-index 84e1a410..ecc0c372 100644
+index c12946fa..6c61c8fe 100644
 --- a/apps/filmcraft/Cargo.toml
 +++ b/apps/filmcraft/Cargo.toml
 @@ -41,6 +41,8 @@ log = { workspace = true }
@@ -9,13 +9,13 @@ index 84e1a410..ecc0c372 100644
 +# CraftOffice: the system language for the Hungarian/Romanian text hook (craftoffice_i18n.rs).
 +sys-locale = "0.3"
  
- [target.'cfg(target_os = "macos")'.dependencies]
- # Files opened from Finder, and the Dock's Quit, arrive as Apple events.
+ [target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
+ # Wait for the opt-in NVDEC Vulkan adapter before creating the window.
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 3a13445c..b26071f2 100644
+index 101f8eb3..d4fb5c29 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -553,6 +553,9 @@ impl eframe::App for FilmcraftApp {
+@@ -554,6 +554,9 @@ impl eframe::App for FilmcraftApp {
          #[cfg(not(target_arch = "wasm32"))]
          crate::framework::before_ui(&ui.ctx().clone(), frame);
          self.ui_inner(ui, frame);
@@ -1083,7 +1083,7 @@ index 658ff42d..9f410426 100644
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} clipuri legate de scenariu încă necesită revizuire. Selectați fiecare sursă rămasă pentru relegare.
 +	Import Captions…	Importare subtitrări…
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
-index e0ab0609..893906ad 100644
+index 0f59dd96..7fd39a02 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
 @@ -20,8 +20,6 @@ impl English {
@@ -1104,7 +1104,7 @@ index e0ab0609..893906ad 100644
  /// `tl!` and `tlf!` take plain string literals: the catalog scan (`tl_literals`) reads no other kind.
  #[test]
  fn tl_literals_are_plain_strings() {
-@@ -574,8 +570,6 @@ fn language_commands_switch_and_persist_without_a_document() {
+@@ -579,8 +575,6 @@ fn language_commands_switch_and_persist_without_a_document() {
          ("swedish", "sv", "Svenska", Some(("app.language.italian", "Italiano"))),
          ("turkish", "tr", "Türkçe", Some(("app.language.italian", "Italiano"))),
          ("bosnian", "bs", "Bosanski", Some(("app.language.italian", "Italiano"))),
@@ -1113,7 +1113,7 @@ index e0ab0609..893906ad 100644
      ] {
          switch_and_check(&mut app, &ctx, name, code, own, earlier);
      }
-@@ -1016,44 +1010,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
+@@ -1021,44 +1015,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
          assert_eq!(retired_feature_label(label), None, "{label}");
      }
  }
@@ -1159,7 +1159,7 @@ index e0ab0609..893906ad 100644
 -    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Ro.name().chars()).chain(letters));
 -}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 0e025884..10dcc307 100644
+index 15dbc533..cbd1b073 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -26,7 +26,8 @@ pub(crate) fn injected_fault(what: &str) -> ! {
@@ -1172,14 +1172,14 @@ index 0e025884..10dcc307 100644
      };
  }
  
-@@ -472,3 +473,5 @@ pub struct GpuState {
+@@ -474,3 +475,5 @@ pub struct GpuState {
  
  #[doc(hidden)]
  pub mod craftoffice_brand;
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 0c33994c..6d79c777 100644
+index fb857ffc..93fb4e00 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -51,10 +51,10 @@ pub const UI_COMMANDS: &[UiCommand] = &[
@@ -1195,16 +1195,7 @@ index 0c33994c..6d79c777 100644
      uic!("app.language.swedish", "Svenska", ["Edit", "Language"], None),
      uic!("app.language.turkish", "Türkçe", ["Edit", "Language"], None),
      uic!("app.language.russian", "Русский", ["Edit", "Language"], None),
-@@ -201,7 +201,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
-     uic!("help.revealLogFiles", "Reveal Log Files…", ["Help"], None),
-     uic!("help.systemCompatibilityReport", "System Compatibility Report…", ["Help"], None),
-     uic!("app.checkForUpdates", "Check for Updates…", ["Help"], None),
--    uic!("app.about", "CraftOffice Video", ["Help"], None),
-+    uic!("app.about", "About FilmCraft", ["Help"], None),
-     uic!("app.keyboardShortcuts", "Keyboard Shortcuts…", ["Edit"], Some("Cmd+Alt+K")),
-     uic!("app.settings.general", "General…", ["Edit", "Preferences"], Some("Cmd+,")),
-     uic!("app.settings.appearance", "Appearance…", ["Edit", "Preferences"], None),
-@@ -222,7 +222,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -223,7 +223,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
  ];
  
  /// The interface languages by their command ids, which scripts and saved shortcuts keep using.
@@ -1213,7 +1204,7 @@ index 0c33994c..6d79c777 100644
      ("app.language.english", "en"),
      ("app.language.japanese", "ja"),
      ("app.language.spanish", "es"),
-@@ -241,6 +241,9 @@ pub(crate) const LANGUAGE_IDS: [(&str, &str); 18] = [
+@@ -242,6 +242,9 @@ pub(crate) const LANGUAGE_IDS: [(&str, &str); 18] = [
      ("app.language.polish", "pl"),
      ("app.language.swedish", "sv"),
      ("app.language.turkish", "tr"),
@@ -1223,7 +1214,7 @@ index 0c33994c..6d79c777 100644
  ];
  
  pub(crate) fn panel_menu_label(p: PanelKind) -> &'static str {
-@@ -886,10 +889,6 @@ fn route_command(
+@@ -887,10 +890,6 @@ fn route_command(
                  Ok(Value::Null)
              }
              _ => Err("following the system appearance is chosen in Preferences ▸ Appearance".into()),
@@ -1234,7 +1225,7 @@ index 0c33994c..6d79c777 100644
          };
      }
      if id == "file.exportFrame" {
-@@ -1562,8 +1561,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
+@@ -1563,8 +1562,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
      Ok(png)
  }
  
@@ -1270,10 +1261,10 @@ index 0170e700..24a80d06 100644
      .built_with(tl!("MIT OR Apache-2.0. Fonts: Inter, Noto Serif and JetBrains Mono (SIL OFL 1.1).").to_owned())
  }
 diff --git a/crates/ui-egui/src/panels/dialogs.rs b/crates/ui-egui/src/panels/dialogs.rs
-index c53f3aab..b04ecbaf 100644
+index f8bcd0c1..62fbfdad 100644
 --- a/crates/ui-egui/src/panels/dialogs.rs
 +++ b/crates/ui-egui/src/panels/dialogs.rs
-@@ -108,9 +108,6 @@ pub(crate) fn open_audio_gain(app: &mut FilmcraftApp, ctx: &egui::Context) -> Re
+@@ -109,9 +109,6 @@ pub(crate) fn open_audio_gain(app: &mut FilmcraftApp, ctx: &egui::Context) -> Re
                      .beside_previous()
                      .enabled_when("mode", id),
              );
