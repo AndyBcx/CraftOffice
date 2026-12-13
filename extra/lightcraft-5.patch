@@ -1,0 +1,175 @@
+diff --git a/apps/lightcraft/src/editors.rs b/apps/lightcraft/src/editors.rs
+--- a/apps/lightcraft/src/editors.rs
++++ b/apps/lightcraft/src/editors.rs
+@@ -19,8 +19,10 @@
+     /// macOS: `open -a <app>` (an application name or bundle path).
+     MacApp(String),
+     /// The PhotoCraft Flatpak, with the file forwarded into its sandbox.
+-    Flatpak,
+-}
++    Flatpak,
++    /// Optional separately installed RapidRAW application.
++    RapidRawFlatpak,
++}
+ 
+ /// Whether `app` can be started (Settings ▸ External Editing names it; "" = the system default):
+ /// for PhotoCraft, that it is installed. The error says what to do instead.
+@@ -44,11 +46,12 @@
+             c.arg(path);
+             c
+         }
+-        Launcher::Flatpak => {
+-            let mut c = Command::new("flatpak");
+-            c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@", path, "@@"]);
+-            c
+-        }
++        Launcher::Flatpak => {
++            let mut c = Command::new("flatpak");
++            c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@", path, "@@"]);
++            c
++        }
++        Launcher::RapidRawFlatpak => rapidraw_flatpak_command(&[path.to_owned()]),
+     };
+     c.spawn().map(|_| ()).map_err(|e| e.to_string())
+ }
+@@ -94,11 +97,12 @@
+             c.args(paths);
+             Some(c)
+         }
+-        Launcher::Flatpak => {
+-            let mut c = Command::new("flatpak");
+-            c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@"]).args(paths).arg("@@");
+-            Some(c)
+-        }
++        Launcher::Flatpak => {
++            let mut c = Command::new("flatpak");
++            c.args(["run", "--file-forwarding", PHOTOCRAFT_ID, "@@"]).args(paths).arg("@@");
++            Some(c)
++        }
++        Launcher::RapidRawFlatpak => Some(rapidraw_flatpak_command(paths)),
+     }
+ }
+ 
+@@ -116,7 +120,12 @@
+     if app.is_empty() {
+         return Ok(Launcher::Default);
+     }
+-    if !app.eq_ignore_ascii_case(PHOTOCRAFT) {
++    if app.eq_ignore_ascii_case("RapidRAW") {
++        return find_rapidraw().ok_or_else(|| {
++            "RapidRAW is not installed or was not found. Install it separately or set CRAFTOFFICE_RAPIDRAW_PATH to its executable.".to_owned()
++        });
++    }
++    if !app.eq_ignore_ascii_case(PHOTOCRAFT) {
+         return Ok(if cfg!(target_os = "macos") { Launcher::MacApp(app.to_string()) } else { Launcher::Program(PathBuf::from(app)) });
+     }
+     find_photocraft().ok_or_else(|| {
+@@ -124,7 +133,67 @@
+     })
+ }
+ 
+-fn find_photocraft() -> Option<Launcher> {
++const RAPIDRAW_ID: &str = "io.github.CyberTimon.RapidRAW";
++
++fn rapidraw_flatpak_command(paths: &[String]) -> Command {
++    let mut command = Command::new("flatpak");
++    command.args(["run", "--file-forwarding", RAPIDRAW_ID, "@@"]).args(paths).arg("@@");
++    command
++}
++
++fn find_rapidraw() -> Option<Launcher> {
++    // An explicit executable path handles portable and non-standard installations.
++    if let Some(path) = std::env::var_os("CRAFTOFFICE_RAPIDRAW_PATH") {
++        let path = PathBuf::from(path);
++        return (path.is_absolute() && path.is_file()).then_some(Launcher::Program(path));
++    }
++    let dirs: Vec<PathBuf> = std::env::var_os("PATH").iter().flat_map(std::env::split_paths).collect();
++    let name = if cfg!(target_os = "windows") { "RapidRAW.exe" } else { "RapidRAW" };
++    if let Some(path) = resolve_program(Path::new(name), &dirs) {
++        return Some(Launcher::Program(path));
++    }
++    if cfg!(target_os = "windows") {
++        let mut candidates = Vec::new();
++        for var in ["ProgramW6432", "ProgramFiles"] {
++            if let Some(root) = std::env::var_os(var) {
++                candidates.push(PathBuf::from(root).join("RapidRAW").join(name));
++            }
++        }
++        if let Some(root) = std::env::var_os("LOCALAPPDATA") {
++            let root = PathBuf::from(root);
++            candidates.push(root.join("RapidRAW").join(name));
++            candidates.push(root.join("Programs").join("RapidRAW").join(name));
++        }
++        return candidates.into_iter().find(|p| p.is_file()).map(Launcher::Program);
++    }
++    if cfg!(target_os = "macos") {
++        let mut candidates = vec![PathBuf::from("/Applications/RapidRAW.app/Contents/MacOS/RapidRAW")];
++        if let Some(home) = std::env::var_os("HOME") {
++            candidates.push(PathBuf::from(home).join("Applications/RapidRAW.app/Contents/MacOS/RapidRAW"));
++        }
++        return candidates.into_iter().find(|p| p.is_file()).map(Launcher::Program);
++    }
++    if cfg!(target_os = "linux") {
++        if let Some(home) = std::env::var_os("HOME") {
++            let home = PathBuf::from(home);
++            let mut images: Vec<PathBuf> = [home.join("Applications"), home.join(".local/bin")]
++                .iter().filter_map(|dir| std::fs::read_dir(dir).ok()).flatten().flatten()
++                .map(|entry| entry.path())
++                .filter(|p| p.is_file() && p.file_name().is_some_and(|n| {
++                    let n = n.to_string_lossy().to_ascii_lowercase();
++                    n.starts_with("rapidraw") && n.ends_with(".appimage")
++                })).collect();
++            images.sort_by_key(|p| version_key(&p.file_name().unwrap_or_default().to_string_lossy()));
++            if let Some(path) = images.pop() { return Some(Launcher::Program(path)); }
++        }
++        if Command::new("flatpak").args(["info", RAPIDRAW_ID]).output().is_ok_and(|o| o.status.success()) {
++            return Some(Launcher::RapidRawFlatpak);
++        }
++    }
++    None
++}
++
++fn find_photocraft() -> Option<Launcher> {
+     let env = |k: &str| std::env::var_os(k).map(|v| v.to_string_lossy().to_string());
+     if cfg!(target_os = "macos") {
+         // the usual places, then wherever Spotlight knows it (by bundle id or bundle name)
+@@ -310,8 +379,17 @@
+         assert!(all_command(Launcher::Default, &paths).is_none(), "the system default opens them one by one");
+     }
+ 
+-    #[test]
+-    fn windows_lookup_prefers_the_recorded_install_folder() {
++    #[test]
++    fn rapidraw_flatpak_opens_all_selected_photos_in_one_process() {
++        let paths = vec!["/photos/a b.dng".to_owned(), "/photos/x&y.raw".to_owned()];
++        let command = all_command(Launcher::RapidRawFlatpak, &paths).unwrap();
++        assert_eq!(command.get_program(), "flatpak");
++        let args: Vec<_> = command.get_args().map(|a| a.to_string_lossy().into_owned()).collect();
++        assert_eq!(args, ["run", "--file-forwarding", RAPIDRAW_ID, "@@", &paths[0], &paths[1], "@@"]);
++    }
++
++    #[test]
++    fn windows_lookup_prefers_the_recorded_install_folder() {
+         let env = |k: &str| match k {
+             "ProgramFiles" => Some(r"C:\Program Files".to_string()),
+             "LOCALAPPDATA" => Some(r"C:\Users\Simon\AppData\Local".to_string()),
+diff --git a/crates/ui-egui/src/panels/grid.rs b/crates/ui-egui/src/panels/grid.rs
+--- a/crates/ui-egui/src/panels/grid.rs
++++ b/crates/ui-egui/src/panels/grid.rs
+@@ -1428,9 +1428,13 @@
+         }
+         // the raw itself, unrendered: for a raw developer set as the other editor
+         let original = crate::menus::ui_enabled(app, "photo.openOriginalInExternal");
+-        if Row::new(crate::i18n::tr("Open Original in Other Editor (RAW, no copy)")).enabled(original).show(ui) {
+-            let _ = app.run("photo.openOriginalInExternal", json!({}));
+-        }
++        if Row::new(crate::i18n::tr("Open Original in Other Editor (RAW, no copy)")).enabled(original).show(ui) {
++            let _ = app.run("photo.openOriginalInExternal", json!({}));
++        }
++        // RapidRAW runs as a separate optional application, not as a linked engine.
++        if Row::new(crate::i18n::tr("Open Originals in RapidRAW")).enabled(original).show(ui) {
++            let _ = app.run("photo.openOriginalInExternal", json!({"app": "RapidRAW"}));
++        }
+     });
+     let can_search = lightcraft_engine::cmd::similar::no_search_running(&app.session).is_ok();
+     if Row::new(crate::i18n::tr("Find Similar Photos")).enabled(can_search).show(ui)
