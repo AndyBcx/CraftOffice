@@ -17,6 +17,19 @@ index 8a61f5d0..41c91065 100644
      // Replace an untouched blank Book1 like Excel does.
      if s.documents().len() == 1
          && s.active().is_some_and(|d| d.path.is_none() && !d.is_dirty() && d.undo.is_empty() && d.wb.sheets.iter().all(|sh| sh.cells.is_empty()))
+diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.rs
+index 1ee6a6b3..cf409ebf 100644
+--- a/crates/ui-egui/src/app/editing.rs
++++ b/crates/ui-egui/src/app/editing.rs
+@@ -184,7 +184,7 @@ impl SheetApp {
+         let text = match self.session.active().map(|d| formula_locale::canonical(&text, ed.locale, &d.wb, ed.sheet, ed.cell)) {
+             Some(Ok(text)) => text,
+             Some(Err(error)) => {
+-                self.message = Some(("GridCraft".into(), formula_locale::entry_error(&text, &error, ed.locale, self.ui.language)));
++                self.message = Some(("CraftOffice Sheets".into(), formula_locale::entry_error(&text, &error, ed.locale, self.ui.language)));
+                 self.editor = Some(ed);
+                 self.session.mode = gridcraft_engine::Mode::Edit;
+                 return false;
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
 index 5c8cf27a..816d9da3 100644
 --- a/crates/ui-egui/src/app/files.rs
@@ -128,7 +141,7 @@ index 24c3b284..00168022 100644
      })
  }
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
-index e29bcac5..429155ea 100644
+index 30224115..bd796cd1 100644
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ b/crates/ui-egui/src/i18n/ro.rs
 @@ -9,6 +9,24 @@
@@ -156,7 +169,7 @@ index e29bcac5..429155ea 100644
          "Growth Trend" => "Tendință de creștere",
          "Diagram" => "Schemă",
          "Decorative Text" => "Text decorativ",
-@@ -490,7 +508,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
+@@ -491,7 +509,7 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
          "Conditional Formatting Rules Manager" => "Manager de reguli de formatare condiționată",
          "Search Commands" => "Căutare comenzi",
          "Agent Control" => "Control prin agenți",
@@ -165,7 +178,7 @@ index e29bcac5..429155ea 100644
          "Insert Chart" => "Inserare diagramă",
          "Select Data Source" => "Selectare sursă de date",
          "Action Journal" => "Jurnal de acțiuni",
-@@ -1246,6 +1264,143 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
+@@ -1247,6 +1265,143 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
          "Percentile" => "Percentilă",
          "Formula" => "Formulă",
          "More Rules…" => "Mai multe reguli…",

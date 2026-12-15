@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 1a66eb39..dc5e347e 100644
+index f8fe9a5e..cc275318 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -1362,8 +1362,10 @@ dependencies = [
@@ -13,7 +13,7 @@ index 1a66eb39..dc5e347e 100644
   "tempfile",
   "winresource",
  ]
-@@ -3099,7 +3101,6 @@ dependencies = [
+@@ -3100,7 +3102,6 @@ dependencies = [
  [[package]]
  name = "ecolor"
  version = "0.37.0"
@@ -21,7 +21,7 @@ index 1a66eb39..dc5e347e 100644
  dependencies = [
   "bytemuck",
   "emath",
-@@ -3192,7 +3193,6 @@ dependencies = [
+@@ -3193,7 +3194,6 @@ dependencies = [
  [[package]]
  name = "egui"
  version = "0.37.0"
@@ -29,7 +29,7 @@ index 1a66eb39..dc5e347e 100644
  dependencies = [
   "accesskit",
   "ahash",
-@@ -3348,7 +3348,6 @@ dependencies = [
+@@ -3349,7 +3349,6 @@ dependencies = [
  [[package]]
  name = "emath"
  version = "0.37.0"
@@ -37,7 +37,7 @@ index 1a66eb39..dc5e347e 100644
  dependencies = [
   "bytemuck",
   "serde",
-@@ -3441,7 +3440,6 @@ dependencies = [
+@@ -3442,7 +3441,6 @@ dependencies = [
  [[package]]
  name = "epaint"
  version = "0.37.0"
@@ -45,7 +45,7 @@ index 1a66eb39..dc5e347e 100644
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -3468,7 +3466,6 @@ dependencies = [
+@@ -3469,7 +3467,6 @@ dependencies = [
  [[package]]
  name = "epaint_default_fonts"
  version = "0.37.0"
@@ -54,7 +54,7 @@ index 1a66eb39..dc5e347e 100644
   "brotli",
   "brotli-decompressor",
 diff --git a/Cargo.toml b/Cargo.toml
-index a7abe337..e55b70e7 100644
+index b245fd82..7d0b73af 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -136,11 +136,13 @@ wgpu-hal = { path = "vendor/wgpu-hal" }
@@ -108,10 +108,10 @@ rename from crates/ui-egui/src/i18n/hu.tsv
 rename to crates/ui-egui/src/i18n/hu/core.tsv
 diff --git a/crates/ui-egui/src/i18n/hu/craftoffice.tsv b/crates/ui-egui/src/i18n/hu/craftoffice.tsv
 new file mode 100644
-index 00000000..421015d9
+index 00000000..4a751aac
 --- /dev/null
 +++ b/crates/ui-egui/src/i18n/hu/craftoffice.tsv
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,148 @@
 +# hu: CraftOffice additions for strings new in Craft Anything (AI-assisted draft by Claude).
 +# UTF-8: English source<TAB>translation.
 +Default (its own settings)	Alapértelmezett (saját beállításai)
@@ -259,16 +259,17 @@ index 00000000..421015d9
 +the engine store	a motortár
 +the folder set in Settings → Engines	a Beállítások → Motorok alatt megadott mappa
 +unknown version	ismeretlen verzió
++Export the observed API as OpenAPI	A megfigyelt API exportálása OpenAPI-ként
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro/core.tsv
 similarity index 100%
 rename from crates/ui-egui/src/i18n/ro.tsv
 rename to crates/ui-egui/src/i18n/ro/core.tsv
 diff --git a/crates/ui-egui/src/i18n/ro/craftoffice.tsv b/crates/ui-egui/src/i18n/ro/craftoffice.tsv
 new file mode 100644
-index 00000000..3716bdb1
+index 00000000..a4515762
 --- /dev/null
 +++ b/crates/ui-egui/src/i18n/ro/craftoffice.tsv
-@@ -0,0 +1,147 @@
+@@ -0,0 +1,148 @@
 +# ro: CraftOffice additions for strings new in Craft Anything (AI-assisted draft by Claude).
 +# UTF-8: English source<TAB>translation.
 +Default (its own settings)	Implicit (setările proprii)
@@ -416,3 +417,4 @@ index 00000000..3716bdb1
 +the engine store	depozitul de motoare
 +the folder set in Settings → Engines	dosarul setat în Setări → Motoare
 +unknown version	versiune necunoscută
++Export the observed API as OpenAPI	Exportare API observat ca OpenAPI
