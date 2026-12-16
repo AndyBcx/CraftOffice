@@ -120,6 +120,12 @@ jobs:
           # the Rust toolchain the app pins (rust-toolchain.toml), installed once up front: otherwise
           # trunk's parallel cargo calls each start downloading it and the downloads collide
           (cd appsrc && (rustup toolchain install || cargo --version))
+          # wasm-opt on the largest apps (vectorcraft) needs more memory than the runner has: without
+          # more swap the runner is killed ("received a shutdown signal") right after the build
+          if ! swapon --show | grep -q /craftoffice-swap; then
+            sudo fallocate -l 12G /craftoffice-swap && sudo chmod 600 /craftoffice-swap && sudo mkswap /craftoffice-swap >/dev/null && sudo swapon /craftoffice-swap || echo "no extra swap"
+          fi
+          free -h
           case "$A" in
             effectcraft|filmcraft|lightcraft)
               # These build with `cargo xtask web`, which wants the wasm-bindgen CLI of Cargo.lock.
