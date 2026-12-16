@@ -986,18 +986,18 @@ index 6c2eaf5e..00d02b7d 100644
              app.autosave_dir = env.config_dir.as_ref().map(|d| d.join("Autosave"));
              app.leftovers = app.autosave_dir.as_deref().map(soundcraft_engine::autosave::leftovers).unwrap_or_default();
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 9ec9cacc..647078b7 100644
+index 01f94d48..64e69bca 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -415,6 +415,8 @@ impl SoundApp {
+@@ -432,6 +432,8 @@ impl SoundApp {
          dialogs::show(self, ui);
          aaf_import::show(self, &ctx);
          updates_ui::show(self, &ctx);
 +        // CraftOffice: Batch Loudness Match takes the files dropped while it is open.
 +        crate::craftoffice_batch::show(&ctx, &self.services, &mut self.pending_drops);
          self.run_framework_dialogs(ui);
+         mix_window::announce_send_pre_fader_changes(self, &ctx);
          // The sampler's drop rects are current now, so route any captured drop in this pass.
-         self.route_dropped_files();
 diff --git a/crates/ui-egui/src/craftoffice_batch.rs b/crates/ui-egui/src/craftoffice_batch.rs
 new file mode 100644
 index 00000000..b41f2ff0
@@ -1555,7 +1555,7 @@ index 00000000..b41f2ff0
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 3759f773..e30244cd 100644
+index 4153e459..de7f8578 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -20,6 +20,7 @@ pub mod appearance;
