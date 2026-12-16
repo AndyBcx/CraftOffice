@@ -1,8 +1,21 @@
+diff --git a/apps/wordcraft-web/Cargo.toml b/apps/wordcraft-web/Cargo.toml
+index 5cf1a2f0..aa38504d 100644
+--- a/apps/wordcraft-web/Cargo.toml
++++ b/apps/wordcraft-web/Cargo.toml
+@@ -32,7 +32,7 @@ web-time = "1.1"
+ wasm-bindgen = "0.2"
+ wasm-bindgen-futures = "0.4"
+ js-sys = "0.3"
+-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "Blob", "Location", "CssStyleDeclaration", "Event", "EventTarget", "BeforeUnloadEvent", "ClipboardEvent", "DataTransfer", "FileList", "File", "DomStringList", "IdbFactory", "IdbOpenDbRequest", "IdbRequest", "IdbDatabase", "IdbObjectStore", "IdbTransaction", "IdbTransactionMode", "MessageEvent", "Storage", "UrlSearchParams", "CustomEvent", "CustomEventInit"] }
++web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "Blob", "Location", "CssStyleDeclaration", "Event", "EventTarget", "BeforeUnloadEvent", "ClipboardEvent", "DataTransfer", "FileList", "File", "DomStringList", "IdbFactory", "IdbOpenDbRequest", "IdbRequest", "IdbDatabase", "IdbObjectStore", "IdbTransaction", "IdbTransactionMode", "MessageEvent", "Storage", "UrlSearchParams", "CustomEvent", "CustomEventInit", "Response"] }
+ 
+ [dev-dependencies]
+ # The in-memory settings files the host-author trial runs over.
 diff --git a/apps/wordcraft/src/main.rs b/apps/wordcraft/src/main.rs
-index 7b1a6cf1..a7fb1828 100644
+index 6b389d82..3781f0da 100644
 --- a/apps/wordcraft/src/main.rs
 +++ b/apps/wordcraft/src/main.rs
-@@ -828,7 +828,8 @@ fn main() -> eframe::Result {
+@@ -954,7 +954,8 @@ fn main() -> eframe::Result {
              // The Launcher installs Nightly; Help › Check for Updates says so instead.
              app.use_launcher_updates();
          } else {
@@ -160,10 +173,10 @@ index 7bcc78ac..cc6f144a 100644
  }
  
 diff --git a/crates/ui-egui/src/ribbon.rs b/crates/ui-egui/src/ribbon.rs
-index d9444f33..7e3b6de2 100644
+index c7a14b5d..6bbbf268 100644
 --- a/crates/ui-egui/src/ribbon.rs
 +++ b/crates/ui-egui/src/ribbon.rs
-@@ -161,7 +161,6 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
+@@ -164,7 +164,6 @@ pub fn show(app: &mut WordApp, ui: &mut Ui) -> RibbonOutput<String> {
              tl!("Share").to_string(),
              IconSpec::svg(IconId::new("share")),
              CommandRef::with_params("ui.backstage", json!({"value": true, "page": "export"})),
