@@ -1907,3 +1907,17 @@ index 4bb5530f..6627e661 100644
 +	Use the PDF's line widths	Utilizare grosimi de linie din PDF
 +	What one paper-space unit is on this layout	Cât reprezintă o unitate din spațiul hârtiei pe acest aspect
 +	Write Block was opened on another drawing; open it again.	Scriere bloc a fost deschis pe alt desen; deschideți-l din nou.
+diff --git a/crates/ui-egui/src/managers.rs b/crates/ui-egui/src/managers.rs
+index 7a865ddb..7be6af16 100644
+--- a/crates/ui-egui/src/managers.rs
++++ b/crates/ui-egui/src/managers.rs
+@@ -1278,7 +1278,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
+     }
+     if ok && crate::direct_print::to_printer() {
+         // CraftOffice: the plot's PDF goes to the chosen printer.
+-        if ext != "pdf" {
++        let found = cadcraft_engine::cmd::plotters::find_device(&st.page.device);
++        if found.as_ref().map_or("pdf", |d| d.output.as_str()) != "pdf" {
+             app.session.echo(crate::i18n::t("Printing needs a PDF device: choose None or a PDF plotter.").to_string());
+             return action;
+         }

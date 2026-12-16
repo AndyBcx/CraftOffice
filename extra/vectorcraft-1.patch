@@ -1,5 +1,5 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index e4908ebe53..620b842047 100644
+index 9151e80281..8a5755601d 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
 @@ -2959,7 +2959,6 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
@@ -91,7 +91,7 @@ index e4908ebe53..620b842047 100644
   "brotli 9.1.3",
   "brotli-decompressor 6.3.2",
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index fc753f11d1..7802f167d1 100644
+index 1ab8be02f1..61bba80bab 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -263,28 +263,6 @@ pub trait LangExt: Sized {
@@ -124,10 +124,10 @@ index fc753f11d1..7802f167d1 100644
      /// unknown, e.g. a code from a newer version) to follow the system locale. On the web, a
      /// language whose served face failed to load resolves to English.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 330911710a..4012fc4312 100644
+index 8553df8c26..ca9d2a254a 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11039,3 +11039,1650 @@ breakText	Glyphs	Glifák
+@@ -11040,3 +11040,1650 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -1779,7 +1779,7 @@ index 330911710a..4012fc4312 100644
 +	{language} spelling and hyphenation need a Language pack.	A(z) {language} helyesírás-ellenőrzéséhez és elválasztásához nyelvi csomag kell.
 +	{row} swatch	{row} színminta
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..fcd47ad478 100644
+index 770fa5da80..9f0842bc81 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
 @@ -4662,6 +4662,8 @@ gradient-kind	Radial	Radial
@@ -1791,7 +1791,7 @@ index 770fa5da80..fcd47ad478 100644
  axis	Both	Ambele
  axis	Horizontal	Orizontal
  axis	Vertical	Vertical
-@@ -6747,3 +6749,5838 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6749,5839 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -7630,3 +7630,4 @@ index 770fa5da80..fcd47ad478 100644
 +	The file is larger than 4 MiB, the most a plug-in panel is given.	Fișierul este mai mare de 4 MiB, maximul primit de un panou de plug-in.
 +	Plug-in Panel	Panou plug-in
 +	Plug-in Panel Event	Eveniment panou plug-in
++	Channels	Canale

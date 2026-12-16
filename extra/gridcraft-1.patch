@@ -1,5 +1,5 @@
 diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
-index 8a61f5d0..41c91065 100644
+index 60c17227..a68ce55c 100644
 --- a/crates/engine/src/cmd/file.rs
 +++ b/crates/engine/src/cmd/file.rs
 @@ -93,10 +93,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
@@ -53,16 +53,17 @@ index 5c8cf27a..816d9da3 100644
              self.after_engine();
          }
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
-index 24c3b284..00168022 100644
+index 24c3b284..ec0bf364 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ b/crates/ui-egui/src/i18n/hu.rs
-@@ -8,7 +8,62 @@
+@@ -8,7 +8,63 @@
  /// Returns the Hungarian translation for `text`, or `None` so callers fall back to English.
  pub(super) fn translate(text: &str) -> Option<&'static str> {
      Some(match text {
 +        "Pareto" => "Pareto",
 +        "Cumulative %" => "Halmozott %",
          "Diagram" => "Ábra",
++        "Exit" => "Kilépés",
 +        // CraftOffice: strings new in GridCraft
 +        "Linear Trend" => "Lineáris trend",
 +        "Growth Trend" => "Növekedési trend",
@@ -119,7 +120,7 @@ index 24c3b284..00168022 100644
          "Decorative Text" => "Díszes szöveg",
          "Paste" => "Beillesztés",
          "Paste Values" => "Értékek beillesztése",
-@@ -1326,6 +1381,20 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
+@@ -1326,6 +1382,20 @@ pub(super) fn translate(text: &str) -> Option<&'static str> {
          "Anyone can open this workbook. Encrypt it with a password to keep it private." => "Bárki megnyithatja ezt a munkafüzetet. Titkosítsd jelszóval, hogy más ne lássa.",
          "Encrypt the contents of this file. If you lose or forget the password, it cannot be recovered." => "A fájl tartalmának titkosítása. Ha elveszíted vagy elfelejted a jelszót, nem lehet visszaállítani.",
          "The passwords don't match. Type the same password in both boxes." => "A két jelszó nem egyezik. Írd be ugyanazt a jelszót mindkét mezőbe.",
@@ -323,10 +324,10 @@ index 30224115..bd796cd1 100644
      })
  }
 diff --git a/crates/xlsx/src/lib.rs b/crates/xlsx/src/lib.rs
-index 424b9a0c..a9f63d90 100644
+index 377acc26..8e7ffb36 100644
 --- a/crates/xlsx/src/lib.rs
 +++ b/crates/xlsx/src/lib.rs
-@@ -47,7 +47,7 @@ mod tests;
+@@ -48,7 +48,7 @@ mod tests;
  use gridcraft_core::DateSystem;
  use gridcraft_model::{CalcSettings, Workbook};
  

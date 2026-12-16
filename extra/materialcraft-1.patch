@@ -1,6 +1,6 @@
 diff --git a/crates/ui-egui/locales/hu/materialcraft.tsv b/crates/ui-egui/locales/hu/materialcraft.tsv
 new file mode 100644
-index 0000000..c0ec3e0
+index 00000000..c0ec3e0d
 --- /dev/null
 +++ b/crates/ui-egui/locales/hu/materialcraft.tsv
 @@ -0,0 +1,957 @@
@@ -963,7 +963,7 @@ index 0000000..c0ec3e0
 +	The render could not be encoded	A renderelt kép nem kódolható
 diff --git a/crates/ui-egui/locales/ro/materialcraft.tsv b/crates/ui-egui/locales/ro/materialcraft.tsv
 new file mode 100644
-index 0000000..d700b15
+index 00000000..d700b157
 --- /dev/null
 +++ b/crates/ui-egui/locales/ro/materialcraft.tsv
 @@ -0,0 +1,957 @@
@@ -1925,7 +1925,7 @@ index 0000000..d700b15
 +	versions	versiuni
 +	The render could not be encoded	Randarea nu a putut fi codificată
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 9791bb6..1f31ca2 100644
+index 9791bb67..1f31ca2d 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -7,8 +7,6 @@ use std::fmt::Display;
@@ -2013,7 +2013,7 @@ index 9791bb6..1f31ca2 100644
  }
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
 deleted file mode 100644
-index 9b30147..0000000
+index 9b301472..00000000
 --- a/crates/ui-egui/src/i18n/hu.rs
 +++ /dev/null
 @@ -1,697 +0,0 @@
@@ -2716,7 +2716,7 @@ index 9b30147..0000000
 -];
 diff --git a/crates/ui-egui/src/i18n/ro.rs b/crates/ui-egui/src/i18n/ro.rs
 deleted file mode 100644
-index 8a51c3e..0000000
+index 8a51c3e4..00000000
 --- a/crates/ui-egui/src/i18n/ro.rs
 +++ /dev/null
 @@ -1,697 +0,0 @@
@@ -3418,7 +3418,7 @@ index 8a51c3e..0000000
 -    ("sRGB", "sRGB"),
 -];
 diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
-index a8b5e48..d1a145c 100644
+index a8b5e48d..d1a145cd 100644
 --- a/crates/ui-egui/src/os_window.rs
 +++ b/crates/ui-egui/src/os_window.rs
 @@ -41,7 +41,7 @@ pub fn app_id() -> &'static str {
@@ -3431,10 +3431,10 @@ index a8b5e48..d1a145c 100644
      }
  }
 diff --git a/crates/ui-egui/src/windows.rs b/crates/ui-egui/src/windows.rs
-index 852420b..880325b 100644
+index 3ff52bb2..2951847b 100644
 --- a/crates/ui-egui/src/windows.rs
 +++ b/crates/ui-egui/src/windows.rs
-@@ -68,6 +68,8 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
+@@ -72,6 +72,8 @@ fn about(app: &mut MaterialCraftApp, ui: &mut Ui) {
      let mut links = vec![
          AboutLink::new("getartcraft.com/apps/materialcraft", "https://getartcraft.com/apps/materialcraft"),
          AboutLink::new("discord.gg/artcraft", "https://discord.gg/artcraft"),
@@ -3442,4 +3442,4 @@ index 852420b..880325b 100644
 +        AboutLink::new("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice"),
      ];
      if nightly {
-         // Opens only after a click. No diagnostics, paths or documents are sent automatically.
+         // Opening the issue form leaves diagnostics and documents local

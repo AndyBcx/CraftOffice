@@ -1,11 +1,11 @@
 diff --git a/ATTRIBUTION.md b/ATTRIBUTION.md
-index 6a80e834..839183b8 100644
+index f9a2d723..ac0d4906 100644
 --- a/ATTRIBUTION.md
 +++ b/ATTRIBUTION.md
-@@ -447,3 +447,21 @@ format has no `@msgplural` context.
- - `locales/pt-br/stencilcraft.tsv` (5 rows: `Despeckle`, `Edit Points`, `Gap`, `Grid Options…`, `Perpendicular`).
- 
- Written by Lucas Batista (@batistalucasv) with AI assistance from the plain meaning of the English text and existing `pt-br` catalog terminology (`photocraft.tsv`, `vectorcraft.tsv`, `cadcraft.tsv`), reviewed by the contributor (a native speaker). No third-party product's localisation was consulted.
+@@ -653,3 +653,21 @@ native-speaker review and live RTL validation. The remaining 42 rows (4 domain-s
+ `locales/he/common.tsv` for `Display`, `Format`, `Letter`, and `Light`, plus 38 strings held in other
+ locales' `common.tsv`) cannot be listed in an app draft file, and have likewise not been reviewed by
+ an independent native speaker and await live RTL validation.
 +
 +## AniCraft: Hungarian and Romanian catalogs
 +
