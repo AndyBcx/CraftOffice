@@ -1,0 +1,20 @@
+diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
+index 7c595e077..59bc84be2 100644
+--- a/apps/pdfcraft/src/main.rs
++++ b/apps/pdfcraft/src/main.rs
+@@ -932,13 +932,9 @@ fn notify_failed_update(app: &mut PdfCraftApp, paths: &craft_update::Paths) {
+             error.to_owned()
+         };
+         log::warn!("the last update didn't install: {shown}");
+-        // The toast holds one notice and `notify` replaces it: keep an earlier start-up notice,
+-        // such as the software renderer's, above the reason instead of losing it.
+-        let earlier = app.toast.take().map(|(message, _)| message);
++        // CraftOffice: notices are a list now (`posted_notices`), so an earlier start-up notice stays
++        // beside this one; upstream's Windows-only code still used the old single `toast` field.
+         app.notify_fmt("The last update didn't install: {error}", &[("error", &shown)]);
+-        if let (Some(earlier), Some((message, _))) = (earlier, app.toast.as_mut()) {
+-            *message = format!("{earlier}\n{message}");
+-        }
+     }
+ }
+ 
