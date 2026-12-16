@@ -117,6 +117,9 @@ jobs:
           fi
           export CRAFT_I18N_DIR="$W/craft-i18n" CRAFT_FONTS_DIR="$W/craft-fonts"
           mkdir -p "out/$A"
+          # the Rust toolchain the app pins (rust-toolchain.toml), installed once up front: otherwise
+          # trunk's parallel cargo calls each start downloading it and the downloads collide
+          (cd appsrc && (rustup toolchain install || cargo --version))
           case "$A" in
             effectcraft|filmcraft|lightcraft)
               # These build with `cargo xtask web`, which wants the wasm-bindgen CLI of Cargo.lock.
