@@ -12,10 +12,10 @@ index c12946fa..6c61c8fe 100644
  [target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
  # Wait for the opt-in NVDEC Vulkan adapter before creating the window.
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index f1fa27f1..e3b0043a 100644
+index a1adc425..1fb3939c 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -564,6 +564,9 @@ impl eframe::App for FilmcraftApp {
+@@ -572,6 +572,9 @@ impl eframe::App for FilmcraftApp {
          #[cfg(not(target_arch = "wasm32"))]
          crate::framework::before_ui(&ui.ctx().clone(), frame);
          self.ui_inner(ui, frame);
@@ -579,7 +579,7 @@ index 64cfbb68..f366a79a 100644
                  "List Color Grading Presets",
                  "Apply Color Grading Preset",
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 486e3fba..831e2db2 100644
+index 486e3fba..fd8496eb 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
 @@ -15,6 +15,7 @@
@@ -598,7 +598,7 @@ index 486e3fba..831e2db2 100644
  	Merged clip created	Egyesített klip létrehozva
  	Multi-camera source sequence with {n} camera(s)	Többkamerás forrásszekvencia {n} kamerával
  	No multi-camera clip at the playhead	Nincs többkamerás klip a lejátszófejnél
-@@ -3764,3 +3766,223 @@
+@@ -3764,3 +3766,228 @@
  	Toggle Color Grading Section	Színtónusozás szakasz be/ki
  	Color Grading Section	Színtónusozás szakasz
  	Read Video Scopes	Videómérők leolvasása
@@ -822,8 +822,13 @@ index 486e3fba..831e2db2 100644
 +	{number} – Take	{number} – felvétel
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} forgatókönyvhöz csatolt klip még ellenőrzésre vár. Az újracsatoláshoz jelöld ki a maradék forrásokat egyenként.
 +	Import Captions…	Feliratok importálása…
++	Send to Export Queue	Küldés az exportálási sorba
++	Select a bin in the Project panel	Válassz ki egy tárolót a Projekt panelen
++	{added} added to the export queue	{added} hozzáadva az exportálási sorhoz
++	{added} added to the export queue, {skipped} skipped: {details}	{added} hozzáadva az exportálási sorhoz, {skipped} kihagyva: {details}
++	bin must be a Project bin id, not {value}	a bin egy Projekt-tároló azonosítója kell legyen, nem {value}
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 658ff42d..9f410426 100644
+index 658ff42d..8a11985d 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
 @@ -16,6 +16,7 @@
@@ -842,7 +847,7 @@ index 658ff42d..9f410426 100644
  	Merged clip created	Clip îmbinat creat
  	Multi-camera source sequence with {n} camera(s)	Secvență sursă multi-cameră cu {n} camer(e)
  	No multi-camera clip at the playhead	Niciun clip multi-cameră la capul de redare
-@@ -3765,3 +3767,223 @@
+@@ -3765,3 +3767,228 @@
  	Toggle Color Grading Section	Comutare secțiune gradare culoare
  	Color Grading Section	Secțiune gradare culoare
  	Read Video Scopes	Citire instrumente de măsură video
@@ -1066,6 +1071,11 @@ index 658ff42d..9f410426 100644
 +	{number} – Take	{number} – dublă
 +	{n} Script-linked clip(s) still need review. Select each remaining source to relink.	{n} clipuri legate de scenariu încă necesită revizuire. Selectați fiecare sursă rămasă pentru relegare.
 +	Import Captions…	Importare subtitrări…
++	Send to Export Queue	Trimitere în coada de export
++	Select a bin in the Project panel	Selectați un dosar în panoul Proiect
++	{added} added to the export queue	{added} adăugate în coada de export
++	{added} added to the export queue, {skipped} skipped: {details}	{added} adăugate în coada de export, {skipped} omise: {details}
++	bin must be a Project bin id, not {value}	bin trebuie să fie ID-ul unui dosar din Proiect, nu {value}
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
 index 344cba1e..6837275a 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
@@ -1143,7 +1153,7 @@ index 344cba1e..6837275a 100644
 -    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Ro.name().chars()).chain(letters));
 -}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index d10b3428..23bcd246 100644
+index f68521d4..9129b002 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -26,7 +26,8 @@ pub(crate) fn injected_fault(what: &str) -> ! {
@@ -1156,14 +1166,14 @@ index d10b3428..23bcd246 100644
      };
  }
  
-@@ -476,3 +477,5 @@ pub struct GpuState {
+@@ -489,3 +490,5 @@ pub struct GpuState {
  
  #[doc(hidden)]
  pub mod craftoffice_brand;
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 280e134a..b4c164ce 100644
+index f8756393..03f695b3 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -51,10 +51,10 @@ pub const UI_COMMANDS: &[UiCommand] = &[
@@ -1179,7 +1189,7 @@ index 280e134a..b4c164ce 100644
      uic!("app.language.swedish", "Svenska", ["Edit", "Language"], None),
      uic!("app.language.turkish", "Türkçe", ["Edit", "Language"], None),
      uic!("app.language.russian", "Русский", ["Edit", "Language"], None),
-@@ -251,6 +251,9 @@ pub(crate) const LANGUAGE_IDS: &[(&str, &str)] = &[
+@@ -252,6 +252,9 @@ pub(crate) const LANGUAGE_IDS: &[(&str, &str)] = &[
      ("app.language.polish", "pl"),
      ("app.language.swedish", "sv"),
      ("app.language.turkish", "tr"),
@@ -1189,7 +1199,7 @@ index 280e134a..b4c164ce 100644
  ];
  
  pub(crate) fn panel_menu_label(p: PanelKind) -> &'static str {
-@@ -919,10 +922,6 @@ fn route_command(
+@@ -925,10 +928,6 @@ fn route_command(
                  Ok(Value::Null)
              }
              _ => Err("following the system appearance is chosen in Preferences ▸ Appearance".into()),
@@ -1200,7 +1210,7 @@ index 280e134a..b4c164ce 100644
          };
      }
      if id == "file.exportFrame" {
-@@ -1598,8 +1597,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
+@@ -1610,8 +1609,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
      Ok(png)
  }
  

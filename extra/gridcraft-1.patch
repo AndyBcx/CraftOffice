@@ -1,5 +1,5 @@
 diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
-index 60c17227..a68ce55c 100644
+index ca962c9f..a279d017 100644
 --- a/crates/engine/src/cmd/file.rs
 +++ b/crates/engine/src/cmd/file.rs
 @@ -93,10 +93,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
@@ -31,7 +31,7 @@ index 1ee6a6b3..cf409ebf 100644
                  self.session.mode = gridcraft_engine::Mode::Edit;
                  return false;
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
-index 5c8cf27a..816d9da3 100644
+index 22507e73..551531b0 100644
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
 @@ -9,7 +9,7 @@ impl SheetApp {
@@ -43,7 +43,7 @@ index 5c8cf27a..816d9da3 100644
          }
          self.after_engine();
      }
-@@ -102,7 +102,7 @@ impl SheetApp {
+@@ -119,7 +119,7 @@ impl SheetApp {
                      self.backstage = None;
                      self.open_dialog("openPassword", json!({"name": name, "base64": b64, "modify": true}));
                  }
@@ -324,15 +324,15 @@ index 30224115..bd796cd1 100644
      })
  }
 diff --git a/crates/xlsx/src/lib.rs b/crates/xlsx/src/lib.rs
-index 377acc26..8e7ffb36 100644
+index e6b498be..e4258a00 100644
 --- a/crates/xlsx/src/lib.rs
 +++ b/crates/xlsx/src/lib.rs
-@@ -48,7 +48,7 @@ mod tests;
+@@ -50,7 +50,7 @@ mod tests;
  use gridcraft_core::DateSystem;
  use gridcraft_model::{CalcSettings, Workbook};
  
 -pub use crypto::{DecryptError, check_encryption, decrypt};
 +pub use crypto::{DecryptError, check_encryption, decrypt, encrypt};
  pub use csv::{MAX_CSV_BYTES, decode_text, read_csv, read_csv_with_report, write_csv, write_csv_limited, write_csv_with_min_columns, write_tsv};
+ pub use fmla::GOOGLE_SHEETS_ADVISORY_PREFIX;
  pub use ods::read_ods;
- pub use package::MAX_PART;
