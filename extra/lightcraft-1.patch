@@ -46,7 +46,7 @@ index 81aa9942a..f7c16d150 100644
      "detail.nrDetail" => detail.nr_detail, "Detail", Detail, 0, 100, 50, 1, 0, Plain;
      "detail.nrContrast" => detail.nr_contrast, "Contrast", Detail, 0, 100, 0, 1, 0, Plain;
 diff --git a/crates/develop/src/settings.rs b/crates/develop/src/settings.rs
-index fe463f0d1..7253a6982 100644
+index 8941885b6..f338baa4a 100644
 --- a/crates/develop/src/settings.rs
 +++ b/crates/develop/src/settings.rs
 @@ -627,6 +627,10 @@ pub struct Light {
@@ -119,7 +119,7 @@ index fe463f0d1..7253a6982 100644
              nr_outliers: false,
          }
      }
-@@ -1284,6 +1319,23 @@ pub struct LocalAdjustments {
+@@ -1345,6 +1380,23 @@ pub struct LocalAdjustments {
      pub color_sat: f64,
      /// Local vignette/grain are not in Lightroom; we keep the struct extensible.
      pub amount: f64,
@@ -143,7 +143,7 @@ index fe463f0d1..7253a6982 100644
  }
  
  impl Default for LocalAdjustments {
-@@ -1314,6 +1366,11 @@ impl Default for LocalAdjustments {
+@@ -1375,6 +1427,11 @@ impl Default for LocalAdjustments {
              color_hue: 0.0,
              color_sat: 0.0,
              amount: 100.0,
@@ -1075,7 +1075,7 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index d83fbb845..98cc4e9c0 100644
+index c43c7bb2d..5fde50506 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -27,6 +27,7 @@ pub mod camera_profiles;
@@ -1954,7 +1954,7 @@ index 000000000..6a8795363
 +    }
 +}
 diff --git a/crates/pipeline/src/lib.rs b/crates/pipeline/src/lib.rs
-index ad07b5f7b..f179d533d 100644
+index 81874ff48..b25b5aa10 100644
 --- a/crates/pipeline/src/lib.rs
 +++ b/crates/pipeline/src/lib.rs
 @@ -46,6 +46,17 @@ pub mod grading_stage;
@@ -1975,7 +1975,7 @@ index ad07b5f7b..f179d533d 100644
  pub mod lens_blur;
  pub mod light_v3;
  // generated (`light_v3_params.rs`), kept in its own compact layout
-@@ -691,7 +702,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
+@@ -695,7 +706,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
          // and the local tone mapping
          local_tone::enabled(info, s),
          // and Convert Negative
@@ -1985,7 +1985,7 @@ index ad07b5f7b..f179d533d 100644
          src_long,
          // and the lens blur (after noise reduction, but a draft must not reuse planes without it)
          lens_blur::key(s, masks::max_masks(&frame, w, h)),
-@@ -844,7 +856,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
+@@ -848,7 +860,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
  pub fn lin_needs_cpu(s: &DevelopSettings, info: &SourceInfo) -> bool {
      let o = &s.optics;
      let defringe = s.section_enabled("optics") && (o.defringe_purple_amount > 0.0 || o.defringe_green_amount > 0.0);
@@ -2015,7 +2015,7 @@ index ad07b5f7b..f179d533d 100644
  }
  
  /// Whether a GPU render runs the whole scene-linear stage through [`lin_cpu`]: the camera's local
-@@ -864,11 +897,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
+@@ -868,11 +901,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
      local_tone::apply(img, info, p);
      local::white_balance_for_nr(img, info, s, p.signed_nr);
      optics::defringe(img, s, p.px_per_long / optics::DEFRINGE_REF_LONG);
@@ -2033,7 +2033,7 @@ index ad07b5f7b..f179d533d 100644
  }
  
  /// The picture the AI Defringe model reads ([`lightcraft_denoise::defringe`], docs/ai-defringe.md): `s` rendered for
-@@ -1221,6 +1260,8 @@ mod tests_geometry;
+@@ -1225,6 +1264,8 @@ mod tests_geometry;
  #[cfg(test)]
  mod tests_grain;
  #[cfg(test)]
@@ -6170,7 +6170,7 @@ index d82426d52..7d490c247 100644
      }
  }
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 684df62e0..007dfcbd5 100644
+index 89e86971a..4378857c2 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
 @@ -868,6 +868,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
@@ -6601,7 +6601,7 @@ index 000000000..8cf1e9d42
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index d380959d8..2ccb49f92 100644
+index 134757252..3e8cb68c7 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -54,6 +54,9 @@ pub mod startup;
@@ -6677,7 +6677,7 @@ index 637ce87bd..e05b302c7 100644
      ("View", "Loupe Overlay", &["view.infoOverlay", "view.viewOptions", "view.focusPoint", "view.zoomToFocus", "view.faceBoxes", "---", "*"]),
      (
 diff --git a/crates/ui-egui/src/menus/run.rs b/crates/ui-egui/src/menus/run.rs
-index aaf98ad76..46d36f20a 100644
+index 370cc78ea..74fb7f918 100644
 --- a/crates/ui-egui/src/menus/run.rs
 +++ b/crates/ui-egui/src/menus/run.rs
 @@ -421,6 +421,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
@@ -6747,18 +6747,18 @@ index 9bad6da84..832099057 100644
      ("file.restoreLibrary", "Restore Library from Backup…", None, "File"),
      ("photo.locate", "Locate Missing File…", None, ""),
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
-index 8ce67fb8d..9ac68920a 100644
+index b1d09c444..b837e21b2 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
 +++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
-@@ -62,6 +62,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+@@ -63,6 +63,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
      ui.painter().rect_filled(r, 0.0, t.canvas);
      // The top edge is a theme divider, like the other panel edges (#5595).
      ui.painter().line_segment([r.left_top(), r.right_top()], Stroke::new(1.0, t.divider));
 +    crate::shortcuts::set_film_focus(ui.ctx(), false);
-     // the shared list, not a copy: a frame must not cost what the view holds (a library of millions)
-     let (visible_gen, ids) = app.session.visible_shared();
-     let active = app.session.selection.active;
-@@ -75,12 +76,18 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+     // its top edge resizes it, as in Lightroom: drag up for bigger thumbnails, double-click for the usual
+     // height (issue #4110). The height is kept with the window layout.
+     let edge = Rect::from_min_size(r.min, vec2(r.width(), 6.0));
+@@ -116,12 +117,18 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
          empty.add(egui::Label::new(egui::RichText::new(why).font(t.font(12.5)).color(t.text_dim)).selectable(false));
          return;
      }
@@ -6778,39 +6778,39 @@ index 8ce67fb8d..9ac68920a 100644
      // a wheel notch scrolls a third of its width; see `grid::wheel_step`
      register(ui, "filmstrip", child.max_rect());
      let wheel = crate::panels::grid::wheel_step(&child, egui::Id::unique("film-wheel"), child.max_rect(), child.max_rect().width(), true);
-@@ -97,7 +104,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
-             let mut pointer = false;
-             let cell = |i: usize| Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
-             // the active photo's place from the look-ahead's cached index, not a search of the whole view
--            if follow && let Some(i) = active.and_then(|id| app.look_ahead.position(&ids, visible_gen, id)) {
-+            if follow && let Some(i) = scroll_target.and_then(|id| app.look_ahead.position(&ids, visible_gen, id)) {
-                 let left = i as f32 * cell_w;
-                 if left < vp.left() || left + cell_w > vp.right() {
-                     ui.scroll_to_rect(cell(i), Some(egui::Align::Center));
-@@ -109,6 +116,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
-             for (i, id) in ids.iter().enumerate().take(end).skip(start) {
-                 let cr = cell(i);
-                 let resp = ui.interact(cr, egui::Id::unique(("film", id.0)), Sense::click_and_drag());
-+                film_focus |= resp.has_focus();
-                 let failure = app.renderer.thumb(*id).is_none().then(|| app.renderer.thumb_failure(*id)).flatten();
-                 let name = app.session.catalog.photo(*id).map_or("", |p| p.file_name.as_str());
-                 let spoken = match failure {
-@@ -178,6 +186,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
-                     badge = crate::thumb::overlay(app, ui, &overlay);
-                 }
-                 if resp.clicked() {
-+                    crate::shortcuts::clear_filmstrip_range(ui.ctx());
-                     let m = ui.input(|i| i.modifiers);
-                     let compare = app.ui.view == crate::state::ViewMode::Compare;
-                     let r = if compare && !m.command && !m.shift {
-@@ -217,6 +226,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect) {
+@@ -147,7 +154,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+         // a pointer over a cell wins over the keyboard focus of another (whichever comes first)
+         let mut pointer = false;
+         let cell = |i: usize| Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
+-        if follow && let Some(i) = active.and_then(|id| app.look_ahead.position(&ids, visible_gen, id)) {
++        if follow && let Some(i) = scroll_target.and_then(|id| app.look_ahead.position(&ids, visible_gen, id)) {
+             let left = i as f32 * cell_w;
+             if left < vp.left() || left + cell_w > vp.right() {
+                 ui.scroll_to_rect(cell(i), Some(egui::Align::Center));
+@@ -161,6 +168,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+             // the cells begin under the grip's lowest points, which stay the grip's
+             let hit = Rect::from_min_max(pos2(cr.left(), cr.top().max(edge.bottom())), cr.max);
+             let resp = ui.interact(hit, egui::Id::unique(("film", id.0)), Sense::click_and_drag());
++            film_focus |= resp.has_focus();
+             let failure = app.renderer.thumb(*id).is_none().then(|| app.renderer.thumb_failure(*id)).flatten();
+             let name = app.session.catalog.photo(*id).map_or("", |p| p.file_name.as_str());
+             let spoken = match failure {
+@@ -234,6 +242,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+                 badge = crate::thumb::overlay(app, ui, &overlay);
              }
-         },
-     );
+             if resp.clicked() {
++                crate::shortcuts::clear_filmstrip_range(ui.ctx());
+                 let m = ui.input(|i| i.modifiers);
+                 let compare = app.ui.view == crate::state::ViewMode::Compare;
+                 let r = if compare && !m.command && !m.shift {
+@@ -272,6 +281,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+             });
+         }
+     });
 +    crate::shortcuts::set_film_focus(ui.ctx(), film_focus);
  }
  
- /// What a screen reader says for a filmstrip thumbnail whose original is online only (the cloud mark).
+ /// The filmstrip's top edge to a screen reader: a splitter named "Filmstrip height" whose value is the strip's
 diff --git a/crates/ui-egui/src/panels/edit.rs b/crates/ui-egui/src/panels/edit.rs
 index c83aa4981..ee632a955 100644
 --- a/crates/ui-egui/src/panels/edit.rs
