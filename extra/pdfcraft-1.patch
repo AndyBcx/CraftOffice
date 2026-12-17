@@ -1,3 +1,38 @@
+diff --git a/apps/pdfcraft-web/src/main.rs b/apps/pdfcraft-web/src/main.rs
+index f82f89bf6..6aa1abec8 100644
+--- a/apps/pdfcraft-web/src/main.rs
++++ b/apps/pdfcraft-web/src/main.rs
+@@ -239,7 +239,8 @@ mod host {
+         pub fn listen(&self, opens: IntakeSender) {
+             self.host.listen(move |message| {
+                 if let Message::Open { name, data } = message {
+-                    queue_open(&name, &data, &opens);
++                    // CraftOffice: the crate now sends `None` for a blank name; "document" becomes document.pdf
++                    queue_open(name.as_deref().unwrap_or("document"), &data, &opens);
+                 }
+             });
+         }
+diff --git a/apps/pdfcraft/src/desktop_monitors.rs b/apps/pdfcraft/src/desktop_monitors.rs
+index 296f058e6..4b139ede4 100644
+--- a/apps/pdfcraft/src/desktop_monitors.rs
++++ b/apps/pdfcraft/src/desktop_monitors.rs
+@@ -23,8 +23,14 @@ impl WindowSystem for DesktopWindows {
+         SystemWindows.desktop_pointer()
+     }
+ 
+-    fn primary_held(&self) -> Option<bool> {
+-        SystemWindows.primary_held()
++    // CraftOffice: craft-libs 3d597d asks for the held buttons and the marked-text discard instead of
++    // `primary_held`; upstream's Windows-only file still had the old method.
++    fn buttons_held(&self) -> Option<craft::window::system::HeldButtons> {
++        SystemWindows.buttons_held()
++    }
++
++    fn discard_marked_text(&self) -> bool {
++        SystemWindows.discard_marked_text()
+     }
+ 
+     fn command_held(&self) -> Option<bool> {
 diff --git a/apps/pdfcraft/src/main.rs b/apps/pdfcraft/src/main.rs
 index 7c595e077..59bc84be2 100644
 --- a/apps/pdfcraft/src/main.rs
