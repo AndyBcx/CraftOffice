@@ -109,7 +109,7 @@ jobs:
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:92476e1c4eb05a5f6a1424f7d1fd01b460ee9114 }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:6c5727d6499fdd4fd81f3db07cb0da038f302c87 }
           - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:e7aec932be3c9536593439bcfb33b3b4ee9e93ee }
-          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:433f9476d8e1508077c1ff06c6f0228b95178e0c }
+          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:c14ac339475058fb1df3d1afd7d523d8379b42a8 }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:a676024525421beda7794b15645054c7bf0c62fc }
           - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:4f9764be527c994bf0b3882f75f48facd6d0131d }
           - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:76c0a0cfd2d4d60ca0cd232e9bc2808d8d13b0e1 }
