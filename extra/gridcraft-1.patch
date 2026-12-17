@@ -1,3 +1,17 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index a34102a8..f4d09c47 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -141,6 +141,9 @@ debug = 0
+ 
+ # Keep the complete egui family and native event bridge on reviewed fork commits.
+ [patch.crates-io]
++# CraftOffice: craft-pdf's content streams need craft-libs' own hayro-syntax (vendor/), as in
++# pdfcraft and wordcraft; without it the Windows build (printing) fails on TypedIter::committed.
++hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "d525cf04982a102cd219b437c96f4823b831d436", version = "=0.7.2" }
+ ecolor = { path = "/home/claude/egui-hook-2bb73d8a200c75634e547460124e6ed1b280547f/crates/ecolor" }
+ emath = { path = "/home/claude/egui-hook-2bb73d8a200c75634e547460124e6ed1b280547f/crates/emath" }
+ epaint = { path = "/home/claude/egui-hook-2bb73d8a200c75634e547460124e6ed1b280547f/crates/epaint" }
 diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
 index ca962c9f..a279d017 100644
 --- a/crates/engine/src/cmd/file.rs
