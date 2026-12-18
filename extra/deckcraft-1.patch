@@ -61,11 +61,11 @@ index 3e18e091..1f1f1073 100644
  }
  
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index d11c368f..29c3370c 100644
+index c681e60c..20594ed4 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -180,7 +180,7 @@ impl SlideApp {
-             last_outline: json!("tx1"),
+@@ -181,7 +181,7 @@ impl SlideApp {
+             last_font_color: None,
              table_pen: json!({"width": 1.0}),
              session,
 -            services: Services::default(),
@@ -74,10 +74,10 @@ index d11c368f..29c3370c 100644
              squiggles,
              thesaurus_query: String::new(),
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
-index aedd5f23..3efdbf6e 100644
+index 1ebe9a08..c1733e9a 100644
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
-@@ -333,12 +333,19 @@ impl SlideApp {
+@@ -345,12 +345,19 @@ impl SlideApp {
              return Ok(());
          }
          let files = self.host.files();
@@ -132,10 +132,10 @@ index 774df415..e4357e51 100644
              .selected_text(colour)
              .show_ui(ui, |ui| {
 diff --git a/crates/ui-egui/src/backstage/info.rs b/crates/ui-egui/src/backstage/info.rs
-index cb5073ae..aeebbc9a 100644
+index b2cb4ec9..bcf73461 100644
 --- a/crates/ui-egui/src/backstage/info.rs
 +++ b/crates/ui-egui/src/backstage/info.rs
-@@ -110,10 +110,10 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
+@@ -111,10 +111,10 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
              } else {
                  "Anyone can open this presentation. Encrypt it with a password to keep it private."
              };
@@ -149,10 +149,10 @@ index cb5073ae..aeebbc9a 100644
              }
          });
 diff --git a/crates/ui-egui/src/backstage/print.rs b/crates/ui-egui/src/backstage/print.rs
-index 7c3f0b0c..3db659c3 100644
+index 1a9da81e..4e834742 100644
 --- a/crates/ui-egui/src/backstage/print.rs
 +++ b/crates/ui-egui/src/backstage/print.rs
-@@ -94,30 +94,36 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
+@@ -95,30 +95,36 @@ pub(super) fn print(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &
          let mut range_changed = false;
          Stack::new().wrap_width(WrapWidth::Column).show(ui, |ui, _| {
              let good_range = slides.as_ref().is_ok_and(|slides| !slides.is_empty());
@@ -256,7 +256,7 @@ index 60d6900f..b94754b8 100644
      }
  
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 6a9de259..da3c7536 100644
+index e3d705bd..d087af12 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -79,7 +79,7 @@ pub use panels as panes;
@@ -269,10 +269,10 @@ index 6a9de259..da3c7536 100644
  pub use state::{Brightness, RECENT_MAX, UiState, ViewMode, ZOOM_RANGE};
  
 diff --git a/crates/ui-egui/src/opening.rs b/crates/ui-egui/src/opening.rs
-index 2405841b..b0875e81 100644
+index a34c42a8..814ad60b 100644
 --- a/crates/ui-egui/src/opening.rs
 +++ b/crates/ui-egui/src/opening.rs
-@@ -124,10 +124,10 @@ impl SlideApp {
+@@ -162,10 +162,10 @@ impl SlideApp {
                          Err(e) => self.notify(e.to_string()),
                      }
                  }
@@ -299,10 +299,10 @@ index 04c067d4..b4c8c8b8 100644
      }
  }
 diff --git a/crates/ui-egui/src/ribbon/title_bar.rs b/crates/ui-egui/src/ribbon/title_bar.rs
-index 04d4460a..74d41091 100644
+index 47678034..3a0dbc8f 100644
 --- a/crates/ui-egui/src/ribbon/title_bar.rs
 +++ b/crates/ui-egui/src/ribbon/title_bar.rs
-@@ -12,7 +12,7 @@ use crate::icons::Icon;
+@@ -13,7 +13,7 @@ use crate::icons::Icon;
  
  /// Shows the document title and command bars using the host's window frame.
  pub fn title_bar(app: &mut SlideApp, ui: &mut egui::Ui, _cx: &mut BodyCx<'_>) {

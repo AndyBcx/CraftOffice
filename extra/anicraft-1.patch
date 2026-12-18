@@ -1,109 +1,109 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index 1bf4120..71ceda7 100644
+index cc2467e..c0741cf 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2576,7 +2576,6 @@ dependencies = [
+@@ -2662,7 +2662,6 @@ dependencies = [
  [[package]]
  name = "ecolor"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "bytemuck",
   "emath",
-@@ -2609,7 +2608,6 @@ dependencies = [
+@@ -2696,7 +2695,6 @@ dependencies = [
  [[package]]
  name = "eframe"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2645,7 +2643,6 @@ dependencies = [
+@@ -2732,7 +2730,6 @@ dependencies = [
  [[package]]
  name = "egui"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "accesskit",
   "ahash",
-@@ -2664,7 +2661,6 @@ dependencies = [
+@@ -2751,7 +2748,6 @@ dependencies = [
  [[package]]
  name = "egui-wgpu"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2683,7 +2679,6 @@ dependencies = [
+@@ -2770,7 +2766,6 @@ dependencies = [
  [[package]]
  name = "egui-winit"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "accesskit_winit",
   "arboard",
-@@ -2706,7 +2701,6 @@ dependencies = [
+@@ -2793,7 +2788,6 @@ dependencies = [
  [[package]]
  name = "egui_glow"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "bytemuck",
   "egui",
-@@ -2725,7 +2719,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
+@@ -2812,7 +2806,6 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
  [[package]]
  name = "emath"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "bytemuck",
  ]
-@@ -2797,7 +2790,6 @@ dependencies = [
+@@ -2884,7 +2877,6 @@ dependencies = [
  [[package]]
  name = "epaint"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "ahash",
   "bytemuck",
-@@ -2823,7 +2815,6 @@ dependencies = [
+@@ -2910,7 +2902,6 @@ dependencies = [
  [[package]]
  name = "epaint_default_fonts"
  version = "0.37.0"
--source = "git+https://github.com/storytold/egui.git?rev=861d60a65c50850e995bbb3dcee7c1f3b06815f6#861d60a65c50850e995bbb3dcee7c1f3b06815f6"
+-source = "git+https://github.com/storytold/egui.git?rev=c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe#c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe"
  dependencies = [
   "brotli",
   "brotli-decompressor",
 diff --git a/Cargo.toml b/Cargo.toml
-index 2a032b6..91c7d47 100644
+index dee5e69..e2087c0 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -214,16 +214,18 @@ workspace = true
+@@ -216,16 +216,18 @@ workspace = true
  
  # The egui family and winit on the storytold forks craft-libs builds on (craft-libs' own
  # [patch.crates-io]): the shared Agents page and link host draw with craft-ui, which needs them.
 +# CraftOffice: the egui crates come from CraftOffice's hooked egui of the same revision
 +# (extra/egui_hooks.py), for the translations' text hook.
  [patch.crates-io]
--ecolor = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--emath = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--epaint = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--egui = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--egui-winit = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--egui_glow = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
--eframe = { git = "https://github.com/storytold/egui.git", rev = "861d60a65c50850e995bbb3dcee7c1f3b06815f6" }
-+ecolor = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/ecolor" }
-+emath = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/emath" }
-+epaint = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/epaint" }
-+epaint_default_fonts = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/epaint_default_fonts" }
-+egui = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/egui" }
-+egui-winit = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/egui-winit" }
-+egui-wgpu = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/egui-wgpu" }
-+egui_glow = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/egui_glow" }
-+eframe = { path = "/home/claude/egui-hook-861d60a65c50850e995bbb3dcee7c1f3b06815f6/crates/eframe" }
- winit = { git = "https://github.com/storytold/winit.git", rev = "0dfcec0eb62fda5904137a63a6dd0c3d83295f45" }
+-ecolor = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-emath = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-epaint = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
+-eframe = { git = "https://github.com/storytold/egui.git", rev = "c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe" }
++ecolor = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/ecolor" }
++emath = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/emath" }
++epaint = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/epaint" }
++epaint_default_fonts = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/epaint_default_fonts" }
++egui = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/egui" }
++egui-winit = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/egui-winit" }
++egui-wgpu = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/egui-wgpu" }
++egui_glow = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/egui_glow" }
++eframe = { path = "/home/claude/egui-hook-c81dc5608eb54a4c3ab3894ac1bc4401a1c1befe/crates/eframe" }
+ winit = { git = "https://github.com/storytold/winit.git", rev = "229c560b19c161fbb3799fe77c727a6c658b94e2" }
  
  # ----- build profiles: biased for disk space, then time (docs/development.md › Build footprint) --
 diff --git a/src/platform.rs b/src/platform.rs

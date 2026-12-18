@@ -1,8 +1,8 @@
 diff --git a/apps/lightcraft/src/main.rs b/apps/lightcraft/src/main.rs
-index 7f762f938..a60ffbfab 100644
+index a24ed0181..b5fda741e 100644
 --- a/apps/lightcraft/src/main.rs
 +++ b/apps/lightcraft/src/main.rs
-@@ -709,7 +709,9 @@ fn main() -> eframe::Result {
+@@ -735,7 +735,9 @@ fn main() -> eframe::Result {
                      app.ui = ui;
                  }
                  // Nightly uses the Launcher for updates. On Stable the flag overrides the loaded preference for this run.
@@ -1075,7 +1075,7 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index c43c7bb2d..5fde50506 100644
+index 6cbfe3a6f..aa2ef56e1 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -27,6 +27,7 @@ pub mod camera_profiles;
@@ -1143,10 +1143,10 @@ index 634f161d3..cdb6fe8d2 100644
      let mut interim = 0;
      let (status, headers) = loop {
 diff --git a/crates/gpu/src/lib.rs b/crates/gpu/src/lib.rs
-index 295a6a424..1795916e2 100644
+index 03822b2a6..3356c2ae5 100644
 --- a/crates/gpu/src/lib.rs
 +++ b/crates/gpu/src/lib.rs
-@@ -778,6 +778,10 @@ fn run(
+@@ -864,6 +864,10 @@ fn run(
          if s.spots.iter().any(|sp| sp.mode == lightcraft_develop::SpotMode::Fill) {
              return Err(Fallback::NotTried);
          }
@@ -6170,10 +6170,10 @@ index d82426d52..7d490c247 100644
      }
  }
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 89e86971a..4378857c2 100644
+index 754912575..d39a3dddd 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -868,6 +868,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
+@@ -870,6 +870,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
          Dialog::PasteSettings { .. } => "Paste Selected Settings",
          Dialog::Export { .. } => "Export",
          Dialog::ContactSheet { .. } => "Contact Sheet PDF",
@@ -6181,7 +6181,7 @@ index 89e86971a..4378857c2 100644
          Dialog::SlideshowExport { .. } => "Export Slideshow",
          Dialog::Print => "Print",
          Dialog::Merge { opts } => opts.title(),
-@@ -975,6 +976,7 @@ fn fixed_ok_label(app: &LightcraftApp, dlg: &Dialog, informational: bool) -> &'s
+@@ -977,6 +978,7 @@ fn fixed_ok_label(app: &LightcraftApp, dlg: &Dialog, informational: bool) -> &'s
          Dialog::Import { .. } | Dialog::Export { .. } | Dialog::SamModel { .. } => "",
          Dialog::LightroomResult { first: Some(_), .. } => "Show in Library",
          Dialog::ContactSheet { .. } => "Choose PDF…",
@@ -6189,7 +6189,7 @@ index 89e86971a..4378857c2 100644
          Dialog::SlideshowExport { .. } => "Export…",
          Dialog::Print if crate::dialogs::direct_print::to_printer() => "Print",
          Dialog::Print => "Print to PDF…",
-@@ -1086,6 +1088,7 @@ fn confirmed(app: &mut LightcraftApp, ctx: &egui::Context, dlg: &mut Dialog) ->
+@@ -1089,6 +1091,7 @@ fn confirmed(app: &mut LightcraftApp, ctx: &egui::Context, dlg: &mut Dialog) ->
                  Dialog::Import { .. }
                      | Dialog::Export { .. }
                      | Dialog::ContactSheet { .. }
@@ -6197,7 +6197,7 @@ index 89e86971a..4378857c2 100644
                      | Dialog::SlideshowExport { .. }
                      | Dialog::Print
                      | Dialog::NewAlbum { .. }
-@@ -2030,6 +2033,39 @@ fn contact_sheet_body(app: &mut LightcraftApp, ui: &mut egui::Ui, dlg: &mut Dial
+@@ -2072,6 +2075,39 @@ fn contact_sheet_body(app: &mut LightcraftApp, ui: &mut egui::Ui, dlg: &mut Dial
      ui.label(crate::i18n::tr("Choose a PDF destination after confirming. Print the PDF from your viewer."));
  }
  
@@ -6237,7 +6237,7 @@ index 89e86971a..4378857c2 100644
  /// "N selected photos · M pages".
  fn contact_sheet_summary(n: usize, pages: usize) -> String {
      crate::i18n::tr_format!("{n} selected photo{} · {pages} page{}", crate::i18n::plural_s(n), crate::i18n::plural_s(pages), n = n, pages = pages)
-@@ -2309,6 +2345,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2351,6 +2387,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
              AboutLink::new(crate::i18n::tr("LightCraft website"), crate::links::APP_PAGE),
              AboutLink::new(crate::i18n::tr("Source code on GitHub"), crate::links::GITHUB),
              AboutLink::new(crate::i18n::tr("ArtCraft — more creative apps"), crate::links::WEBSITE),
@@ -6246,7 +6246,7 @@ index 89e86971a..4378857c2 100644
          ])
          .built_with(crate::i18n::tr_format!(
              "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",
-@@ -2330,9 +2368,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2373,9 +2411,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
          }) && let Some(response) = root.ctx().read_response(element.id)
          {
              crate::widgets::register_response("button:dialogOk", element.rect, &response);
@@ -6256,7 +6256,7 @@ index 89e86971a..4378857c2 100644
          }
      }
      if let Some(url) = out.link {
-@@ -2393,6 +2428,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
+@@ -2437,6 +2472,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
          Dialog::PasteSettings { .. } => paste_settings_body(app, ui, t, dlg),
          Dialog::SlideshowExport { settings } => slideshow_export_body(app, ui, settings),
          Dialog::ContactSheet { .. } => contact_sheet_body(app, ui, dlg),
@@ -6265,10 +6265,10 @@ index 89e86971a..4378857c2 100644
          Dialog::Merge { opts } => crate::merge::body(app, ui, opts),
          Dialog::MergeResult { summary, omitted } => crate::merge::result_body(ui, summary, omitted),
 diff --git a/crates/ui-egui/src/dialogs/confirm.rs b/crates/ui-egui/src/dialogs/confirm.rs
-index f7ed976a4..f21b7bce8 100644
+index 08bc0e2b7..f4496fe15 100644
 --- a/crates/ui-egui/src/dialogs/confirm.rs
 +++ b/crates/ui-egui/src/dialogs/confirm.rs
-@@ -240,6 +240,7 @@ pub fn confirm_dialog(app: &mut LightcraftApp, dlg: &Dialog) -> Result<serde_jso
+@@ -247,6 +247,7 @@ pub fn confirm_dialog(app: &mut LightcraftApp, dlg: &Dialog) -> Result<serde_jso
              }),
          ),
          Dialog::ContactSheet { options } => app.run("app.contactSheet", json!(options)),
@@ -6277,10 +6277,10 @@ index f7ed976a4..f21b7bce8 100644
          // CraftOffice: to a printer the pages go through a temporary PDF.
          Dialog::Print if crate::dialogs::direct_print::to_printer() => {
 diff --git a/crates/ui-egui/src/export_task.rs b/crates/ui-egui/src/export_task.rs
-index 5341aa4ed..03804bef5 100644
+index 978ebd78c..16b1bb826 100644
 --- a/crates/ui-egui/src/export_task.rs
 +++ b/crates/ui-egui/src/export_task.rs
-@@ -142,6 +142,54 @@ pub fn start_contact_sheet(app: &mut LightcraftApp, params: &Value) -> Result<Va
+@@ -262,6 +262,54 @@ pub fn start_contact_sheet(app: &mut LightcraftApp, params: &Value) -> Result<Va
      Ok(json!({"background": true, "total": total}))
  }
  
@@ -6335,7 +6335,7 @@ index 5341aa4ed..03804bef5 100644
  /// Print the session's current print (`print.get`) to a PDF in the background, with the same
  /// activity row and cancellation as the other exports.
  pub fn start_print(app: &mut LightcraftApp, params: &Value) -> Result<Value, String> {
-@@ -264,6 +312,10 @@ fn export_summary(files: &[Value], photos: Option<&Value>, total: usize, cancell
+@@ -385,6 +433,10 @@ fn export_summary(files: &[Value], photos: Option<&Value>, total: usize, cancell
      if let Some(sheet) = sheet {
          m = format!("Exported contact sheet: {} photos, {} pages", sheet["photos"], sheet["pages"]);
      }
@@ -6601,10 +6601,10 @@ index 000000000..8cf1e9d42
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 134757252..3e8cb68c7 100644
+index bd9e40528..78dd5fe35 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
-@@ -54,6 +54,9 @@ pub mod startup;
+@@ -56,6 +56,9 @@ pub mod startup;
  pub mod state;
  pub mod sync;
  pub mod tasks;
@@ -6613,8 +6613,8 @@ index 134757252..3e8cb68c7 100644
 +pub mod immich_ui;
  pub mod theme;
  mod thumb;
- pub mod widgets;
-@@ -107,6 +110,8 @@ use clock::AppClock;
+ mod title_bar;
+@@ -110,6 +113,8 @@ use clock::AppClock;
  pub use clock::{monotonic_ms, now_ms};
  #[cfg(target_os = "linux")]
  pub use services::OpenModelFolderFn;
@@ -6624,7 +6624,7 @@ index 134757252..3e8cb68c7 100644
      CheckEditorFn, HostAction, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, RevealManyFn, Revealed, SaveFile,
      ScreenProfileFn, Services, SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 59daadba2..6a0b24640 100644
+index 0c5db587a..e844427da 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -31,7 +31,7 @@ pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
@@ -6633,7 +6633,7 @@ index 59daadba2..6a0b24640 100644
          "view.thumbSizeUp" | "view.thumbSizeDown" => thumb_size_view(app),
 -        "dialog.contactSheet" | "app.contactSheet" | "dialog.print" | "app.print" => {
 +        "dialog.contactSheet" | "app.contactSheet" | "dialog.collage" | "app.collage" | "dialog.print" | "app.print" => {
-             !cfg!(target_arch = "wasm32") && app.session.active().is_some() && app.export.is_none()
+             !cfg!(target_arch = "wasm32") && app.session.active().is_some() && !crate::export_task::exports_waiting_or_running(app)
          }
          "dialog.slideshowExport" | "app.slideshowExport" => {
 @@ -82,6 +82,9 @@ pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
@@ -6647,7 +6647,7 @@ index 59daadba2..6a0b24640 100644
          // browser build can't read a catalog at all, whatever picker its host offers (#3655)
          "file.importLightroom" => !cfg!(target_arch = "wasm32") && (app.services.pick_lightroom_catalog.is_some() || app.services.picker.is_some()),
 diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
-index 637ce87bd..e05b302c7 100644
+index f33b665b8..349959937 100644
 --- a/crates/ui-egui/src/menus/menubar.rs
 +++ b/crates/ui-egui/src/menus/menubar.rs
 @@ -134,6 +134,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
@@ -6667,7 +6667,7 @@ index 637ce87bd..e05b302c7 100644
              "---",
              "library.toggleAutoWriteXmp",
              "@Previews",
-@@ -354,6 +357,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
+@@ -355,6 +358,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
  /// entries with that submenu path, `---`, `@Nested` submenus), plus `*` for the parameterized
  /// items [`expanded`] builds. A submenu without a row here lists those first, then its entries.
  const SUBMENUS: &[(&str, &str, &[&str])] = &[
@@ -6677,7 +6677,7 @@ index 637ce87bd..e05b302c7 100644
      ("View", "Loupe Overlay", &["view.infoOverlay", "view.viewOptions", "view.focusPoint", "view.zoomToFocus", "view.faceBoxes", "---", "*"]),
      (
 diff --git a/crates/ui-egui/src/menus/run.rs b/crates/ui-egui/src/menus/run.rs
-index 370cc78ea..74fb7f918 100644
+index a0c141ca5..2c44187b2 100644
 --- a/crates/ui-egui/src/menus/run.rs
 +++ b/crates/ui-egui/src/menus/run.rs
 @@ -421,6 +421,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
@@ -6692,7 +6692,7 @@ index 370cc78ea..74fb7f918 100644
      if matches!(id, "develop.negative" | "develop.negativeRoll")
          && let Some(r) = crate::negative_task::command(app, id, p)
      {
-@@ -1879,6 +1884,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
+@@ -1909,6 +1914,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
              app.ui.dialog = Some(Dialog::ContactSheet { options: lightcraft_engine::contact_sheet::Options::default() });
              Ok(Value::Null)
          }
@@ -6721,10 +6721,10 @@ index 370cc78ea..74fb7f918 100644
              app.ui.print = Default::default();
              app.ui.dialog = Some(Dialog::Print);
 diff --git a/crates/ui-egui/src/menus/ui_commands.rs b/crates/ui-egui/src/menus/ui_commands.rs
-index 9bad6da84..832099057 100644
+index 6a336fa4b..413be7ada 100644
 --- a/crates/ui-egui/src/menus/ui_commands.rs
 +++ b/crates/ui-egui/src/menus/ui_commands.rs
-@@ -283,6 +283,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -284,6 +284,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      ("app.print", "Print to PDF", None, ""),
      ("dialog.contactSheet", "Contact Sheet PDF…", None, "File"),
      ("app.contactSheet", "Export Contact Sheet PDF", None, ""),
@@ -6733,7 +6733,7 @@ index 9bad6da84..832099057 100644
      ("photo.editInPhotoCraft", "Edit in PhotoCraft", Some("Cmd+Shift+E"), "Photo>Edit In"),
      ("photo.editInExternal", "Edit in Other Editor", Some("Cmd+Alt+E"), "Photo>Edit In"),
      // {ids?, app?}: the original files themselves (a raw stays a raw: no render, no copy), opened
-@@ -301,6 +303,12 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -302,6 +304,12 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      ("file.importLightroom", "Import Lightroom Catalog…", None, "File"),
      ("file.addFromDevice", "Import from Device", None, ""),
      ("file.findMissing", "Find Missing Photos…", None, "File"),
@@ -6960,10 +6960,10 @@ index 2d3e04e72..ca1a65e79 100644
 +    }
 +}
 diff --git a/crates/ui-egui/src/panels/right/crop.rs b/crates/ui-egui/src/panels/right/crop.rs
-index 59996e758..51022e3e1 100644
+index a430cedfb..1071747f8 100644
 --- a/crates/ui-egui/src/panels/right/crop.rs
 +++ b/crates/ui-egui/src/panels/right/crop.rs
-@@ -554,6 +554,28 @@ pub(super) fn remove(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -820,6 +820,28 @@ pub(super) fn remove(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
                      Err(e) => app.toast(ui.ctx(), e),
                  }
              }
@@ -6993,10 +6993,10 @@ index 59996e758..51022e3e1 100644
              ui.label(
                  egui::RichText::new(crate::i18n::tr("Paint over a distraction on the photo to remove it.")).color(Tokens::get(ui.ctx()).text_dim),
 diff --git a/crates/ui-egui/src/shortcuts.rs b/crates/ui-egui/src/shortcuts.rs
-index 98864d337..fd04bdd45 100644
+index c543baf3e..57a35c12b 100644
 --- a/crates/ui-egui/src/shortcuts.rs
 +++ b/crates/ui-egui/src/shortcuts.rs
-@@ -574,6 +574,10 @@ fn keyboard_owned(app: &LightcraftApp, ctx: &egui::Context) -> bool {
+@@ -577,6 +577,10 @@ fn keyboard_owned(app: &LightcraftApp, ctx: &egui::Context) -> bool {
              [Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::Enter, Key::Space].iter().any(|key| input.key_pressed(*key))
          });
      }
@@ -7007,7 +7007,7 @@ index 98864d337..fd04bdd45 100644
      // (dock tabs and dividers are framework stops now, handled above)
      true
  }
-@@ -770,6 +774,11 @@ fn pressed_commands(
+@@ -779,6 +783,11 @@ fn pressed_commands(
                  craft::behavior::EditCommand::Copy => window_edits.push(egui::Event::Copy),
                  craft::behavior::EditCommand::Cut => window_edits.push(egui::Event::Cut),
                  craft::behavior::EditCommand::Paste => window_edits.push(egui::Event::Paste(String::new())),
@@ -7019,7 +7019,7 @@ index 98864d337..fd04bdd45 100644
                  _ => {}
              }
          }
-@@ -860,6 +869,13 @@ fn pressed_in(
+@@ -880,6 +889,13 @@ fn pressed_in(
              }
          }
          fixed_photo_keys(i, &native, &taken, grid_navigation, &mut fire);
@@ -7030,10 +7030,10 @@ index 98864d337..fd04bdd45 100644
 +                }
 +            }
 +        }
-         h_press = matches(i, Modifiers::NONE, Key::H) && !native("H") && !taken.contains(&(Modifiers::NONE, Key::H));
-     }
-     (fire, aliased, h_press)
-@@ -930,6 +946,13 @@ fn says_refusal(id: &str) -> bool {
+         // the mouse's Back / Forward buttons always run Previous / Next Photo, one step per press in the
+         // order pressed (issue #3303); not while a button is down (a slider, handle or pan drag would go
+         // on with the next photo) or `side_buttons_ignored`
+@@ -958,6 +974,13 @@ fn says_refusal(id: &str) -> bool {
  
  /// Run a fixed alias (a second key for a command).
  fn fire_alias(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, params: serde_json::Value) {
@@ -7047,7 +7047,7 @@ index 98864d337..fd04bdd45 100644
      // a slideshow: Space pauses / resumes
      if id == "view.zoomToggle" && app.ui.slideshow.is_some() {
          if let Ok(v) = app.run("slideshow.togglePause", json!({})) {
-@@ -1079,6 +1102,8 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+@@ -1107,6 +1130,8 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
          if let Some(id) = edge {
              let _ = app.run("library.select", json!({"ids": [id.0], "active": id.0}));
          }
@@ -7056,7 +7056,7 @@ index 98864d337..fd04bdd45 100644
      } else if let Some(step) = f.strip_prefix("grid:extend:") {
          extend_selection(app, step.parse::<i64>().unwrap_or(0));
      } else if compare::culling(app)
-@@ -1094,6 +1119,56 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+@@ -1122,6 +1147,56 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
      true
  }
  
@@ -7161,7 +7161,7 @@ index d0616d6f0..445bebfaa 100644
  fn select_only_active_chord(h: &mut crate::headless::Headless) {
      let r = h.request("ui.key", json!({"key": "D", "cmd": true, "shift": true}), std::time::Duration::from_secs(20));
 diff --git a/crates/ui-egui/src/state/dialog.rs b/crates/ui-egui/src/state/dialog.rs
-index 61c34437a..d29b1dcab 100644
+index 92ad87134..e7ed769a7 100644
 --- a/crates/ui-egui/src/state/dialog.rs
 +++ b/crates/ui-egui/src/state/dialog.rs
 @@ -60,6 +60,10 @@ pub enum Dialog {
