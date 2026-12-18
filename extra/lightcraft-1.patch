@@ -46,10 +46,10 @@ index 81aa9942a..f7c16d150 100644
      "detail.nrDetail" => detail.nr_detail, "Detail", Detail, 0, 100, 50, 1, 0, Plain;
      "detail.nrContrast" => detail.nr_contrast, "Contrast", Detail, 0, 100, 0, 1, 0, Plain;
 diff --git a/crates/develop/src/settings.rs b/crates/develop/src/settings.rs
-index 8941885b6..f338baa4a 100644
+index 018d2fd63..e016db7c2 100644
 --- a/crates/develop/src/settings.rs
 +++ b/crates/develop/src/settings.rs
-@@ -627,6 +627,10 @@ pub struct Light {
+@@ -633,6 +633,10 @@ pub struct Light {
      pub shadows: f64,
      pub whites: f64,
      pub blacks: f64,
@@ -60,7 +60,7 @@ index 8941885b6..f338baa4a 100644
  }
  
  #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-@@ -925,12 +929,39 @@ impl ChannelMixer {
+@@ -931,12 +935,39 @@ impl ChannelMixer {
      }
  }
  
@@ -101,7 +101,7 @@ index 8941885b6..f338baa4a 100644
  }
  
  #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-@@ -988,6 +1019,9 @@ pub struct Detail {
+@@ -994,6 +1025,9 @@ pub struct Detail {
      pub nr_color: f64,
      pub nr_color_detail: f64,
      pub nr_color_smoothness: f64,
@@ -111,7 +111,7 @@ index 8941885b6..f338baa4a 100644
      /// Replace single outlier photosites (noise spikes far above all their same-colour neighbours) in the
      /// raw mosaic before demosaicing, so they do not become coloured dots (#1345). On for newly imported
      /// raws ([`crate::DevelopSettings::for_raw`]); off for edits saved before it existed, so they look the
-@@ -1012,6 +1046,7 @@ impl Default for Detail {
+@@ -1018,6 +1052,7 @@ impl Default for Detail {
              nr_color: 0.0,
              nr_color_detail: 50.0,
              nr_color_smoothness: 50.0,
@@ -119,7 +119,7 @@ index 8941885b6..f338baa4a 100644
              nr_outliers: false,
          }
      }
-@@ -1345,6 +1380,23 @@ pub struct LocalAdjustments {
+@@ -1351,6 +1386,23 @@ pub struct LocalAdjustments {
      pub color_sat: f64,
      /// Local vignette/grain are not in Lightroom; we keep the struct extensible.
      pub amount: f64,
@@ -143,7 +143,7 @@ index 8941885b6..f338baa4a 100644
  }
  
  impl Default for LocalAdjustments {
-@@ -1375,6 +1427,11 @@ impl Default for LocalAdjustments {
+@@ -1381,6 +1433,11 @@ impl Default for LocalAdjustments {
              color_hue: 0.0,
              color_sat: 0.0,
              amount: 100.0,
@@ -1769,10 +1769,10 @@ index 000000000..d7c374587
 +    }
 +}
 diff --git a/crates/pipeline/src/finish.rs b/crates/pipeline/src/finish.rs
-index eae21af57..ca84d3a38 100644
+index c87a37ba0..2641ff3ee 100644
 --- a/crates/pipeline/src/finish.rs
 +++ b/crates/pipeline/src/finish.rs
-@@ -351,6 +351,8 @@ pub struct FinishParams {
+@@ -354,6 +354,8 @@ pub struct FinishParams {
      /// Peak linear output relative to SDR white: 1 for SDR renders; `2^max_ev` for an HDR render
      /// ([`OutputDepth::F32Hdr`] with HDR on), which keeps values above 1 instead of clipping them.
      pub peak: f32,
@@ -1781,15 +1781,15 @@ index eae21af57..ca84d3a38 100644
  }
  
  pub struct FinishParamsInput<'a> {
-@@ -397,6 +399,7 @@ impl FinishParams {
-         let proraw = lr.map(|t| crate::proraw::ProRawMap::new(t, l.exposure, l.contrast, l.whites, l.blacks, lr_hs.is_some(), peak));
+@@ -402,6 +404,7 @@ impl FinishParams {
+         let profile_rgb = s.process.process() >= Process::V23 && info.raw && info.camera_tone.is_some() && info.camera_tone_rgb;
          FinishParams {
              peak,
 +            film: if proraw_film_free(s, info) { (s.light.film_response / 100.0).clamp(0.0, 1.0) as f32 } else { 0.0 },
              // the channel mixer and the calibration primaries, composed (each only when its section is on)
              calib: crate::colorops::scene_colour_matrix(s),
              shadow_tint: if calibration { (s.calibration.shadows_tint / 100.0) as f32 } else { 0.0 },
-@@ -712,6 +715,8 @@ pub(crate) fn finish_with<T: Copy + Default + Send>(
+@@ -719,6 +722,8 @@ pub(crate) fn finish_with<T: Copy + Default + Send>(
      let p_lut = fp.lut.clone();
      let FinishParams { light, curves, vig, to_out, out_luma, .. } = fp;
      let terms: Vec<[f32; MASK_TERMS]> = p.masks.iter().map(|m| mask_terms(&m.adjust)).collect();
@@ -1798,7 +1798,7 @@ index eae21af57..ca84d3a38 100644
      let [vx, vy, vw, vh] = fp.view;
      let (vx_u, vy_u) = (vx.round() as usize, vy.round() as usize);
      // the vignette belongs to the whole output frame, not to the window being drawn
-@@ -761,6 +766,10 @@ pub(crate) fn finish_with<T: Copy + Default + Send>(
+@@ -768,6 +773,10 @@ pub(crate) fn finish_with<T: Copy + Default + Send>(
                  Some(map) => proraw_tone(map, fp.lr_hs.as_ref(), c, base),
                  None => luminance_tone(&fp.tone, c, peak, fp.rgb_tone),
              };
@@ -1809,7 +1809,7 @@ index eae21af57..ca84d3a38 100644
  
              // --- process V4: calibrated Contrast, Blacks (ProPhoto with the sRGB transfer)
              d = apply_light(d, light.as_ref(), preview_light.as_ref(), exact, srgb);
-@@ -799,6 +808,11 @@ pub(crate) fn finish_with<T: Copy + Default + Send>(
+@@ -806,6 +815,11 @@ pub(crate) fn finish_with<T: Copy + Default + Send>(
                  let lab = lightcraft_color::perceptual::oklab_from_2020(d);
                  d = lightcraft_color::perceptual::oklab_to_2020([lab[0], lab[1] + dir[0] * 0.08 * amt, lab[2] + dir[1] * 0.08 * amt]);
              }
@@ -1821,7 +1821,7 @@ index eae21af57..ca84d3a38 100644
  
              // --- vignette (display linear, post-crop)
              if let (Some(v), Some(f)) = (vig, &vig_fall) {
-@@ -1013,6 +1027,11 @@ fn adjust_scene_pixel(p: &Prepared, fp: &FinishParams, index: usize, raw: [f32;
+@@ -1020,6 +1034,11 @@ fn adjust_scene_pixel(p: &Prepared, fp: &FinishParams, index: usize, raw: [f32;
      (color, log_luminance)
  }
  
@@ -1954,7 +1954,7 @@ index 000000000..6a8795363
 +    }
 +}
 diff --git a/crates/pipeline/src/lib.rs b/crates/pipeline/src/lib.rs
-index 81874ff48..b25b5aa10 100644
+index 2bf036f7d..d406174cd 100644
 --- a/crates/pipeline/src/lib.rs
 +++ b/crates/pipeline/src/lib.rs
 @@ -46,6 +46,17 @@ pub mod grading_stage;
@@ -1975,7 +1975,7 @@ index 81874ff48..b25b5aa10 100644
  pub mod lens_blur;
  pub mod light_v3;
  // generated (`light_v3_params.rs`), kept in its own compact layout
-@@ -695,7 +706,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
+@@ -700,7 +711,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
          // and the local tone mapping
          local_tone::enabled(info, s),
          // and Convert Negative
@@ -1985,7 +1985,7 @@ index 81874ff48..b25b5aa10 100644
          src_long,
          // and the lens blur (after noise reduction, but a draft must not reuse planes without it)
          lens_blur::key(s, masks::max_masks(&frame, w, h)),
-@@ -848,7 +860,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
+@@ -853,7 +865,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
  pub fn lin_needs_cpu(s: &DevelopSettings, info: &SourceInfo) -> bool {
      let o = &s.optics;
      let defringe = s.section_enabled("optics") && (o.defringe_purple_amount > 0.0 || o.defringe_green_amount > 0.0);
@@ -2015,7 +2015,7 @@ index 81874ff48..b25b5aa10 100644
  }
  
  /// Whether a GPU render runs the whole scene-linear stage through [`lin_cpu`]: the camera's local
-@@ -868,11 +901,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
+@@ -873,11 +906,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
      local_tone::apply(img, info, p);
      local::white_balance_for_nr(img, info, s, p.signed_nr);
      optics::defringe(img, s, p.px_per_long / optics::DEFRINGE_REF_LONG);
@@ -2033,7 +2033,7 @@ index 81874ff48..b25b5aa10 100644
  }
  
  /// The picture the AI Defringe model reads ([`lightcraft_denoise::defringe`], docs/ai-defringe.md): `s` rendered for
-@@ -1225,6 +1264,8 @@ mod tests_geometry;
+@@ -1231,6 +1270,8 @@ mod tests_geometry;
  #[cfg(test)]
  mod tests_grain;
  #[cfg(test)]
@@ -6721,7 +6721,7 @@ index a0c141ca5..2c44187b2 100644
              app.ui.print = Default::default();
              app.ui.dialog = Some(Dialog::Print);
 diff --git a/crates/ui-egui/src/menus/ui_commands.rs b/crates/ui-egui/src/menus/ui_commands.rs
-index 6a336fa4b..413be7ada 100644
+index 300cc930d..934385251 100644
 --- a/crates/ui-egui/src/menus/ui_commands.rs
 +++ b/crates/ui-egui/src/menus/ui_commands.rs
 @@ -284,6 +284,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
@@ -7161,7 +7161,7 @@ index d0616d6f0..445bebfaa 100644
  fn select_only_active_chord(h: &mut crate::headless::Headless) {
      let r = h.request("ui.key", json!({"key": "D", "cmd": true, "shift": true}), std::time::Duration::from_secs(20));
 diff --git a/crates/ui-egui/src/state/dialog.rs b/crates/ui-egui/src/state/dialog.rs
-index 92ad87134..e7ed769a7 100644
+index 84fdc3fb1..c263c0d75 100644
 --- a/crates/ui-egui/src/state/dialog.rs
 +++ b/crates/ui-egui/src/state/dialog.rs
 @@ -60,6 +60,10 @@ pub enum Dialog {
