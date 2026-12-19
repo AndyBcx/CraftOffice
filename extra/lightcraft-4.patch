@@ -1,0 +1,221 @@
+diff --git a/crates/ui-egui/src/shortcuts.rs b/crates/ui-egui/src/shortcuts.rs
+--- a/crates/ui-egui/src/shortcuts.rs
++++ b/crates/ui-egui/src/shortcuts.rs
+@@ -509,8 +509,14 @@
+             [Key::ArrowLeft, Key::ArrowRight, Key::ArrowUp, Key::ArrowDown, Key::Enter, Key::Space].iter().any(|key| input.key_pressed(*key))
+         });
+     }
+-    // (dock tabs and dividers are framework stops now, handled above)
+-    true
++    // A clicked filmstrip thumbnail is a photo-navigation target, not a text editor.
++    if detail_filmstrip(app) && ctx.memory(|m| m.focused()).is_some_and(|focused| {
++        app.session.visible().iter().any(|id| focused == egui::Id::unique(("film", id.0)))
++    }) {
++        return false;
++    }
++    // (dock tabs and dividers are framework stops now, handled above)
++    true
+ }
+ 
+ /// The digits an Alt chord of the app's can use (the keyword set keys ⌥0–⌥9, and what the keymap binds there).
+@@ -642,7 +648,12 @@
+             match edit {
+                 craft::behavior::EditCommand::Copy => window_edits.push(egui::Event::Copy),
+                 craft::behavior::EditCommand::Cut => window_edits.push(egui::Event::Cut),
+-                craft::behavior::EditCommand::Paste => window_edits.push(egui::Event::Paste(String::new())),
++                craft::behavior::EditCommand::Paste => window_edits.push(egui::Event::Paste(String::new())),
++                // The runtime routes Ctrl/Cmd+A as an edit intent. A text editor has already
++                // kept its own intent; the remaining window intent is the app's Select All.
++                craft::behavior::EditCommand::SelectAll => window_edits.push(egui::Event::Key {
++                    key: Key::A, physical_key: Some(Key::A), pressed: true, repeat: false, modifiers: Modifiers::COMMAND,
++                }),
+                 _ => {}
+             }
+         }
+@@ -712,7 +723,14 @@
+                 aliased.push((id, serde_json::from_str(params).unwrap_or_default()));
+             }
+         }
+-        fixed_photo_keys(i, &native, &taken, grid_navigation, &mut fire);
++        fixed_photo_keys(i, &native, &taken, grid_navigation, &mut fire);
++        if detail_filmstrip(app) && !popup_open && app.ui.slideshow.is_none() {
++            for (key, step) in [(Key::ArrowLeft, -1i64), (Key::ArrowRight, 1)] {
++                if matches(i, Modifiers::SHIFT, key) && !taken.contains(&(Modifiers::SHIFT, key)) {
++                    fire.push(format!("film:extend:{step}"));
++                }
++            }
++        }
+         h_press = matches(i, Modifiers::NONE, Key::H) && !native("H") && !taken.contains(&(Modifiers::NONE, Key::H));
+     });
+     (fire, aliased, h_press)
+@@ -766,8 +784,15 @@
+ 
+ /// Run a fixed alias (a second key for a command).
+ fn fire_alias(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, params: serde_json::Value) {
+-    // a slideshow: Space pauses / resumes
+-    if id == "view.zoomToggle" && app.ui.slideshow.is_some() {
++    // Ctrl/Cmd+D clears the filmstrip selection but keeps the developed photo open.
++    if id == "library.selectNone" && detail_filmstrip(app) {
++        let active = app.session.active().map(|id| id.0);
++        let _ = app.run("library.select", json!({"ids": [], "active": active}));
++        clear_filmstrip_range(ctx);
++        return;
++    }
++    // a slideshow: Space pauses / resumes
++    if id == "view.zoomToggle" && app.ui.slideshow.is_some() {
+         if let Ok(v) = app.run("slideshow.togglePause", json!({})) {
+             app.toast(ctx, crate::i18n::tr(if v["paused"] == true { "Slideshow paused" } else { "Slideshow resumed" }));
+         }
+@@ -894,7 +919,9 @@
+         if let Some(id) = edge {
+             let _ = app.run("library.select", json!({"ids": [id.0], "active": id.0}));
+         }
+-    } else if let Some(step) = f.strip_prefix("grid:extend:") {
++    } else if let Some(step) = f.strip_prefix("film:extend:") {
++        extend_filmstrip_selection(app, ctx, step.parse::<i64>().unwrap_or(0));
++    } else if let Some(step) = f.strip_prefix("grid:extend:") {
+         extend_selection(app, step.parse::<i64>().unwrap_or(0));
+     } else if compare::culling(app)
+         && (matches!(f, "library.next" | "library.previous") || (matches!(f, "library.down" | "library.up") && !over_slider(app, ctx)))
+@@ -909,7 +936,45 @@
+     true
+ }
+ 
+-/// Shift+← / Shift+→ in a grid: the neighbour of the active photo joins the selection and
++fn detail_filmstrip(app: &LightcraftApp) -> bool {
++    app.ui.view == crate::state::ViewMode::Detail && app.ui.filmstrip && !app.ui.fullscreen
++}
++
++// Temporary UI state, keyed by the selection that created it, so a mouse click,
++// filter change, or a different selection cannot reuse an obsolete range endpoint.
++type FilmRange = (u64, u64, Vec<u64>);
++fn film_range_id() -> egui::Id { egui::Id::unique("craftoffice-filmstrip-range") }
++
++pub(crate) fn clear_filmstrip_range(ctx: &egui::Context) {
++    ctx.data_mut(|d| { d.remove_temp::<FilmRange>(film_range_id()); });
++}
++
++pub(crate) fn filmstrip_range_edge(app: &LightcraftApp, ctx: &egui::Context) -> Option<lightcraft_catalog::PhotoId> {
++    if !detail_filmstrip(app) { return None; }
++    let (anchor, edge, expected) = ctx.data_mut(|d| d.get_temp::<FilmRange>(film_range_id()))?;
++    if app.session.active().map(|id| id.0) != Some(anchor)
++        || !app.session.selection.ids.iter().map(|id| id.0).eq(expected.iter().copied())
++        || !app.session.visible().iter().any(|id| id.0 == edge)
++    {
++        return None;
++    }
++    Some(lightcraft_catalog::PhotoId(edge))
++}
++
++fn extend_filmstrip_selection(app: &mut LightcraftApp, ctx: &egui::Context, step: i64) {
++    let vis = app.session.visible_cloned();
++    let Some(active) = app.session.active() else { return };
++    let Some(anchor) = vis.iter().position(|id| *id == active) else { return };
++    let edge = filmstrip_range_edge(app, ctx).and_then(|id| vis.iter().position(|p| *p == id)).unwrap_or(anchor);
++    let next = (edge as i64 + step).clamp(0, vis.len() as i64 - 1) as usize;
++    if next == edge { return; }
++    let ids: Vec<u64> = vis[anchor.min(next)..=anchor.max(next)].iter().map(|id| id.0).collect();
++    if app.run("library.select", json!({"ids": ids, "active": active.0})).is_ok() {
++        ctx.data_mut(|d| d.insert_temp(film_range_id(), (active.0, vis[next].0, ids)));
++    }
++}
++
++/// Shift+← / Shift+→ in a grid: the neighbour of the active photo joins the selection and
+ /// becomes the active one. At either end of the view the key does nothing.
+ fn extend_selection(app: &mut LightcraftApp, step: i64) {
+     let vis = app.session.visible_cloned();
+diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
+--- a/crates/ui-egui/src/panels/detail/filmstrip.rs
++++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
+@@ -71,7 +71,11 @@
+         empty.add(egui::Label::new(egui::RichText::new(why).font(t.font(12.5)).color(t.text_dim)).selectable(false));
+         return;
+     }
+-    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r.shrink2(vec2(0.0, 4.0))));
++    let selected_count = ids.iter().filter(|id| app.session.selection.contains(**id)).count();
++    ui.painter().text(pos2(r.left() + 10.0, r.top() + 12.0), Align2::LEFT_CENTER,
++        format!("{}: {} / {}", crate::i18n::tr("Selected"), selected_count, ids.len()), t.font(11.0), t.text_dim);
++    let r = Rect::from_min_max(pos2(r.left(), (r.top() + 18.0).min(r.bottom())), r.max);
++    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(r.shrink2(vec2(0.0, 4.0))));
+     crate::widgets::announce_region(&child, egui::accesskit::Role::Region, crate::i18n::tr("Filmstrip"));
+     // a vertical mouse wheel scrolls the strip sideways (horizontal trackpad scrolls still work)
+     child.style_mut().always_scroll_the_only_direction = true;
+@@ -76,7 +80,8 @@
+     // a vertical mouse wheel scrolls the strip sideways (horizontal trackpad scrolls still work)
+     child.style_mut().always_scroll_the_only_direction = true;
+     // only a new active photo (or the strip appearing) scrolls it; see `grid::follow_active`
+-    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), active, app.session.source);
++    let scroll_target = crate::shortcuts::filmstrip_range_edge(app, child.ctx()).or(active);
++    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), scroll_target, app.session.source);
+     // a wheel notch scrolls a third of its width; see `grid::wheel_step`
+     register(ui, "filmstrip", child.max_rect());
+     let wheel = crate::panels::grid::wheel_step(&child, egui::Id::unique("film-wheel"), child.max_rect(), child.max_rect().width(), true);
+@@ -92,7 +97,7 @@
+                 let cr = Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
+                 let local = Rect::from_min_size(pos2(i as f32 * cell_w, 0.0), cr.size());
+                 // centred when it is (partly) off screen; a click on a visible thumbnail leaves the strip alone
+-                if follow && Some(*id) == active && !(local.left() >= vp.left() && local.right() <= vp.right()) {
++                if follow && Some(*id) == scroll_target && !(local.left() >= vp.left() && local.right() <= vp.right()) {
+                     ui.scroll_to_rect(cr, Some(egui::Align::Center));
+                 }
+                 if !local.intersects(vp.expand2(vec2(cell_w * 4.0, 0.0))) {
+@@ -151,8 +156,9 @@
+                     };
+                     badge = crate::thumb::overlay(app, ui, &overlay);
+                 }
+-                if resp.clicked() {
+-                    let m = ui.input(|i| i.modifiers);
++                if resp.clicked() {
++                    crate::shortcuts::clear_filmstrip_range(ui.ctx());
++                    let m = ui.input(|i| i.modifiers);
+                     let compare = app.ui.view == crate::state::ViewMode::Compare;
+                     let r = if compare && !m.command && !m.shift {
+                         // Compare: the clicked photo replaces the active side (or swaps with the other one)
+diff --git a/crates/ui-egui/src/shortcuts/tests.rs b/crates/ui-egui/src/shortcuts/tests.rs
+--- a/crates/ui-egui/src/shortcuts/tests.rs
++++ b/crates/ui-egui/src/shortcuts/tests.rs
+@@ -29,7 +29,43 @@
+     assert_eq!(r["ok"], true, "{r}");
+ }
+ 
+-/// Press the default Select Only Active Photo chord (the command key on every platform).
++#[test]
++fn craftoffice_detail_filmstrip_selection_shortcuts() {
++    use crate::state::ViewMode;
++    use lightcraft_catalog::PhotoId;
++    let mut h = library();
++    h.app.ui.view = ViewMode::Detail;
++    h.app.ui.filmstrip = true;
++    h.app.session.execute("library.select", &json!({"ids": [2]})).unwrap();
++    for _ in 0..3 { h.step(); }
++    let r = h.request("ui.clickWidget", json!({"id": "film:2"}), std::time::Duration::from_secs(20));
++    assert_eq!(r["ok"], true, "{r}");
++    key(&mut h, "right", true);
++    assert_eq!(h.app.session.selection.ids, vec![PhotoId(2), PhotoId(3)]);
++    assert_eq!(h.app.session.active(), Some(PhotoId(2)));
++    key(&mut h, "right", true);
++    assert_eq!(h.app.session.selection.ids, vec![PhotoId(2), PhotoId(3), PhotoId(4)]);
++    key(&mut h, "left", true);
++    assert_eq!(h.app.session.selection.ids, vec![PhotoId(2), PhotoId(3)]);
++    for (letter, shift, count) in [("A", false, 4), ("D", true, 1), ("D", false, 0)] {
++        let r = h.request("ui.key", json!({"key": letter, "cmd": true, "shift": shift}), std::time::Duration::from_secs(20));
++        assert_eq!(r["ok"], true, "{r}");
++        assert_eq!(h.app.session.selection.ids.len(), count, "{letter} shift={shift}");
++        assert_eq!(h.app.session.active(), Some(PhotoId(2)));
++    }
++}
++
++#[test]
++fn craftoffice_hidden_filmstrip_does_not_extend_selection() {
++    let mut h = library();
++    h.app.ui.view = crate::state::ViewMode::Detail;
++    h.app.ui.filmstrip = false;
++    for _ in 0..3 { h.step(); }
++    key(&mut h, "right", true);
++    assert_eq!(h.app.session.selection.ids, vec![lightcraft_catalog::PhotoId(1)]);
++}
++
++/// Press the default Select Only Active Photo chord (the command key on every platform).
+ fn select_only_active_chord(h: &mut crate::headless::Headless) {
+     let r = h.request("ui.key", json!({"key": "D", "cmd": true, "shift": true}), std::time::Duration::from_secs(20));
+     assert_eq!(r["ok"], true, "{r}");
