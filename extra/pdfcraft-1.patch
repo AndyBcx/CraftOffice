@@ -1,17 +1,3 @@
-diff --git a/apps/pdfcraft-web/src/main.rs b/apps/pdfcraft-web/src/main.rs
-index f82f89bf6..6aa1abec8 100644
---- a/apps/pdfcraft-web/src/main.rs
-+++ b/apps/pdfcraft-web/src/main.rs
-@@ -239,7 +239,8 @@ mod host {
-         pub fn listen(&self, opens: IntakeSender) {
-             self.host.listen(move |message| {
-                 if let Message::Open { name, data } = message {
--                    queue_open(&name, &data, &opens);
-+                    // CraftOffice: the crate now sends `None` for a blank name; "document" becomes document.pdf
-+                    queue_open(name.as_deref().unwrap_or("document"), &data, &opens);
-                 }
-             });
-         }
 diff --git a/apps/pdfcraft/src/desktop_monitors.rs b/apps/pdfcraft/src/desktop_monitors.rs
 index 296f058e6..4b139ede4 100644
 --- a/apps/pdfcraft/src/desktop_monitors.rs
