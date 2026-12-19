@@ -102,20 +102,20 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:2d1cc745578c0e16322997bc4b4f9efbac61321f }
-          - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:1e3cd8a469e7ac8533b3d3ac1a1633e7f3c3c443 }
-          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:1a5e219997918fdcaa7a9deca8888c13403159df, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
-          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:358366205d8d39de01d8f6fe76e635f8d9f92ac3, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
+          - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:94d50a1e90f8531b7c061f97e9f4d2d6c1dc96dc }
+          - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:894b418bf24f4366c83e35a964567c876cfe6df1 }
+          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:c7e8cf86abdc691c874806472b99a5b5702aba79, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
+          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:2e5e6d33de0c51f1d41a7c74c676884a017571c2, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:68caaba785661d03c61310ded8dc46e45423c0ad }
-          - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:410346a65729d09bd3acaaa1217a1be20798a077 }
-          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:7bbd13fc00e6afb484c2d3e96bc33ad680a6d252 }
-          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:3650f464a1919435d5eeebe14a6bae165ba20279 }
-          - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:47496e528e8487fabe7793552b590c132c0fd34f }
-          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:a516a1ddb08b9385ff590bbeb01e41fa3f3d0192 }
-          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:66c48a5a9a1b9cde76df40a9943ab4ef10e64085 }
+          - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:8b79b75c2e10c5af5677ed3a9f6db3e63104c8af }
+          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:ba7ca6401fe53615c2f797139757b0bea60c5653 }
+          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:3d41fca519a3f9476675188cb7d2856fbf44fbfd }
+          - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
+          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:5e7eae2009877cd5b0e5fa5bbbd30ac4b53bccaf }
+          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:66a6be1fdacda84e8720e862926190ec92506693 }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:08ab8e5a1a36079f50d9495d9c62e12885091be3 }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:f533b99c4247a59361053dc99c989ff48f6e2281 }
-          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:ae87a6e6ef4f15c71633287f655f25bafb916f5d }
+          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:3138949c07a6c8ba7d92c3c67673f44b03e72edd }
           - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:5a14e27dac53c2717fb88aa46f5b99eecd320998 }
           - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:41fffb1cc35708bdb984e9af67a6db0655e6f0c7 }
           - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:7a7c4017adddccf4f41d9dfefa854d81c30f9e0f }
