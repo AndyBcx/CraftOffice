@@ -1075,7 +1075,7 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index a54d1f6c8..ba36cee77 100644
+index f27d4158e..9e826f341 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -27,6 +27,7 @@ pub mod camera_profiles;
@@ -1769,10 +1769,10 @@ index 000000000..d7c374587
 +    }
 +}
 diff --git a/crates/pipeline/src/finish.rs b/crates/pipeline/src/finish.rs
-index 3ec5f8aaa..8754671f8 100644
+index ffb9b499f..d7afddfac 100644
 --- a/crates/pipeline/src/finish.rs
 +++ b/crates/pipeline/src/finish.rs
-@@ -377,6 +377,8 @@ pub struct FinishParams {
+@@ -387,6 +387,8 @@ pub struct FinishParams {
      /// Peak linear output relative to SDR white: 1 for SDR renders; `2^max_ev` for an HDR render
      /// ([`OutputDepth::F32Hdr`] with HDR on), which keeps values above 1 instead of clipping them.
      pub peak: f32,
@@ -1781,7 +1781,7 @@ index 3ec5f8aaa..8754671f8 100644
  }
  
  pub struct FinishParamsInput<'a> {
-@@ -425,6 +427,7 @@ impl FinishParams {
+@@ -439,6 +441,7 @@ impl FinishParams {
          let profile_rgb = s.process.process() >= Process::V23 && info.raw && info.camera_tone.is_some() && info.camera_tone_rgb;
          FinishParams {
              peak,
@@ -1789,8 +1789,8 @@ index 3ec5f8aaa..8754671f8 100644
              // the channel mixer and the calibration primaries, composed (each only when its section is on)
              calib: crate::colorops::scene_colour_matrix(s),
              shadow_tint: if calibration { (s.calibration.shadows_tint / 100.0) as f32 } else { 0.0 },
-@@ -769,6 +772,8 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
-     let p_lut = fp.lut.as_ref();
+@@ -846,6 +849,8 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
+     });
      let FinishParams { light, curves, vig, to_out, out_luma, .. } = fp;
      let terms: Vec<[f32; MASK_TERMS]> = p.masks.iter().map(|m| mask_terms(&m.adjust)).collect();
 +    // CraftOffice: the masks' Background Fills
@@ -1798,7 +1798,7 @@ index 3ec5f8aaa..8754671f8 100644
      let [vx, vy, vw, vh] = fp.view;
      let (vx_u, vy_u) = (vx.round() as usize, vy.round() as usize);
      // the vignette belongs to the whole output frame, not to the window being drawn
-@@ -819,6 +824,10 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
+@@ -896,6 +901,10 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
                  Some(map) => proraw_tone(map, fp.lr_hs.as_ref(), c, base),
                  None => luminance_tone(&fp.tone, c, peak, fp.rgb_tone),
              };
@@ -1809,7 +1809,7 @@ index 3ec5f8aaa..8754671f8 100644
  
              // --- process V4: calibrated Contrast, Blacks (ProPhoto with the sRGB transfer)
              if !GLOBAL_ONLY {
-@@ -861,6 +870,11 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
+@@ -938,6 +947,11 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
                  let lab = lightcraft_color::perceptual::oklab_from_2020(d);
                  d = lightcraft_color::perceptual::oklab_to_2020([lab[0], lab[1] + dir[0] * 0.08 * amt, lab[2] + dir[1] * 0.08 * amt]);
              }
@@ -1821,7 +1821,7 @@ index 3ec5f8aaa..8754671f8 100644
  
              // --- vignette (display linear, post-crop)
              if let (Some(v), Some(f)) = (vig, &vig_fall) {
-@@ -1105,6 +1119,11 @@ fn adjust_scene_pixel(p: &Prepared, fp: &FinishParams, index: usize, raw: [f32;
+@@ -1209,6 +1223,11 @@ fn adjust_scene_pixel(p: &Prepared, fp: &FinishParams, index: usize, raw: [f32;
      (color, log_luminance)
  }
  
@@ -1954,10 +1954,10 @@ index 000000000..6a8795363
 +    }
 +}
 diff --git a/crates/pipeline/src/lib.rs b/crates/pipeline/src/lib.rs
-index 2735fdd1e..4fdbd45ce 100644
+index 3ef3c1b63..747fb6150 100644
 --- a/crates/pipeline/src/lib.rs
 +++ b/crates/pipeline/src/lib.rs
-@@ -46,6 +46,17 @@ pub mod grading_stage;
+@@ -47,6 +47,17 @@ pub mod grading_stage;
  #[rustfmt::skip]
  mod grading_stage_model;
  pub mod hs_range;
@@ -1975,7 +1975,7 @@ index 2735fdd1e..4fdbd45ce 100644
  pub mod imported;
  pub mod lens_blur;
  pub mod light_v3;
-@@ -707,7 +718,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
+@@ -708,7 +719,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
          // and the local tone mapping
          local_tone::enabled(info, s),
          // and Convert Negative
@@ -1985,7 +1985,7 @@ index 2735fdd1e..4fdbd45ce 100644
          src_long,
          // and the lens blur (after noise reduction, but a draft must not reuse planes without it)
          lens_blur::key(s, masks::max_masks(&frame, w, h)),
-@@ -861,7 +873,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
+@@ -862,7 +874,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
  pub fn lin_needs_cpu(s: &DevelopSettings, info: &SourceInfo) -> bool {
      let o = &s.optics;
      let defringe = s.section_enabled("optics") && (o.defringe_purple_amount > 0.0 || o.defringe_green_amount > 0.0);
@@ -2015,7 +2015,7 @@ index 2735fdd1e..4fdbd45ce 100644
  }
  
  /// Whether a GPU render runs the whole scene-linear stage through [`lin_cpu`]: the camera's local
-@@ -881,11 +914,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
+@@ -882,11 +915,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
      local_tone::apply(img, info, p);
      local::white_balance_for_nr(img, info, s, p.signed_nr);
      optics::defringe(img, s, p.px_per_long / optics::DEFRINGE_REF_LONG);
@@ -2033,7 +2033,7 @@ index 2735fdd1e..4fdbd45ce 100644
  }
  
  /// The picture the AI Defringe model reads ([`lightcraft_denoise::defringe`], docs/ai-defringe.md): `s` rendered for
-@@ -1239,6 +1278,8 @@ mod tests_geometry;
+@@ -1242,6 +1281,8 @@ mod tests_geometry;
  #[cfg(test)]
  mod tests_grain;
  #[cfg(test)]
@@ -6624,7 +6624,7 @@ index 4ba67a888..f3111ef29 100644
      CheckEditorFn, HostAction, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, RevealManyFn, Revealed, SaveFile,
      ScreenProfileFn, Services, SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index b411b2c67..430f42898 100644
+index 49d17fd06..fe422af13 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -31,7 +31,7 @@ pub fn ui_enabled(app: &LightcraftApp, id: &str) -> bool {
@@ -6647,10 +6647,10 @@ index b411b2c67..430f42898 100644
          // browser build can't read a catalog at all, whatever picker its host offers (#3655)
          "file.importLightroom" => !cfg!(target_arch = "wasm32") && (app.services.pick_lightroom_catalog.is_some() || app.services.picker.is_some()),
 diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
-index a19d484e8..3571c1006 100644
+index 019151f8e..72739269d 100644
 --- a/crates/ui-egui/src/menus/menubar.rs
 +++ b/crates/ui-egui/src/menus/menubar.rs
-@@ -134,6 +134,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
+@@ -172,6 +172,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
              "file.addFolder",
              "@Import from Device",
              "file.importLightroom",
@@ -6659,7 +6659,7 @@ index a19d484e8..3571c1006 100644
              "---",
              "app.newLibrary",
              "app.openLibrary",
-@@ -160,6 +162,7 @@ const LAYOUT: &[(&str, &[&str])] = &[
+@@ -198,6 +200,7 @@ const LAYOUT: &[(&str, &[&str])] = &[
              "---",
              "dialog.print",
              "dialog.contactSheet",
@@ -6667,7 +6667,7 @@ index a19d484e8..3571c1006 100644
              "---",
              "library.toggleAutoWriteXmp",
              "@Previews",
-@@ -356,6 +359,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
+@@ -394,6 +397,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
  /// entries with that submenu path, `---`, `@Nested` submenus), plus `*` for the parameterized
  /// items [`expanded`] builds. A submenu without a row here lists those first, then its entries.
  const SUBMENUS: &[(&str, &str, &[&str])] = &[
@@ -6677,7 +6677,7 @@ index a19d484e8..3571c1006 100644
      ("View", "Loupe Overlay", &["view.infoOverlay", "view.viewOptions", "view.focusPoint", "view.zoomToFocus", "view.faceBoxes", "---", "*"]),
      (
 diff --git a/crates/ui-egui/src/menus/run.rs b/crates/ui-egui/src/menus/run.rs
-index 98d152ba1..e4b77e643 100644
+index 57db2fd60..09d878da9 100644
 --- a/crates/ui-egui/src/menus/run.rs
 +++ b/crates/ui-egui/src/menus/run.rs
 @@ -510,6 +510,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
@@ -6692,7 +6692,7 @@ index 98d152ba1..e4b77e643 100644
      if matches!(id, "develop.negative" | "develop.negativeRoll")
          && let Some(r) = crate::negative_task::command(app, id, p)
      {
-@@ -1998,6 +2003,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
+@@ -2011,6 +2016,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
              app.ui.dialog = Some(Dialog::ContactSheet { options: lightcraft_engine::contact_sheet::Options::default() });
              Ok(Value::Null)
          }
@@ -6812,10 +6812,10 @@ index 0bdf0b858..e99af6be8 100644
  
  /// The filmstrip's top edge to a screen reader: a splitter named "Filmstrip height" whose value is the strip's
 diff --git a/crates/ui-egui/src/panels/edit.rs b/crates/ui-egui/src/panels/edit.rs
-index 940b15268..eb7f95ba5 100644
+index 5e4311fef..939f2414c 100644
 --- a/crates/ui-egui/src/panels/edit.rs
 +++ b/crates/ui-egui/src/panels/edit.rs
-@@ -360,6 +360,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -390,6 +390,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
          for c in ["light.exposure", "light.contrast", "light.highlights", "light.shadows", "light.whites", "light.blacks"] {
              light_controls::control(app, ui, d, c, true);
          }
@@ -6824,7 +6824,7 @@ index 940b15268..eb7f95ba5 100644
          ui.add_space(gap.stack);
          if d.hdr.enabled {
              let open = app.ui.flyout_open("sdrRendition");
-@@ -453,9 +455,14 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -483,9 +485,14 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
          ui.add_space(gap.section);
      });
      section(app, ui, &d, "effects", "Effects", |app, ui, d| {
@@ -6840,7 +6840,7 @@ index 940b15268..eb7f95ba5 100644
          sub_title(ui, crate::i18n::tr("Vignette"));
          if let Some(style) = vignette_style(app, ui, id, d.vignette.style) {
              let _ =
-@@ -475,6 +482,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -505,6 +512,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
          for c in ["detail.sharpenAmount", "detail.sharpenRadius", "detail.sharpenDetail", "detail.sharpenMasking"] {
              control(app, ui, d, c, c == "detail.sharpenAmount" || d.detail.sharpen_amount > 0.0);
          }
@@ -6960,10 +6960,10 @@ index 13042cbe7..8a6046682 100644
 +    }
 +}
 diff --git a/crates/ui-egui/src/panels/right/crop.rs b/crates/ui-egui/src/panels/right/crop.rs
-index a430cedfb..1071747f8 100644
+index 206bc24d2..129914eb6 100644
 --- a/crates/ui-egui/src/panels/right/crop.rs
 +++ b/crates/ui-egui/src/panels/right/crop.rs
-@@ -820,6 +820,28 @@ pub(super) fn remove(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -838,6 +838,28 @@ pub(super) fn remove(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
                      Err(e) => app.toast(ui.ctx(), e),
                  }
              }
