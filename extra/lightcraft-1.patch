@@ -6281,7 +6281,7 @@ index 3d31e97d7..bc79ca310 100644
          // CraftOffice: to a printer the pages go through a temporary PDF.
          Dialog::Print if crate::dialogs::direct_print::to_printer() => {
 diff --git a/crates/ui-egui/src/export_task.rs b/crates/ui-egui/src/export_task.rs
-index 8d3606a02..45055fa9c 100644
+index 8d3606a02..00841ad1d 100644
 --- a/crates/ui-egui/src/export_task.rs
 +++ b/crates/ui-egui/src/export_task.rs
 @@ -269,6 +269,54 @@ pub fn start_contact_sheet(app: &mut LightcraftApp, params: &Value) -> Result<Va
@@ -6332,7 +6332,7 @@ index 8d3606a02..45055fa9c 100644
 +    work();
 +    let row = app.session.activity.start("export", "Exporting collage", Cancel::Flag(cancel.clone()));
 +    row.progress(0, total as u64);
-+    app.export = Some(ExportTask { total, progress, cancel, rx, guard: row, warning: None });
++    app.export = Some(ExportTask { total, progress, cancel, rx, guard: row, warning: None, limit_from: None });
 +    Ok(json!({"background": true, "total": total}))
 +}
 +
@@ -6858,7 +6858,7 @@ index 1142c56cb..66b41cf52 100644
          sub_title(ui, crate::i18n::tr("AI Denoise"));
          // AI Denoise: how much of the photo's cleaned picture to mix in (raw files only), and what that picture is doing
 diff --git a/crates/ui-egui/src/panels/masking.rs b/crates/ui-egui/src/panels/masking.rs
-index 420b0d465..6f7600509 100644
+index 420b0d465..90f27b7cf 100644
 --- a/crates/ui-egui/src/panels/masking.rs
 +++ b/crates/ui-egui/src/panels/masking.rs
 @@ -295,6 +295,14 @@ fn create_mask(app: &mut LightcraftApp, ctx: &egui::Context, kind: &str, by_key:
@@ -6897,7 +6897,7 @@ index 420b0d465..6f7600509 100644
 +fn background_fill_block(app: &mut LightcraftApp, ui: &mut egui::Ui, m: &lightcraft_develop::Mask) {
 +    let a = &m.adjust;
 +    let open = !app.ui.section_folded("maskBackgroundFill");
-+    let (resp, _) = crate::widgets::section_header(ui, "maskBackgroundFill", "Background Fill", open, None);
++    let (resp, _) = crate::widgets::section_header(ui, "maskBackgroundFill", "Background Fill", open, None, false);
 +    if resp.clicked() {
 +        app.ui.toggle_folded("maskBackgroundFill");
 +    }
