@@ -6174,7 +6174,7 @@ index d82426d52..7d490c247 100644
      }
  }
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index b2c4c6e55..774e754b5 100644
+index 8e12906aa..2191d2230 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
 @@ -911,6 +911,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
@@ -6241,7 +6241,7 @@ index b2c4c6e55..774e754b5 100644
  /// "N selected photos · M pages".
  fn contact_sheet_summary(n: usize, pages: usize) -> String {
      crate::i18n::tr_format!("{n} selected photo{} · {pages} page{}", crate::i18n::plural_s(n), crate::i18n::plural_s(pages), n = n, pages = pages)
-@@ -2463,6 +2499,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2464,6 +2500,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
              AboutLink::new(crate::i18n::tr("LightCraft website"), crate::links::APP_PAGE),
              AboutLink::new(crate::i18n::tr("Source code on GitHub"), crate::links::GITHUB),
              AboutLink::new(crate::i18n::tr("ArtCraft — more creative apps"), crate::links::WEBSITE),
@@ -6250,7 +6250,7 @@ index b2c4c6e55..774e754b5 100644
          ])
          .built_with(crate::i18n::tr_format!(
              "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",
-@@ -2485,9 +2523,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2487,9 +2525,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
          }) && let Some(response) = root.ctx().read_response(element.id)
          {
              crate::widgets::register_response("button:dialogOk", element.rect, &response);
@@ -6260,7 +6260,7 @@ index b2c4c6e55..774e754b5 100644
          }
      }
      if let Some(url) = out.link {
-@@ -2550,6 +2585,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
+@@ -2552,6 +2587,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
          Dialog::PasteSettings { .. } => paste_settings_body(app, ui, t, dlg),
          Dialog::SlideshowExport { settings } => slideshow_export_body(app, ui, settings),
          Dialog::ContactSheet { .. } => contact_sheet_body(app, ui, dlg),
@@ -6281,10 +6281,10 @@ index 3d31e97d7..bc79ca310 100644
          // CraftOffice: to a printer the pages go through a temporary PDF.
          Dialog::Print if crate::dialogs::direct_print::to_printer() => {
 diff --git a/crates/ui-egui/src/export_task.rs b/crates/ui-egui/src/export_task.rs
-index 17e955728..c9b321889 100644
+index 8d3606a02..45055fa9c 100644
 --- a/crates/ui-egui/src/export_task.rs
 +++ b/crates/ui-egui/src/export_task.rs
-@@ -265,6 +265,54 @@ pub fn start_contact_sheet(app: &mut LightcraftApp, params: &Value) -> Result<Va
+@@ -269,6 +269,54 @@ pub fn start_contact_sheet(app: &mut LightcraftApp, params: &Value) -> Result<Va
      Ok(json!({"background": true, "total": total}))
  }
  
@@ -6339,7 +6339,7 @@ index 17e955728..c9b321889 100644
  /// Print the session's current print (`print.get`) to a PDF in the background, with the same
  /// activity row and cancellation as the other exports.
  pub fn start_print(app: &mut LightcraftApp, params: &Value) -> Result<Value, String> {
-@@ -388,6 +436,10 @@ fn export_summary(files: &[Value], photos: Option<&Value>, total: usize, cancell
+@@ -409,6 +457,10 @@ fn export_summary(files: &[Value], photos: Option<&Value>, total: usize, cancell
      if let Some(sheet) = sheet {
          m = format!("Exported contact sheet: {} photos, {} pages", sheet["photos"], sheet["pages"]);
      }
@@ -6605,7 +6605,7 @@ index 000000000..8cf1e9d42
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 257cdf4f9..4e6e0c271 100644
+index 2da647b13..cc0b8b7f6 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -57,6 +57,9 @@ pub mod startup;
@@ -6651,7 +6651,7 @@ index bc5d4fa42..53625d348 100644
          // browser build can't read a catalog at all, whatever picker its host offers (#3655)
          "file.importLightroom" => !cfg!(target_arch = "wasm32") && (app.services.pick_lightroom_catalog.is_some() || app.services.picker.is_some()),
 diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
-index 83a66a4d1..d2a85bb6c 100644
+index f12cc0512..9dd69bc76 100644
 --- a/crates/ui-egui/src/menus/menubar.rs
 +++ b/crates/ui-egui/src/menus/menubar.rs
 @@ -172,6 +172,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
@@ -6751,7 +6751,7 @@ index fd501a7aa..d4c43cf36 100644
      ("file.restoreLibrary", "Restore Library from Backup…", None, "File"),
      ("photo.locate", "Locate Missing File…", None, ""),
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
-index c79792e68..0a9a525e8 100644
+index ca078d40f..f6913dea9 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
 +++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
 @@ -63,6 +63,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
@@ -6762,7 +6762,7 @@ index c79792e68..0a9a525e8 100644
      // its top edge resizes it, as in Lightroom: drag up for bigger thumbnails, double-click for the usual
      // height (issue #4110). The height is kept with the window layout.
      let edge = Rect::from_min_size(r.min, vec2(r.width(), 6.0));
-@@ -116,12 +117,18 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -116,13 +117,22 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
          empty.add(egui::Label::new(egui::RichText::new(why).font(t.font(12.5)).color(t.text_dim)).selectable(false));
          return;
      }
@@ -6774,15 +6774,19 @@ index c79792e68..0a9a525e8 100644
      crate::widgets::announce_region(&child, egui::accesskit::Role::Region, crate::i18n::tr("Filmstrip"));
      // a vertical mouse wheel scrolls the strip sideways (horizontal trackpad scrolls still work)
      child.style_mut().always_scroll_the_only_direction = true;
-     // only a new active photo (or the strip appearing) scrolls it; see `grid::follow_active`
--    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), active, app.session.source);
+     // a new active photo, the strip appearing or another order (sort, reshuffle) scrolls it; see
+     // `grid::follow_active`
+-    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), crate::panels::grid::Seen::strip(app))
++    // CraftOffice: a Shift+arrow range in the strip follows its moving edge instead of the active photo
 +    let scroll_target = crate::shortcuts::filmstrip_range_edge(app, child.ctx()).or(active);
 +    let mut film_focus = false;
-+    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), scroll_target, app.session.source);
++    let mut seen = crate::panels::grid::Seen::strip(app);
++    seen.active = scroll_target;
++    let follow = crate::panels::grid::follow_active(child.ctx(), egui::Id::unique("film-follow-active"), seen)
+         != crate::panels::grid::Follow::Stay;
      // a wheel notch scrolls a third of its width; see `grid::wheel_step`
      register(ui, "filmstrip", child.max_rect());
-     let wheel = crate::panels::grid::wheel_step(&child, egui::Id::unique("film-wheel"), child.max_rect(), child.max_rect().width(), true);
-@@ -147,7 +154,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -149,7 +159,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
          // a pointer over a cell wins over the keyboard focus of another (whichever comes first)
          let mut pointer = false;
          let cell = |i: usize| Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
@@ -6791,7 +6795,7 @@ index c79792e68..0a9a525e8 100644
              let left = i as f32 * cell_w;
              if left < vp.left() || left + cell_w > vp.right() {
                  ui.scroll_to_rect(cell(i), Some(egui::Align::Center));
-@@ -161,6 +168,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -163,6 +173,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
              // the cells begin under the grip's lowest points, which stay the grip's
              let hit = Rect::from_min_max(pos2(cr.left(), cr.top().max(edge.bottom())), cr.max);
              let resp = ui.interact(hit, egui::Id::unique(("film", id.0)), Sense::click_and_drag());
@@ -6799,7 +6803,7 @@ index c79792e68..0a9a525e8 100644
              let failure = app.renderer.thumb(*id).is_none().then(|| app.renderer.thumb_failure(*id)).flatten();
              let state = app.session.selection.state_of(*id);
              let selected = state != lightcraft_engine::SelectionState::NotSelected;
-@@ -235,6 +243,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -237,6 +248,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
                  badge = crate::thumb::overlay(app, ui, &overlay);
              }
              if resp.clicked() {
@@ -6807,7 +6811,7 @@ index c79792e68..0a9a525e8 100644
                  let m = ui.input(|i| i.modifiers);
                  let compare = app.ui.view == crate::state::ViewMode::Compare;
                  let r = if compare && !m.command && !m.shift {
-@@ -274,6 +283,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -276,6 +288,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
              });
          }
      });
@@ -6854,7 +6858,7 @@ index 1142c56cb..66b41cf52 100644
          sub_title(ui, crate::i18n::tr("AI Denoise"));
          // AI Denoise: how much of the photo's cleaned picture to mix in (raw files only), and what that picture is doing
 diff --git a/crates/ui-egui/src/panels/masking.rs b/crates/ui-egui/src/panels/masking.rs
-index 4a69c1bba..131d7d01b 100644
+index 420b0d465..6f7600509 100644
 --- a/crates/ui-egui/src/panels/masking.rs
 +++ b/crates/ui-egui/src/panels/masking.rs
 @@ -295,6 +295,14 @@ fn create_mask(app: &mut LightcraftApp, ctx: &egui::Context, kind: &str, by_key:
@@ -6964,10 +6968,10 @@ index 4a69c1bba..131d7d01b 100644
 +    }
 +}
 diff --git a/crates/ui-egui/src/panels/right/crop.rs b/crates/ui-egui/src/panels/right/crop.rs
-index 2fc7b23b4..61d427fa6 100644
+index 2acccfdcc..f933e779a 100644
 --- a/crates/ui-egui/src/panels/right/crop.rs
 +++ b/crates/ui-egui/src/panels/right/crop.rs
-@@ -840,6 +840,28 @@ pub(super) fn remove(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -1055,6 +1055,28 @@ pub(super) fn remove(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
                      Err(e) => app.toast(ui.ctx(), e),
                  }
              }
