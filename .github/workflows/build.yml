@@ -115,7 +115,7 @@ jobs:
           - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:4783eb2585e9f0e377b61b5c290043907dfc172b }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:d52406941259e31c346e834ce2c59e877bef64a4 }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:d957b950b85ce5e8c6da43afeee7e5e93c62ba4c }
-          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:550dc6f708a73394dd084bb0565a221c864ffcf0 }
+          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:60152d7110e1c43adc6a097d08467f7d0b549479 }
           - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:6c107abd18158fc31d986316f3ad6ac323ed809d }
           - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:3102cd13e1828bc3a70b91aeef8074f23febd781 }
           - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:7a7c4017adddccf4f41d9dfefa854d81c30f9e0f }
