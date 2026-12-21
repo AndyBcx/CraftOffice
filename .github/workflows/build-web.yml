@@ -15,7 +15,7 @@ on:
 env:
   CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
   EGUI_REF: 6d518fc799681571963842f95b55a6b68431b15a
-  I18N_REF: f6bf38b4737a2ad98b571baa2f33fa7904981c2b
+  I18N_REF: bea92ad501e1278b7e0eadb709279e75cfef6cea
   TRUNK_VERSION: v0.21.14
   LO_DICT_REF: c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb
   # omwn/omw-data (the Romanian WordNet for the thesaurus)
