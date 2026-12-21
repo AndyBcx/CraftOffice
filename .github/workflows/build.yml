@@ -109,13 +109,13 @@ jobs:
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3551bfe16af915d8dea1f86f8ebdd1f1e09be170 }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:41e026035b64ca45eb7ef7c443a1c882ea0700fb }
           - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:9301a34d95f97105d40cf2f3282274277410cf18 }
-          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:75438262692e73f2044b2f2141957eb8f4126c45 }
+          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:deae15f288a380b89498405c77a554d99e325fe7 }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
           - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:fac86c57d9bf7a6ec4f546687be173db133785ed }
-          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:8fbe689d751b96f16b64db80560fa552d085538f }
+          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:67c1c1036c13619a6383f74ce1edcc39ceddec2e }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:d52406941259e31c346e834ce2c59e877bef64a4 }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:d957b950b85ce5e8c6da43afeee7e5e93c62ba4c }
-          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:60152d7110e1c43adc6a097d08467f7d0b549479 }
+          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:4eb14a1410c403c3b57a30aaf101b8fd2e6d0702 }
           - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:6c107abd18158fc31d986316f3ad6ac323ed809d }
           - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:3102cd13e1828bc3a70b91aeef8074f23febd781 }
           - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:7a7c4017adddccf4f41d9dfefa854d81c30f9e0f }
