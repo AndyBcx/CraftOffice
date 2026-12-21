@@ -114,11 +114,11 @@ jobs:
           - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:fac86c57d9bf7a6ec4f546687be173db133785ed }
           - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:36a7fd34d70bba37e1d822279405ebeee6c98e3b }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:1334d504592bfde9850a06f381ee1ef8c664823c }
-          - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:a267dc99f25b93b13efb38930389dc6af899b36b }
+          - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:6a0ea96034325ea0c1046163dce82245be2263b5 }
           - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:6cf96d390d9824e0e73a1ee23feb7748cd271439 }
           - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:6c107abd18158fc31d986316f3ad6ac323ed809d }
           - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:3102cd13e1828bc3a70b91aeef8074f23febd781 }
-          - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:908d55e190d764e41958c99982444ef433d5b94b }
+          - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:bd96047ad5a1e1ad57611fb7c14d39aabd816651 }
     steps:
       - name: Git settings
         if: ${{ !inputs.only || inputs.only == matrix.app }}
