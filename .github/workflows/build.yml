@@ -103,7 +103,7 @@ jobs:
       matrix:
         include:
           - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:8edd3f0ab674fb7fdb51c5b3a73d3677ceaaa3cb }
-          - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:2ab6feca1a7a72cbec44e4a25287d8593eb37cef }
+          - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:867a1177457aedfc3b6d71f07bd3aa31df74fd3f }
           - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:ca3ef72a8f8ca513a52460ae9e7d7267ba9ad225, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
           - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:106272c776963ef2b8ebc9685d489432f6b32a4d, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3551bfe16af915d8dea1f86f8ebdd1f1e09be170 }
@@ -115,7 +115,7 @@ jobs:
           - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:67c1c1036c13619a6383f74ce1edcc39ceddec2e }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:d52406941259e31c346e834ce2c59e877bef64a4 }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:9a4a4c37106b5027d07b4436af055434e102fbce }
-          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:051250a30aeee9d3dc780eaf47ea3720131cc697 }
+          - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:9cbdae5bf011f1a44c1e1008073a60cda0fd1880 }
           - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:6c107abd18158fc31d986316f3ad6ac323ed809d }
           - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:3102cd13e1828bc3a70b91aeef8074f23febd781 }
           - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:7a7c4017adddccf4f41d9dfefa854d81c30f9e0f }
