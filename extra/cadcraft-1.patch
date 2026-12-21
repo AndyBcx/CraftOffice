@@ -38,24 +38,24 @@ index d8edc31c..a1374071 100644
                          if ui.selectable_label(s.sides == id, text).clicked() {
                              s.sides = id;
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 98dfd316..2424b58c 100644
+index e0ee9a32..196a25ae 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -69,7 +69,7 @@ pub enum Preference {
+@@ -71,7 +71,7 @@ pub enum Preference {
      Bangla,
  }
  impl Preference {
--    pub const ALL: [Self; 27] = [
-+    pub const ALL: [Self; 28] = [
+-    pub const ALL: [Self; 28] = [
++    pub const ALL: [Self; 29] = [
          Self::Auto,
          Self::English,
          Self::Greek,
-@@ -287,7 +287,7 @@ pub struct Language {
+@@ -297,7 +297,7 @@ pub struct Language {
      catalog: OnceLock<Catalog<'static>>,
  }
  
--pub static LANGUAGES: [Language; 26] = [
-+pub static LANGUAGES: [Language; 27] = [
+-pub static LANGUAGES: [Language; 27] = [
++pub static LANGUAGES: [Language; 28] = [
      Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
      Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
@@ -1908,10 +1908,10 @@ index 4bb5530f..6627e661 100644
 +	What one paper-space unit is on this layout	Cât reprezintă o unitate din spațiul hârtiei pe acest aspect
 +	Write Block was opened on another drawing; open it again.	Scriere bloc a fost deschis pe alt desen; deschideți-l din nou.
 diff --git a/crates/ui-egui/src/managers.rs b/crates/ui-egui/src/managers.rs
-index b668ee66..0ab9c013 100644
+index 8ba52a67..6d0d1a97 100644
 --- a/crates/ui-egui/src/managers.rs
 +++ b/crates/ui-egui/src/managers.rs
-@@ -1444,7 +1444,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
+@@ -1511,7 +1511,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
      }
      if ok && crate::direct_print::to_printer() {
          // CraftOffice: the plot's PDF goes to the chosen printer.
