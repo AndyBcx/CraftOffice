@@ -1,8 +1,8 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index e11f47a15f..10628e35c4 100644
+index f8ce869..d01f79f 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -4043,9 +4043,12 @@ name = "craft-proof"
+@@ -4104,9 +4104,12 @@ name = "craft-proof"
  version = "0.1.0"
  dependencies = [
   "craft-testkit",
@@ -12,10 +12,10 @@ index e11f47a15f..10628e35c4 100644
   "miniz_oxide 0.9.1",
   "proptest",
 + "serde_json",
+  "tempfile",
   "toml",
   "unicode-normalization",
- ]
-@@ -5221,6 +5224,13 @@ dependencies = [
+@@ -5299,6 +5302,13 @@ dependencies = [
   "zip",
  ]
  
@@ -31,7 +31,7 @@ index e11f47a15f..10628e35c4 100644
  version = "3.4.0"
 diff --git a/crates/craftoffice-hunspell/Cargo.toml b/crates/craftoffice-hunspell/Cargo.toml
 new file mode 100644
-index 0000000000..f5881f287d
+index 0000000..f5881f2
 --- /dev/null
 +++ b/crates/craftoffice-hunspell/Cargo.toml
 @@ -0,0 +1,14 @@
@@ -51,7 +51,7 @@ index 0000000000..f5881f287d
 +[lints]
 diff --git a/crates/craftoffice-hunspell/build.rs b/crates/craftoffice-hunspell/build.rs
 new file mode 100644
-index 0000000000..66deab9635
+index 0000000..66deab9
 --- /dev/null
 +++ b/crates/craftoffice-hunspell/build.rs
 @@ -0,0 +1,26 @@
@@ -83,7 +83,7 @@ index 0000000000..66deab9635
 +}
 diff --git a/crates/craftoffice-hunspell/src/lib.rs b/crates/craftoffice-hunspell/src/lib.rs
 new file mode 100644
-index 0000000000..7169bf83fd
+index 0000000..7169bf8
 --- /dev/null
 +++ b/crates/craftoffice-hunspell/src/lib.rs
 @@ -0,0 +1,153 @@
@@ -241,10 +241,10 @@ index 0000000000..7169bf83fd
 +    }
 +}
 diff --git a/crates/proof/Cargo.toml b/crates/proof/Cargo.toml
-index 632016f4ff..bb03d92772 100644
+index e57d48e..ac96892 100644
 --- a/crates/proof/Cargo.toml
 +++ b/crates/proof/Cargo.toml
-@@ -17,6 +17,16 @@ miniz_oxide = "0.9"
+@@ -17,6 +17,11 @@ miniz_oxide = "0.9"
  toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
  unicode-normalization = "0.1"
  
@@ -256,6 +256,10 @@ index 632016f4ff..bb03d92772 100644
  [dev-dependencies]
  craft-testkit = { workspace = true }
  proptest = { workspace = true }
+@@ -24,3 +29,8 @@ tempfile = "3"
+ 
+ [build-dependencies]
+ toml = { version = "1", default-features = false, features = ["parse", "serde", "std"] }
 +
 +# CraftOffice: the reference Hunspell engine (built from source, no system library) for the
 +# languages whose dictionaries lean on its language-specific rules (Hungarian, Romanian).
@@ -263,7 +267,7 @@ index 632016f4ff..bb03d92772 100644
 +craftoffice-hunspell = { path = "../craftoffice-hunspell" }
 diff --git a/crates/proof/src/craftoffice.rs b/crates/proof/src/craftoffice.rs
 new file mode 100644
-index 0000000000..dbe7189876
+index 0000000..dbe7189
 --- /dev/null
 +++ b/crates/proof/src/craftoffice.rs
 @@ -0,0 +1,298 @@
@@ -566,7 +570,7 @@ index 0000000000..dbe7189876
 +    }
 +}
 diff --git a/crates/proof/src/hunspell.rs b/crates/proof/src/hunspell.rs
-index 6369e41e2a..7301902437 100644
+index 6369e41..7301902 100644
 --- a/crates/proof/src/hunspell.rs
 +++ b/crates/proof/src/hunspell.rs
 @@ -54,9 +54,16 @@ pub(crate) fn read_capped(p: &Path) -> Result<Vec<u8>, String> {
@@ -588,7 +592,7 @@ index 6369e41e2a..7301902437 100644
  
  /// [`load`] for an English dictionary: flag-based compounding (`COMPOUNDFLAG`…), which this engine
 diff --git a/crates/proof/src/hunspell/search.rs b/crates/proof/src/hunspell/search.rs
-index e0ccb4628b..71b6fa9cb4 100644
+index e0ccb46..71b6fa9 100644
 --- a/crates/proof/src/hunspell/search.rs
 +++ b/crates/proof/src/hunspell/search.rs
 @@ -35,6 +35,7 @@ pub fn load_error(key: &str) -> Option<(PathBuf, String)> {
@@ -612,10 +616,10 @@ index e0ccb4628b..71b6fa9cb4 100644
  
  /// [`candidates`] over the given folders.
 diff --git a/crates/proof/src/hyphen.rs b/crates/proof/src/hyphen.rs
-index ac4d5f76ee..3595cc12f3 100644
+index ef27e27..7432332 100644
 --- a/crates/proof/src/hyphen.rs
 +++ b/crates/proof/src/hyphen.rs
-@@ -155,7 +155,10 @@ fn core_breaks(core: &[char], lang: ProofLang) -> (Vec<usize>, Source) {
+@@ -178,7 +178,10 @@ fn core_breaks(core: &[char], lang: ProofLang) -> (Vec<usize>, Source) {
      if let Some(p) = crate::packs::hyphenation(lang)
          && pack_patterns_fit(lang.built_in(), &p, core)
      {
@@ -627,7 +631,7 @@ index ac4d5f76ee..3595cc12f3 100644
      }
      // Swiss German and European Portuguese without patterns of their own use German's and
      // Portuguese's.
-@@ -243,6 +246,103 @@ fn composed_chars(core: &[char]) -> (Vec<char>, Vec<Option<usize>>) {
+@@ -266,6 +269,103 @@ fn composed_chars(core: &[char]) -> (Vec<char>, Vec<Option<usize>>) {
      (nfc, starts)
  }
  
@@ -731,7 +735,7 @@ index ac4d5f76ee..3595cc12f3 100644
  /// Does a pack's `pats` hyphenate `core` in `lang`? Russian, Bulgarian, Turkish and the Indic
  /// languages: a word in their script (the guard their rules use; for the Indic ones, the script's
  /// letters and marks and the joiners inside a conjunct, [`crate::indic`]) whose letters the
-@@ -569,4 +669,30 @@ fn heuristic_points_pl(c: &[char]) -> Vec<usize> {
+@@ -640,4 +740,30 @@ fn heuristic_points_pl(c: &[char]) -> Vec<usize> {
  }
  
  #[cfg(test)]
@@ -764,7 +768,7 @@ index ac4d5f76ee..3595cc12f3 100644
 +    }
 +}
 diff --git a/crates/proof/src/lib.rs b/crates/proof/src/lib.rs
-index a9b5e9046a..3a632a9702 100644
+index 69b9cb1..9bd9d64 100644
 --- a/crates/proof/src/lib.rs
 +++ b/crates/proof/src/lib.rs
 @@ -98,6 +98,14 @@ pub mod indic;
@@ -782,7 +786,7 @@ index a9b5e9046a..3a632a9702 100644
  mod pack_lang;
  pub mod packs;
  pub mod patterns;
-@@ -697,6 +705,17 @@ fn grammar_in(text: &str, lang: ProofLang, capital_first: bool) -> Vec<Issue> {
+@@ -740,6 +748,17 @@ fn grammar_in(text: &str, lang: ProofLang, capital_first: bool) -> Vec<Issue> {
          ProofLang::En => grammar_en(text, capital_first),
          ProofLang::EnGb | ProofLang::EnAu | ProofLang::EnCa => grammar_en(text, capital_first).into_iter().map(|i| Issue { lang, ..i }).collect(),
          ProofLang::Pack(locale) if locale.primary() == "fr" => fr::grammar::check_in(text, lang),
@@ -802,7 +806,7 @@ index a9b5e9046a..3a632a9702 100644
              .map_or_else(Vec::new, |l| (l.grammar)(text, lang, capital_first).into_iter().map(|i| Issue { lang, ..i }).collect()),
 diff --git a/crates/proof/src/lightproof.rs b/crates/proof/src/lightproof.rs
 new file mode 100644
-index 0000000000..607f9d0346
+index 0000000..607f9d0
 --- /dev/null
 +++ b/crates/proof/src/lightproof.rs
 @@ -0,0 +1,919 @@
@@ -1727,7 +1731,7 @@ index 0000000000..607f9d0346
 +}
 diff --git a/crates/proof/src/lightproof_hu.json b/crates/proof/src/lightproof_hu.json
 new file mode 100644
-index 0000000000..a7f5b4fed9
+index 0000000..a7f5b4f
 --- /dev/null
 +++ b/crates/proof/src/lightproof_hu.json
 @@ -0,0 +1 @@
@@ -1735,7 +1739,7 @@ index 0000000000..a7f5b4fed9
 \ No newline at end of file
 diff --git a/crates/proof/src/lightproof_ro.json b/crates/proof/src/lightproof_ro.json
 new file mode 100644
-index 0000000000..cda11af726
+index 0000000..cda11af
 --- /dev/null
 +++ b/crates/proof/src/lightproof_ro.json
 @@ -0,0 +1 @@
@@ -1743,7 +1747,7 @@ index 0000000000..cda11af726
 \ No newline at end of file
 diff --git a/crates/proof/src/native.rs b/crates/proof/src/native.rs
 new file mode 100644
-index 0000000000..9f93ab65fe
+index 0000000..9f93ab6
 --- /dev/null
 +++ b/crates/proof/src/native.rs
 @@ -0,0 +1,275 @@
@@ -2024,7 +2028,7 @@ index 0000000000..9f93ab65fe
 +}
 diff --git a/crates/proof/src/native_stub.rs b/crates/proof/src/native_stub.rs
 new file mode 100644
-index 0000000000..28945b344f
+index 0000000..28945b3
 --- /dev/null
 +++ b/crates/proof/src/native_stub.rs
 @@ -0,0 +1,38 @@
@@ -2067,7 +2071,7 @@ index 0000000000..28945b344f
 +    }
 +}
 diff --git a/crates/proof/src/pack_lang.rs b/crates/proof/src/pack_lang.rs
-index 6aaee77988..141360410b 100644
+index 08d431b..68775e8 100644
 --- a/crates/proof/src/pack_lang.rs
 +++ b/crates/proof/src/pack_lang.rs
 @@ -241,6 +241,11 @@ pub(crate) fn names(locale: PackLocale) -> Vec<String> {
@@ -2082,7 +2086,7 @@ index 6aaee77988..141360410b 100644
      out
  }
  
-@@ -328,6 +333,47 @@ pub(crate) fn load_error(locale: PackLocale) -> Option<String> {
+@@ -349,6 +354,47 @@ pub(crate) fn load_error(locale: PackLocale) -> Option<String> {
      crate::hunspell::load_error(names(locale).first()?).map(|(_, e)| e)
  }
  
@@ -2130,7 +2134,7 @@ index 6aaee77988..141360410b 100644
  /// Is `word` right in `locale`? Every word is when there is no dictionary.
  pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options) -> bool {
      let (d, _, scripts) = get_with_scripts(locale);
-@@ -341,7 +387,24 @@ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options)
+@@ -362,6 +408,18 @@ pub(crate) fn is_correct(word: &str, locale: PackLocale, opts: &crate::Options)
      if locale.primary() == "fr" {
          return crate::fr::check(&d, w, opts);
      }
@@ -2146,16 +2150,22 @@ index 6aaee77988..141360410b 100644
 +        // A hyphenated word with a part only the user's dictionary knows.
 +        return w.contains('-') && w.split('-').any(|p| crate::in_user_dictionary(&p.to_lowercase())) && w.split('-').all(|p| p.chars().count() <= 1 || known(p));
 +    }
+     check_word(&d, word, w, locale.primary())
+ }
+ 
+@@ -372,6 +430,11 @@ pub(crate) fn dutch_elision(word: &str) -> bool {
+ 
+ fn check_word(d: &AffixDict, original: &str, word: &str, language: &str) -> bool {
      let known = |w: &str| d.check(w) || crate::in_user_dictionary(&w.to_lowercase());
 +    // CraftOffice: Hungarian compounds craft-proof's own engine doesn't build (three parts, a
 +    // prefixed last part: `valószínűségsűrűség`, `fájlbetöltéskor`), where the reference engine
 +    // isn't there: in LibreOffice's translations 30 false marks in 19 000 words become 5, and 10
 +    // of 386 typing slips pass (`tartálmával` = `tart` + `álmával`)
-+    let known = |w: &str| known(w) || (locale.primary() == "hu" && crate::craftoffice::hu_two_words(w, &|p: &str| d.check(p)));
-     if w.contains('-') && !known(w) {
-         return w.split('-').all(|p| p.chars().count() <= 1 || known(p));
-     }
-@@ -374,6 +437,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
++    let known = |w: &str| known(w) || (language == "hu" && crate::craftoffice::hu_two_words(w, &|p: &str| d.check(p)));
+     let dutch = language == "nl" && dutch_elision(word);
+     let known_elision = || known(&format!("’{word}")) || known(&format!("'{word}"));
+     if dutch {
+@@ -425,6 +488,12 @@ pub(crate) fn suggest(word: &str, max: usize, locale: PackLocale) -> Vec<String>
      if d.is_empty() {
          return Vec::new();
      }
@@ -2165,10 +2175,10 @@ index 6aaee77988..141360410b 100644
 +            None => own_suggest(&d, word, max, locale),
 +        };
 +    }
-     if locale.primary() == "fr" { crate::fr::suggest_in(&d, word, max) } else { crate::affix_suggest::suggest_in(&d, word, max, &Tuning::DEFAULT) }
- }
- 
-@@ -420,6 +489,9 @@ mod tests {
+     match locale.primary() {
+         "fr" => crate::fr::suggest_in(&d, word, max),
+         "nl" => dutch_suggestions(&d, word, max),
+@@ -645,6 +714,9 @@ mod tests {
              assert_eq!(PackLocale::new(bad), None, "{bad}");
          }
          assert_eq!(names(l("nl")), ["nl"]);
@@ -2179,10 +2189,10 @@ index 6aaee77988..141360410b 100644
          assert_eq!(names(l("sr-Latn")), ["sr_Latn", "sr-Latn"]);
          assert_eq!(names(l("sr-Latn-RS")), ["sr_Latn_RS", "sr-Latn-RS", "sr_Latn", "sr-Latn"]);
 diff --git a/crates/proof/src/packs.rs b/crates/proof/src/packs.rs
-index 6fbc6cc46a..e0539412ad 100644
+index 004e7f4..3f55452 100644
 --- a/crates/proof/src/packs.rs
 +++ b/crates/proof/src/packs.rs
-@@ -560,6 +560,9 @@ fn hyphenation_locales(lang: ProofLang) -> Vec<String> {
+@@ -594,6 +594,9 @@ fn hyphenation_locales(lang: ProofLang) -> Vec<String> {
  /// after each change). A pack file that fails to load is reported by [`load_errors`] and the next
  /// pack (or the embedded patterns) is used.
  pub(crate) fn hyphenation(lang: ProofLang) -> Option<Arc<Patterns>> {
@@ -2191,9 +2201,9 @@ index 6fbc6cc46a..e0539412ad 100644
 +    }
      let changes = {
          let s = read();
-         s.dir.as_ref()?;
-@@ -597,6 +600,35 @@ pub(crate) fn hyphenation(lang: ProofLang) -> Option<Arc<Patterns>> {
-     found
+         if let Some(p) = s.hyphenation.get(&lang) {
+@@ -670,6 +673,35 @@ fn patterns_from_embedded(packs: &[&EmbeddedPack], errors: &mut Vec<(String, Str
+     None
  }
  
 +/// CraftOffice: Hungarian and Romanian hyphenation built into the browser (and Android) build,
@@ -2227,10 +2237,10 @@ index 6fbc6cc46a..e0539412ad 100644
 +
  /// Estimated memory of `p`.
  fn pattern_bytes(p: &Patterns) -> u64 {
-     (p.len() as u64).saturating_add(p.exception_count() as u64).saturating_mul(BYTES_PER_PATTERN)
+     (p.len() as u64).saturating_add(p.exception_count() as u64).saturating_mul(BYTES_PER_PATTERN).saturating_add(p.extra_memory())
 diff --git a/crates/proof/src/vocab_hu.txt b/crates/proof/src/vocab_hu.txt
 new file mode 100644
-index 0000000000..a297c1dfd4
+index 0000000..a297c1d
 --- /dev/null
 +++ b/crates/proof/src/vocab_hu.txt
 @@ -0,0 +1,21 @@
@@ -2257,7 +2267,7 @@ index 0000000000..a297c1dfd4
 +gael	angol
 diff --git a/crates/proof/src/vocab_ro.txt b/crates/proof/src/vocab_ro.txt
 new file mode 100644
-index 0000000000..d0eab389e1
+index 0000000..d0eab38
 --- /dev/null
 +++ b/crates/proof/src/vocab_ro.txt
 @@ -0,0 +1,95 @@
