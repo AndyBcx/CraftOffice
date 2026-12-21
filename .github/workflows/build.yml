@@ -105,9 +105,9 @@ jobs:
           - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:8edd3f0ab674fb7fdb51c5b3a73d3677ceaaa3cb }
           - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:d0486cfdeec52e27d8f00dcb7b230c6337b2345e }
           - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:ca3ef72a8f8ca513a52460ae9e7d7267ba9ad225, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
-          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:84a04558d838152bda0d64a93806bcb78d302a47, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
+          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:0c80f4851759069546d227658a0bcba34a8895d8, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3551bfe16af915d8dea1f86f8ebdd1f1e09be170 }
-          - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:ac0b4ce9ff1f0279407f2ea633cb34f8080bb814 }
+          - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:41e026035b64ca45eb7ef7c443a1c882ea0700fb }
           - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:44b0713cfc68d0935baf60be0702d529cbc5da07 }
           - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:8eaf75cd51a47436c93884002ffb18f51c107ac5 }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
@@ -116,7 +116,7 @@ jobs:
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:acac9beced2ccb88faf573f34d44de3d9ffc015b }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:d957b950b85ce5e8c6da43afeee7e5e93c62ba4c }
           - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:2153990b80eac33b12ca6917ab8b4102723f267b }
-          - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:2de4d10854715ce6061f9a6ed3bfc4ed64030f74 }
+          - { app: materialcraft,  src: rebase:65f7bfd3e5f40d695d03162285879f0f8079ff6c:ded123dff6c74b6b9fc9b52cdee7480401bbae9f }
           - { app: texturecraft,   src: rebase:34a196190fe2daa2f43017a0f32b254cca4836f2:3102cd13e1828bc3a70b91aeef8074f23febd781 }
           - { app: craft-anything, src: rebase:3d5eb2577397ac632fb6dfffd94aa9787ad17acc:7a7c4017adddccf4f41d9dfefa854d81c30f9e0f }
     steps:
