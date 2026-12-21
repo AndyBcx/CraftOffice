@@ -104,8 +104,8 @@ jobs:
         include:
           - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:8edd3f0ab674fb7fdb51c5b3a73d3677ceaaa3cb }
           - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:22f12917331d5c8c0672ff8eb594ec8b340f59c3 }
-          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:ca3ef72a8f8ca513a52460ae9e7d7267ba9ad225, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
-          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:9142c21e5bea7e4a7292c6fbd590a33d8f59740f, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
+          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:4fff174a7907d554a45a5488d59c382a1bb698d7, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
+          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:8884ac8b5b4a7707bfa1c045930f826aa8847917, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3551bfe16af915d8dea1f86f8ebdd1f1e09be170 }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:bc73c9f0869c1e86171768e380b07e69f6fdec53 }
           - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:7e1bcb292278f8a254a2de4167c989912ccd3b1a }
