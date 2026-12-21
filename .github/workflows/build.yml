@@ -105,11 +105,11 @@ jobs:
           - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:8edd3f0ab674fb7fdb51c5b3a73d3677ceaaa3cb }
           - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:2ab6feca1a7a72cbec44e4a25287d8593eb37cef }
           - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:ca3ef72a8f8ca513a52460ae9e7d7267ba9ad225, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
-          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:0c80f4851759069546d227658a0bcba34a8895d8, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
+          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:106272c776963ef2b8ebc9685d489432f6b32a4d, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3551bfe16af915d8dea1f86f8ebdd1f1e09be170 }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:41e026035b64ca45eb7ef7c443a1c882ea0700fb }
           - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:9301a34d95f97105d40cf2f3282274277410cf18 }
-          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:deae15f288a380b89498405c77a554d99e325fe7 }
+          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:fe1203ed41d61b69ab3abf2f13a722c7746c6298 }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
           - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:fac86c57d9bf7a6ec4f546687be173db133785ed }
           - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:67c1c1036c13619a6383f74ce1edcc39ceddec2e }
