@@ -105,13 +105,13 @@ jobs:
           - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:8edd3f0ab674fb7fdb51c5b3a73d3677ceaaa3cb }
           - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:22f12917331d5c8c0672ff8eb594ec8b340f59c3 }
           - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:4b9a1dbd407fc656b5aca7d6a94c5fa686b44e7a, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
-          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:8884ac8b5b4a7707bfa1c045930f826aa8847917, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
+          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:bcafd55fa1a0bf3ef040075a4bb3feec320ac5f0, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3551bfe16af915d8dea1f86f8ebdd1f1e09be170 }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:d2a3a48d3cc013cef4378224245befb78d608c62 }
           - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:dc1861b77865bb11957bd70d84e279ee1f83baa6 }
           - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:5d45410054e53c8b660eba0b0fac9e0f0043fa8a }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
-          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:0da11296413dd0e3c936b7eb332d35ea19cce945 }
+          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:c3b245536cd8b039e96121e4422b27f1cbbd39c3 }
           - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:4054f9c1449aa2fc5d87be362263ac383cb75c26 }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:1334d504592bfde9850a06f381ee1ef8c664823c }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:7cf8e4388ef175498606ed2a877f514d8967592e }
