@@ -46,10 +46,10 @@ index 6aafee430..caca0f309 100644
      "detail.nrDetail" => detail.nr_detail, "Detail", Detail, 0, 100, 50, 1, 0, Plain;
      "detail.nrContrast" => detail.nr_contrast, "Contrast", Detail, 0, 100, 0, 1, 0, Plain;
 diff --git a/crates/develop/src/settings.rs b/crates/develop/src/settings.rs
-index 909417563..f634c90b2 100644
+index 2ba55b6a5..0773bb51b 100644
 --- a/crates/develop/src/settings.rs
 +++ b/crates/develop/src/settings.rs
-@@ -719,6 +719,10 @@ pub struct Light {
+@@ -724,6 +724,10 @@ pub struct Light {
      pub shadows: f64,
      pub whites: f64,
      pub blacks: f64,
@@ -60,7 +60,7 @@ index 909417563..f634c90b2 100644
  }
  
  #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-@@ -1017,12 +1021,39 @@ impl ChannelMixer {
+@@ -1022,12 +1026,39 @@ impl ChannelMixer {
      }
  }
  
@@ -101,7 +101,7 @@ index 909417563..f634c90b2 100644
  }
  
  #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-@@ -1080,6 +1111,9 @@ pub struct Detail {
+@@ -1085,6 +1116,9 @@ pub struct Detail {
      pub nr_color: f64,
      pub nr_color_detail: f64,
      pub nr_color_smoothness: f64,
@@ -111,7 +111,7 @@ index 909417563..f634c90b2 100644
      /// Replace single outlier photosites (noise spikes far above all their same-colour neighbours) in the
      /// raw mosaic before demosaicing, so they do not become coloured dots (#1345). On for newly imported
      /// raws ([`crate::DevelopSettings::for_raw`]); off for edits saved before it existed, so they look the
-@@ -1104,6 +1138,7 @@ impl Default for Detail {
+@@ -1109,6 +1143,7 @@ impl Default for Detail {
              nr_color: 0.0,
              nr_color_detail: 50.0,
              nr_color_smoothness: 50.0,
@@ -119,7 +119,7 @@ index 909417563..f634c90b2 100644
              nr_outliers: false,
          }
      }
-@@ -1437,6 +1472,23 @@ pub struct LocalAdjustments {
+@@ -1442,6 +1477,23 @@ pub struct LocalAdjustments {
      pub color_sat: f64,
      /// Local vignette/grain are not in Lightroom; we keep the struct extensible.
      pub amount: f64,
@@ -143,7 +143,7 @@ index 909417563..f634c90b2 100644
  }
  
  impl Default for LocalAdjustments {
-@@ -1467,6 +1519,11 @@ impl Default for LocalAdjustments {
+@@ -1472,6 +1524,11 @@ impl Default for LocalAdjustments {
              color_hue: 0.0,
              color_sat: 0.0,
              amount: 100.0,
@@ -1075,7 +1075,7 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index 00c715e39..fe4e0549a 100644
+index 9c003e55a..d3dc61e01 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -27,6 +27,7 @@ pub mod camera_profiles;
@@ -1769,10 +1769,10 @@ index 000000000..d7c374587
 +    }
 +}
 diff --git a/crates/pipeline/src/finish.rs b/crates/pipeline/src/finish.rs
-index e232dd658..eeb1d111d 100644
+index f64acd32b..125ae9fbc 100644
 --- a/crates/pipeline/src/finish.rs
 +++ b/crates/pipeline/src/finish.rs
-@@ -389,6 +389,8 @@ pub struct FinishParams {
+@@ -410,6 +410,8 @@ pub struct FinishParams {
      /// Peak linear output relative to SDR white: 1 for SDR renders; `2^max_ev` for an HDR render
      /// ([`OutputDepth::F32Hdr`] with HDR on), which keeps values above 1 instead of clipping them.
      pub peak: f32,
@@ -1781,15 +1781,15 @@ index e232dd658..eeb1d111d 100644
  }
  
  pub struct FinishParamsInput<'a> {
-@@ -444,6 +446,7 @@ impl FinishParams {
-         let profile_rgb = s.process.process() >= Process::V23 && info.raw && info.camera_tone.is_some() && info.camera_tone_rgb;
+@@ -467,6 +469,7 @@ impl FinishParams {
+         let rgb_tone = profile_rgb || crate::default_tone::for_source(s, info).is_some();
          FinishParams {
              peak,
 +            film: if proraw_film_free(s, info) { (s.light.film_response / 100.0).clamp(0.0, 1.0) as f32 } else { 0.0 },
+             chroma_bound: (s.process.process() >= Process::V28 && !rgb_tone && tone.chroma_lut().iter().any(|&k| k != 1.0))
+                 .then(|| ChromaBound::new(&tone)),
              // the channel mixer and the calibration primaries, composed (each only when its section is on)
-             calib: crate::colorops::scene_colour_matrix(s),
-             shadow_tint: if calibration { (s.calibration.shadows_tint / 100.0) as f32 } else { 0.0 },
-@@ -856,6 +859,8 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
+@@ -881,6 +884,8 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
      });
      let FinishParams { light, curves, vig, to_out, out_luma, .. } = fp;
      let terms: Vec<[f32; MASK_TERMS]> = p.masks.iter().map(|m| mask_terms(&m.adjust)).collect();
@@ -1798,9 +1798,9 @@ index e232dd658..eeb1d111d 100644
      let [vx, vy, vw, vh] = fp.view;
      let (vx_u, vy_u) = (vx.round() as usize, vy.round() as usize);
      // the vignette belongs to the whole output frame, not to the window being drawn
-@@ -906,6 +911,10 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
+@@ -931,6 +936,10 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
                  Some(map) => proraw_tone(map, fp.lr_hs.as_ref(), c, base),
-                 None => luminance_tone(&fp.tone, c, peak, fp.rgb_tone),
+                 None => luminance_tone(fp, c),
              };
 +            // CraftOffice: Film Response, the film-like tone map mixed in
 +            if fp.film > 0.0 {
@@ -1809,7 +1809,7 @@ index e232dd658..eeb1d111d 100644
  
              // --- process V4: calibrated Contrast, Blacks (ProPhoto with the sRGB transfer)
              if !GLOBAL_ONLY {
-@@ -948,6 +957,11 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
+@@ -973,6 +982,11 @@ fn finish_pixels<const GLOBAL_ONLY: bool, T: Copy + Default + Send>(
                  let lab = lightcraft_color::perceptual::oklab_from_2020(d);
                  d = lightcraft_color::perceptual::oklab_to_2020([lab[0], lab[1] + dir[0] * 0.08 * amt, lab[2] + dir[1] * 0.08 * amt]);
              }
@@ -1821,8 +1821,8 @@ index e232dd658..eeb1d111d 100644
  
              // --- vignette (display linear, post-crop)
              if let (Some(v), Some(f)) = (vig, &vig_fall) {
-@@ -1219,6 +1233,11 @@ fn adjust_scene_pixel(p: &Prepared, fp: &FinishParams, index: usize, raw: [f32;
-     (color, log_luminance)
+@@ -1328,6 +1342,11 @@ fn chroma_envelope(knots: &[f32], fit: f32, x: f32, p: f32, rise: f32, fall: f32
+     q
  }
  
 +/// CraftOffice: Film Response is offered on the normal tone map's path, not on Apple ProRAW's own one.
@@ -1831,8 +1831,8 @@ index e232dd658..eeb1d111d 100644
 +}
 +
  /// The tone map on luminance, with the curve's chroma scale and desaturation above `peak`.
- fn luminance_tone(tone: &ToneMap, c: [f32; 3], peak: f32, rgb: bool) -> [f32; 3] {
-     let yl = luminance_2020(c);
+ fn luminance_tone(fp: &FinishParams, c: [f32; 3]) -> [f32; 3] {
+     let (tone, peak) = (&fp.tone, fp.peak);
 diff --git a/crates/pipeline/src/halation.rs b/crates/pipeline/src/halation.rs
 new file mode 100644
 index 000000000..6a8795363
