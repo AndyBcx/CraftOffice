@@ -112,7 +112,7 @@ jobs:
           - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:db37923ad9d872ca2381e5d6cb4ab34a215dcbdd }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
           - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:fac86c57d9bf7a6ec4f546687be173db133785ed }
-          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:606e4eace8f907c3aefd182f5e0895e3081a6368 }
+          - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:4054f9c1449aa2fc5d87be362263ac383cb75c26 }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:1334d504592bfde9850a06f381ee1ef8c664823c }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:ee61e9a9b9c68467184335bc9687305bc8cda167 }
           - { app: cadcraft,       src: rebase:7526dc62c14e71b3c8d46e73bbf1fa29ef506af1:77c3a2e4a4b345b09bd67947eea5df1c2afecbb0 }
