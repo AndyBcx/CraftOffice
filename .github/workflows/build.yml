@@ -108,7 +108,7 @@ jobs:
           - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:bcafd55fa1a0bf3ef040075a4bb3feec320ac5f0, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3551bfe16af915d8dea1f86f8ebdd1f1e09be170 }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:d2a3a48d3cc013cef4378224245befb78d608c62 }
-          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:dc1861b77865bb11957bd70d84e279ee1f83baa6 }
+          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:42d19bb6c766887d457363af4be8717578d070a0 }
           - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:3ba35051e1e3b3f0bc9a39315b9ad7c1eb434995 }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
           - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:c3b245536cd8b039e96121e4422b27f1cbbd39c3 }
