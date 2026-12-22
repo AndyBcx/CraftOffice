@@ -1075,7 +1075,7 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index f1dff025f..1081e4262 100644
+index e0617858d..742f3d536 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -27,6 +27,7 @@ pub mod camera_profiles;
@@ -6651,7 +6651,7 @@ index bc5d4fa42..53625d348 100644
          // browser build can't read a catalog at all, whatever picker its host offers (#3655)
          "file.importLightroom" => !cfg!(target_arch = "wasm32") && (app.services.pick_lightroom_catalog.is_some() || app.services.picker.is_some()),
 diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
-index f1b606077..dc22778f1 100644
+index 0a666f787..b9977a89e 100644
 --- a/crates/ui-egui/src/menus/menubar.rs
 +++ b/crates/ui-egui/src/menus/menubar.rs
 @@ -173,6 +173,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
@@ -6751,7 +6751,7 @@ index fd501a7aa..d4c43cf36 100644
      ("file.restoreLibrary", "Restore Library from Backup…", None, "File"),
      ("photo.locate", "Locate Missing File…", None, ""),
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
-index 2c02bc202..63bcc8744 100644
+index 69833fbd1..d1e360d11 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
 +++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
 @@ -64,6 +64,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
@@ -6800,10 +6800,10 @@ index 2c02bc202..63bcc8744 100644
              let hit = Rect::from_min_max(pos2(cr.left(), cr.top().max(edge.bottom())), cr.max);
              let resp = ui.interact(hit, egui::Id::unique(("film", id.0)), Sense::click_and_drag());
 +            film_focus |= resp.has_focus();
-             let failure = app.renderer.thumb(*id).is_none().then(|| app.renderer.thumb_failure(*id)).flatten();
-             let state = app.session.selection.state_of(*id);
-             let selected = state != lightcraft_engine::SelectionState::NotSelected;
-@@ -245,6 +256,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+             let img_area = Rect::from_min_max(cr.min + vec2(10.0, 22.0), cr.max - vec2(10.0, 8.0));
+             // at least the usual size; a taller strip draws its thumbnails bigger, so it asks for a picture that big
+             let px = ((256.0 * ppp.min(2.0) / 2.0) as usize * 2).max(crate::panels::grid::thumb_px(img_area.width().max(img_area.height()), ppp));
+@@ -250,6 +261,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
                  badge = crate::thumb::overlay(app, ui, &overlay);
              }
              if resp.clicked() {
@@ -6811,7 +6811,7 @@ index 2c02bc202..63bcc8744 100644
                  let m = ui.input(|i| i.modifiers);
                  let compare = app.ui.view == crate::state::ViewMode::Compare;
                  let r = if compare && !m.command && !m.shift {
-@@ -284,6 +296,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -289,6 +301,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
              });
          }
      });
@@ -7001,7 +7001,7 @@ index cbd56b7e9..c6a1e926c 100644
              ui.label(
                  egui::RichText::new(crate::i18n::tr("Paint over a distraction on the photo to remove it.")).color(Tokens::get(ui.ctx()).text_dim),
 diff --git a/crates/ui-egui/src/shortcuts.rs b/crates/ui-egui/src/shortcuts.rs
-index 48391b47a..5a167a9bf 100644
+index bfbd4e9d2..d71e49565 100644
 --- a/crates/ui-egui/src/shortcuts.rs
 +++ b/crates/ui-egui/src/shortcuts.rs
 @@ -695,6 +695,10 @@ fn keyboard_owned(app: &LightcraftApp, ctx: &egui::Context) -> bool {
@@ -7041,7 +7041,7 @@ index 48391b47a..5a167a9bf 100644
          // the mouse's Back / Forward buttons always run Previous / Next Photo, one step per press in the
          // order pressed (issue #3303); not while a button is down (a slider, handle or pan drag would go
          // on with the next photo) or `side_buttons_ignored`
-@@ -1264,6 +1280,13 @@ fn says_refusal(id: &str) -> bool {
+@@ -1266,6 +1282,13 @@ fn says_refusal(id: &str) -> bool {
  
  /// Run a fixed alias (a second key for a command).
  fn fire_alias(app: &mut LightcraftApp, ctx: &egui::Context, id: &str, params: serde_json::Value) {
@@ -7055,7 +7055,7 @@ index 48391b47a..5a167a9bf 100644
      // a slideshow: Space pauses / resumes
      if id == "view.zoomToggle" && app.ui.slideshow.is_some() {
          if let Ok(v) = app.run("slideshow.togglePause", json!({})) {
-@@ -1422,6 +1445,8 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+@@ -1416,6 +1439,8 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
          if let Some(id) = edge {
              let _ = app.run("library.select", json!({"ids": [id.0], "active": id.0}));
          }
@@ -7064,7 +7064,7 @@ index 48391b47a..5a167a9bf 100644
      } else if let Some(step) = f.strip_prefix("grid:extend:") {
          extend_selection(app, step.parse::<i64>().unwrap_or(0));
      } else if compare::culling(app)
-@@ -1437,6 +1462,56 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
+@@ -1431,6 +1456,56 @@ fn fire_grid_key(app: &mut LightcraftApp, ctx: &egui::Context, f: &str) -> bool
      true
  }
  
