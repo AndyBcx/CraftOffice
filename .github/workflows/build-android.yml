@@ -186,6 +186,11 @@ jobs:
           keytool -genkeypair -keystore /tmp/co.keystore -storepass android -keypass android -alias craftoffice \
             -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=CraftOffice" > /dev/null
           cargo apk build --release --lib
+          # the APK carries only this library: it must not need the NDK's shared libc++ (Hunspell's
+          # C++ is linked in statically), or the app would not start on the phone
+          SO=$(find target -path "*aarch64-linux-android/release/libphotocalendar.so" | head -1)
+          "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d "$SO" | grep NEEDED
+          if "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -d "$SO" | grep -q "c++_shared"; then echo "libc++_shared.so needed: not in the APK"; exit 1; fi
           mkdir -p ../out
           cp target/release/apk/photocalendar.apk ../out/CraftOffice-PhotoCalendar.apk
           ls -la ../out
