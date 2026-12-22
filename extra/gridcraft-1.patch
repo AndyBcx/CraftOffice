@@ -1,22 +1,8 @@
-diff --git a/Cargo.toml b/Cargo.toml
-index a34102a8..f4d09c47 100644
---- a/Cargo.toml
-+++ b/Cargo.toml
-@@ -141,6 +141,9 @@ debug = 0
- 
- # Keep the complete egui family and native event bridge on reviewed fork commits.
- [patch.crates-io]
-+# CraftOffice: craft-pdf's content streams need craft-libs' own hayro-syntax (vendor/), as in
-+# pdfcraft and wordcraft; without it the Windows build (printing) fails on TypedIter::committed.
-+hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "d525cf04982a102cd219b437c96f4823b831d436", version = "=0.7.2" }
- ecolor = { path = "/home/claude/egui-hook-2bb73d8a200c75634e547460124e6ed1b280547f/crates/ecolor" }
- emath = { path = "/home/claude/egui-hook-2bb73d8a200c75634e547460124e6ed1b280547f/crates/emath" }
- epaint = { path = "/home/claude/egui-hook-2bb73d8a200c75634e547460124e6ed1b280547f/crates/epaint" }
 diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
-index ca962c9f..a279d017 100644
+index d92bc419..9121f123 100644
 --- a/crates/engine/src/cmd/file.rs
 +++ b/crates/engine/src/cmd/file.rs
-@@ -93,10 +93,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
+@@ -110,10 +110,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
      } else {
          std::path::Path::new(&name).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("Book").to_string()
      };
@@ -338,7 +324,7 @@ index 30224115..bd796cd1 100644
      })
  }
 diff --git a/crates/xlsx/src/lib.rs b/crates/xlsx/src/lib.rs
-index e6b498be..e4258a00 100644
+index b9bde82f..548ae4aa 100644
 --- a/crates/xlsx/src/lib.rs
 +++ b/crates/xlsx/src/lib.rs
 @@ -50,7 +50,7 @@ mod tests;
