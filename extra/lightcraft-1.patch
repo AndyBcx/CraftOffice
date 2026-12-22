@@ -1,8 +1,8 @@
 diff --git a/apps/lightcraft/src/main.rs b/apps/lightcraft/src/main.rs
-index 2867fbedb..0bc925a02 100644
+index f182a5877..c91c8fdf6 100644
 --- a/apps/lightcraft/src/main.rs
 +++ b/apps/lightcraft/src/main.rs
-@@ -740,7 +740,9 @@ fn main() -> eframe::Result {
+@@ -747,7 +747,9 @@ fn main() -> eframe::Result {
                      app.ui = ui;
                  }
                  // Nightly uses the Launcher for updates. On Stable the flag overrides the loaded preference for this run.
@@ -46,7 +46,7 @@ index 6aafee430..caca0f309 100644
      "detail.nrDetail" => detail.nr_detail, "Detail", Detail, 0, 100, 50, 1, 0, Plain;
      "detail.nrContrast" => detail.nr_contrast, "Contrast", Detail, 0, 100, 0, 1, 0, Plain;
 diff --git a/crates/develop/src/settings.rs b/crates/develop/src/settings.rs
-index 2ba55b6a5..0773bb51b 100644
+index 910332100..ebce3e08c 100644
 --- a/crates/develop/src/settings.rs
 +++ b/crates/develop/src/settings.rs
 @@ -724,6 +724,10 @@ pub struct Light {
@@ -119,7 +119,7 @@ index 2ba55b6a5..0773bb51b 100644
              nr_outliers: false,
          }
      }
-@@ -1442,6 +1477,23 @@ pub struct LocalAdjustments {
+@@ -1500,6 +1535,23 @@ pub struct LocalAdjustments {
      pub color_sat: f64,
      /// Local vignette/grain are not in Lightroom; we keep the struct extensible.
      pub amount: f64,
@@ -143,7 +143,7 @@ index 2ba55b6a5..0773bb51b 100644
  }
  
  impl Default for LocalAdjustments {
-@@ -1472,6 +1524,11 @@ impl Default for LocalAdjustments {
+@@ -1530,6 +1582,11 @@ impl Default for LocalAdjustments {
              color_hue: 0.0,
              color_sat: 0.0,
              amount: 100.0,
@@ -1075,10 +1075,10 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index e0617858d..742f3d536 100644
+index e382d7c75..7b47045a6 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
-@@ -27,6 +27,7 @@ pub mod camera_profiles;
+@@ -28,6 +28,7 @@ pub mod camera_profiles;
  pub mod cloud_files;
  pub mod cmd;
  pub mod config;
@@ -1086,7 +1086,7 @@ index e0617858d..742f3d536 100644
  pub mod contact_sheet;
  pub mod crop_suggest;
  pub mod crs;
-@@ -53,6 +54,8 @@ mod focus_scan;
+@@ -54,6 +55,8 @@ mod focus_scan;
  pub mod fonts;
  pub mod guard;
  pub mod import;
@@ -1143,13 +1143,13 @@ index 634f161d3..cdb6fe8d2 100644
      let mut interim = 0;
      let (status, headers) = loop {
 diff --git a/crates/gpu/src/lib.rs b/crates/gpu/src/lib.rs
-index 03822b2a6..3356c2ae5 100644
+index 3821b6cce..e6490a7b9 100644
 --- a/crates/gpu/src/lib.rs
 +++ b/crates/gpu/src/lib.rs
-@@ -864,6 +864,10 @@ fn run(
-         if s.spots.iter().any(|sp| sp.mode == lightcraft_develop::SpotMode::Fill) {
+@@ -860,6 +860,10 @@ fn run(
              return Err(Fallback::NotTried);
          }
+         let s = &*lightcraft_pipeline::settings_for(s, req);
 +        // CraftOffice: Film Response and Background Fill have no GPU kernel: the CPU renders the photo
 +        if lightcraft_pipeline::craft_finish_needs_cpu(s) {
 +            return Err(Fallback::NotTried);
@@ -6174,7 +6174,7 @@ index d82426d52..7d490c247 100644
      }
  }
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index ff7a49473..1ceb209c3 100644
+index 9252d453f..ecab06ce6 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
 @@ -913,6 +913,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
@@ -6605,7 +6605,7 @@ index 000000000..8cf1e9d42
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index c6fb62637..ed6df4219 100644
+index 2e423fe96..31ca93b8e 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -57,6 +57,9 @@ pub mod startup;
@@ -6625,8 +6625,8 @@ index c6fb62637..ed6df4219 100644
 +// CraftOffice: the app gives File › Print… its printers
 +pub use services::{PrintJob, PrinterInfo};
  pub use services::{
-     CheckEditorFn, HostAction, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, RevealManyFn, Revealed, SaveFile,
-     ScreenProfileFn, Services, SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
+     CheckEditorFn, HostAction, KeepAwakeFn, OpenAllWithFn, OpenUrlFn, OpenWithFn, PickFiles, PickFolder, PngEncode, RevealFn, RevealManyFn, Revealed,
+     SaveFile, ScreenProfileFn, Services, SharedWrite, SystemReduceMotionFn, SystemThemeFn, WriteFn,
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
 index bc5d4fa42..53625d348 100644
 --- a/crates/ui-egui/src/menus.rs
@@ -6681,7 +6681,7 @@ index 0a666f787..b9977a89e 100644
      ("View", "Loupe Overlay", &["view.infoOverlay", "view.viewOptions", "view.focusPoint", "view.zoomToFocus", "view.faceBoxes", "---", "*"]),
      (
 diff --git a/crates/ui-egui/src/menus/run.rs b/crates/ui-egui/src/menus/run.rs
-index df10d0cb4..eeabd091a 100644
+index f96240285..849a11e9d 100644
 --- a/crates/ui-egui/src/menus/run.rs
 +++ b/crates/ui-egui/src/menus/run.rs
 @@ -513,6 +513,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
@@ -6696,7 +6696,7 @@ index df10d0cb4..eeabd091a 100644
      if matches!(id, "develop.negative" | "develop.negativeRoll")
          && let Some(r) = crate::negative_task::command(app, id, p)
      {
-@@ -2032,6 +2037,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
+@@ -2033,6 +2038,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
              app.ui.dialog = Some(Dialog::ContactSheet { options: lightcraft_engine::contact_sheet::Options::default() });
              Ok(Value::Null)
          }
@@ -6751,10 +6751,10 @@ index fd501a7aa..d4c43cf36 100644
      ("file.restoreLibrary", "Restore Library from Backup…", None, "File"),
      ("photo.locate", "Locate Missing File…", None, ""),
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
-index 69833fbd1..d1e360d11 100644
+index c5f2b2037..d47d9a892 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
 +++ b/crates/ui-egui/src/panels/detail/filmstrip.rs
-@@ -64,6 +64,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -74,6 +74,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
      ui.painter().rect_filled(r, 0.0, t.canvas);
      // The top edge is a theme divider, like the other panel edges (#5595).
      ui.painter().line_segment([r.left_top(), r.right_top()], Stroke::new(1.0, t.divider));
@@ -6762,7 +6762,7 @@ index 69833fbd1..d1e360d11 100644
      // its top edge resizes it, as in Lightroom: drag up for bigger thumbnails, double-click for the usual
      // height (issue #4110). The height is kept with the window layout.
      let edge = Rect::from_min_size(r.min, vec2(r.width(), 6.0));
-@@ -117,13 +118,22 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -127,13 +128,22 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
          empty.add(egui::Label::new(egui::RichText::new(why).font(Tokens::role(ui, TypeRole::Body)).color(t.text_dim)).selectable(false));
          return;
      }
@@ -6786,7 +6786,7 @@ index 69833fbd1..d1e360d11 100644
          != crate::panels::grid::Follow::Stay;
      // a wheel notch scrolls a third of its width; see `grid::wheel_step`
      register(ui, "filmstrip", child.max_rect());
-@@ -150,7 +160,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -160,7 +170,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
          // a pointer over a cell wins over the keyboard focus of another (whichever comes first)
          let mut pointer = false;
          let cell = |i: usize| Rect::from_min_size(pos2(area.left() + i as f32 * cell_w, area.top()), vec2(cell_w, area.height()));
@@ -6795,7 +6795,7 @@ index 69833fbd1..d1e360d11 100644
              let left = i as f32 * cell_w;
              if left < vp.left() || left + cell_w > vp.right() {
                  ui.scroll_to_rect(cell(i), Some(egui::Align::Center));
-@@ -164,6 +174,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -174,6 +184,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
              // the cells begin under the grip's lowest points, which stay the grip's
              let hit = Rect::from_min_max(pos2(cr.left(), cr.top().max(edge.bottom())), cr.max);
              let resp = ui.interact(hit, egui::Id::unique(("film", id.0)), Sense::click_and_drag());
@@ -6803,7 +6803,7 @@ index 69833fbd1..d1e360d11 100644
              let img_area = Rect::from_min_max(cr.min + vec2(10.0, 22.0), cr.max - vec2(10.0, 8.0));
              // at least the usual size; a taller strip draws its thumbnails bigger, so it asks for a picture that big
              let px = ((256.0 * ppp.min(2.0) / 2.0) as usize * 2).max(crate::panels::grid::thumb_px(img_area.width().max(img_area.height()), ppp));
-@@ -250,6 +261,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -254,6 +265,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
                  badge = crate::thumb::overlay(app, ui, &overlay);
              }
              if resp.clicked() {
@@ -6811,14 +6811,14 @@ index 69833fbd1..d1e360d11 100644
                  let m = ui.input(|i| i.modifiers);
                  let compare = app.ui.view == crate::state::ViewMode::Compare;
                  let r = if compare && !m.command && !m.shift {
-@@ -289,6 +301,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
+@@ -293,6 +305,7 @@ pub(crate) fn filmstrip(app: &mut LightcraftApp, ui: &mut egui::Ui, r: Rect, vie
              });
          }
      });
 +    crate::shortcuts::set_film_focus(ui.ctx(), film_focus);
  }
  
- /// The filmstrip's top edge to a screen reader: a splitter named "Filmstrip height" whose value is the strip's
+ /// Gap between a filmstrip picture and its selection ring (points).
 diff --git a/crates/ui-egui/src/panels/edit.rs b/crates/ui-egui/src/panels/edit.rs
 index 4d9ab535f..b5c56c04a 100644
 --- a/crates/ui-egui/src/panels/edit.rs
@@ -6858,10 +6858,10 @@ index 4d9ab535f..b5c56c04a 100644
          sub_title(ui, crate::i18n::tr("AI Denoise"));
          // AI Denoise: how much of the photo's cleaned picture to mix in (raw files only), and what that picture is doing
 diff --git a/crates/ui-egui/src/panels/masking.rs b/crates/ui-egui/src/panels/masking.rs
-index 16d1815df..7b5c83cf9 100644
+index cd175b451..60ee4b74c 100644
 --- a/crates/ui-egui/src/panels/masking.rs
 +++ b/crates/ui-egui/src/panels/masking.rs
-@@ -297,6 +297,14 @@ fn create_mask(app: &mut LightcraftApp, ctx: &egui::Context, kind: &str, by_key:
+@@ -298,6 +298,14 @@ fn create_mask(app: &mut LightcraftApp, ctx: &egui::Context, kind: &str, by_key:
          "linear" | "radial" => {
              let _ = app.run(&format!("tool.{kind}"), json!({}));
          }
@@ -6876,7 +6876,7 @@ index 16d1815df..7b5c83cf9 100644
          k => {
              let _ = app.run("mask.add", json!({"kind": k}));
          }
-@@ -602,6 +610,9 @@ fn adjustments(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId, m: &ligh
+@@ -603,6 +611,9 @@ fn adjustments(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId, m: &ligh
      layout::groups(app, ui, id, m);
      divider(ui);
      lens_blur_block(app, ui, m);
@@ -6886,7 +6886,7 @@ index 16d1815df..7b5c83cf9 100644
      ui.add_space(craft::theme::Space::S32.px());
  }
  
-@@ -975,6 +986,47 @@ const LENS_BLUR: &[ControlSpec] = &[
+@@ -977,6 +988,47 @@ const LENS_BLUR: &[ControlSpec] = &[
      spec("lens_blur_transition", "Transition", 0.0, 100.0, 1.0, 0, Track::Plain),
  ];
  
@@ -6934,7 +6934,7 @@ index 16d1815df..7b5c83cf9 100644
  /// Translate fixed action labels, but never mutate or translate user-entered mask names.
  fn menu_label(source: &str) -> &str {
      crate::i18n::tr(source)
-@@ -1733,6 +1785,17 @@ fn component_row_menu(
+@@ -1736,6 +1788,17 @@ fn component_row_menu(
  
  /// Whether the SAM 3 model is missing in a build that could use it: then the download is
  /// offered (with `then` to start afterwards) instead of starting an AI mask.
@@ -6952,7 +6952,7 @@ index 16d1815df..7b5c83cf9 100644
  fn needs_model(app: &mut LightcraftApp, kind: &str, op: &str) -> bool {
      let seg = &app.session.segmenter;
      let missing = lightcraft_engine::segment::Segmenter::AVAILABLE && seg.remote_endpoint().is_none() && seg.dir.is_some() && !seg.installed();
-@@ -2254,3 +2317,14 @@ mod mask_component_actions_flow_tests;
+@@ -2257,3 +2320,14 @@ mod mask_component_actions_flow_tests;
  #[cfg(test)]
  #[path = "mask_local_consumer_flow_tests.rs"]
  mod mask_local_consumer_flow_tests;
