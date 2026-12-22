@@ -105,13 +105,13 @@ jobs:
           - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:78e06e53f0bf663cf4989550ba0e30d8d2a977a9 }
           - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:22f12917331d5c8c0672ff8eb594ec8b340f59c3 }
           - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:42c4ba9d604a92b1b369ec1b915d050145b8ea8c, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
-          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:fb83f731ace30929d6d25f17c53f8cc543bd91a2, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
+          - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:d0bea90e8296ec751b14b74b064abd3dd24c9ed9, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:54bbcbda07f9a925abf4132643c55130adb1a9aa }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:c78971b833941c316ba8db1c5ac9e892cdd3b0fa }
           - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:eb85edd2c696847def5b2f9aa5cd65dcedac9d79 }
-          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:a984867429a30896825b5ca546f31d44ba5eb117 }
+          - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:976a633d40167412d44f3e4f309b4f7db93e3af9 }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:c4e987c11c3b06e9f2d337421b6697ce7bb081d0 }
-          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:1f1ba5cebece6cc589f1c9c8b27694f94c312361 }
+          - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:4cf46f9c6d4d99119b29ee9035f36d1f397f1471 }
           - { app: soundcraft,     src: rebase:a52bbdccbe15342f44e0de1906bf71a621e7a68f:8a0c745bdea107990b51426457a1469b399b2c0b }
           - { app: anicraft,       src: rebase:d0beaf253274948b55ee9e1107749f9491bff880:1334d504592bfde9850a06f381ee1ef8c664823c }
           - { app: figcraft,       src: rebase:4acc293c2ec941ac1400837ee7e3ab51780399f8:36a8bf29bc518307726fe86912c75497ad4aadae }
