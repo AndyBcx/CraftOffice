@@ -45,6 +45,11 @@ tar xzf /tmp/co-push/bundle/patches.tar.gz -C /tmp/tr      # -> /tmp/tr/patches
    kérhet: `git apply --reject` a craft-libs azon revízióján, kézi javítás, `cargo check -p craft-proof`
    (`CRAFTOFFICE_HUNSPELL_SRC` = a hunspell forrás `src/hunspell` mappája, `HUNSPELL_REF` a
    build-linux.yml-ben), új patch.
+   **Launcher és Sketch** (a CraftOffice saját programjai, nem ArtCraft-appok): `bash /tmp/tr/sajat.sh`
+   (a repóból: `extra/kor/sajat.sh`). Csak akkor indít buildet, ha a forrásuk (`bundle/launcher-src.tar.gz`,
+   `extra/launcher.patch`, ill. a `sketch/` mappa) az utolsó fordításuk óta (`extra/kor/sajat-utolso.txt`)
+   változott; ilyenkor a txt-t a kör commitjával együtt kell feltölteni. A Sketch Androidját az andr.sh
+   indítja a web-build után.
 7. **Darkroom-tároló** (`AndyBcx/craftoffice-darkroom`), ha a lightcraft frissült és a buildjei
    sikerültek: `bash /tmp/tr/darkroom.sh` (az `artcraft-upstream` ágra az új upstream fa, `main`:
    `merge -s ours` és a rebase-elt + -1 fa, a CRAFTOFFICE.md megtartásával). A tároló upstream
