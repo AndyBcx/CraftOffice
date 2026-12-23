@@ -1,8 +1,8 @@
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 1ab8be02f1..61bba80bab 100644
+index bd0d88b366..b9d3aa4551 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -263,28 +263,6 @@ pub trait LangExt: Sized {
+@@ -264,28 +264,6 @@ pub trait LangExt: Sized {
      fn complete_menus(self) -> bool;
      /// A language by its exact code, if this build offers it.
      fn from_code(code: &str) -> Option<Lang>;
@@ -32,10 +32,10 @@ index 1ab8be02f1..61bba80bab 100644
      /// unknown, e.g. a code from a newer version) to follow the system locale. On the web, a
      /// language whose served face failed to load resolves to English.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 8553df8c26..ca9d2a254a 100644
+index d4ff53b90f..ed0f1dc2ca 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11040,3 +11040,1650 @@ breakText	Glyphs	Glifák
+@@ -11043,3 +11043,1650 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -1687,7 +1687,7 @@ index 8553df8c26..ca9d2a254a 100644
 +	{language} spelling and hyphenation need a Language pack.	A(z) {language} helyesírás-ellenőrzéséhez és elválasztásához nyelvi csomag kell.
 +	{row} swatch	{row} színminta
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..9f0842bc81 100644
+index 770fa5da80..6342609c64 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
 @@ -4662,6 +4662,8 @@ gradient-kind	Radial	Radial
@@ -1699,7 +1699,7 @@ index 770fa5da80..9f0842bc81 100644
  axis	Both	Ambele
  axis	Horizontal	Orizontal
  axis	Vertical	Vertical
-@@ -6747,3 +6749,5839 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6749,5842 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -7539,3 +7539,6 @@ index 770fa5da80..9f0842bc81 100644
 +	Plug-in Panel	Panou plug-in
 +	Plug-in Panel Event	Eveniment panou plug-in
 +	Channels	Canale
++	Overhang	Depășire
++	Reading	Citire
++	applied	Aplicat

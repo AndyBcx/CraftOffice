@@ -972,11 +972,11 @@ index 4d8c68e7..ce82c046 100644
 +unknown `group`	`group` necunoscut
 +unknown memory location (give `number`, `id` or `name`)	locație de memorie necunoscută (specificați `number`, `id` sau `name`)
 diff --git a/apps/soundcraft/src/main.rs b/apps/soundcraft/src/main.rs
-index 6c2eaf5e..00d02b7d 100644
+index 7ed96530..f7c7f653 100644
 --- a/apps/soundcraft/src/main.rs
 +++ b/apps/soundcraft/src/main.rs
-@@ -455,7 +455,8 @@ fn main() -> eframe::Result {
-                 if no_audio { None } else { Some(soundcraft_playback::Player::with_config(Arc::new(engine.session().clone()), &prefs.audio)) };
+@@ -506,7 +506,8 @@ fn main() -> eframe::Result {
+             };
              let mut app = SoundApp::new(engine, player, services());
              // Nightly is updated by ArtCraft Launcher only, never from inside the app.
 -            app.set_startup_update_check(!launch_profile::current().is_nightly());
@@ -986,10 +986,10 @@ index 6c2eaf5e..00d02b7d 100644
              app.autosave_dir = env.config_dir.as_ref().map(|d| d.join("Autosave"));
              app.leftovers = app.autosave_dir.as_deref().map(soundcraft_engine::autosave::leftovers).unwrap_or_default();
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 01f94d48..64e69bca 100644
+index 17d2284e..74430297 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -432,6 +432,8 @@ impl SoundApp {
+@@ -517,6 +517,8 @@ impl SoundApp {
          dialogs::show(self, ui);
          aaf_import::show(self, &ctx);
          updates_ui::show(self, &ctx);
@@ -997,7 +997,7 @@ index 01f94d48..64e69bca 100644
 +        crate::craftoffice_batch::show(&ctx, &self.services, &mut self.pending_drops);
          self.run_framework_dialogs(ui);
          mix_window::announce_send_pre_fader_changes(self, &ctx);
-         // The sampler's drop rects are current now, so route any captured drop in this pass.
+         // Last of the windows: a text field focused anywhere in this pass keeps the next Escape.
 diff --git a/crates/ui-egui/src/craftoffice_batch.rs b/crates/ui-egui/src/craftoffice_batch.rs
 new file mode 100644
 index 00000000..b41f2ff0
@@ -1555,7 +1555,7 @@ index 00000000..b41f2ff0
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 4153e459..de7f8578 100644
+index 1acc469d..5a48edf1 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -20,6 +20,7 @@ pub mod appearance;
@@ -1567,10 +1567,10 @@ index 4153e459..de7f8578 100644
  pub mod dialogs;
  pub mod docking;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index e4ae627f..326c9f49 100644
+index 868cfaaa..2857c76a 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -311,6 +311,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
+@@ -358,6 +358,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
                          if ui.button(crate::localization::text("Session Audio Health")).clicked() {
                              let _ = app.run("window.audio_health", json!({"value": true}));
                          }
@@ -1595,10 +1595,10 @@ index b96b7369..0fe30189 100644
      }
  }
 diff --git a/crates/ui-egui/src/panels/about.rs b/crates/ui-egui/src/panels/about.rs
-index 734ce0eb..324490ae 100644
+index 9a8bae8b..8a38b94e 100644
 --- a/crates/ui-egui/src/panels/about.rs
 +++ b/crates/ui-egui/src/panels/about.rs
-@@ -38,12 +38,12 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
+@@ -38,13 +38,13 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
                      ui.label(crate::localization::text("Dual-licensed MIT OR Apache-2.0. Made with Rust and egui."));
                      ui.hyperlink_to("getartcraft.com/apps/soundcraft", "https://getartcraft.com/apps/soundcraft");
                      ui.hyperlink_to(crate::localization::text("Join us on Discord"), "https://discord.gg/artcraft");
@@ -1608,6 +1608,7 @@ index 734ce0eb..324490ae 100644
                  }
              }
          });
+     super::escape::window(ctx, &shown, &mut open);
 -                ui.add_space(6.0);
 -                ui.label("CraftOffice edition by AndyBcx: Hungarian and Romanian interface."); // CraftOffice
 -                ui.hyperlink_to("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice");
