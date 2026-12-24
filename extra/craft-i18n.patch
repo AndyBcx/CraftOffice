@@ -1,11 +1,11 @@
 diff --git a/ATTRIBUTION.md b/ATTRIBUTION.md
-index 9588d66..4e86965 100644
+index cd1d6ec..e4e787e 100644
 --- a/ATTRIBUTION.md
 +++ b/ATTRIBUTION.md
-@@ -667,3 +667,21 @@ native-speaker review and live RTL validation. The remaining 42 rows (4 domain-s
- `locales/he/common.tsv` for `Display`, `Format`, `Letter`, and `Light`, plus 38 strings held in other
- locales' `common.tsv`) cannot be listed in an app draft file, and have likewise not been reviewed by
- an independent native speaker and await live RTL validation.
+@@ -984,3 +984,21 @@ Ten original clean-room Hebrew rows by @nocturney (AI-assisted, ChatGPT), from o
+ ## FilmCraft: Hebrew transition controls
+ 
+ Six Hebrew FilmCraft transition-control rows in `locales/he/filmcraft.tsv` were drafted by nocturney with ChatGPT assistance directly from the official English source and context in `storytold/filmcraft@f348f0f09769d7fba1c21ae7e20db03ce4260c08`, following the prior coordinated proposal in filmcraft #5062 (comment 7629793854). No third-party translation was copied. Independent native-speaker and rendered RTL review remain pending; the keys are listed in `drafts/he/filmcraft.tsv`.
 +
 +## AniCraft: Hungarian and Romanian catalogs
 +
@@ -5313,7 +5313,7 @@ index 0000000..cdeeccc
 +	{values} · {count} more	{values} · további {count}
 +	{width}x{height} (Texture Set size)	{width}x{height} (textúrakészlet mérete)
 diff --git a/locales/hu/wordcraft.tsv b/locales/hu/wordcraft.tsv
-index 7a68b10..e3e8736 100644
+index 4950c1a..4b6a6c6 100644
 --- a/locales/hu/wordcraft.tsv
 +++ b/locales/hu/wordcraft.tsv
 @@ -2604,3 +2604,348 @@
@@ -11469,7 +11469,7 @@ index 0000000..9cc341b
 +	{values} · {count} more	{values} · încă {count}
 +	{width}x{height} (Texture Set size)	{width}x{height} (mărimea setului de texturi)
 diff --git a/locales/ro/wordcraft.tsv b/locales/ro/wordcraft.tsv
-index d31d4ce..bedbd93 100644
+index da9b47a..69742b0 100644
 --- a/locales/ro/wordcraft.tsv
 +++ b/locales/ro/wordcraft.tsv
 @@ -3033,3 +3033,370 @@ preview	Title	Titlu

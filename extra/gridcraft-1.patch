@@ -18,11 +18,11 @@ index d92bc419..9121f123 100644
      if s.documents().len() == 1
          && s.active().is_some_and(|d| d.path.is_none() && !d.is_dirty() && d.undo.is_empty() && d.wb.sheets.iter().all(|sh| sh.cells.is_empty()))
 diff --git a/crates/ui-egui/src/app/editing.rs b/crates/ui-egui/src/app/editing.rs
-index 1ee6a6b3..cf409ebf 100644
+index 53124c8f..c68a2210 100644
 --- a/crates/ui-egui/src/app/editing.rs
 +++ b/crates/ui-egui/src/app/editing.rs
-@@ -184,7 +184,7 @@ impl SheetApp {
-         let text = match self.session.active().map(|d| formula_locale::canonical(&text, ed.locale, &d.wb, ed.sheet, ed.cell)) {
+@@ -194,7 +194,7 @@ impl SheetApp {
+         {
              Some(Ok(text)) => text,
              Some(Err(error)) => {
 -                self.message = Some(("GridCraft".into(), formula_locale::entry_error(&text, &error, ed.locale, self.ui.language)));

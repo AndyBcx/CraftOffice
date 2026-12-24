@@ -1,5 +1,5 @@
 diff --git a/apps/lightcraft/src/main.rs b/apps/lightcraft/src/main.rs
-index b5bdaf88b..402126955 100644
+index ad9a9ce85..3c0c9a46d 100644
 --- a/apps/lightcraft/src/main.rs
 +++ b/apps/lightcraft/src/main.rs
 @@ -770,7 +770,9 @@ fn main() -> eframe::Result {
@@ -46,10 +46,10 @@ index 6aafee430..caca0f309 100644
      "detail.nrDetail" => detail.nr_detail, "Detail", Detail, 0, 100, 50, 1, 0, Plain;
      "detail.nrContrast" => detail.nr_contrast, "Contrast", Detail, 0, 100, 0, 1, 0, Plain;
 diff --git a/crates/develop/src/settings.rs b/crates/develop/src/settings.rs
-index 4c4b509a6..814ad365b 100644
+index 27d5e8d66..61c28c29e 100644
 --- a/crates/develop/src/settings.rs
 +++ b/crates/develop/src/settings.rs
-@@ -724,6 +724,10 @@ pub struct Light {
+@@ -728,6 +728,10 @@ pub struct Light {
      pub shadows: f64,
      pub whites: f64,
      pub blacks: f64,
@@ -60,7 +60,7 @@ index 4c4b509a6..814ad365b 100644
  }
  
  #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-@@ -1033,12 +1037,39 @@ impl ChannelMixer {
+@@ -1037,12 +1041,39 @@ impl ChannelMixer {
      }
  }
  
@@ -101,7 +101,7 @@ index 4c4b509a6..814ad365b 100644
  }
  
  #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-@@ -1096,6 +1127,9 @@ pub struct Detail {
+@@ -1100,6 +1131,9 @@ pub struct Detail {
      pub nr_color: f64,
      pub nr_color_detail: f64,
      pub nr_color_smoothness: f64,
@@ -111,7 +111,7 @@ index 4c4b509a6..814ad365b 100644
      /// Replace single outlier photosites (noise spikes far above all their same-colour neighbours) in the
      /// raw mosaic before demosaicing, so they do not become coloured dots (#1345). On for newly imported
      /// raws ([`crate::DevelopSettings::for_raw`]); off for edits saved before it existed, so they look the
-@@ -1120,6 +1154,7 @@ impl Default for Detail {
+@@ -1124,6 +1158,7 @@ impl Default for Detail {
              nr_color: 0.0,
              nr_color_detail: 50.0,
              nr_color_smoothness: 50.0,
@@ -119,7 +119,7 @@ index 4c4b509a6..814ad365b 100644
              nr_outliers: false,
          }
      }
-@@ -1511,6 +1546,23 @@ pub struct LocalAdjustments {
+@@ -1515,6 +1550,23 @@ pub struct LocalAdjustments {
      pub color_sat: f64,
      /// Local vignette/grain are not in Lightroom; we keep the struct extensible.
      pub amount: f64,
@@ -143,7 +143,7 @@ index 4c4b509a6..814ad365b 100644
  }
  
  impl Default for LocalAdjustments {
-@@ -1541,6 +1593,11 @@ impl Default for LocalAdjustments {
+@@ -1545,6 +1597,11 @@ impl Default for LocalAdjustments {
              color_hue: 0.0,
              color_sat: 0.0,
              amount: 100.0,
@@ -180,7 +180,7 @@ index 65692e0ea..b9d64f20b 100644
              "export.presets",
              "Export Presets",
 diff --git a/crates/engine/src/cmd/masks.rs b/crates/engine/src/cmd/masks.rs
-index df6cb58da..642af4037 100644
+index 7ed0eea40..513648beb 100644
 --- a/crates/engine/src/cmd/masks.rs
 +++ b/crates/engine/src/cmd/masks.rs
 @@ -850,7 +850,7 @@ pub fn specs() -> Vec<CommandSpec> {
@@ -192,7 +192,7 @@ index df6cb58da..642af4037 100644
              has_active,
              |s, p| {
                  let vals = p.get("values").cloned().ok_or_else(|| bad("mask.adjust", "missing values"))?;
-@@ -1046,6 +1046,41 @@ pub fn specs() -> Vec<CommandSpec> {
+@@ -1050,6 +1050,41 @@ pub fn specs() -> Vec<CommandSpec> {
                  Ok(json!({"spots": out, "added": found.len()}))
              }
          ),
@@ -234,7 +234,7 @@ index df6cb58da..642af4037 100644
          cmd!(
              "spot.findBlemishes",
              "Find Blemishes",
-@@ -1397,6 +1432,12 @@ pub(crate) fn clamp_local(mut a: LocalAdjustments) -> LocalAdjustments {
+@@ -1401,6 +1436,12 @@ pub(crate) fn clamp_local(mut a: LocalAdjustments) -> LocalAdjustments {
      c(&mut a.color_hue, 0.0, 360.0);
      c(&mut a.color_sat, 0.0, 100.0);
      c(&mut a.amount, 0.0, 200.0);
@@ -1075,7 +1075,7 @@ index 000000000..c6401c382
 +    assert_eq!(rfc3339(std::time::UNIX_EPOCH + Duration::from_secs(1_765_152_000)), "2025-12-08T00:00:00.000Z");
 +}
 diff --git a/crates/engine/src/lib.rs b/crates/engine/src/lib.rs
-index d1efbea7f..3544d8019 100644
+index 716349e79..3c06648b2 100644
 --- a/crates/engine/src/lib.rs
 +++ b/crates/engine/src/lib.rs
 @@ -28,6 +28,7 @@ pub mod camera_profiles;
@@ -1954,7 +1954,7 @@ index 000000000..6a8795363
 +    }
 +}
 diff --git a/crates/pipeline/src/lib.rs b/crates/pipeline/src/lib.rs
-index a3bd6c76f..4af6f561f 100644
+index 8c0ef5054..7ed7dde9d 100644
 --- a/crates/pipeline/src/lib.rs
 +++ b/crates/pipeline/src/lib.rs
 @@ -48,6 +48,17 @@ pub mod grading_stage;
@@ -1975,7 +1975,7 @@ index a3bd6c76f..4af6f561f 100644
  pub mod imported;
  pub mod lens_blur;
  pub mod light_v3;
-@@ -745,7 +756,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
+@@ -743,7 +754,8 @@ pub fn plan<'a>(src: &Rgb32f, info: &SourceInfo, s: &'a DevelopSettings, req: &R
          // and the local tone mapping
          local_tone::enabled(info, s),
          // and Convert Negative
@@ -1985,7 +1985,7 @@ index a3bd6c76f..4af6f561f 100644
          src_long,
          // and the lens blur (after noise reduction, but a draft must not reuse planes without it)
          lens_blur::key(s, masks::max_masks(&frame, w, h)),
-@@ -900,7 +912,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
+@@ -894,7 +906,28 @@ pub fn black_noise(src: &Rgb32f, info: &SourceInfo, p: &Plan<'_>) -> Option<f32>
  pub fn lin_needs_cpu(s: &DevelopSettings, info: &SourceInfo) -> bool {
      let o = &s.optics;
      let defringe = s.section_enabled("optics") && (o.defringe_purple_amount > 0.0 || o.defringe_green_amount > 0.0);
@@ -2015,7 +2015,7 @@ index a3bd6c76f..4af6f561f 100644
  }
  
  /// Whether a GPU render runs the whole scene-linear stage through [`lin_cpu`]: the camera's local
-@@ -920,11 +953,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
+@@ -914,11 +947,17 @@ pub fn lin_cpu(img: &mut Rgb32f, info: &SourceInfo, p: &Plan<'_>, black: Option<
      local_tone::apply(img, info, p);
      local::white_balance_for_nr(img, info, s, p.signed_nr);
      optics::defringe(img, s, p.px_per_long / optics::DEFRINGE_REF_LONG);
@@ -2033,7 +2033,7 @@ index a3bd6c76f..4af6f561f 100644
  }
  
  /// The picture the AI Defringe model reads ([`lightcraft_denoise::defringe`], docs/ai-defringe.md): `s` rendered for
-@@ -1445,6 +1484,8 @@ mod tests_geometry;
+@@ -1441,6 +1480,8 @@ mod tests_geometry;
  #[cfg(test)]
  mod tests_grain;
  #[cfg(test)]
@@ -6180,10 +6180,10 @@ index d82426d52..7d490c247 100644
      }
  }
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 035ab45ea..77824ec2d 100644
+index dc9741d54..640b2996d 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -913,6 +913,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
+@@ -915,6 +915,7 @@ fn dialog_title(app: &LightcraftApp, dlg: &Dialog) -> String {
          Dialog::PasteSettings { .. } => "Paste Selected Settings",
          Dialog::Export { .. } => "Export",
          Dialog::ContactSheet { .. } => "Contact Sheet PDF",
@@ -6191,7 +6191,7 @@ index 035ab45ea..77824ec2d 100644
          Dialog::SlideshowExport { .. } => "Export Slideshow",
          Dialog::Print => "Print",
          Dialog::Merge { opts } => opts.title(),
-@@ -1021,6 +1022,7 @@ fn fixed_ok_label(app: &LightcraftApp, dlg: &Dialog, informational: bool) -> &'s
+@@ -1023,6 +1024,7 @@ fn fixed_ok_label(app: &LightcraftApp, dlg: &Dialog, informational: bool) -> &'s
          Dialog::Import { .. } | Dialog::Export { .. } | Dialog::SamModel { .. } => "",
          Dialog::LightroomResult { first: Some(_), .. } => "Show in Library",
          Dialog::ContactSheet { .. } => "Choose PDF…",
@@ -6199,7 +6199,7 @@ index 035ab45ea..77824ec2d 100644
          Dialog::SlideshowExport { .. } => "Export…",
          Dialog::Print if crate::dialogs::direct_print::to_printer() => "Print",
          Dialog::Print => "Print to PDF…",
-@@ -1140,6 +1142,7 @@ fn confirmed(app: &mut LightcraftApp, ctx: &egui::Context, dlg: &mut Dialog) ->
+@@ -1142,6 +1144,7 @@ fn confirmed(app: &mut LightcraftApp, ctx: &egui::Context, dlg: &mut Dialog) ->
                  Dialog::Import { .. }
                      | Dialog::Export { .. }
                      | Dialog::ContactSheet { .. }
@@ -6207,7 +6207,7 @@ index 035ab45ea..77824ec2d 100644
                      | Dialog::SlideshowExport { .. }
                      | Dialog::Print
                      | Dialog::NewAlbum { .. }
-@@ -2229,6 +2232,39 @@ fn contact_sheet_body(app: &mut LightcraftApp, ui: &mut egui::Ui, dlg: &mut Dial
+@@ -2231,6 +2234,39 @@ fn contact_sheet_body(app: &mut LightcraftApp, ui: &mut egui::Ui, dlg: &mut Dial
      ui.label(crate::i18n::tr("Choose a PDF destination after confirming. Print the PDF from your viewer."));
  }
  
@@ -6247,7 +6247,7 @@ index 035ab45ea..77824ec2d 100644
  /// "N selected photos · M pages".
  fn contact_sheet_summary(n: usize, pages: usize) -> String {
      crate::i18n::tr_format!("{n} selected photo{} · {pages} page{}", crate::i18n::plural_s(n), crate::i18n::plural_s(pages), n = n, pages = pages)
-@@ -2525,6 +2561,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2527,6 +2563,8 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
              AboutLink::new(crate::i18n::tr("LightCraft website"), crate::links::APP_PAGE),
              AboutLink::new(crate::i18n::tr("Source code on GitHub"), crate::links::GITHUB),
              AboutLink::new(crate::i18n::tr("ArtCraft — more creative apps"), crate::links::WEBSITE),
@@ -6256,7 +6256,7 @@ index 035ab45ea..77824ec2d 100644
          ])
          .built_with(crate::i18n::tr_format!(
              "MIT OR Apache-2.0. Fonts: {} (OFL). Icons: original.",
-@@ -2548,9 +2586,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
+@@ -2550,9 +2588,6 @@ pub(crate) fn show_root(app: &mut LightcraftApp, root: &mut egui::Ui, blocked: b
          }) && let Some(response) = root.ctx().read_response(element.id)
          {
              crate::widgets::register_response("button:dialogOk", element.rect, &response);
@@ -6266,7 +6266,7 @@ index 035ab45ea..77824ec2d 100644
          }
      }
      if let Some(url) = out.link {
-@@ -2613,6 +2648,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
+@@ -2615,6 +2650,7 @@ fn dialog_content(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, body_m
          Dialog::PasteSettings { .. } => paste_settings_body(app, ui, t, dlg),
          Dialog::SlideshowExport { settings } => slideshow_export_body(app, ui, settings),
          Dialog::ContactSheet { .. } => contact_sheet_body(app, ui, dlg),
@@ -6275,10 +6275,10 @@ index 035ab45ea..77824ec2d 100644
          Dialog::Merge { opts } => crate::merge::body(app, ui, opts),
          Dialog::MergeResult { summary, omitted } => crate::merge::result_body(ui, summary, omitted),
 diff --git a/crates/ui-egui/src/dialogs/confirm.rs b/crates/ui-egui/src/dialogs/confirm.rs
-index c9086fa80..95b67115a 100644
+index 3cf4891d1..d74a1fa13 100644
 --- a/crates/ui-egui/src/dialogs/confirm.rs
 +++ b/crates/ui-egui/src/dialogs/confirm.rs
-@@ -301,6 +301,7 @@ pub fn confirm_dialog(app: &mut LightcraftApp, dlg: &Dialog) -> Result<serde_jso
+@@ -309,6 +309,7 @@ pub fn confirm_dialog(app: &mut LightcraftApp, dlg: &Dialog) -> Result<serde_jso
              }),
          ),
          Dialog::ContactSheet { options } => app.run("app.contactSheet", json!(options)),
@@ -6611,7 +6611,7 @@ index 000000000..8cf1e9d42
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 2fa31f173..f3be7ec08 100644
+index 1357d1902..ecf9a433a 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -59,6 +59,9 @@ pub mod startup;
@@ -6657,7 +6657,7 @@ index f6dfaed96..329a0273b 100644
          // browser build can't read a catalog at all, whatever picker its host offers (#3655)
          "file.importLightroom" => !cfg!(target_arch = "wasm32") && (app.services.pick_lightroom_catalog.is_some() || app.services.picker.is_some()),
 diff --git a/crates/ui-egui/src/menus/menubar.rs b/crates/ui-egui/src/menus/menubar.rs
-index fb2b743ee..51ccd1c3e 100644
+index a72143632..9272c9cb7 100644
 --- a/crates/ui-egui/src/menus/menubar.rs
 +++ b/crates/ui-egui/src/menus/menubar.rs
 @@ -173,6 +173,8 @@ const LAYOUT: &[(&str, &[&str])] = &[
@@ -6687,10 +6687,10 @@ index fb2b743ee..51ccd1c3e 100644
      ("View", "Loupe Overlay", &["view.infoOverlay", "view.viewOptions", "view.focusPoint", "view.zoomToFocus", "view.faceBoxes", "---", "*"]),
      (
 diff --git a/crates/ui-egui/src/menus/run.rs b/crates/ui-egui/src/menus/run.rs
-index bff845a39..3d2e989ec 100644
+index 4d195acf2..cc9c1cbfe 100644
 --- a/crates/ui-egui/src/menus/run.rs
 +++ b/crates/ui-egui/src/menus/run.rs
-@@ -514,6 +514,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
+@@ -616,6 +616,11 @@ pub fn run_ui_command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Re
      if id == "develop.autoFix" {
          return Some(crate::auto_settings::command(app, p, true));
      }
@@ -6702,7 +6702,7 @@ index bff845a39..3d2e989ec 100644
      if matches!(id, "develop.negative" | "develop.negativeRoll")
          && let Some(r) = crate::negative_task::command(app, id, p)
      {
-@@ -2062,6 +2067,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
+@@ -2183,6 +2188,27 @@ fn ui_commands_9(app: &mut LightcraftApp, _ctx: &egui::Context, id: &str, p: &Va
              app.ui.dialog = Some(Dialog::ContactSheet { options: lightcraft_engine::contact_sheet::Options::default() });
              Ok(Value::Null)
          }
@@ -6731,10 +6731,10 @@ index bff845a39..3d2e989ec 100644
              app.ui.print = Default::default();
              app.ui.dialog = Some(Dialog::Print);
 diff --git a/crates/ui-egui/src/menus/ui_commands.rs b/crates/ui-egui/src/menus/ui_commands.rs
-index 4ca01de22..a4b602fea 100644
+index 42bfe6408..58f76b9e9 100644
 --- a/crates/ui-egui/src/menus/ui_commands.rs
 +++ b/crates/ui-egui/src/menus/ui_commands.rs
-@@ -291,6 +291,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -293,6 +293,8 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      ("app.print", "Print to PDF", None, ""),
      ("dialog.contactSheet", "Contact Sheet PDF…", None, "File"),
      ("app.contactSheet", "Export Contact Sheet PDF", None, ""),
@@ -6743,7 +6743,7 @@ index 4ca01de22..a4b602fea 100644
      ("photo.editInPhotoCraft", "Edit in PhotoCraft", Some("Cmd+Shift+E"), "Photo>Edit In"),
      ("photo.editInExternal", "Edit in Other Editor", Some("Cmd+Alt+E"), "Photo>Edit In"),
      // {ids?, app?}: the original files themselves (a raw stays a raw: no render, no copy), opened
-@@ -310,6 +312,12 @@ pub const UI_COMMANDS: &[UiCommand] = &[
+@@ -312,6 +314,12 @@ pub const UI_COMMANDS: &[UiCommand] = &[
      ("file.addFromDevice", "Import from Device", None, ""),
      ("file.findMissing", "Find Missing Photos…", None, "File"),
      ("file.findMissingOnOtherDrives", "Find Missing Photos on Other Drives", None, "File"),
@@ -6755,7 +6755,7 @@ index 4ca01de22..a4b602fea 100644
 +    ("immich.check", "Check the Immich Connection", None, "File>Immich"),
      ("file.backupLibrary", "Back Up Library…", None, "File"),
      ("file.restoreLibrary", "Restore Library from Backup…", None, "File"),
-     ("photo.locate", "Locate Missing File…", None, ""),
+     // {id?, path?}: the active photo unless `id` names one; asks for the file unless `path` gives it
 diff --git a/crates/ui-egui/src/panels/detail/filmstrip.rs b/crates/ui-egui/src/panels/detail/filmstrip.rs
 index c5f2b2037..d47d9a892 100644
 --- a/crates/ui-egui/src/panels/detail/filmstrip.rs
@@ -6826,10 +6826,10 @@ index c5f2b2037..d47d9a892 100644
  
  /// Gap between a filmstrip picture and its selection ring (points).
 diff --git a/crates/ui-egui/src/panels/edit.rs b/crates/ui-egui/src/panels/edit.rs
-index 7e59f01f8..62234bb75 100644
+index bd3f4a152..193c1e648 100644
 --- a/crates/ui-egui/src/panels/edit.rs
 +++ b/crates/ui-egui/src/panels/edit.rs
-@@ -444,6 +444,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -459,6 +459,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
          for c in ["light.exposure", "light.contrast", "light.highlights", "light.shadows", "light.whites", "light.blacks"] {
              light_controls::control(app, ui, d, c, true);
          }
@@ -6838,7 +6838,7 @@ index 7e59f01f8..62234bb75 100644
          ui.add_space(gap.stack);
          if d.hdr.enabled {
              let open = app.ui.flyout_open("sdrRendition");
-@@ -540,9 +542,14 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -555,9 +557,14 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
          ui.add_space(gap.section);
      });
      section(app, ui, &d, "effects", "Effects", |app, ui, d| {
@@ -6854,7 +6854,7 @@ index 7e59f01f8..62234bb75 100644
          sub_title(ui, crate::i18n::tr("Vignette"));
          if let Some(style) = vignette_style(app, ui, id, d.vignette.style) {
              let _ =
-@@ -562,6 +569,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
+@@ -577,6 +584,8 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
          for c in ["detail.sharpenAmount", "detail.sharpenRadius", "detail.sharpenDetail", "detail.sharpenMasking"] {
              control(app, ui, d, c, c == "detail.sharpenAmount" || d.detail.sharpen_amount > 0.0);
          }
@@ -6864,7 +6864,7 @@ index 7e59f01f8..62234bb75 100644
          sub_title(ui, crate::i18n::tr("AI Denoise"));
          // AI Denoise: how much of the photo's cleaned picture to mix in (raw files only), and what that picture is doing
 diff --git a/crates/ui-egui/src/panels/masking.rs b/crates/ui-egui/src/panels/masking.rs
-index e86c50c3c..6d3026b86 100644
+index 99a7550fc..b653f6ff0 100644
 --- a/crates/ui-egui/src/panels/masking.rs
 +++ b/crates/ui-egui/src/panels/masking.rs
 @@ -312,6 +312,14 @@ fn create_mask(app: &mut LightcraftApp, ctx: &egui::Context, kind: &str, by_key:
@@ -6940,7 +6940,7 @@ index e86c50c3c..6d3026b86 100644
  /// Translate fixed action labels, but never mutate or translate user-entered mask names.
  fn menu_label(source: &str) -> &str {
      crate::i18n::tr(source)
-@@ -1830,6 +1882,17 @@ fn component_row_menu(
+@@ -1834,6 +1886,17 @@ fn component_row_menu(
  
  /// Whether the SAM 3 model is missing in a build that could use it: then the download is
  /// offered (with `then` to start afterwards) instead of starting an AI mask.
@@ -6958,7 +6958,7 @@ index e86c50c3c..6d3026b86 100644
  fn needs_model(app: &mut LightcraftApp, kind: &str, op: &str) -> bool {
      let seg = &app.session.segmenter;
      let missing = lightcraft_engine::segment::Segmenter::AVAILABLE && seg.remote_endpoint().is_none() && seg.dir.is_some() && !seg.installed();
-@@ -2351,3 +2414,14 @@ mod mask_component_actions_flow_tests;
+@@ -2370,3 +2433,14 @@ mod mask_delete_all_flow_tests;
  #[cfg(test)]
  #[path = "mask_local_consumer_flow_tests.rs"]
  mod mask_local_consumer_flow_tests;

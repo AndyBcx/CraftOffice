@@ -972,24 +972,25 @@ index 4d8c68e7..ce82c046 100644
 +unknown `group`	`group` necunoscut
 +unknown memory location (give `number`, `id` or `name`)	locație de memorie necunoscută (specificați `number`, `id` sau `name`)
 diff --git a/apps/soundcraft/src/main.rs b/apps/soundcraft/src/main.rs
-index 7ed96530..f7c7f653 100644
+index 77ce9b3b..55cba62b 100644
 --- a/apps/soundcraft/src/main.rs
 +++ b/apps/soundcraft/src/main.rs
-@@ -506,7 +506,8 @@ fn main() -> eframe::Result {
-             };
-             let mut app = SoundApp::new(engine, player, services());
-             // Nightly is updated by ArtCraft Launcher only, never from inside the app.
--            app.set_startup_update_check(!launch_profile::current().is_nightly());
-+            // CraftOffice: updates come with the suite, not from ArtCraft.
-+            app.set_startup_update_check(false);
-             app.set_system_fonts(env.system_fonts());
-             app.autosave_dir = env.config_dir.as_ref().map(|d| d.join("Autosave"));
-             app.leftovers = app.autosave_dir.as_deref().map(soundcraft_engine::autosave::leftovers).unwrap_or_default();
+@@ -537,7 +537,9 @@ fn main() -> eframe::Result {
+         };
+         let mut app = SoundApp::new(engine, player, services());
+         // Nightly is updated by ArtCraft Launcher only, never from inside the app.
+-        app.set_startup_update_check(!no_update_check && !launch_profile::current().is_nightly());
++        // CraftOffice: updates come with the suite, not from ArtCraft.
++        let _ = no_update_check;
++        app.set_startup_update_check(false);
+         app.set_system_fonts(env.system_fonts());
+         app.autosave_dir = env.config_dir.as_ref().map(|d| d.join("Autosave"));
+         app.leftovers = app.autosave_dir.as_deref().map(soundcraft_engine::autosave::leftovers).unwrap_or_default();
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 17d2284e..74430297 100644
+index 55f911d2..b1ce7ad4 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -517,6 +517,8 @@ impl SoundApp {
+@@ -589,6 +589,8 @@ impl SoundApp {
          dialogs::show(self, ui);
          aaf_import::show(self, &ctx);
          updates_ui::show(self, &ctx);
@@ -1555,7 +1556,7 @@ index 00000000..b41f2ff0
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 1acc469d..5a48edf1 100644
+index 5d12d56f..ecc75b92 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -20,6 +20,7 @@ pub mod appearance;
@@ -1567,10 +1568,10 @@ index 1acc469d..5a48edf1 100644
  pub mod dialogs;
  pub mod docking;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index 868cfaaa..2857c76a 100644
+index 444797ed..91f77c67 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -358,6 +358,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
+@@ -368,6 +368,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
                          if ui.button(crate::localization::text("Session Audio Health")).clicked() {
                              let _ = app.run("window.audio_health", json!({"value": true}));
                          }
