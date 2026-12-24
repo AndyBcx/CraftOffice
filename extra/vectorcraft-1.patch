@@ -1,3 +1,15 @@
+diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
+index 5cde35f274..5dbfa6bd54 100644
+--- a/apps/vectorcraft/Cargo.toml
++++ b/apps/vectorcraft/Cargo.toml
+@@ -15,6 +15,7 @@ wgpu = ["eframe/wgpu", "dep:vectorcraft-overlay-gpu", "dep:winsafe"]
+ accessibility = ["eframe/accesskit"]
+ 
+ [dependencies]
++sys-locale = "=0.3.2"
+ vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif", "avif"] }
+ vectorcraft-ui-egui = { workspace = true }
+ vectorcraft-overlay-gpu = { workspace = true, optional = true }
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
 index bd0d88b366..b9d3aa4551 100644
 --- a/crates/ui-egui/src/i18n.rs
