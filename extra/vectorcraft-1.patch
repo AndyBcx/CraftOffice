@@ -1,5 +1,5 @@
 diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
-index 5cde35f274..5dbfa6bd54 100644
+index 059d5e83da..65c09ecc6d 100644
 --- a/apps/vectorcraft/Cargo.toml
 +++ b/apps/vectorcraft/Cargo.toml
 @@ -15,6 +15,7 @@ wgpu = ["eframe/wgpu", "dep:vectorcraft-overlay-gpu", "dep:winsafe"]
@@ -9,12 +9,12 @@ index 5cde35f274..5dbfa6bd54 100644
 +sys-locale = "=0.3.2"
  vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif", "avif"] }
  vectorcraft-ui-egui = { workspace = true }
- vectorcraft-overlay-gpu = { workspace = true, optional = true }
+ vectorcraft-format = { workspace = true }
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index bd0d88b366..b9d3aa4551 100644
+index 289dbec4d6..1c573766fd 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -264,28 +264,6 @@ pub trait LangExt: Sized {
+@@ -331,28 +331,6 @@ pub trait LangExt: Sized {
      fn complete_menus(self) -> bool;
      /// A language by its exact code, if this build offers it.
      fn from_code(code: &str) -> Option<Lang>;
@@ -44,10 +44,10 @@ index bd0d88b366..b9d3aa4551 100644
      /// unknown, e.g. a code from a newer version) to follow the system locale. On the web, a
      /// language whose served face failed to load resolves to English.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index d4ff53b90f..ed0f1dc2ca 100644
+index da10a7126a..6db2ed4926 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11043,3 +11043,1650 @@ breakText	Glyphs	Glifák
+@@ -11222,3 +11222,1652 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -1698,8 +1698,10 @@ index d4ff53b90f..ed0f1dc2ca 100644
 +	{file}: {error}	{file}: {error}
 +	{language} spelling and hyphenation need a Language pack.	A(z) {language} helyesírás-ellenőrzéséhez és elválasztásához nyelvi csomag kell.
 +	{row} swatch	{row} színminta
++@id	fontsBrowse.variable	Változó
++@id	fontPicker.formatVariable	Változó
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..6342609c64 100644
+index 770fa5da80..3992483987 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
 @@ -4662,6 +4662,8 @@ gradient-kind	Radial	Radial
@@ -1711,7 +1713,7 @@ index 770fa5da80..6342609c64 100644
  axis	Both	Ambele
  axis	Horizontal	Orizontal
  axis	Vertical	Vertical
-@@ -6747,3 +6749,5842 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6749,6022 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -7554,3 +7556,183 @@ index 770fa5da80..6342609c64 100644
 +	Overhang	Depășire
 +	Reading	Citire
 +	applied	Aplicat
++	CMYK colors print with their own values; off, they go through the color settings too.	Culorile CMYK se tipăresc cu propriile valori; dezactivat, trec și ele prin setările de culoare.
++	Composite colors are converted to it; separations separate with it when it is a CMYK profile.	Culorile compozite sunt convertite în acesta; separațiile se fac cu el atunci când este un profil CMYK.
++	Apply {style}	Aplicare {style}
++	Available to all apps	Disponibil pentru toate aplicațiile
++	Cancel the download	Anulare descărcare
++	Cancel the download of {style}	Anulare descărcare {style}
++	Couldn't save where this family should be available: {error}	Nu s-a putut salva unde trebuie să fie disponibilă această familie: {error}
++	Left in your system's fonts folder because the copies changed: {files}	Rămase în folderul de fonturi al sistemului, deoarece copiile s-au modificat: {files}
++	Couldn't copy to your system's fonts folder: {error}	Nu s-a putut copia în folderul de fonturi al sistemului: {error}
++	Not copied to your system's fonts folder: {file} is in the way	Nu a fost copiat în folderul de fonturi al sistemului: {file} este deja acolo
++	Not copied to your system's fonts folder: {file} already has the font name {name}	Nu a fost copiat în folderul de fonturi al sistemului: {file} are deja numele de font {name}
++	Couldn't download	Descărcarea nu a reușit
++	Couldn't install	Instalarea nu a reușit
++	Couldn't remove	Eliminarea nu a reușit
++	Couldn't update system fonts	Actualizarea fonturilor sistemului nu a reușit
++	Designed by {designer}	Proiectat de {designer}
++	Downloading	Se descarcă
++	Install All	Instalare toate
++	Install for All Apps	Instalare pentru toate aplicațiile
++	More Install All options	Mai multe opțiuni pentru Instalare toate
++	Install for Craft Apps Only	Instalare doar pentru aplicațiile Craft
++	Install {style}	Instalare {style}
++	Installed on this system	Instalat pe acest sistem
++	Installing	Se instalează
++	Keep in Craft apps only	Păstrare doar în aplicațiile Craft
++	Kept in Craft apps only	Păstrat doar în aplicațiile Craft
++	Languages · {n}	Limbi · {n}
++	{list} and {n} more	{list} și încă {n}
++	License	Licență
++	License text	Textul licenței
++	Loading…	Se încarcă…
++	Make available to all apps	Disponibil pentru toate aplicațiile
++	No styles	Niciun stil
++	Not curated	Neverificat
++	This family comes from a source you added ({url}). Craft doesn't review its fonts or their licenses.	Această familie provine dintr-o sursă adăugată de dvs. ({url}). Craft nu îi verifică fonturile sau licențele acestora.
++	Select a font to see its styles.	Selectați un font pentru a-i vedea stilurile.
++	Notice	Notificare
++	Only in Craft apps: {reason}	Doar în aplicațiile Craft: {reason}
++	Preview downloads this font ({size}) for this session without installing it.	Previzualizarea descarcă acest font ({size}) pentru această sesiune, fără a-l instala.
++	{what} {percent}	{what} {percent}
++	{what}…	{what}…
++	Remove All	Eliminare toate
++	Remove {style}	Eliminare {style}
++	Removing	Se elimină
++	Retry	Reîncercare
++	Show License Text	Afișare text licență
++	Show Notice	Afișare notificare
++@plural	{n} style|{n} styles	{n} stil|{n} stiluri|{n} de stiluri
++	{styles}, {size}	{styles}, {size}
++@plural	{n} style installed|{n} styles installed	{n} stil instalat|{n} stiluri instalate|{n} de stiluri instalate
++	Some styles haven't been copied to your system's fonts folder yet	Unele stiluri nu au fost încă copiate în folderul de fonturi al sistemului
++	System fonts are removed with your system's own font tools.	Fonturile sistemului se elimină cu instrumentele de fonturi ale sistemului.
++	Remove it with your system's font tools	Eliminați-l cu instrumentele de fonturi ale sistemului
++	Updating system fonts	Se actualizează fonturile sistemului
++	Upstream: {url}	Proiect original: {url}
++	Couldn't remove copies from your system's fonts folder: {error}	Nu s-au putut elimina copiile din folderul de fonturi al sistemului: {error}
++	Preview of {family} unavailable	Previzualizarea {family} nu este disponibilă
++	Unavailable	Indisponibil
++	Add a source	Adăugare sursă
++	A source you add isn't reviewed: add only indexes you trust. Every font is still checked against its index before it is used.	O sursă pe care o adăugați nu este verificată: adăugați doar indexuri în care aveți încredere. Fiecare font este totuși verificat față de indexul său înainte de a fi folosit.
++	Added. It downloads once downloads are allowed.	Adăugată. Se descarcă după ce descărcările sunt permise.
++	Allow downloads to update	Permiteți descărcările pentru actualizare
++	Changed since added	Modificată de la adăugare
++	The index at this address isn't the one first downloaded from it. Check the source before installing from it.	Indexul de la această adresă nu este cel descărcat prima dată de aici. Verificați sursa înainte de a instala din ea.
++	The source couldn't be added: {error}	Sursa nu a putut fi adăugată: {error}
++	The source couldn't be removed: {error}	Sursa nu a putut fi eliminată: {error}
++	Downloading the sources…	Se descarcă sursele…
++@plural	{n} family|{n} families	{n} familie|{n} familii|{n} de familii
++	Index address	Adresa indexului
++	Font list from {date}	Listă de fonturi din {date}
++	Remove {source}	Eliminare {source}
++	Font sources	Surse de fonturi
++	Update sources	Actualizare surse
++	All categories	Toate categoriile
++	All sources	Toate sursele
++	Allow Downloads	Permitere descărcări
++	Allow font downloads	Permiteți descărcarea fonturilor
++	Alphabet	Alfabet
++	Answer the question about downloads first.	Răspundeți mai întâi la întrebarea despre descărcări.
++	Any language	Orice limbă
++	Any script	Orice sistem de scriere
++	Apply {family}	Aplicare {family}
++	Cancel the download of {family}	Anulare descărcare {family}
++	Families	Familii
++	Clear Filters	Ștergere filtre
++	Clear Search	Ștergere căutare
++	Keep fonts in Craft apps only	Păstrare fonturi doar în aplicațiile Craft
++	Off: Install also copies fonts to your system's fonts folder, for all apps. Fonts already installed keep their own setting.	Dezactivat: Instalarea copiază fonturile și în folderul de fonturi al sistemului, pentru toate aplicațiile. Fonturile deja instalate își păstrează propria setare.
++	From each font's source, only when you install or preview a font.	Din sursa fiecărui font, doar când instalați sau previzualizați un font.
++	Downloads are off	Descărcările sunt dezactivate
++	Fonts that aren't installed show a sample once you preview them. Nothing is downloaded until you allow it.	Fonturile neinstalate afișează o mostră după ce le previzualizați. Nu se descarcă nimic până nu permiteți.
++	{what}: {error}	{what}: {error}
++	Filters are narrowing the list. Clear them to search every font.	Filtrele restrâng lista. Ștergeți-le pentru a căuta în toate fonturile.
++@plural	Filters: {n} on|Filters: {n} on	Filtre: {n} activ|Filtre: {n} active|Filtre: {n} active
++	Hide installed fonts	Ascundere fonturi instalate
++	The font indexes can't be read: {error}	Indexurile de fonturi nu pot fi citite: {error}
++	Install {family}	Instalare {family}
++	Fonts you install from Browse go here, for every Craft app.	Fonturile pe care le instalați din Răsfoire ajung aici, pentru fiecare aplicație Craft.
++	Installed from {source}	Instalat din {source}
++	The {source} family of this name is installed. Install offers to replace it.	Familia {source} cu acest nume este instalată. Instalarea oferă înlocuirea ei.
++	Every Craft app uses the fonts in the font store. System fonts are added and removed with your system's own font tools.	Fiecare aplicație Craft folosește fonturile din depozitul de fonturi. Fonturile sistemului se adaugă și se elimină cu instrumentele de fonturi ale sistemului.
++	Nothing is installed until you allow downloads.	Nu se instalează nimic până nu permiteți descărcările.
++	Can't open the font list	Lista de fonturi nu poate fi deschisă
++	The list on this computer is damaged. Your installed fonts still work.	Lista de pe acest computer este deteriorată. Fonturile instalate funcționează în continuare.
++	A newer font list couldn't be used in full, so the list in use stays.	O listă de fonturi mai nouă nu a putut fi folosită integral, așa că rămâne lista în uz.
++	A newer font list needs an app update.	O listă de fonturi mai nouă necesită o actualizare a aplicației.
++	A newer font list failed its check, so it wasn't used.	O listă de fonturi mai nouă nu a trecut verificarea, așa că nu a fost folosită.
++	The font list offered is older than the one in use, so it wasn't used.	Lista de fonturi oferită este mai veche decât cea în uz, așa că nu a fost folosită.
++	Couldn't check for a newer font list. Showing the built-in list.	Nu s-a putut verifica existența unei liste de fonturi mai noi. Se afișează lista încorporată.
++	Couldn't check for a newer font list. Showing the list from {date}.	Nu s-a putut verifica existența unei liste de fonturi mai noi. Se afișează lista din {date}.
++	Loading fonts…	Se încarcă fonturile…
++	Looking for installed fonts…	Se caută fonturile instalate…
++	More options for {family}	Mai multe opțiuni pentru {family}
++	{shown} of {total} families	{shown} din {total} familii
++	No installed fonts match	Niciun font instalat nu corespunde
++	No fonts match	Niciun font nu corespunde
++	No fonts match “{text}”	Niciun font nu corespunde cu „{text}”
++	This family comes from a source you added. Craft doesn't review it.	Această familie provine dintr-o sursă adăugată de dvs. Craft nu o verifică.
++	You're offline	Sunteți offline
++	Samples load when you reconnect.	Mostrele se încarcă atunci când vă reconectați.
++	Font previews are unavailable	Previzualizările fonturilor nu sunt disponibile
++	Can't reach the preview server {server}: {error}. Check the address in Settings → Advanced.	Serverul de previzualizare {server} nu poate fi accesat: {error}. Verificați adresa în Setări → Avansat.
++	{what} {percent} %	{what} {percent} %
++	{what}, {percent}% of {size}	{what}, {percent}% din {size}
++	Remove…	Eliminare…
++	Try {family} again	Reîncercare {family}
++	Same name installed	Același nume este instalat
++	A font installed outside the font store has this name. Remove it with your system's font tools to install this one.	Un font instalat în afara depozitului de fonturi are acest nume. Eliminați-l cu instrumentele de fonturi ale sistemului pentru a-l instala pe acesta.
++	Sample Text	Text mostră
++@id	fontsBrowse.script	Sistem de scriere
++	Browse	Răsfoire
++	Category	Categorie
++	Source	Sursă
++@id	fontsPanel.display	Afișaj
++@id	fontPicker.scriptFilter	Sistem de scriere
++@id	fontPicker.classScript	Scris de mână
++@id	fontsBrowse.variable	Variabil
++@id	fontPicker.formatVariable	Variabil
++	Search fonts	Căutare fonturi
++	Search installed fonts	Căutare fonturi instalate
++	Selected text	Textul selectat
++	Sentence	Propoziție
++	Show Details	Afișare detalii
++	Show Installed	Afișare instalate
++	{source}: {error}	{source}: {error}
++@plural	{n} font source couldn't be loaded|{n} font sources couldn't be loaded	{n} sursă de fonturi nu a putut fi încărcată|{n} surse de fonturi nu au putut fi încărcate|{n} de surse de fonturi nu au putut fi încărcate
++	Try Again	Încercați din nou
++	Try another name.	Încercați alt nume.
++	Your text	Textul dvs.
++	{family} is {size} from {source}. Your answer applies to every ArtCraft app.	{family} are {size} și provine din {source}. Răspunsul dvs. se aplică tuturor aplicațiilor ArtCraft.
++	{family} is {size} from {host}, the server of {source}, a source you added. Your answer applies to every ArtCraft app.	{family} are {size} și provine de la {host}, serverul {source}, o sursă adăugată de dvs. Răspunsul dvs. se aplică tuturor aplicațiilor ArtCraft.
++	Allow font downloads?	Permiteți descărcarea fonturilor?
++	Downloads stay allowed until you turn them off.	Descărcările rămân permise până când le dezactivați.
++	Craft Font Manager downloads {family} ({size}) from {source}, and checks every file before using it.	Craft Font Manager descarcă {family} ({size}) din {source} și verifică fiecare fișier înainte de a-l folosi.
++	Craft Font Manager downloads {family} ({size}) from {host}, the server of {source}, a source you added, and checks every file before using it.	Craft Font Manager descarcă {family} ({size}) de la {host}, serverul {source}, o sursă adăugată de dvs., și verifică fiecare fișier înainte de a-l folosi.
++	Download from {source}?	Descărcați din {source}?
++	The Craft apps only setting couldn't be applied: {error}	Setarea „doar în aplicațiile Craft” nu a putut fi aplicată: {error}
++	Download canceled.	Descărcare anulată.
++	{family} is installed.	{family} este instalat.
++	Font store	Depozit de fonturi
++	Handwriting	Scris de mână
++	Monospace	Monospațiat
++	There are no font files to remove.	Nu există fișiere de font de eliminat.
++	Not Now	Nu acum
++	Only you can make this change, with your own click or key press. An automation client can't.	Doar dvs. puteți face această modificare, cu propriul clic sau propria apăsare de tastă. Un client de automatizare nu poate.
++	{family} couldn't be removed: {error}	{family} nu a putut fi eliminat: {error}
++	Craft apps stop using this font. Documents that use it show another font in its place.	Aplicațiile Craft nu vor mai folosi acest font. Documentele care îl folosesc vor afișa alt font în locul lui.
++	Remove {family}?	Eliminați {family}?
++	{family} is already installed from {installed}. Replace it with the {source} version?	{family} este deja instalat din {installed}. Îl înlocuiți cu versiunea {source}?
++	Replace {family}?	Înlocuiți {family}?
++	{family} from {installed} is being installed. When that is done, you can replace it with the {source} version.	{family} din {installed} se instalează. După ce se termină, îl puteți înlocui cu versiunea {source}.
++	A font from {installed} is being removed. Try again when that finishes.	Un font din {installed} se elimină. Încercați din nou după ce se termină.
++	A font installed outside the font store already has the name of {family} or of one of its styles, and the font store can't replace it. To install the {source} version, first remove that font with your system's font tools.	Un font instalat în afara depozitului de fonturi are deja numele {family} sau al unuia dintre stilurile sale, iar depozitul de fonturi nu îl poate înlocui. Pentru a instala versiunea {source}, eliminați mai întâi acel font cu instrumentele de fonturi ale sistemului.
++	{family} can't be installed	{family} nu poate fi instalat
++	Sans serif	Fără serife
++	Serif	Cu serife
++	The download setting couldn't be saved: {error}	Setarea de descărcare nu a putut fi salvată: {error}
++	The fonts for {families} couldn't be updated in your system's fonts folder. Open a family to see why.	Fonturile pentru {families} nu au putut fi actualizate în folderul de fonturi al sistemului. Deschideți o familie pentru a vedea motivul.
++	Your system's fonts folder couldn't be updated: {error}	Folderul de fonturi al sistemului nu a putut fi actualizat: {error}
++	How colors outside the press's gamut are separated.	Modul în care sunt separate culorile din afara gamei tiparului.
