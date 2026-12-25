@@ -1,9 +1,9 @@
 diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
-index 132b2c81f1..0bd6e27fb9 100644
+index 5a82142856..0a084e40d0 100644
 --- a/crates/ui-egui/src/dialogs.rs
 +++ b/crates/ui-egui/src/dialogs.rs
-@@ -635,13 +635,6 @@ pub(crate) const PROMPTS: &[PromptRow] = &[
-     crate::gpu_status::answer,
+@@ -731,13 +731,6 @@ pub(crate) const PROMPTS: &[PromptRow] = &[
+     crate::perf_report::answer,
      crate::actions::library::answer,
      crate::workspace_ui::answer_reset_par,
 -            ui.add_space(6.0);
