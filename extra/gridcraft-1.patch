@@ -1,8 +1,8 @@
 diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
-index d92bc419..9121f123 100644
+index 8c3e09bf..a7687f8e 100644
 --- a/crates/engine/src/cmd/file.rs
 +++ b/crates/engine/src/cmd/file.rs
-@@ -110,10 +110,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
+@@ -119,10 +119,10 @@ fn open(s: &mut Session, p: &Json) -> Result<Json> {
      } else {
          std::path::Path::new(&name).file_name().and_then(std::ffi::OsStr::to_str).unwrap_or("Book").to_string()
      };
@@ -52,6 +52,19 @@ index 22507e73..551531b0 100644
              }
              self.after_engine();
          }
+diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
+index 9a65b6da..b18e8a5b 100644
+--- a/crates/ui-egui/src/i18n.rs
++++ b/crates/ui-egui/src/i18n.rs
+@@ -211,6 +211,8 @@ impl Language {
+             | Self::Uk
+             | Self::Vi
+             | Self::Nl
++            // CraftOffice: Hungarian uses a decimal comma
++            | Self::Hu
+             | Self::Ro => ',',
+         }
+     }
 diff --git a/crates/ui-egui/src/i18n/hu.rs b/crates/ui-egui/src/i18n/hu.rs
 index 24c3b284..ec0bf364 100644
 --- a/crates/ui-egui/src/i18n/hu.rs
