@@ -53,10 +53,19 @@ index 22507e73..551531b0 100644
              self.after_engine();
          }
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 9a65b6da..b18e8a5b 100644
+index 0494a095..0915e8e0 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -211,6 +211,8 @@ impl Language {
+@@ -70,7 +70,7 @@ pub enum Language {
+ }
+ 
+ impl Language {
+-    pub const ALL: [Self; 29] = [
++    pub const ALL: [Self; 30] = [
+         Self::En,
+         Self::Es,
+         Self::El,
+@@ -291,6 +291,8 @@ impl Language {
              | Self::Uk
              | Self::Vi
              | Self::Nl
