@@ -38,24 +38,24 @@ index d8edc31c..a1374071 100644
                          if ui.selectable_label(s.sides == id, text).clicked() {
                              s.sides = id;
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 2d61db40..b8513915 100644
+index 7e7c2c63..fc592982 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -73,7 +73,7 @@ pub enum Preference {
-     Bangla,
+@@ -75,7 +75,7 @@ pub enum Preference {
+     Thai,
  }
  impl Preference {
--    pub const ALL: [Self; 29] = [
-+    pub const ALL: [Self; 30] = [
+-    pub const ALL: [Self; 30] = [
++    pub const ALL: [Self; 31] = [
          Self::Auto,
          Self::English,
          Self::Greek,
-@@ -303,7 +303,7 @@ pub struct Language {
+@@ -312,7 +312,7 @@ pub struct Language {
      catalog: OnceLock<Catalog<'static>>,
  }
  
--pub static LANGUAGES: [Language; 28] = [
-+pub static LANGUAGES: [Language; 29] = [
+-pub static LANGUAGES: [Language; 29] = [
++pub static LANGUAGES: [Language; 30] = [
      Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
      Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
@@ -1911,10 +1911,10 @@ index 4bb5530f..97368eeb 100644
 +	Scroll tabs left	Derulați filele spre stânga
 +	Scroll tabs right	Derulați filele spre dreapta
 diff --git a/crates/ui-egui/src/managers.rs b/crates/ui-egui/src/managers.rs
-index 18cb2263..67d68fbb 100644
+index 77bccf51..6892b1ff 100644
 --- a/crates/ui-egui/src/managers.rs
 +++ b/crates/ui-egui/src/managers.rs
-@@ -1608,7 +1608,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
+@@ -1800,7 +1800,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool, export: bool) ->
      }
      if ok && crate::direct_print::to_printer() {
          // CraftOffice: the plot's PDF goes to the chosen printer.

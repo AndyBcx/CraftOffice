@@ -1,5 +1,5 @@
 diff --git a/apps/soundcraft/src/craftoffice_i18n/hu.tsv b/apps/soundcraft/src/craftoffice_i18n/hu.tsv
-index 221b4632..526844ae 100644
+index 221b46326..526844aed 100644
 --- a/apps/soundcraft/src/craftoffice_i18n/hu.tsv
 +++ b/apps/soundcraft/src/craftoffice_i18n/hu.tsv
 @@ -1397,3 +1397,482 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
@@ -486,7 +486,7 @@ index 221b4632..526844ae 100644
 +unknown `group`	ismeretlen `group`
 +unknown memory location (give `number`, `id` or `name`)	ismeretlen memóriahely (add meg a `number`, `id` vagy `name` értéket)
 diff --git a/apps/soundcraft/src/craftoffice_i18n/ro.tsv b/apps/soundcraft/src/craftoffice_i18n/ro.tsv
-index 4d8c68e7..ce82c046 100644
+index 4d8c68e77..ce82c0469 100644
 --- a/apps/soundcraft/src/craftoffice_i18n/ro.tsv
 +++ b/apps/soundcraft/src/craftoffice_i18n/ro.tsv
 @@ -1397,3 +1397,481 @@ Surround pan: drag the puck · double-click: front centre · Alt-drag: divergenc
@@ -972,10 +972,10 @@ index 4d8c68e7..ce82c046 100644
 +unknown `group`	`group` necunoscut
 +unknown memory location (give `number`, `id` or `name`)	locație de memorie necunoscută (specificați `number`, `id` sau `name`)
 diff --git a/apps/soundcraft/src/main.rs b/apps/soundcraft/src/main.rs
-index f8eb2e27..ceae3bb0 100644
+index 372c432ca..63faf425f 100644
 --- a/apps/soundcraft/src/main.rs
 +++ b/apps/soundcraft/src/main.rs
-@@ -575,7 +575,9 @@ fn main() -> eframe::Result {
+@@ -639,7 +639,9 @@ fn main() -> eframe::Result {
          let mut app = SoundApp::new(engine, player, services());
          app.plugin_crash_notices = plugin_crash_notices;
          // Nightly is updated by ArtCraft Launcher only, never from inside the app.
@@ -985,12 +985,12 @@ index f8eb2e27..ceae3bb0 100644
 +        app.set_startup_update_check(false);
          app.set_system_fonts(env.system_fonts());
          app.autosave_dir = env.config_dir.as_ref().map(|d| d.join("Autosave"));
-         app.leftovers = app.autosave_dir.as_deref().map(soundcraft_engine::autosave::leftovers).unwrap_or_default();
+         app.engine.recovery.folder.clone_from(&app.autosave_dir);
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index 3e835a51..7308209e 100644
+index 373b659d8..4c236f7b7 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -616,6 +616,8 @@ impl SoundApp {
+@@ -666,6 +666,8 @@ impl SoundApp {
          aaf_import::show(self, &ctx);
          opening::show(self, &ctx, window_open);
          updates_ui::show(self, &ctx);
@@ -1001,7 +1001,7 @@ index 3e835a51..7308209e 100644
          // Last of the windows: a text field focused anywhere in this pass keeps the next Escape.
 diff --git a/crates/ui-egui/src/craftoffice_batch.rs b/crates/ui-egui/src/craftoffice_batch.rs
 new file mode 100644
-index 00000000..b41f2ff0
+index 000000000..b41f2ff0a
 --- /dev/null
 +++ b/crates/ui-egui/src/craftoffice_batch.rs
 @@ -0,0 +1,550 @@
@@ -1556,7 +1556,7 @@ index 00000000..b41f2ff0
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 748ef7bc..0a8c3941 100644
+index 92288f777..b629f984e 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -21,6 +21,7 @@ mod batch_rename;
@@ -1568,10 +1568,10 @@ index 748ef7bc..0a8c3941 100644
  pub mod dialogs;
  pub mod docking;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index d391d17d..16efd21b 100644
+index 57e048151..c5819d484 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -402,6 +402,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
+@@ -407,6 +407,10 @@ pub fn menu_bar(app: &mut SoundApp, ui: &mut egui::Ui) {
                          if ui.button(crate::localization::text("Session Audio Health")).clicked() {
                              let _ = app.run("window.audio_health", json!({"value": true}));
                          }
@@ -1583,7 +1583,7 @@ index d391d17d..16efd21b 100644
                          if ui.button(crate::localization::text("Quit")).clicked() {
                              let _ = crate::dialogs::run_or_ask(app, "app.quit", json!({}));
 diff --git a/crates/ui-egui/src/os_window.rs b/crates/ui-egui/src/os_window.rs
-index b96b7369..0fe30189 100644
+index b96b73693..0fe301892 100644
 --- a/crates/ui-egui/src/os_window.rs
 +++ b/crates/ui-egui/src/os_window.rs
 @@ -43,7 +43,7 @@ pub fn app_id() -> &'static str {
@@ -1596,7 +1596,7 @@ index b96b7369..0fe30189 100644
      }
  }
 diff --git a/crates/ui-egui/src/panels/about.rs b/crates/ui-egui/src/panels/about.rs
-index 9a8bae8b..8a38b94e 100644
+index 9a8bae8b5..8a38b94ec 100644
 --- a/crates/ui-egui/src/panels/about.rs
 +++ b/crates/ui-egui/src/panels/about.rs
 @@ -38,13 +38,13 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
