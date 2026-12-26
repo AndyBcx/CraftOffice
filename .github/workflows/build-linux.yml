@@ -168,7 +168,7 @@ jobs:
           mkdir -p out/szotarak
           for f in hu_HU/hu_HU.aff hu_HU/hu_HU.dic hu_HU/hyph_hu_HU.dic hu_HU/th_hu_HU_v2.dat \
                    ro/ro_RO.aff ro/ro_RO.dic ro/hyph_ro_RO.dic ro/th_ro_RO_v2.dat; do
-            curl -fsSL -o "out/szotarak/$(basename "$f")" "$B/$f" || echo "missing: $f"
+            curl -fsSL --retry 5 --retry-delay 10 -o "out/szotarak/$(basename "$f")" "$B/$f" || echo "missing: $f"
           done
           # the thesauri expanded: synonyms made two-way, for Romanian the Romanian WordNet (RACAI)
           # and for Hungarian the Wiktionary-derived wordnet (Bond & Foster), both CC BY-SA via the
@@ -176,8 +176,8 @@ jobs:
           # Hungarian lemmas)
           sudo apt-get install -y libhunspell-1.7-0 >/dev/null
           O="https://raw.githubusercontent.com/omwn/omw-data/$OMW_REF/wns"
-          curl -fsSL -o wn-data-ron.tab "$O/ron/wn-data-ron.tab"
-          curl -fsSL -o wn-wikt-hun.tab "$O/wikt/wn-wikt-hun.tab"
+          curl -fsSL --retry 5 --retry-delay 10 -o wn-data-ron.tab "$O/ron/wn-data-ron.tab"
+          curl -fsSL --retry 5 --retry-delay 10 -o wn-wikt-hun.tab "$O/wikt/wn-wikt-hun.tab"
           python3 extra/thesaurus_merge.py out/szotarak/th_hu_HU_v2.dat out/szotarak/th_hu_HU_v2.dat \
             --omw wn-wikt-hun.tab --dic out/szotarak/hu_HU.dic --aff out/szotarak/hu_HU.aff --drop-narrower --confirm
           python3 extra/thesaurus_merge.py out/szotarak/th_ro_RO_v2.dat out/szotarak/th_ro_RO_v2.dat \
@@ -196,8 +196,8 @@ jobs:
           # word frequencies for ordering the spelling suggestions (hermitdave/FrequencyWords,
           # OpenSubtitles 2018, CC BY-SA 4.0), pinned
           F="https://raw.githubusercontent.com/hermitdave/FrequencyWords/$FREQ_REF/content/2018"
-          curl -fsSL -o out/szotarak/hu_HU.freq "$F/hu/hu_50k.txt" || echo "missing: hu freq"
-          curl -fsSL -o out/szotarak/ro_RO.freq "$F/ro/ro_50k.txt" || echo "missing: ro freq"
+          curl -fsSL --retry 5 --retry-delay 10 -o out/szotarak/hu_HU.freq "$F/hu/hu_50k.txt" || echo "missing: hu freq"
+          curl -fsSL --retry 5 --retry-delay 10 -o out/szotarak/ro_RO.freq "$F/ro/ro_50k.txt" || echo "missing: ro freq"
           printf '%s\n' \
             "hu_HU.freq, ro_RO.freq: word frequencies from FrequencyWords by Hermit Dave" \
             "(https://github.com/hermitdave/FrequencyWords, OpenSubtitles 2018 data)," \
@@ -223,7 +223,7 @@ jobs:
         run: |
           set -e
           mkdir -p out/tools
-          curl -fsSL -o ff.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz"
+          curl -fsSL --retry 5 --retry-delay 10 -o ff.tar.xz "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-linux64-gpl-8.1.tar.xz"
           tar xJf ff.tar.xz
           cp ffmpeg-*/bin/ffmpeg out/tools/
           cp ffmpeg-*/LICENSE.txt out/tools/FFmpeg-LICENSE.txt 2>/dev/null || true
