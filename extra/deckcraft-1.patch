@@ -30,10 +30,10 @@ index 1add29d1..d85a3026 100644
  CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
 +Prints straight to the printer chosen below.	Tipărește direct la imprimanta aleasă mai jos.
 diff --git a/apps/deckcraft/src/main.rs b/apps/deckcraft/src/main.rs
-index 3e18e091..1f1f1073 100644
+index 8d68bb76..50f344c8 100644
 --- a/apps/deckcraft/src/main.rs
 +++ b/apps/deckcraft/src/main.rs
-@@ -146,8 +146,6 @@ mod printing;
+@@ -147,8 +147,6 @@ mod printing;
  fn decode_png(bytes: &[u8]) -> Option<ClipboardImage> {
      let rgba = image::load_from_memory_with_format(bytes, image::ImageFormat::Png).ok()?.into_rgba8();
      Some(ClipboardImage { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() })
@@ -42,7 +42,7 @@ index 3e18e091..1f1f1073 100644
  }
  
  const USAGE: &str = "\
-@@ -316,6 +314,8 @@ pub(crate) const LOG_DIR: &str = "logs";
+@@ -317,6 +315,8 @@ pub(crate) const LOG_DIR: &str = "logs";
  fn main() -> eframe::Result {
      craftoffice_i18n::install();
      let Some(arguments) = prepare_launch() else { return Ok(()) };
@@ -51,17 +51,17 @@ index 3e18e091..1f1f1073 100644
      let nightly = launch_profile::current().is_nightly();
      // Nightly session health: the record names this window's owner and survives an abnormal end.
      let (watch, session_unavailable) = nightly_session::Session::begin_with_health(
-@@ -530,6 +530,8 @@ fn main() -> eframe::Result {
+@@ -531,6 +531,8 @@ fn main() -> eframe::Result {
      );
      // The exit hook normally finished it already; this covers a start that never created a window.
      nightly_session::finish_once(&session, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
 +    // CraftOffice: let a print job reach the spooler before the process ends.
 +    printing::finish_pending_jobs();
-     result
- }
- 
+     // Say why instead of exiting silently (`start_failure`).
+     if let Err(e) = &result {
+         start_failure::report(e);
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index c681e60c..20594ed4 100644
+index bf611175..a5731c66 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
 @@ -181,7 +181,7 @@ impl SlideApp {
@@ -74,10 +74,10 @@ index c681e60c..20594ed4 100644
              squiggles,
              thesaurus_query: String::new(),
 diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
-index 1ebe9a08..c1733e9a 100644
+index b56cf591..4338ae1f 100644
 --- a/crates/ui-egui/src/app/files.rs
 +++ b/crates/ui-egui/src/app/files.rs
-@@ -345,12 +345,19 @@ impl SlideApp {
+@@ -358,12 +358,19 @@ impl SlideApp {
              return Ok(());
          }
          let files = self.host.files();
@@ -132,7 +132,7 @@ index 774df415..e4357e51 100644
              .selected_text(colour)
              .show_ui(ui, |ui| {
 diff --git a/crates/ui-egui/src/backstage/info.rs b/crates/ui-egui/src/backstage/info.rs
-index b2cb4ec9..bcf73461 100644
+index da41ed7b..d2688e73 100644
 --- a/crates/ui-egui/src/backstage/info.rs
 +++ b/crates/ui-egui/src/backstage/info.rs
 @@ -111,10 +111,10 @@ pub(super) fn info(app: &mut SlideApp, ui: &mut Ui, _cx: &mut BodyCx<'_>, bs: &m
@@ -256,7 +256,7 @@ index 60d6900f..b94754b8 100644
      }
  
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index e3d705bd..d087af12 100644
+index ea94a5df..42293ed9 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -79,7 +79,7 @@ pub use panels as panes;
@@ -269,10 +269,10 @@ index e3d705bd..d087af12 100644
  pub use state::{Brightness, RECENT_MAX, UiState, ViewMode, ZOOM_RANGE};
  
 diff --git a/crates/ui-egui/src/opening.rs b/crates/ui-egui/src/opening.rs
-index a34c42a8..814ad60b 100644
+index d6125e0b..5160fe53 100644
 --- a/crates/ui-egui/src/opening.rs
 +++ b/crates/ui-egui/src/opening.rs
-@@ -162,10 +162,10 @@ impl SlideApp {
+@@ -165,10 +165,10 @@ impl SlideApp {
                          Err(e) => self.notify(e.to_string()),
                      }
                  }
