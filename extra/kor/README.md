@@ -36,7 +36,7 @@ tar xzf /tmp/co-push/bundle/patches.tar.gz -C /tmp/tr      # -> /tmp/tr/patches
    ellenőrizd, hogy `HEAD` = `origin/main`, és csak akkor indíts buildet.
 6. **Buildek:** appokként `gh api -X POST repos/AndyBcx/CraftOffice/actions/workflows/<wf>/dispatches
    -f ref=main -f "inputs[only]=X"` a build.yml, build-linux.yml, build-web.yml workflow-ra
-   (az anicraftnak nincs web/Android-változata). Android: amikor a web-build kész,
+   (az anicraft web-buildje az upstream scripts/build-web.sh-ja). Android: amikor a web-build kész,
    `bash /tmp/tr/andr.sh <a dispatch UTC ideje, pl. 2026-12-18T19:00>` (ismételhető; csak a mostani kör
    web-buildjére indít Androidot, egy korábbi kör artefaktjára nem).
    Hibás build: a napló alapján javítani (gyakran upstream-hiba: az app nincs hozzáigazítva a

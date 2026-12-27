@@ -4,7 +4,7 @@
 # after the given time, not from an older round). Repeatable; /tmp/tr/android_done remembers.
 touch /tmp/tr/android_done
 ids=$(gh api "repos/AndyBcx/CraftOffice/actions/workflows/build-web.yml/runs?per_page=50&created=>=$1" --jq '.workflow_runs[].id')
-for a in $(awk '{print $1}' /tmp/applist | grep -v anicraft); do
+for a in $(awk '{print $1}' /tmp/applist); do
   grep -qx $a /tmp/tr/android_done && continue
   r=$(gh api "repos/AndyBcx/CraftOffice/actions/artifacts?name=web-$a&per_page=1" --jq '.artifacts[0].workflow_run.id')
   echo "$ids" | grep -qx "$r" || continue

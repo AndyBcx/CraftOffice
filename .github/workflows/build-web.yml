@@ -15,7 +15,7 @@ on:
 env:
   CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
   EGUI_REF: 6d518fc799681571963842f95b55a6b68431b15a
-  I18N_REF: 4bd71578789c995208ab173b1aa03d7658a64ccf
+  I18N_REF: 78b1108ea135f9f2d265067af068628deefe76e1
   TRUNK_VERSION: v0.21.14
   LO_DICT_REF: c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb
   # omwn/omw-data (the Romanian WordNet for the thesaurus)
@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       max-parallel: 8
       matrix:
-        app: [sketch, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft, designcraft, vectorcraft, lightcraft, filmcraft, effectcraft, soundcraft, figcraft, cadcraft, materialcraft, texturecraft, craft-anything]
+        app: [sketch, wordcraft, gridcraft, pdfcraft, photocraft, deckcraft, designcraft, vectorcraft, lightcraft, filmcraft, effectcraft, soundcraft, anicraft, figcraft, cadcraft, materialcraft, texturecraft, craft-anything]
     steps:
       - uses: actions/checkout@v4
         if: ${{ !inputs.only || inputs.only == matrix.app }}
@@ -134,6 +134,16 @@ jobs:
               cargo install wasm-bindgen-cli --version "$WB" --locked
               (cd appsrc && cargo xtask web)
               D=appsrc/target/web/dist; [ "$A" = lightcraft ] && D=appsrc/target/web-site ;;
+            anicraft)
+              # AniCraft has no -web crate: its own scripts/build-web.sh builds the anicraft binary for
+              # wasm32 (the `web` profile), runs wasm-bindgen (the CLI of Cargo.lock) and writes web/.
+              # The CraftOffice mod lines go after the inner wasm attribute, as on the desktop builds.
+              perl -0pi -e 's/(mod craftoffice_brand;\r?\nmod craftoffice_i18n;\r?\n)(.*?#!\[cfg_attr\(target_arch = "wasm32", allow\(dead_code\)\)\]\r?\n)/$2$1/s' appsrc/src/main.rs || true
+              WB=$(awk '/^name = "wasm-bindgen"$/{getline; gsub(/version = |"/,""); print; exit}' appsrc/Cargo.lock)
+              echo "wasm-bindgen $WB"
+              cargo install wasm-bindgen-cli --version "$WB" --locked
+              (cd appsrc && rustup target add wasm32-unknown-unknown && bash scripts/build-web.sh)
+              D=appsrc/web ;;
             *)
               (cd "appsrc/apps/$A-web" && trunk build --release)
               D=appsrc/dist/web ;;
@@ -170,7 +180,7 @@ jobs:
           cp web/index.html web/manifest.webmanifest web/sw.js craftoffice-web/site/
           cp web/Caddyfile web/install.sh craftoffice-web/
           chmod +x craftoffice-web/install.sh
-          for id in craftoffice sketch wordcraft gridcraft pdfcraft photocraft deckcraft designcraft vectorcraft lightcraft filmcraft effectcraft soundcraft figcraft cadcraft materialcraft texturecraft craft-anything; do
+          for id in craftoffice sketch wordcraft gridcraft pdfcraft photocraft deckcraft designcraft vectorcraft lightcraft filmcraft effectcraft soundcraft anicraft figcraft cadcraft materialcraft texturecraft craft-anything; do
             python3 web/icons.py "$id" /tmp/ic >/dev/null
             cp "/tmp/ic/$id-128.png" craftoffice-web/site/icons/
           done
