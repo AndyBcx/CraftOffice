@@ -12,10 +12,10 @@ index c12946fa..6c61c8fe 100644
  [target.'cfg(all(target_os = "linux", target_pointer_width = "64"))'.dependencies]
  # Wait for the opt-in NVDEC Vulkan adapter before creating the window.
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index a1adc425..1fb3939c 100644
+index a8c67f4f..dc7193d2 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -572,6 +572,9 @@ impl eframe::App for FilmcraftApp {
+@@ -592,6 +592,9 @@ impl eframe::App for FilmcraftApp {
          #[cfg(not(target_arch = "wasm32"))]
          crate::framework::before_ui(&ui.ctx().clone(), frame);
          self.ui_inner(ui, frame);
@@ -502,7 +502,7 @@ index 00000000..16e02a0b
 +    Ok(Status::Done { before, after })
 +}
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 64cfbb68..f366a79a 100644
+index e818ea06..72f831af 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -37,8 +37,10 @@ pub const LANGUAGES: &[(&str, &str)] = &[
@@ -569,7 +569,7 @@ index 64cfbb68..f366a79a 100644
  
  thread_local! {
      /// The language the interface is drawn in, per thread: the interface is drawn on one thread, and a thread that
-@@ -382,8 +367,6 @@ mod feature_name_tests {
+@@ -424,8 +409,6 @@ mod feature_name_tests {
      fn renamed_feature_labels_have_translations_in_every_catalog() {
          for (code, _, _) in EMBEDDED {
              let lang = code_lang(code).unwrap_or_else(|| panic!("{code} is offered"));
@@ -1077,7 +1077,7 @@ index 658ff42d..8a11985d 100644
 +	{added} added to the export queue, {skipped} skipped: {details}	{added} adăugate în coada de export, {skipped} omise: {details}
 +	bin must be a Project bin id, not {value}	bin trebuie să fie ID-ul unui dosar din Proiect, nu {value}
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
-index 344cba1e..6837275a 100644
+index 8a537a22..ead08991 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
 @@ -20,8 +20,6 @@ impl English {
@@ -1098,7 +1098,7 @@ index 344cba1e..6837275a 100644
  /// `tl!` and `tlf!` take plain string literals: the catalog scan (`tl_literals`) reads no other kind.
  #[test]
  fn tl_literals_are_plain_strings() {
-@@ -650,8 +646,6 @@ fn language_commands_switch_and_persist_without_a_document() {
+@@ -775,8 +771,6 @@ fn language_commands_switch_and_persist_without_a_document() {
          ("swedish", "sv", "Svenska", Some(("app.language.italian", "Italiano"))),
          ("turkish", "tr", "Türkçe", Some(("app.language.italian", "Italiano"))),
          ("bosnian", "bs", "Bosanski", Some(("app.language.italian", "Italiano"))),
@@ -1107,7 +1107,7 @@ index 344cba1e..6837275a 100644
      ] {
          switch_and_check(&mut app, &ctx, name, code, own, earlier);
      }
-@@ -1098,44 +1092,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
+@@ -1223,44 +1217,3 @@ fn display_guard_catches_retired_marks_without_banning_descriptive_terms() {
          assert_eq!(retired_feature_label(label), None, "{label}");
      }
  }
@@ -1153,7 +1153,7 @@ index 344cba1e..6837275a 100644
 -    assert_bundled_fonts_cover(alphabet.chars().chain(Language::Ro.name().chars()).chain(letters));
 -}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index f68521d4..9129b002 100644
+index aeb40c62..11c59391 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -26,7 +26,8 @@ pub(crate) fn injected_fault(what: &str) -> ! {
@@ -1166,14 +1166,14 @@ index f68521d4..9129b002 100644
      };
  }
  
-@@ -489,3 +490,5 @@ pub struct GpuState {
+@@ -508,3 +509,5 @@ pub struct GpuState {
  
  #[doc(hidden)]
  pub mod craftoffice_brand;
 +#[cfg(not(target_arch = "wasm32"))]
 +pub mod craftoffice_compress;
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index f8756393..03f695b3 100644
+index dcc7918d..6e1c38b4 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
 @@ -51,10 +51,10 @@ pub const UI_COMMANDS: &[UiCommand] = &[
@@ -1199,10 +1199,10 @@ index f8756393..03f695b3 100644
  ];
  
  pub(crate) fn panel_menu_label(p: PanelKind) -> &'static str {
-@@ -925,10 +928,6 @@ fn route_command(
+@@ -956,10 +959,6 @@ fn route_command(
                  Ok(Value::Null)
              }
-             _ => Err("following the system appearance is chosen in Preferences ▸ Appearance".into()),
+             _ => Err("not a theme command FilmCraft runs: choose a theme in Settings ▸ Appearance".into()),
 -            "app.language.hungarian" => crate::i18n::Language::Hu,
 -            "app.language.romanian" => crate::i18n::Language::Ro,
 -            | "app.language.hungarian"
@@ -1210,7 +1210,7 @@ index f8756393..03f695b3 100644
          };
      }
      if id == "file.exportFrame" {
-@@ -1610,8 +1609,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
+@@ -1641,8 +1640,6 @@ fn encode_png(width: usize, height: usize, rgba: Vec<u8>) -> Result<Vec<u8>, Str
      Ok(png)
  }
  

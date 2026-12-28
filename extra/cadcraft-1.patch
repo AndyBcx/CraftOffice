@@ -38,7 +38,7 @@ index d8edc31c..a1374071 100644
                          if ui.selectable_label(s.sides == id, text).clicked() {
                              s.sides = id;
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 7e7c2c63..fc592982 100644
+index e0351fc3..69949d90 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -75,7 +75,7 @@ pub enum Preference {
@@ -50,7 +50,7 @@ index 7e7c2c63..fc592982 100644
          Self::Auto,
          Self::English,
          Self::Greek,
-@@ -312,7 +312,7 @@ pub struct Language {
+@@ -320,7 +320,7 @@ pub struct Language {
      catalog: OnceLock<Catalog<'static>>,
  }
  
@@ -60,10 +60,10 @@ index 7e7c2c63..fc592982 100644
      Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 4c09f0b2..629d9d9c 100644
+index 9fc53f03..ecc46628 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -1415,3 +1415,904 @@ menu	View	Nézet
+@@ -1418,3 +1418,904 @@ menu	View	Nézet
  	Drawing list	Rajzok listája
  	Scroll tabs left	Lapok görgetése balra
  	Scroll tabs right	Lapok görgetése jobbra
@@ -969,10 +969,27 @@ index 4c09f0b2..629d9d9c 100644
 +	What one paper-space unit is on this layout	Mennyi egy papírtér-egység ezen az elrendezésen
 +	Write Block was opened on another drawing; open it again.	A Blokk kiírása egy másik rajzon nyílt meg; nyisd meg újra.
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 4bb5530f..97368eeb 100644
+index 4bb5530f..232d3a67 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -1381,3 +1381,937 @@ menu	View	Vizualizare
+@@ -316,6 +316,7 @@
+ 	Drawing Utilities	Utilitare desen
+ 	Drawing as bytes	Desen ca octeți
+ 	Drawings (DWG, DXF)	Desene (DWG, DXF)
++	Raster images (PNG, JPEG, BMP, TIFF)	Imagini raster (PNG, JPEG, BMP, TIFF)
+ 	Drawings with no file yet are saved in the default version. 0 minutes turns automatic save off.	Desenele fără fișier sunt salvate în versiunea implicită. 0 minute dezactivează salvarea automată.
+ 	Dynamic	Dinamic
+ 	Dynamic Block Data	Date bloc dinamic
+@@ -1345,6 +1346,8 @@ menu	Draw	Desenare
+ menu	Modify	Modificare
+ menu	View	Vizualizare
+ 	Check for Updates…	Căutare actualizări…
++	Check for Updates	Căutare actualizări
++	Release updates are disabled for this development build.	Actualizările de versiune sunt dezactivate în această versiune de dezvoltare.
+ 	CADCraft is up to date.	CADCraft este actualizat.
+ 	Could not check for updates.	Nu s-a putut verifica dacă există actualizări.
+ 	Find All	Găsire totală
+@@ -1381,3 +1384,937 @@ menu	View	Vizualizare
  	The plot made no PDF to print.	Plotarea nu a produs un PDF de imprimat.
  	Sending to the printer	Se trimite la imprimanta
  	CraftOffice edition by AndyBcx: Hungarian and Romanian interface.	Ediția CraftOffice de AndyBcx: interfață în maghiară și română.
@@ -1911,10 +1928,10 @@ index 4bb5530f..97368eeb 100644
 +	Scroll tabs left	Derulați filele spre stânga
 +	Scroll tabs right	Derulați filele spre dreapta
 diff --git a/crates/ui-egui/src/managers.rs b/crates/ui-egui/src/managers.rs
-index 77bccf51..6892b1ff 100644
+index af85cbd4..ed51df70 100644
 --- a/crates/ui-egui/src/managers.rs
 +++ b/crates/ui-egui/src/managers.rs
-@@ -1800,7 +1800,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool, export: bool) ->
+@@ -1879,7 +1879,8 @@ fn plot(app: &mut CadApp, ctx: &egui::Context, open: &mut bool, export: bool) ->
      }
      if ok && crate::direct_print::to_printer() {
          // CraftOffice: the plot's PDF goes to the chosen printer.
