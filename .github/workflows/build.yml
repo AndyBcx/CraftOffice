@@ -22,7 +22,7 @@ env:
   LO_CORE_REF: d9b2d316ec4d546f831415aa75514fa237f1fda4
   CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
   EGUI_REF: 6d518fc799681571963842f95b55a6b68431b15a
-  I18N_REF: 78b1108ea135f9f2d265067af068628deefe76e1
+  I18N_REF: 951452be12daba79ba2bda179d0ca6305026a92f
   CARGO_TERM_COLOR: never
 
 jobs:
@@ -104,11 +104,11 @@ jobs:
         include:
           - { app: wordcraft,      src: rebase:b7b528fbcfa1134ac91150582c9f21de9bff273e:b39b4cf4f8344b4b16b5c75272ca4d81ff0704e4 }
           - { app: gridcraft,      src: rebase:d60709a1738d4f02c7f507848441306c0aacf692:2811faa27d975e29b260fd67b78d9c279d8601a1 }
-          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:1365b10dc9763012c4c3976116e5751cdbc8f83f, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
+          - { app: pdfcraft,       src: rebase:9b3e6d6f38de906c758d93e8ece45cbf105fd515:9bc4ab4fdefa1589ed8ce436dbc2eea9cbb0013b, i18n: 866aff71dd63d8369eb100b9c432b5af1400c22a }
           - { app: photocraft,     src: rebase:45066c48292e92229ada3459a83453439514c83d:e3a4bb543616db0502c7d27d2476c4e9409cf175, i18n: e02939ef009218e81c44e8ec001fbb7603461de4 }
           - { app: deckcraft,      src: rebase:7cc73ab1895ed2e30c8afbcada20c70b9ea0a440:3ca720e0d327538516214b261213ca0fa32734df }
           - { app: designcraft,    src: rebase:33a467872268c98536231491865b4011b0275b17:a7202d5b8dcbb00ba294524d9f4d8f91fa8cbf8c }
-          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:50c4d0ad3924e86a937c6da68eb02d2e9ba0bb98 }
+          - { app: vectorcraft,    src: rebase:f4922aa7ac99a4f6d56fc68a83a44945207ec610:f7a559c388d73efce8facbc27c2128b9f45795f3 }
           - { app: lightcraft,     src: rebase:361e3bc0c838ffe5e5cea515b1fe5b71951989c6:89af844400c6eb80bef837164cd4c161feb5b7b2 }
           - { app: filmcraft,      src: rebase:cedf0c9bd060eb06a977d532402be2097c9ebe42:df6f86f4bbcee1177942ffbb1f375d3328f4da70 }
           - { app: effectcraft,    src: rebase:582344dd4ef462362c02e56e3094de7af01847ab:fa4d9b290c3c8bb675d218cf4941d23a348b1020 }

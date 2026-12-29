@@ -1,11 +1,11 @@
 diff --git a/ATTRIBUTION.md b/ATTRIBUTION.md
-index bec2010c..d01649eb 100644
+index 85a70ffc..679be11a 100644
 --- a/ATTRIBUTION.md
 +++ b/ATTRIBUTION.md
-@@ -2395,3 +2395,21 @@ The eight German rows use the wording suggested by the reporter in
- [PdfCraft #8948](https://github.com/storytold/pdfcraft/issues/8948), transcribed with AI assistance,
- except `Summarize…`, changed with Claude Code to match the catalog's other Summarize rows. No other product's
- localisation was consulted; no native-speaker review is recorded. All eight are listed as Drafts.
+@@ -2424,3 +2424,21 @@ The rasterize prompt for type layers (storytold/photocraft#15695) called the lay
+ uses 文字レイヤー and 文字, the words of the catalog's other rows, such as Type Layer and Rasterize Type.
+ Corrected by @haranishi with AI assistance, from the plain meaning of the English. No native-speaker
+ review has been recorded, so the row is listed as a Draft.
 +
 +## AniCraft: Hungarian and Romanian catalogs
 +
