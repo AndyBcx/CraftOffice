@@ -1,8 +1,8 @@
 diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
-index 059d5e83da..65c09ecc6d 100644
+index 9a0ad26dfa..99ad6abd33 100644
 --- a/apps/vectorcraft/Cargo.toml
 +++ b/apps/vectorcraft/Cargo.toml
-@@ -15,6 +15,7 @@ wgpu = ["eframe/wgpu", "dep:vectorcraft-overlay-gpu", "dep:winsafe"]
+@@ -22,6 +22,7 @@ wgpu = ["eframe/wgpu", "dep:vectorcraft-overlay-gpu", "dep:winsafe"]
  accessibility = ["eframe/accesskit"]
  
  [dependencies]
@@ -11,10 +11,10 @@ index 059d5e83da..65c09ecc6d 100644
  vectorcraft-ui-egui = { workspace = true }
  vectorcraft-format = { workspace = true }
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 289dbec4d6..1c573766fd 100644
+index 901d8cbc3d..7b2a4bf35d 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -331,28 +331,6 @@ pub trait LangExt: Sized {
+@@ -332,28 +332,6 @@ pub trait LangExt: Sized {
      fn complete_menus(self) -> bool;
      /// A language by its exact code, if this build offers it.
      fn from_code(code: &str) -> Option<Lang>;
@@ -44,10 +44,10 @@ index 289dbec4d6..1c573766fd 100644
      /// unknown, e.g. a code from a newer version) to follow the system locale. On the web, a
      /// language whose served face failed to load resolves to English.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index da10a7126a..6db2ed4926 100644
+index da10a7126a..b964bc85d4 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11222,3 +11222,1652 @@ breakText	Glyphs	Glifák
+@@ -11222,3 +11222,1659 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -1700,8 +1700,15 @@ index da10a7126a..6db2ed4926 100644
 +	{row} swatch	{row} színminta
 +@id	fontsBrowse.variable	Változó
 +@id	fontPicker.formatVariable	Változó
++# CraftOffice: the Crop To menu's page box names (page-box rows, ahead of ArtCraft's catalog)
++page-box	Art	Grafika
++page-box	Bleed	Kifutó
++page-box	Bounding Box	Befoglaló keret
++page-box	Crop	Körülvágás
++page-box	Media	Hordozó
++page-box	Trim	Vágott méret
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..3992483987 100644
+index 770fa5da80..f0e571f814 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
 @@ -4662,6 +4662,8 @@ gradient-kind	Radial	Radial
@@ -1713,7 +1720,7 @@ index 770fa5da80..3992483987 100644
  axis	Both	Ambele
  axis	Horizontal	Orizontal
  axis	Vertical	Vertical
-@@ -6747,3 +6749,6022 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6749,6029 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -7736,3 +7743,10 @@ index 770fa5da80..3992483987 100644
 +	The fonts for {families} couldn't be updated in your system's fonts folder. Open a family to see why.	Fonturile pentru {families} nu au putut fi actualizate în folderul de fonturi al sistemului. Deschideți o familie pentru a vedea motivul.
 +	Your system's fonts folder couldn't be updated: {error}	Folderul de fonturi al sistemului nu a putut fi actualizat: {error}
 +	How colors outside the press's gamut are separated.	Modul în care sunt separate culorile din afara gamei tiparului.
++# CraftOffice: the Crop To menu's page box names (page-box rows, ahead of ArtCraft's catalog)
++page-box	Art	Grafică
++page-box	Bleed	Margine de tăiere
++page-box	Bounding Box	Casetă de încadrare
++page-box	Crop	Decupare
++page-box	Media	Suport
++page-box	Trim	Format final

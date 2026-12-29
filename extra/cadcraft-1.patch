@@ -60,13 +60,13 @@ index e0351fc3..69949d90 100644
      Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 9fc53f03..ecc46628 100644
+index 9920521a..f02ddba8 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -1418,3 +1418,904 @@ menu	View	Nézet
- 	Drawing list	Rajzok listája
+@@ -1419,3 +1419,901 @@ menu	View	Nézet
  	Scroll tabs left	Lapok görgetése balra
  	Scroll tabs right	Lapok görgetése jobbra
+ 	Exit	Kilépés
 +	Describe Properties	Tulajdonságok leírása
 +	Analyze Shapes	Alakzatok elemzése
 +# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
@@ -429,7 +429,6 @@ index 9fc53f03..ecc46628 100644
 +	Erase source object after offsetting?	Törlöd az eltolás után a forrásobjektumot?
 +	Erase source objects?	Törlöd a forrásobjektumokat?
 +	Exactly	Pontosan
-+	Exit	Kilépés
 +	Explode Attributes to Text	Attribútumok szöveggé bontása
 +	Express Tools	Express Tools
 +	Ext line 1 linetype	1. segédvonal vonaltípusa
@@ -916,8 +915,6 @@ index 9fc53f03..ecc46628 100644
 +	{command} is an unknown command.	A(z) {command} ismeretlen parancs.
 +	{count} differences	{count} eltérés
 +	{count} more types	még {count} típus
-+	{n} commit	{n} commit
-+	{n} contributor	{n} közreműködő
 +	{n} in the working set	{n} a munkakészletben
 +	{n} more warnings; see the command line.	További {n} figyelmeztetés; lásd a parancssort.
 +	{property}: that value can't be used here.	{property}: ez az érték itt nem használható.

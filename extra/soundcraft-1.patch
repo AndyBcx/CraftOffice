@@ -972,10 +972,10 @@ index 4d8c68e77..ce82c0469 100644
 +unknown `group`	`group` necunoscut
 +unknown memory location (give `number`, `id` or `name`)	locație de memorie necunoscută (specificați `number`, `id` sau `name`)
 diff --git a/apps/soundcraft/src/main.rs b/apps/soundcraft/src/main.rs
-index 776631a70..ab39d0535 100644
+index 98c624c3a..8b7e72523 100644
 --- a/apps/soundcraft/src/main.rs
 +++ b/apps/soundcraft/src/main.rs
-@@ -664,7 +664,9 @@ fn main() -> eframe::Result {
+@@ -722,7 +722,9 @@ fn main() -> eframe::Result {
          let mut app = SoundApp::new(engine, player, services());
          app.plugin_crash_notices = plugin_crash_notices;
          // Nightly is updated by ArtCraft Launcher only, never from inside the app.
@@ -986,24 +986,11 @@ index 776631a70..ab39d0535 100644
          app.set_system_fonts(env.system_fonts());
          app.autosave_dir = env.config_dir.as_ref().map(|d| d.join("Autosave"));
          app.engine.recovery.folder.clone_from(&app.autosave_dir);
-diff --git a/crates/engine/src/cmd/event.rs b/crates/engine/src/cmd/event.rs
-index 5e151ded2..fdb7c3eb9 100644
---- a/crates/engine/src/cmd/event.rs
-+++ b/crates/engine/src/cmd/event.rs
-@@ -772,7 +772,7 @@ fn humanize(e: &mut Engine, p: &Value) -> Result<Value> {
-     let ids = match (&hp.indices, p.get("clip").and_then(Value::as_u64)) {
-         (Some(_), Some(clip)) if p.get("clips").is_none_or(Value::is_null) => vec![ClipId(clip)],
-         (Some(_), _) => return Err(bad(HUMANIZE, "`indices` needs a single `clip`")),
--        (None, _) => clip_ids_param(e, p),
-+        (None, _) => clip_ids_param(e, HUMANIZE, p)?,
-     };
-     // Humanize copies first: only clips whose notes change are written, so a pass that changes
-     // nothing (amounts too small to move a note, say) leaves the undo history alone.
 diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
-index db95089f7..de3e74a53 100644
+index 36254f8d9..278953cd0 100644
 --- a/crates/ui-egui/src/app.rs
 +++ b/crates/ui-egui/src/app.rs
-@@ -707,6 +707,8 @@ impl SoundApp {
+@@ -763,6 +763,8 @@ impl SoundApp {
          aaf_import::show(self, &ctx);
          opening::show(self, &ctx, window_open);
          updates_ui::show(self, &ctx);
@@ -1569,7 +1556,7 @@ index 000000000..b41f2ff0a
 +    }
 +}
 diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
-index 2d8ff64d0..4c76bd0ae 100644
+index 88ee50ee1..e4cc8d712 100644
 --- a/crates/ui-egui/src/lib.rs
 +++ b/crates/ui-egui/src/lib.rs
 @@ -21,6 +21,7 @@ mod batch_rename;
@@ -1581,10 +1568,10 @@ index 2d8ff64d0..4c76bd0ae 100644
  pub mod dialogs;
  pub mod docking;
 diff --git a/crates/ui-egui/src/menubar.rs b/crates/ui-egui/src/menubar.rs
-index b49fd34e0..94175018e 100644
+index 943b8bd81..61ce8e49f 100644
 --- a/crates/ui-egui/src/menubar.rs
 +++ b/crates/ui-egui/src/menubar.rs
-@@ -257,6 +257,11 @@ fn app_menu(app: &SoundApp) -> Menu {
+@@ -270,6 +270,11 @@ fn app_menu(app: &SoundApp, mac: bool) -> Menu {
      rows.extend([
          Node::Item(Item::new(app_row("session_info", Value::Null), text("Session Info")).enabled(on)),
          Node::Item(Item::new(app_row("audio_health", Value::Null), text("Session Audio Health")).enabled(on)),
@@ -1596,7 +1583,7 @@ index b49fd34e0..94175018e 100644
          Node::Separator,
          Node::Item(Item::new(app_row("quit", Value::Null), text("Quit")).enabled(on)),
      ]);
-@@ -500,6 +505,8 @@ pub fn dispatch(app: &mut SoundApp, command: &CommandRef) {
+@@ -513,6 +518,8 @@ pub fn dispatch(app: &mut SoundApp, command: &CommandRef) {
          "quit" => {
              let _ = crate::dialogs::run_or_ask(app, "app.quit", json!({}));
          }
@@ -1618,24 +1605,3 @@ index b96b73693..0fe301892 100644
          LaunchIdentity::NightlyV1 => "SoundCraft Nightly",
      }
  }
-diff --git a/crates/ui-egui/src/panels/about.rs b/crates/ui-egui/src/panels/about.rs
-index 9a8bae8b5..8a38b94ec 100644
---- a/crates/ui-egui/src/panels/about.rs
-+++ b/crates/ui-egui/src/panels/about.rs
-@@ -38,13 +38,13 @@ pub(super) fn about(app: &mut SoundApp, ctx: &egui::Context) {
-                     ui.label(crate::localization::text("Dual-licensed MIT OR Apache-2.0. Made with Rust and egui."));
-                     ui.hyperlink_to("getartcraft.com/apps/soundcraft", "https://getartcraft.com/apps/soundcraft");
-                     ui.hyperlink_to(crate::localization::text("Join us on Discord"), "https://discord.gg/artcraft");
-+                    ui.add_space(6.0);
-+                    ui.label("CraftOffice edition by AndyBcx: Hungarian and Romanian interface."); // CraftOffice
-+                    ui.hyperlink_to("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice");
-                 }
-             }
-         });
-     super::escape::window(ctx, &shown, &mut open);
--                ui.add_space(6.0);
--                ui.label("CraftOffice edition by AndyBcx: Hungarian and Romanian interface."); // CraftOffice
--                ui.hyperlink_to("CraftOffice: github.com/AndyBcx/CraftOffice", "https://github.com/AndyBcx/CraftOffice");
-     app.ui.show_about = open;
- }
- 
