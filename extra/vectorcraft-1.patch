@@ -1,5 +1,5 @@
 diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
-index 9a0ad26dfa..99ad6abd33 100644
+index cbdc934c56..4e60a23cca 100644
 --- a/apps/vectorcraft/Cargo.toml
 +++ b/apps/vectorcraft/Cargo.toml
 @@ -22,6 +22,7 @@ wgpu = ["eframe/wgpu", "dep:vectorcraft-overlay-gpu", "dep:winsafe"]
@@ -11,7 +11,7 @@ index 9a0ad26dfa..99ad6abd33 100644
  vectorcraft-ui-egui = { workspace = true }
  vectorcraft-format = { workspace = true }
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 901d8cbc3d..7b2a4bf35d 100644
+index c60a7f05b2..07f5ba2118 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
 @@ -332,28 +332,6 @@ pub trait LangExt: Sized {
@@ -44,16 +44,17 @@ index 901d8cbc3d..7b2a4bf35d 100644
      /// unknown, e.g. a code from a newer version) to follow the system locale. On the web, a
      /// language whose served face failed to load resolves to English.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index da10a7126a..b964bc85d4 100644
+index 37a40a9a87..d19a72497b 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11222,3 +11222,1659 @@ breakText	Glyphs	Glifák
+@@ -11228,3 +11228,1660 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
 +@msg	Saved {path} with {_1} note(s): {first}	{path} mentve, {_1} megjegyzéssel: {first}
 +@msg	Exported {what} with {_1} note(s): {first}	{what} exportálva, {_1} megjegyzéssel: {first}
 +@msg	give color, none, swatch, gradient or opacity	adj meg színt, semmit, színmintát, színátmenetet vagy átlátszatlanságot
++@msg	give color, none, swatch, gradient, pattern or opacity	adj meg color, none, swatch, gradient, pattern vagy opacity értéket
 +# CraftOffice: strings the app shows that this catalog lacked (AI-assisted draft, clean room)
 +	Action	Művelet
 +	Add art with Add as Single Graphic, or drop art here.	Adj hozzá grafikát az Hozzáadás egyetlen grafikaként paranccsal, vagy ejtsd ide.
@@ -1708,7 +1709,7 @@ index da10a7126a..b964bc85d4 100644
 +page-box	Media	Hordozó
 +page-box	Trim	Vágott méret
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..f0e571f814 100644
+index 770fa5da80..001dd2a0e3 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
 @@ -4662,6 +4662,8 @@ gradient-kind	Radial	Radial
@@ -1720,7 +1721,7 @@ index 770fa5da80..f0e571f814 100644
  axis	Both	Ambele
  axis	Horizontal	Orizontal
  axis	Vertical	Vertical
-@@ -6747,3 +6749,6029 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6749,6030 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
@@ -4751,6 +4752,7 @@ index 770fa5da80..f0e571f814 100644
 +@msg	give at least one of clip, invert, disabled, linked	indicați cel puțin unul dintre clip, invert, disabled, linked
 +@msg	give color, none, swatch or gradient	indicați color, none, swatch sau gradient
 +@msg	give color, none, swatch, gradient or opacity	indicați color, none, swatch, gradient sau opacity
++@msg	give color, none, swatch, gradient, pattern or opacity	indicați color, none, swatch, gradient, pattern sau opacity
 +@msg	give dataBase64	indicați dataBase64
 +@msg	give either at (a click) or area (a path drawn around the overlaps)	indicați fie at (un clic), fie area (un traseu desenat în jurul suprapunerilor)
 +@msg	give formats or a preset, not both	indicați formats sau o presetare, nu ambele
