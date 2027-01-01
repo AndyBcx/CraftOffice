@@ -1,5 +1,5 @@
 diff --git a/apps/vectorcraft/Cargo.toml b/apps/vectorcraft/Cargo.toml
-index cbdc934c56..4e60a23cca 100644
+index 1d0d6826c1..14ee6380d9 100644
 --- a/apps/vectorcraft/Cargo.toml
 +++ b/apps/vectorcraft/Cargo.toml
 @@ -22,6 +22,7 @@ wgpu = ["eframe/wgpu", "dep:vectorcraft-overlay-gpu", "dep:winsafe"]
@@ -10,44 +10,11 @@ index cbdc934c56..4e60a23cca 100644
  vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif", "avif"] }
  vectorcraft-ui-egui = { workspace = true }
  vectorcraft-format = { workspace = true }
-diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index c60a7f05b2..07f5ba2118 100644
---- a/crates/ui-egui/src/i18n.rs
-+++ b/crates/ui-egui/src/i18n.rs
-@@ -332,28 +332,6 @@ pub trait LangExt: Sized {
-     fn complete_menus(self) -> bool;
-     /// A language by its exact code, if this build offers it.
-     fn from_code(code: &str) -> Option<Lang>;
--    // Romanian: the whole interface and the status and error messages, keeping the same names in
--    // English as Hungarian, with one/few/other plurals ("1 strat", "3 straturi", "20 de
--    // straturi"). An AI-assisted draft pending native review. Every `ro-*` locale (including
--    // `ro-RO` and `ro-MD`) resolves here.
--    LangInfo {
--        code: "ro",
--        name: "Română",
--        source: include_str!("i18n/ro.tsv"),
--        plural: plural_romanian,
--        complete_menus: true,
--        catalog: OnceLock::new(),
--    },
--/// Romanian integer counts: only 1 is `one`; 0 and a count ending in 01–19 (but not 1 itself) are
--/// `few` ("3 straturi", "101 straturi"); everything else (20, 21, 100 …) `other` ("20 de straturi").
--fn plural_romanian(n: u64) -> usize {
--    match (n, n % 100) {
--        (1, _) => 0,
--        (0, _) | (_, 1..=19) => 1,
--        _ => 2,
--    }
--}
--
-     /// Resolve the `interfaceLanguage` preference: a language code, or `auto` (and anything
-     /// unknown, e.g. a code from a newer version) to follow the system locale. On the web, a
-     /// language whose served face failed to load resolves to English.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
-index 37a40a9a87..d19a72497b 100644
+index 5e9e7c54ba..180d48ddd9 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
 +++ b/crates/ui-egui/src/i18n/hu.tsv
-@@ -11228,3 +11228,1660 @@ breakText	Glyphs	Glifák
+@@ -11230,3 +11230,1660 @@ breakText	Glyphs	Glifák
  # #5804 native-picked raster editor (draft translations; native review welcome).
  	Edit Original with:	Eredeti szerkesztése ezzel:
  file-filter	Applications	Alkalmazások
@@ -1709,10 +1676,25 @@ index 37a40a9a87..d19a72497b 100644
 +page-box	Media	Hordozó
 +page-box	Trim	Vágott méret
 diff --git a/crates/ui-egui/src/i18n/ro.tsv b/crates/ui-egui/src/i18n/ro.tsv
-index 770fa5da80..001dd2a0e3 100644
+index 770fa5da80..65581bcd19 100644
 --- a/crates/ui-egui/src/i18n/ro.tsv
 +++ b/crates/ui-egui/src/i18n/ro.tsv
-@@ -4662,6 +4662,8 @@ gradient-kind	Radial	Radial
+@@ -1236,6 +1236,14 @@ font-technology	Variable	Variabil
+ 	Edit PDF Preset	Editare presetare PDF
+ 	Edit Print Preset	Editare presetare de imprimare
+ 	Edit selected paths within:	Editare trasee selectate la distanța de:
++	Edit selected paths	Editare trasee selectate
++	Edit selected paths within	Editare trasee selectate la distanța de
++	Within:	La distanța de:
++	Close paths when ends are within	Închidere trasee când capetele sunt la cel mult
++	Align Text to Top	Aliniere text sus
++	Center Text Vertically	Centrare verticală a textului
++	Align Text to Bottom	Aliniere text jos
++	Justify Text Vertically	Justificare verticală a textului
+ 	Edit Selection	Editare selecție
+ 	Edit Selection…	Editare selecție…
+ 	Edit Symbol	Editare simbol
+@@ -4662,6 +4670,8 @@ gradient-kind	Radial	Radial
  	⚠ {chord} was already used by {names} — it has been removed there.	⚠ {chord} era deja folosit de {names} — a fost eliminat de acolo.
  @id	file.close	Închidere
  @id	pathfinder.add	Unire
@@ -1721,7 +1703,7 @@ index 770fa5da80..001dd2a0e3 100644
  axis	Both	Ambele
  axis	Horizontal	Orizontal
  axis	Vertical	Vertical
-@@ -6747,3 +6749,6030 @@ breakText	Glyphs	Glife
+@@ -6747,3 +6757,6030 @@ breakText	Glyphs	Glife
  	Deferred Effects	Efecte amânate
  @msg	no plug-in effect is deferred	niciun efect de plugin nu este amânat
  @msgplural	Opened with {n} plug-in effect deferred. Effect › Refresh Deferred Effects runs it.|Opened with {n} plug-in effects deferred. Effect › Refresh Deferred Effects runs them.	Deschis cu {n} efect de plugin amânat. Efect › Reîmprospătare efecte amânate îl rulează.|Deschis cu {n} efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.|Deschis cu {n} de efecte de plugin amânate. Efect › Reîmprospătare efecte amânate le rulează.
