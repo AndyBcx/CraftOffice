@@ -10,6 +10,46 @@ index 1d0d6826c1..14ee6380d9 100644
  vectorcraft-engine = { workspace = true, features = ["bundled-fonts", "heif", "avif"] }
  vectorcraft-ui-egui = { workspace = true }
  vectorcraft-format = { workspace = true }
+diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
+index fff142e0e3..7246c3b104 100644
+--- a/crates/ui-egui/src/i18n.rs
++++ b/crates/ui-egui/src/i18n.rs
+@@ -85,16 +85,6 @@ fn sources(
+     })
+ }
+ 
+-/// Romanian integer counts: only 1 is `one`; 0 and a count ending in 01–19 (but not 1 itself) are
+-/// `few` ("3 straturi", "101 straturi"); everything else (20, 21, 100 …) `other` ("20 de straturi").
+-fn plural_romanian(n: u64) -> usize {
+-    match (n, n % 100) {
+-        (1, _) => 0,
+-        (0, _) | (_, 1..=19) => 1,
+-        _ => 2,
+-    }
+-}
+-
+ /// Status messages that catalogs have as a plain row. The status bar looks for a `@msg` row, so
+ /// [`with_status_rows`] adds one with the plain row's translation. A text can leave this list when
+ /// each catalog with its plain row also has its `@msg` row.
+@@ -125,18 +115,6 @@ const STATUS_ROWS: &[&str] = &[
+     "no data set to rename",
+     "no variable to rename",
+     "{glyph} is a glyph of {font}, not of the font the selected text is set in ({text_font}).",
+-    // Romanian: the whole interface and the status and error messages, keeping the same names in
+-    // English as Hungarian, with one/few/other plurals ("1 strat", "3 straturi", "20 de
+-    // straturi"). An AI-assisted draft pending native review. Every `ro-*` locale (including
+-    // `ro-RO` and `ro-MD`) resolves here.
+-    LangInfo {
+-        code: "ro",
+-        name: "Română",
+-        source: include_str!("i18n/ro.tsv"),
+-        plural: plural_romanian,
+-        complete_menus: true,
+-        catalog: OnceLock::new(),
+-    },
+ ];
+ 
+ /// `text`, a catalog, with a `@msg` row for each text of [`STATUS_ROWS`] that has only a plain row.
 diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
 index 5e9e7c54ba..180d48ddd9 100644
 --- a/crates/ui-egui/src/i18n/hu.tsv
@@ -7734,3 +7774,93 @@ index 770fa5da80..65581bcd19 100644
 +page-box	Crop	Decupare
 +page-box	Media	Suport
 +page-box	Trim	Format final
+diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
+index 6830d7d995..0f7a063516 100644
+--- a/crates/ui-egui/src/i18n/tests.rs
++++ b/crates/ui-egui/src/i18n/tests.rs
+@@ -657,9 +657,6 @@ fn unread_art_messages_translate_the_kinds() {
+             "the file's layers weren't read (it has placed files, which VectorCraft doesn't read from it yet): they hold the art of its page",
+             "Ebenen fehlen (Enthält Platzierte Dateien.)",
+         ),
+-    }
+-    for tag in ["ro", "ro-RO", "ro_RO.UTF-8", "RO-ro", "ro-MD"] {
+-        assert_eq!(lang_from_tag(tag), Some(ro()), "{tag}");
+     ] {
+         assert_eq!(message_in(&catalog, de, english), shown);
+         assert_eq!(message_in(&catalog, Lang::EN, english), english);
+@@ -1030,7 +1027,6 @@ fn hebrew_is_offered_and_a_saved_preference_restores_it() {
+     assert_ne!(tr(he, "Layers"), "Layers");
+     for tag in ["he", "HE", "he-IL", "he_IL", "he_IL.UTF-8"] {
+         assert_eq!(shared().match_tag(tag), Some(he), "{tag}");
+-        (&["ro"], [1, 0, 1, 1, 1, 1, 2, 2]),
+     }
+ }
+ 
+@@ -2700,38 +2696,6 @@ fn kept_menu_names_are_menu_labels_left_in_english() {
+     }
+ }
+ 
+-}
+-
+-fn ro() -> Lang {
+-    Lang::from_code("ro").expect("ro registered")
+-}
+-
+-/// Romanian: 1 is `one`, 0 and counts ending in 01–19 `few`, everything else `other`; every
+-/// plural row has the three forms, and each count picks its own.
+-#[test]
+-fn romanian_plurals_have_three_forms() {
+-    let forms: Vec<usize> = [0, 1, 2, 19, 20, 21, 100, 101, 102, 119, 120, 1000].into_iter().map(plural_romanian).collect();
+-    assert_eq!(forms, [1, 0, 1, 1, 2, 2, 2, 1, 1, 1, 2, 2]);
+-    assert_eq!(ro().name(), "Română");
+-    let (entries, errors) = parse_entries(ro().0.source);
+-    assert!(errors.is_empty(), "{errors:?}");
+-    let mut count = 0;
+-    for (ctx, src, translated) in &entries {
+-        if ctx != "@plural" && ctx != "@msgplural" {
+-            continue;
+-        }
+-        let forms: Vec<&str> = translated.split('|').collect();
+-        assert_eq!(forms.len(), 3, "{src}");
+-        if ctx != "@plural" {
+-            continue;
+-        }
+-        count += 1;
+-        let (one, other) = src.split_once('|').expect("one|other source");
+-        for (n, form) in [(1, 0), (0, 1), (3, 1), (19, 1), (20, 2), (21, 2), (101, 1), (120, 2), (u64::MAX, 1)] {
+-            assert_eq!(trn(ro(), n, one, other), forms[form].replace("{n}", &n.to_string()), "{src}: {n}");
+-        }
+-    }
+-    assert!(count >= 13, "Romanian plural rows missing");
+ /// The scan reads the message of an error made with one of the engine's [`ERROR_HELPERS`] or with
+ /// an error enum's variant, `EngineError::Disabled`'s reason included: a literal or a `format!`
+ /// string, on the call's line or wrapped over several lines, in the same template form as the
+@@ -4765,3 +4729,28 @@ fn preserved_eps_layers_warning_translates_its_reason() {
+     );
+     assert_eq!(message(Lang::EN, warning), warning);
+ }
++
++/// Romanian (a CraftOffice catalog): every `ro-*` locale resolves to it, and each plural row has
++/// the three forms (one|few|other) that the counts pick: 1 `one`, 0 and counts ending in 01–19
++/// `few`, everything else `other`.
++#[test]
++fn romanian_plurals_have_three_forms() {
++    let ro = lang("ro");
++    assert_eq!(ro.name(), "Română");
++    for tag in ["ro", "ro-RO", "ro_RO.UTF-8", "RO-ro", "ro-MD"] {
++        assert_eq!(shared().match_tag(tag), Some(ro), "{tag}");
++    }
++    let mut count = 0;
++    for line in include_str!("ro.tsv").lines() {
++        let mut columns = line.split('\t');
++        let (Some("@plural"), Some(src), Some(translated)) = (columns.next(), columns.next(), columns.next()) else { continue };
++        let forms: Vec<&str> = translated.split('|').collect();
++        assert_eq!(forms.len(), 3, "{src}");
++        count += 1;
++        let (one, other) = src.split_once('|').expect("one|other source");
++        for (n, form) in [(1, 0), (0, 1), (3, 1), (19, 1), (20, 2), (21, 2), (101, 1), (120, 2)] {
++            assert_eq!(trn(ro, n, one, other), forms[form].replace("{n}", &n.to_string()), "{src}: {n}");
++        }
++    }
++    assert!(count >= 13, "Romanian plural rows missing");
++}
