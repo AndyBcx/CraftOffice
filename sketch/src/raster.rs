@@ -178,6 +178,8 @@ pub struct Layer {
     pub on_mask: bool,
     /// Clipping mask: the layer shows only where the layer under it has paint.
     pub clip: bool,
+    /// Transparency locked: brush strokes change only the colour of what is already painted.
+    pub lock_alpha: bool,
 }
 
 /// How much of a layer a mask pixel lets through (0..1).
@@ -195,7 +197,7 @@ impl Layer {
                 p.copy_from_slice(&fill);
             }
         }
-        Layer { name, visible: true, opacity: 1.0, blend: Blend::Normal, px, mask: None, on_mask: false, clip: false }
+        Layer { name, visible: true, opacity: 1.0, blend: Blend::Normal, px, mask: None, on_mask: false, clip: false, lock_alpha: false }
     }
 
     /// The layer's own colours (whichever buffer holds them).
@@ -399,10 +401,14 @@ pub enum Tip {
     Graphite,
     /// A ballpoint: ink that skips a little.
     Ballpoint,
+    /// Charcoal: coarse and dusty, the paper's grain shows through in streaks.
+    Charcoal,
+    /// Watercolour: a soft wash whose pigment settles unevenly (granulation).
+    Watercolor,
 }
 
 impl Tip {
-    pub const ALL: [Tip; 7] = [Tip::Round, Tip::Square, Tip::Flat, Tip::Chalk, Tip::Spray, Tip::Graphite, Tip::Ballpoint];
+    pub const ALL: [Tip; 9] = [Tip::Round, Tip::Square, Tip::Flat, Tip::Chalk, Tip::Spray, Tip::Graphite, Tip::Ballpoint, Tip::Charcoal, Tip::Watercolor];
     pub fn name(self) -> &'static str {
         match self {
             Tip::Round => "Round",
@@ -412,6 +418,8 @@ impl Tip {
             Tip::Spray => "Spray",
             Tip::Graphite => "Graphite",
             Tip::Ballpoint => "Ballpoint",
+            Tip::Charcoal => "Charcoal",
+            Tip::Watercolor => "Watercolour",
         }
     }
 }
@@ -727,6 +735,16 @@ impl Stroke {
                 if tip == Tip::Ballpoint && c > 0.0 {
                     c *= 0.85 + 0.15 * hash01(x as u32, y as u32, 31);
                 }
+                if tip == Tip::Charcoal && c > 0.0 {
+                    // coarse grain stretched along one direction, like charcoal dragged over laid paper
+                    let n = 0.55 * value_noise(x as f32 * 0.6, y as f32 * 1.8, 3.0, 53) + 0.45 * hash01(x as u32, y as u32, 59);
+                    c *= (n * 1.9 - 0.55).clamp(0.0, 1.0);
+                }
+                if tip == Tip::Watercolor && c > 0.0 {
+                    // pigment pools in the paper's hollows: large soft blotches and a fine grain
+                    let n = 0.6 * value_noise(x as f32, y as f32, 9.0, 71) + 0.4 * value_noise(x as f32, y as f32, 2.5, 73);
+                    c = (c * 1.15).min(1.0) * (0.2 + 1.0 * n).min(1.0);
+                }
                 if tip == Tip::Chalk && c > 0.0 {
                     let g = hash01(x as u32, y as u32, 7);
                     c *= if g < 0.3 { 0.0 } else { 0.45 + 0.55 * hash01(x as u32, y as u32, 3) };
@@ -743,6 +761,8 @@ impl Stroke {
     /// Recompute the layer in `r` from its pixels before the stroke and the stroke's coverage.
     fn apply(&self, doc: &mut Doc, r: IRect) {
         let w = doc.w;
+        // a locked layer (not while its mask is painted) keeps its transparency
+        let lock = doc.layers[self.layer].lock_alpha && !doc.layers[self.layer].on_mask;
         let px = &mut doc.layers[self.layer].px;
         let op = self.brush.opacity.clamp(0.0, 1.0);
         let [cr, cg, cb] = self.brush.color;
@@ -754,6 +774,18 @@ impl Stroke {
                 let b = &self.before[k..k + 4];
                 if m <= 0.0 {
                     px[k..k + 4].copy_from_slice(b);
+                    continue;
+                }
+                if lock {
+                    if self.brush.mode == Mode::Paint {
+                        let mix = |s: u8, d: u8| (s as f32 * m + d as f32 * (1.0 - m) + 0.5) as u8;
+                        px[k] = mix(cr, b[0]);
+                        px[k + 1] = mix(cg, b[1]);
+                        px[k + 2] = mix(cb, b[2]);
+                    } else {
+                        px[k..k + 3].copy_from_slice(&b[..3]);
+                    }
+                    px[k + 3] = b[3];
                     continue;
                 }
                 match self.brush.mode {
@@ -1640,6 +1672,112 @@ pub enum SelOp {
 }
 
 /// Join a new selection mask to the old one.
+/// A selection mask grown (`r` > 0) or shrunk (`r` < 0) by `|r|` pixels: every pixel takes the
+/// largest (growing) or smallest (shrinking) value within a disc of radius `|r|` around it.
+pub fn grow_mask(mask: &[u8], w: u32, h: u32, r: i32) -> Vec<u8> {
+    let (w, h) = (w as i64, h as i64);
+    let rr = r.unsigned_abs() as i64;
+    if rr == 0 || mask.len() as i64 != w * h {
+        return mask.to_vec();
+    }
+    let grow = r > 0;
+    // the disc, as the half-width of each row
+    let spans: Vec<i64> = (-rr..=rr).map(|dy| (((rr * rr - dy * dy) as f64).sqrt()).floor() as i64).collect();
+    // per row: the max / min over [x - s, x + s] for each half-width s the disc uses (a sliding
+    // window with a monotonic queue, so each is linear in the picture's size)
+    let mut widths: Vec<i64> = spans.clone();
+    widths.sort_unstable();
+    widths.dedup();
+    let better = |a: u8, b: u8| if grow { a >= b } else { a <= b };
+    let mut windowed: std::collections::HashMap<i64, Vec<u8>> = std::collections::HashMap::new();
+    let mut q: std::collections::VecDeque<i64> = std::collections::VecDeque::new();
+    for &s in &widths {
+        let mut v = vec![0u8; mask.len()];
+        for y in 0..h {
+            let row = &mask[(y * w) as usize..((y + 1) * w) as usize];
+            q.clear();
+            let mut next = 0i64;
+            for x in 0..w {
+                while next < w && next <= x + s {
+                    let val = row[next as usize];
+                    while q.back().is_some_and(|&j| better(val, row[j as usize])) {
+                        q.pop_back();
+                    }
+                    q.push_back(next);
+                    next += 1;
+                }
+                while q.front().is_some_and(|&j| j < x - s) {
+                    q.pop_front();
+                }
+                v[(y * w + x) as usize] = q.front().map_or(0, |&j| row[j as usize]);
+            }
+        }
+        windowed.insert(s, v);
+    }
+    let mut out = vec![if grow { 0u8 } else { 255u8 }; mask.len()];
+    for y in 0..h {
+        for (k, dy) in (-rr..=rr).enumerate() {
+            let yy = y + dy;
+            if yy < 0 || yy >= h {
+                if !grow {
+                    // outside the picture counts as unselected when shrinking
+                    for x in 0..w {
+                        out[(y * w + x) as usize] = 0;
+                    }
+                }
+                continue;
+            }
+            let src = &windowed[&spans[k]];
+            for x in 0..w {
+                let i = (y * w + x) as usize;
+                let v = src[(yy * w + x) as usize];
+                out[i] = if grow { out[i].max(v) } else { out[i].min(v) };
+            }
+        }
+        if !grow {
+            // pixels within `r` of the left or right edge
+            for x in 0..w.min(rr) {
+                out[(y * w + x) as usize] = 0;
+                out[(y * w + (w - 1 - x)) as usize] = 0;
+            }
+        }
+    }
+    out
+}
+
+/// A selection mask with a soft edge `r` pixels wide (three box blurs, close to a Gaussian).
+pub fn feather_mask(mask: &[u8], w: u32, h: u32, r: u32) -> Vec<u8> {
+    if r == 0 || mask.len() != (w * h) as usize {
+        return mask.to_vec();
+    }
+    let (w, h) = (w as usize, h as usize);
+    let rad = ((r as f32) / 1.7).ceil().max(1.0) as usize;
+    let mut a: Vec<f32> = mask.iter().map(|&v| v as f32).collect();
+    let mut b = vec![0f32; a.len()];
+    let pass = |src: &[f32], dst: &mut [f32], len: usize, count: usize, stride: usize, step: usize| {
+        for line in 0..count {
+            let at = |i: usize| src[line * stride + i * step];
+            let mut sum = 0f32;
+            let n = (2 * rad + 1) as f32;
+            // the edge repeats outward
+            for i in 0..=2 * rad {
+                sum += at(i.saturating_sub(rad).min(len - 1));
+            }
+            for i in 0..len {
+                dst[line * stride + i * step] = sum / n;
+                let out_i = i.saturating_sub(rad);
+                let in_i = (i + rad + 1).min(len - 1);
+                sum += at(in_i) - at(out_i);
+            }
+        }
+    };
+    for _ in 0..3 {
+        pass(&a, &mut b, w, h, w, 1);
+        pass(&b, &mut a, h, w, 1, w);
+    }
+    a.iter().map(|v| v.round().clamp(0.0, 255.0) as u8).collect()
+}
+
 pub fn combine_masks(old: &[u8], new: &[u8], op: SelOp) -> Vec<u8> {
     match op {
         SelOp::Replace => new.to_vec(),
@@ -2364,5 +2502,81 @@ mod tests {
         let (h, s2, l) = rgb_to_hsl(1.0, 0.0, 0.0);
         let (r, g, b) = hsl_to_rgb(h, s2, l);
         assert!((r - 1.0).abs() < 1e-4 && g.abs() < 1e-4 && b.abs() < 1e-4);
+    }
+
+    #[test]
+    fn a_locked_layer_keeps_its_transparency() {
+        let mut d = Doc::new(20, 10, None, "bg", "l");
+        // the left half painted white, the right half empty
+        for y in 0..10 {
+            for x in 0..10 {
+                let i = ((y * 20 + x) * 4) as usize;
+                d.layers[0].px[i..i + 4].copy_from_slice(&[255, 255, 255, 255]);
+            }
+        }
+        d.layers[0].lock_alpha = true;
+        let before: Vec<u8> = d.layers[0].px.chunks_exact(4).map(|p| p[3]).collect();
+        let mut b = brush();
+        b.size = 30.0;
+        b.color = [200, 0, 0];
+        let mut st = Stroke::begin(&d, 0, b);
+        st.to(&mut d, 0.0, 5.0, 1.0, 1.0);
+        st.to(&mut d, 20.0, 5.0, 1.0, 1.0);
+        let after: Vec<u8> = d.layers[0].px.chunks_exact(4).map(|p| p[3]).collect();
+        assert_eq!(before, after, "alpha unchanged");
+        // the painted part took the colour
+        let p = &d.layers[0].px[((5 * 20 + 5) * 4) as usize..((5 * 20 + 5) * 4 + 4) as usize];
+        assert!(p[0] > p[1] && p[3] == 255, "{p:?}");
+    }
+
+    #[test]
+    fn grain_tips_leave_paper_showing() {
+        for tip in [Tip::Charcoal, Tip::Watercolor] {
+            let mut d = Doc::new(60, 30, None, "bg", "l");
+            let mut b = brush();
+            b.size = 20.0;
+            b.hardness = 1.0;
+            b.tip = tip;
+            let mut st = Stroke::begin(&d, 0, b);
+            st.to(&mut d, 5.0, 15.0, 1.0, 1.0);
+            st.to(&mut d, 55.0, 15.0, 1.0, 1.0);
+            // along the middle of the stroke: paint everywhere, but not all of it at full strength
+            let row: Vec<u8> = (10..50).map(|x| d.layers[0].px[((15 * 60 + x) * 4 + 3) as usize]).collect();
+            assert!(row.iter().any(|&a| a > 0), "{tip:?} paints");
+            assert!(row.iter().any(|&a| a < 250), "{tip:?} has grain");
+        }
+    }
+
+    #[test]
+    fn selections_grow_shrink_and_feather() {
+        let (w, h) = (41u32, 41u32);
+        let mut m = vec![0u8; (w * h) as usize];
+        m[(20 * w + 20) as usize] = 255;
+        let g = grow_mask(&m, w, h, 5);
+        assert_eq!(g[(20 * w + 25) as usize], 255, "within the radius");
+        assert_eq!(g[(20 * w + 26) as usize], 0, "past the radius");
+        assert_eq!(g[(24 * w + 24) as usize], 0, "a disc, not a square");
+        // shrinking takes it back to the single pixel
+        let s = grow_mask(&g, w, h, -5);
+        assert_eq!(s.iter().filter(|&&v| v == 255).count(), 1);
+        // a full selection shrinks away from the picture's edges
+        let full = vec![255u8; (w * h) as usize];
+        let sf = grow_mask(&full, w, h, -3);
+        assert_eq!(sf[0], 0);
+        assert_eq!(sf[(3 * w + 3) as usize], 255);
+        assert_eq!(sf[(20 * w + 2) as usize], 0);
+        // feathering: a soft, monotonic edge; the far inside and outside stay
+        let mut half = vec![0u8; (w * h) as usize];
+        for y in 0..h {
+            for x in 0..20 {
+                half[(y * w + x) as usize] = 255;
+            }
+        }
+        let f = feather_mask(&half, w, h, 6);
+        let row: Vec<u8> = (0..w).map(|x| f[(20 * w + x) as usize]).collect();
+        assert_eq!(row[0], 255);
+        assert_eq!(row[40], 0);
+        assert!(row[19] > 0 && row[19] < 255 && row[21] > 0 && row[21] < 255, "{row:?}");
+        assert!(row.windows(2).all(|p| p[0] >= p[1]), "{row:?}");
     }
 }

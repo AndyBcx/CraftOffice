@@ -181,7 +181,7 @@ const PENCIL_NIBS: [Nib; 8] = [
     nib("6B pencil", Tip::Graphite, 7.0, 1.0, 0.45, 0.08, 0.0, 0.0),
     nib("Mechanical pencil 0.5", Tip::Round, 2.0, 0.8, 1.0, 0.06, 0.0, 0.0),
     nib("Coloured pencil", Tip::Graphite, 5.0, 0.85, 0.6, 0.08, 0.0, 0.0),
-    nib("Charcoal", Tip::Chalk, 12.0, 0.9, 0.5, 0.1, 0.0, 0.0),
+    nib("Charcoal", Tip::Charcoal, 12.0, 0.9, 0.5, 0.1, 0.0, 0.0),
     nib("Pixel pencil", Tip::Square, 1.0, 1.0, 1.0, 0.08, 0.0, 0.0),
 ];
 
@@ -196,10 +196,20 @@ const PEN_NIBS: [Nib; 8] = [
     nib("Felt-tip pen", Tip::Round, 8.0, 0.8, 0.85, 0.08, 0.0, 0.0),
 ];
 
+const BRUSH_NIBS: [Nib; 6] = [
+    nib("Soft round brush", Tip::Round, 24.0, 0.8, 0.2, 0.06, 0.0, 0.0),
+    nib("Watercolour wash", Tip::Watercolor, 40.0, 0.6, 0.4, 0.08, 0.0, 0.0),
+    nib("Watercolour detail", Tip::Watercolor, 10.0, 0.5, 0.5, 0.06, 0.3, 0.3),
+    nib("Dry brush", Tip::Chalk, 22.0, 0.85, 0.7, 0.06, 0.0, 0.0),
+    nib("Charcoal stick", Tip::Charcoal, 28.0, 0.85, 0.6, 0.08, 0.0, 0.0),
+    nib("Flat brush", Tip::Flat, 26.0, 0.9, 0.85, 0.05, 0.2, 0.0),
+];
+
 fn nibs(tool: Tool) -> &'static [Nib] {
     match tool {
         Tool::Pencil => &PENCIL_NIBS,
         Tool::Pen => &PEN_NIBS,
+        Tool::Brush => &BRUSH_NIBS,
         _ => &[],
     }
 }
@@ -231,6 +241,8 @@ pub enum SaveKind {
     Png,
     Jpeg,
     Psd,
+    Ora,
+    Webp,
     Gif,
     Timelapse,
 }
@@ -242,6 +254,8 @@ impl SaveKind {
             SaveKind::Png => "png",
             SaveKind::Jpeg => "jpg",
             SaveKind::Psd => "psd",
+            SaveKind::Ora => "ora",
+            SaveKind::Webp => "webp",
             SaveKind::Gif | SaveKind::Timelapse => "gif",
         }
     }
@@ -567,6 +581,30 @@ impl SketchApp {
                 Ok(d) => {
                     let stem = name.rsplit_once('.').map_or(name.clone(), |(s, _)| s.to_string());
                     self.reset_doc(d, stem, path);
+                }
+                Err(e) => self.toast = Some((format!("{}: {e}", t("Could not open the file")), f64::MAX)),
+            }
+            return;
+        }
+        if crate::ora::is_ora(&bytes) {
+            match crate::ora::load(&bytes) {
+                Ok(d) if as_layer => {
+                    // every layer of the file comes in above the active one, in order
+                    if d.w != self.doc.w || d.h != self.doc.h {
+                        self.toast = Some((t("The OpenRaster file's size differs from the drawing's; open it as a drawing instead.").to_string(), f64::MAX));
+                        return;
+                    }
+                    self.doc_op(|doc| {
+                        for (k, l) in d.layers.into_iter().enumerate() {
+                            doc.layers.insert(doc.active + 1 + k, l);
+                        }
+                        doc.active = (doc.active + 1).min(doc.layers.len() - 1);
+                    });
+                }
+                Ok(d) => {
+                    let stem = name.rsplit_once('.').map_or(name.clone(), |(s, _)| s.to_string());
+                    // an OpenRaster file is saved as a drawing, not over the file
+                    self.reset_doc(d, stem, None);
                 }
                 Err(e) => self.toast = Some((format!("{}: {e}", t("Could not open the file")), f64::MAX)),
             }
@@ -1324,7 +1362,7 @@ impl SketchApp {
         #[cfg(not(target_arch = "wasm32"))]
         {
             std::thread::spawn(move || {
-                let mut d = rfd::FileDialog::new().add_filter("CraftOffice Sketch / images", &["cosketch", "png", "jpg", "jpeg", "bmp", "gif", "webp"]);
+                let mut d = rfd::FileDialog::new().add_filter("CraftOffice Sketch / OpenRaster / images", &["cosketch", "ora", "png", "jpg", "jpeg", "bmp", "gif", "webp"]);
                 if as_layer {
                     d = rfd::FileDialog::new().add_filter("Images", &["png", "jpg", "jpeg", "bmp", "gif", "webp"]);
                 }
@@ -1344,7 +1382,7 @@ impl SketchApp {
         #[cfg(target_arch = "wasm32")]
         {
             wasm_bindgen_futures::spawn_local(async move {
-                let d = rfd::AsyncFileDialog::new().add_filter("CraftOffice Sketch / images", &["cosketch", "png", "jpg", "jpeg", "bmp", "gif", "webp"]);
+                let d = rfd::AsyncFileDialog::new().add_filter("CraftOffice Sketch / OpenRaster / images", &["cosketch", "ora", "png", "jpg", "jpeg", "bmp", "gif", "webp"]);
                 if let Some(f) = d.pick_file().await {
                     let bytes = f.read().await;
                     let _ = tx.send(Io::Opened { name: f.file_name(), path: None, bytes, as_layer });
@@ -1469,6 +1507,8 @@ impl SketchApp {
                     SaveKind::Png => ("PNG", "png"),
                     SaveKind::Jpeg => ("JPEG", "jpg"),
                     SaveKind::Psd => ("Photoshop", "psd"),
+                    SaveKind::Ora => ("OpenRaster", "ora"),
+                    SaveKind::Webp => ("WebP", "webp"),
                     SaveKind::Gif | SaveKind::Timelapse => ("GIF", "gif"),
                 };
                 if let Some(mut p) = rfd::FileDialog::new().set_file_name(&name).add_filter(filter.0, &[filter.1]).save_file() {
@@ -1502,6 +1542,8 @@ impl SketchApp {
             SaveKind::Png => files::export_png(&self.doc),
             SaveKind::Jpeg => files::export_jpeg(&self.doc),
             SaveKind::Psd => Ok(files::export_psd(&self.doc)),
+            SaveKind::Ora => files::export_ora(&self.doc),
+            SaveKind::Webp => files::export_webp(&self.doc),
             SaveKind::Gif => {
                 let frames: Vec<Vec<f32>> = self.frames().into_iter().map(|f| self.frame_mult(f, false)).collect();
                 files::export_gif(&self.doc, &frames, self.fps)
@@ -1739,6 +1781,14 @@ impl SketchApp {
                     self.save(&ctx, SaveKind::Psd, true);
                     ui.close();
                 }
+                if ui.button(t("Export OpenRaster (layers)…")).on_hover_text(t("The open layered format that many free painting programs read. Layer masks are applied to the layers.")).clicked() {
+                    self.save(&ctx, SaveKind::Ora, true);
+                    ui.close();
+                }
+                if ui.button(t("Export WebP…")).on_hover_text(t("Lossless and with transparency; smaller than PNG, for the web.")).clicked() {
+                    self.save(&ctx, SaveKind::Webp, true);
+                    ui.close();
+                }
                 if ui.button(t("Export JPEG…")).clicked() {
                     self.save(&ctx, SaveKind::Jpeg, true);
                     ui.close();
@@ -1811,6 +1861,28 @@ impl SketchApp {
                     self.invert_selection();
                     ui.close();
                 }
+                let has_sel = self.selection.is_some();
+                ui.add_enabled_ui(has_sel, |ui| {
+                    ui.menu_button(t("Modify Selection"), |ui| {
+                        for (label, r) in [("Grow by 2 px", 2), ("Grow by 5 px", 5), ("Grow by 10 px", 10), ("Shrink by 2 px", -2), ("Shrink by 5 px", -5), ("Shrink by 10 px", -10)] {
+                            if ui.button(t(label)).clicked() {
+                                self.drop_moving();
+                                let m = raster::grow_mask(&self.current_mask(), self.doc.w, self.doc.h, r);
+                                self.set_mask_selection(m);
+                                ui.close();
+                            }
+                        }
+                        ui.separator();
+                        for (label, r) in [("Feather 3 px", 3), ("Feather 10 px", 10), ("Feather 25 px", 25)] {
+                            if ui.button(t(label)).on_hover_text(t("A soft edge: what you paint, fill or delete fades out across it.")).clicked() {
+                                self.drop_moving();
+                                let m = raster::feather_mask(&self.current_mask(), self.doc.w, self.doc.h, r);
+                                self.set_mask_selection(m);
+                                ui.close();
+                            }
+                        }
+                    });
+                });
                 if ui.add_enabled(self.selection.is_some(), egui::Button::new(t("Draw Outline of Selection"))).clicked() {
                     self.drop_moving();
                     let width = if self.tool.has_size() { self.settings[&self.tool].size } else { self.settings[&Tool::Pen].size };
@@ -2034,6 +2106,15 @@ impl SketchApp {
             self.doc_op(|d| d.layers[a].clip = !clip);
             close = true;
         }
+        let locked = self.doc.layers[a].lock_alpha;
+        if ui
+            .add(egui::Button::new(t(if locked { "Unlock Transparency" } else { "Lock Transparency" })).selected(locked))
+            .on_hover_text(t("Brush strokes then change only the colour of what is already painted on the layer (fills and shapes are not limited)."))
+            .clicked()
+        {
+            self.doc_op(|d| d.layers[a].lock_alpha = !locked);
+            close = true;
+        }
         ui.separator();
         if row(ui, a + 1 < n, "Move Up", "▲") {
             self.doc_op(|d| {
@@ -2171,7 +2252,7 @@ impl SketchApp {
                 }
             }
             if !nibs(tool).is_empty() {
-                ui.label(egui::RichText::new(t(if tool == Tool::Pencil { "Pencils" } else { "Pens" })).strong());
+                ui.label(egui::RichText::new(t(match tool { Tool::Pencil => "Pencils", Tool::Brush => "Brushes", _ => "Pens" })).strong());
                 let sel = self.nib_sel.get(&tool).copied();
                 let mut pick = None;
                 for (i, n) in nibs(tool).iter().enumerate() {
@@ -3431,6 +3512,8 @@ fn mime(kind: SaveKind) -> &'static str {
         SaveKind::Png => "image/png",
         SaveKind::Jpeg => "image/jpeg",
         SaveKind::Psd => "image/vnd.adobe.photoshop",
+        SaveKind::Ora => "image/openraster",
+        SaveKind::Webp => "image/webp",
         SaveKind::Gif | SaveKind::Timelapse => "image/gif",
     }
 }

@@ -31,6 +31,9 @@ struct LayerHeader {
     /// Clipping mask (clipped to the layer under it).
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     clip: bool,
+    /// Transparency locked.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    lock_alpha: bool,
 }
 
 fn png(w: u32, h: u32, rgba: &[u8]) -> Result<Vec<u8>, String> {
@@ -70,6 +73,7 @@ pub fn save_project(doc: &Doc) -> Result<Vec<u8>, String> {
                 png: p.len(),
                 mask_png: m.as_ref().map(Vec::len),
                 clip: l.clip,
+                lock_alpha: l.lock_alpha,
             })
             .collect(),
     };
@@ -126,6 +130,7 @@ pub fn load_project(bytes: &[u8]) -> Result<Doc, String> {
             mask,
             on_mask: false,
             clip: lh.clip,
+            lock_alpha: lh.lock_alpha,
         });
     }
     let active = header.active.min(layers.len() - 1);
@@ -144,6 +149,19 @@ pub fn decode_image(bytes: &[u8]) -> Result<(u32, u32, Vec<u8>), String> {
 
 pub fn export_png(doc: &Doc) -> Result<Vec<u8>, String> {
     png(doc.w, doc.h, &doc.flatten(None))
+}
+
+/// The picture as a lossless WebP (transparency kept), smaller than PNG for the web.
+pub fn export_webp(doc: &Doc) -> Result<Vec<u8>, String> {
+    let mut out = Vec::new();
+    let enc = image::codecs::webp::WebPEncoder::new_lossless(&mut out);
+    image::ImageEncoder::write_image(enc, &doc.flatten(None), doc.w, doc.h, image::ExtendedColorType::Rgba8).map_err(|e| e.to_string())?;
+    Ok(out)
+}
+
+/// The drawing as OpenRaster, with its layers (see [`crate::ora`]).
+pub fn export_ora(doc: &Doc) -> Result<Vec<u8>, String> {
+    crate::ora::export(doc, png)
 }
 
 /// The flipbook as an animated GIF: one frame per entry of `frames` (each a layer opacity list
@@ -339,12 +357,14 @@ mod tests {
         d.layers[1].opacity = 0.5;
         d.layers[0].visible = false;
         d.layers[1].blend = Blend::Multiply;
+        d.layers[1].lock_alpha = true;
         let bytes = save_project(&d).unwrap();
         assert!(is_project(&bytes));
         let e = load_project(&bytes).unwrap();
         assert_eq!((e.w, e.h, e.layers.len(), e.active), (8, 6, 2, 1));
         assert_eq!(e.layers[1].name, "Ink");
         assert_eq!(&e.layers[1].px[0..4], &[10, 20, 30, 200]);
+        assert!(e.layers[1].lock_alpha && !e.layers[0].lock_alpha);
         // a layer mask is kept, also when saved while it is being painted
         d.layers[1].add_mask(None);
         d.layers[1].swap_mask();
@@ -362,6 +382,11 @@ mod tests {
         let (w, h, _) = decode_image(&p).unwrap();
         assert_eq!((w, h), (8, 6));
         assert!(export_jpeg(&d).unwrap().starts_with(&[0xFF, 0xD8]));
+        // lossless WebP: the same pixels come back
+        let wp = export_webp(&d).unwrap();
+        let (w, h, px) = decode_image(&wp).unwrap();
+        assert_eq!((w, h), (8, 6));
+        assert_eq!(px, d.flatten(None));
     }
 
     #[test]

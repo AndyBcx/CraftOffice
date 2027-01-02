@@ -4,6 +4,7 @@
 pub mod app;
 pub mod files;
 pub mod i18n;
+pub mod ora;
 pub mod raster;
 pub mod text;
 #[cfg(target_arch = "wasm32")]
